@@ -43,6 +43,20 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Models 16015803/09: fixed personal Sync PowerBoost / StatChange.
+  const speedsterSyncBoosts: Partial<Record<number, number>> = { 16015803: 0.3, 16015809: 0.9 };
+  const speedsterSyncBoost = speedsterSyncBoosts[passive.id];
+  if (speedsterSyncBoost !== undefined || /^Speedster['\u2019]s Sync\b/i.test(passive.name)) {
+    if (speedsterSyncBoost !== undefined && !passive.childIds.length
+      && new RegExp(`^Speedster['\\u2019]s Sync ${passive.id % 100}$`, 'i').test(passive.name)
+      && /^Powers up the user['\u2019]s sync move when its Speed is raised\.$/i.test(passive.description.trim())) {
+      // A step table expresses the boolean raised-rank condition through existing
+      // Speed-aware execution; every positive rank has the same fixed boost.
+      return [{ kind: 'stat-rank-scaled-damage-boost', scope: 'sync', subject: 'user', stat: 'speed',
+        direction: 'raised', multipliers: [0, ...Array<number>(6).fill(speedsterSyncBoost)] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Calculator models 13084303/05: personal MoveAndSync PowerBoost, Zone, 0.3/0.5.
   const dragonZoneBoosts: Partial<Record<number, number>> = { 13084303: 0.3, 13084305: 0.5 };
   const dragonZoneBoost = dragonZoneBoosts[passive.id];

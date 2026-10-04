@@ -13,6 +13,7 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'mp-refresh'; trigger: 'move-success'; target: 'self'; chance: number; amount: 1; moveId?: number }
   | { kind: 'move-gauge-refresh'; trigger: 'move-success'; target: 'self'; chance: number; amount: number; moveId?: number }
   | { kind: 'stat-add'; stat: CombatStat; value: number }
   | { kind: 'move-power-add'; moveId: number; value: number }

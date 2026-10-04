@@ -6,7 +6,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
-  'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
+  'mp-refresh', 'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
   'damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
   'team-scaled-countdown-reduction', 'countdown-reduction', 'entry-next', 'entry-type-rebuff', 'entry-team-stat',
   'entry-field', 'move-success-team-stat', 'field-triggered-next', 'field-duration-extension',
@@ -23,6 +23,14 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'mp-refresh') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.trigger !== 'move-success' || m.target !== 'self' || typeof m.chance !== 'number'
+        || !Number.isFinite(m.chance) || m.chance <= 0 || m.chance > 1 || m.amount !== 1
+        || (m.moveId !== undefined && (!Number.isInteger(m.moveId) || Number(m.moveId) <= 0))) {
+        throw new Error(`Mechanic ${index + 1} has invalid MP refresh parameters.`);
+      }
     }
     if (mechanic.kind === 'move-gauge-refresh') {
       const m = mechanic as Record<string, unknown>;

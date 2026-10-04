@@ -13,7 +13,7 @@ import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
 import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
-import { advanceBattleTime, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
 import { validateGridSelection } from '../engine/grid.js';
 import { activeGridCells } from '../engine/grid.js';
@@ -176,6 +176,10 @@ function outcomesFor(action: PlannerAction, builds: readonly PairBuildSelection[
   for (const outcome of moveGaugeRefreshOutcomes(action, session?.mechanicsByPair.get(action.actorPairId) ?? [])) {
     outcomes.push({ id: outcome.id, optional: true,
       label: `Proc (${Math.round(outcome.chance * 100)}%): gauge +${outcome.amount}`, apply() {} });
+  }
+  for (const outcome of mpRefreshOutcomes(action, session?.mechanicsByPair.get(action.actorPairId) ?? [])) {
+    outcomes.push({ id: outcome.id, optional: true,
+      label: `Proc (${Math.round(outcome.chance * 100)}%): MP +${outcome.amount}`, apply() {} });
   }
   return outcomes;
 }

@@ -14,7 +14,7 @@ export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLo
     mechanics.push(grid);
     if (grid.kind === 'passive-reference' || grid.kind === 'additional-move-effect') {
       mechanics.push(...(lookup.passives.get(grid.passiveSkillId) ?? []).map((mechanic) =>
-        grid.kind === 'additional-move-effect' && mechanic.kind === 'move-gauge-refresh'
+        grid.kind === 'additional-move-effect' && (mechanic.kind === 'move-gauge-refresh' || mechanic.kind === 'mp-refresh')
           ? { ...mechanic, moveId: grid.moveId } : mechanic));
     }
   }

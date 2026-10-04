@@ -33,7 +33,19 @@ export function decodeMoveGaugeRefresh(passive: ResolvedPassiveText): TypedMecha
   return [{ kind: 'move-gauge-refresh', trigger: 'move-success', target: 'self', chance, amount }];
 }
 
+/** Restore the successful move itself; never infer probability from its name. */
+export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] | null {
+  const match = passive.description.trim().match(/^Has a chance \((\d+)%\) of restoring one MP of the user['\u2019]s move when that move is successful\.$/i);
+  if (!match || passive.childIds.length) return null;
+  const chance = Number(match[1]) / 100;
+  if (chance <= 0 || chance > 1) return null;
+  return [{ kind: 'mp-refresh', trigger: 'move-success', target: 'self', chance, amount: 1 }];
+}
+
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  const mpRefresh = decodeMpRefresh(passive);
+  if (mpRefresh) return mpRefresh;
+  if (/restoring .*MP/i.test(passive.description)) return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   const refresh = decodeMoveGaugeRefresh(passive);
   if (refresh) return refresh;
   // Do not let another partial decoder discard clauses in a refresh skill.

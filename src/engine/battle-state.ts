@@ -223,6 +223,16 @@ export function moveGaugeRefreshOutcomes(action: PlannerAction, mechanics: reado
   });
 }
 
+/** Each tile has an independent, explicitly selected proc on its bound move. */
+export function mpRefreshOutcomes(action: PlannerAction, mechanics: readonly TypedMechanic[]) {
+  if (action.kind === 'sync' || action.successful === false || !action.maximumUses) return [];
+  return mechanics.flatMap((mechanic, index) => {
+    if (mechanic.kind !== 'mp-refresh'
+      || (mechanic.moveId !== undefined && mechanic.moveId !== Number(action.id.split('@')[0]))) return [];
+    return [{ id: `${action.id}:mp-refresh:${index}`, chance: mechanic.chance, amount: mechanic.amount }];
+  });
+}
+
 export function applyActionWithTriggers(
   current: PlannerBattleState,
   action: PlannerAction,
@@ -241,6 +251,12 @@ export function applyActionWithTriggers(
   const state = applyAction(current, { ...action, effects: [...action.effects, ...triggered] });
   for (const outcome of moveGaugeRefreshOutcomes(action, actorMechanics)) {
     if (action.selectedOutcomeIds?.includes(outcome.id)) state.moveGauge = Math.min(6, state.moveGauge + outcome.amount);
+  }
+  for (const outcome of mpRefreshOutcomes(action, actorMechanics)) {
+    if (!action.selectedOutcomeIds?.includes(outcome.id)) continue;
+    const actor = pairState(state, action.actorPairId);
+    const key = action.id.split('@')[0]!;
+    actor.remainingUses[key] = Math.min(action.maximumUses!, actor.remainingUses[key]! + outcome.amount);
   }
   return state;
 }

@@ -43,6 +43,13 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // 17063101: every clause is required; the type comes from the target, not the move.
+  if (passive.id === 17063101 || /^Rebuff Reducing Hit\b/i.test(passive.name)) {
+    if (!passive.childIds.length && /^Lowers the target['\u2019]s Type Rebuff of its weakness type by one rank the first time the user['\u2019]s attack move is successful each battle\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'first-attack-target-rebuff', target: 'attack-target', type: 'target-weakness', ranks: -1, usesPerBattle: 1 }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Sharp Entry: full source clause, self only, on entry (not move success).
   const sharpEntry = passive.description.trim().match(/^Raises the user['\u2019]s critical-hit rate by (one|two|three|[1-3]) stat ranks? when it enters a battle\.$/i);
   if (sharpEntry && !passive.childIds.length) {

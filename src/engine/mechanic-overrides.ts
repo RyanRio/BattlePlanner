@@ -9,6 +9,7 @@ export interface MechanicOverrideDocument {
 
 const KINDS = new Set<TypedMechanic['kind']>([
   'first-attack-field',
+  'first-attack-target-rebuff',
   'interference-cleanse',
   'flinch-immunity',
   'status-cleanse',
@@ -64,6 +65,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         || Object.keys(m).some(key => !['kind', 'field', 'extensionSeconds'].includes(key))
         || Object.keys(field).some(key => !['kind', 'id'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid entry field parameters.`);
+      }
+    }
+    if (mechanic.kind === 'first-attack-target-rebuff') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.target !== 'attack-target' || m.type !== 'target-weakness' || m.ranks !== -1 || m.usesPerBattle !== 1
+        || Object.keys(m).some(key => !['kind', 'target', 'type', 'ranks', 'usesPerBattle'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid first attack target rebuff parameters.`);
       }
     }
     if (mechanic.kind === 'first-attack-field') {

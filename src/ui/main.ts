@@ -738,7 +738,8 @@ function chooseAction(action: PlannerAction): void {
   try {
     const gaugeUsed = action.variableGauge ? Math.min(action.variableGauge.maximum, s.battle.moveGauge) : action.gaugeCost;
     const resolvedAction = resolveVariableGaugeAction(action, gaugeUsed);
-    applyActionWithTeamTriggers(s.battle, resolvedAction, s.mechanicsByPair, s.actions);
+    applyActionWithTeamTriggers(s.battle, resolvedAction, s.mechanicsByPair, s.actions,
+      { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks });
     s.context.enemy = s.enemy;
     const damage = evaluateActionDamage(s.battle, resolvedAction, s.context);
     const outcomes = outcomesFor(resolvedAction, s.builds);
@@ -758,7 +759,9 @@ function commitPending(): void {
   const range: [number, number] | null = pending.damage ? [pending.damage.scoreRolls[0]!.damage, pending.damage.scoreRolls.at(-1)!.damage] : null;
   const rolls = pending.damage ? pending.damage.scoreRolls.map((option) => ({ ...option })) : [];
   pending.action = { ...pending.action, selectedOutcomeIds: [...pending.selected] };
-  s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions);
+  s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions,
+    { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks });
+  s.enemy.typeRebuffRanks = { ...s.battle.opponentRebuffRanks!.enemy! };
   const applied = pending.outcomes.filter((outcome) => !outcome.optional || pending.selected.has(outcome.id));
   for (const outcome of applied) outcome.apply(s.enemy);
   s.battle = advanceBattleTime(s.battle, pending.durationSeconds);
@@ -917,7 +920,8 @@ function bindSimulator(): void {
     if (key === 'gaugeUsed') {
       const pending = session!.pending!; pending.gaugeUsed = Number(element.value);
       try { pending.action = resolveVariableGaugeAction(pending.baseAction, pending.gaugeUsed);
-        applyActionWithTeamTriggers(session!.battle, pending.action, session!.mechanicsByPair, session!.actions);
+        applyActionWithTeamTriggers(session!.battle, pending.action, session!.mechanicsByPair, session!.actions,
+          { targetId: 'enemy', weaknessTypeId: session!.context.weaknessTypeId, typeRebuffRanks: session!.enemy.typeRebuffRanks });
         delete pending.error;
       } catch (error) { pending.error = error instanceof Error ? error.message : String(error); }
     }

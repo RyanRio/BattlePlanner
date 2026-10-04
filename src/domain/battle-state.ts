@@ -27,10 +27,12 @@ export interface PlannerBattleState {
   pairStates: Record<string, PairBattleState>;
   fields: TimedField[];
   history: string[];
+  opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
 }
 
 export interface PairBattleState {
   firstAttackFieldsUsed?: string[];
+  firstAttackTargetRebuffUsed?: boolean;
   confused?: boolean;
   trapped?: boolean;
   interferenceCleanseUsed?: boolean;

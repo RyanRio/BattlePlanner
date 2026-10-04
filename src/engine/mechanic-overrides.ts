@@ -6,6 +6,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'first-attack-field',
   'interference-cleanse',
   'flinch-immunity',
   'status-cleanse',
@@ -27,6 +28,15 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'first-attack-field') {
+      const m = mechanic as Record<string, unknown>;
+      const field = m.field as Record<string, unknown> | undefined;
+      if (m.usesPerBattle !== 1 || !field || field.kind !== 'zone' || field.id !== 'Dragon Zone'
+        || Object.keys(m).some(key => !['kind', 'field', 'usesPerBattle'].includes(key))
+        || Object.keys(field).some(key => !['kind', 'id'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid first attack field parameters.`);
+      }
     }
     if (mechanic.kind === 'damage-boost') {
       const m = mechanic as Record<string, unknown>;

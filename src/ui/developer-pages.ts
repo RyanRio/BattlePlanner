@@ -22,6 +22,7 @@ const languageRows: Array<[string, string, string, string]> = [
   ['countdown-reduction', 'trigger, ranks, sourceName', 'Entry or first sync', '[{"kind":"countdown-reduction","trigger":"entry","ranks":1,"sourceName":"Head Start 1"}]'],
   ['team-scaled-countdown-reduction', 'trigger, theme, base, perAdditionalPair, maximum, stackingKey', 'Entry', '[{"kind":"team-scaled-countdown-reduction","trigger":"entry","theme":"Galar","base":1,"perAdditionalPair":1,"maximum":3,"stackingKey":"Galar Rush"}]'],
   ['entry-field', 'field {kind,id}, extensionSeconds', 'Entry', '[{"kind":"entry-field","field":{"kind":"circle","id":"Galar Circle (Defensive)"},"extensionSeconds":50}]'],
+  ['first-attack-field', 'field {kind: zone,id: Dragon Zone}, usesPerBattle: 1', 'Owner first successful attack move', '[{"kind":"first-attack-field","field":{"kind":"zone","id":"Dragon Zone"},"usesPerBattle":1}]'],
   ['entry-next', 'next, ranks', 'Entry; self', '[{"kind":"entry-next","next":"sync","ranks":5}]'],
   ['entry-type-rebuff', 'typeId, ranks', 'Entry; self', '[{"kind":"entry-type-rebuff","typeId":5,"ranks":1}]'],
   ['entry-team-stat', 'stat, ranks', 'Entry; all allies', '[{"kind":"entry-team-stat","stat":"speed","ranks":2}]'],

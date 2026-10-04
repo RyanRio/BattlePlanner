@@ -16,6 +16,7 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'first-attack-field'; field: { kind: 'zone'; id: string }; usesPerBattle: 1 }
   | { kind: 'interference-cleanse'; trigger: 'interference-inflicted'; target: 'self'; scope: 'confused-flinching-trapped'; usesPerBattle: 1 }
   | { kind: 'flinch-immunity'; target: 'self' }
   | { kind: 'status-cleanse'; trigger: 'status-inflicted'; target: 'self'; scope: 'all-status-conditions'; usesPerBattle: 1 }

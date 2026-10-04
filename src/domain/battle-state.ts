@@ -30,6 +30,7 @@ export interface PlannerBattleState {
 }
 
 export interface PairBattleState {
+  firstAttackFieldsUsed?: string[];
   confused?: boolean;
   trapped?: boolean;
   interferenceCleanseUsed?: boolean;

@@ -236,6 +236,10 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (refresh) return refresh;
   // Do not let another partial decoder discard clauses in a refresh skill.
   if (/charging .*move gauge/i.test(passive.description)) return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  const firstAttackZone = passive.description.match(/^Turns the field of play[\u2019']s zone into a (Dragon Zone) the first time the user[\u2019']s attack move is successful each battle\. \(A Dragon Zone powers up Dragon-type attacks\.\)$/i);
+  if (firstAttackZone && passive.childIds.length === 0) return [{
+    kind: 'first-attack-field', field: { kind: 'zone', id: 'Dragon Zone' }, usesPerBattle: 1,
+  }];
   const superPowered = passive.name.match(/^Super Powered (\d+)$/i);
   if (superPowered) return [{ kind: 'damage-boost', scope: 'all', additive: Number(superPowered[1]) / 10,
     condition: { kind: 'super-effective' } }];

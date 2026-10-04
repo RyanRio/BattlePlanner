@@ -60,6 +60,9 @@ export function evaluateActionDamage(
   if (partners.length !== 2) return null;
   const pairState = before.pairStates[focal.pair.id];
   const grassy = before.fields.find((field) => field.id === 'Grassy Terrain');
+  const dragonZone = before.fields.find(field => field.kind === 'zone' && field.id === 'Dragon Zone'
+    && (field.remainingActions === null || field.remainingActions > 0)
+    && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
   // PoMaTools' move 6183 handler is 100% + 50% per positive user Grass
   // Type Rebuff rank. This is separate from target rebuff damage scaling.
   const userRebuffPowerMultiplier = moveId === 6183
@@ -76,7 +79,8 @@ export function evaluateActionDamage(
       speedRank: pairState?.speedRank ?? 0,
       critical: action.guaranteedCritical === true || (pairState?.criticalRateRank ?? 0) >= 3,
       syncBuffRanks: before.syncBuffRanks,
-      weather: 'none', terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}), zoneTypeId: null,
+      weather: 'none', terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}),
+      zoneTypeId: dragonZone ? 15 : null, ...(dragonZone ? { zoneVariant: dragonZone.variant ?? 'normal' } : {}),
       superEffective: move.typeId === context.weaknessTypeId,
       superEffectiveUpNext: pairState?.superEffectiveUpNext ?? false,
       physicalMovesUpNext: pairState?.physicalMovesUpNext ?? 0,

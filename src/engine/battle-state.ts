@@ -380,6 +380,17 @@ export function applyActionWithTeamTriggers(
   };
   const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? []);
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'first-attack-field' && action.actorPairId === ownerPairId
+      && action.kind === 'move' && action.damageCategory && action.successful !== false) {
+      const owner = pairState(state, ownerPairId);
+      const key = `${mechanic.field.kind}:${mechanic.field.id}`;
+      if (!(owner.firstAttackFieldsUsed ?? []).includes(key)) {
+        owner.firstAttackFieldsUsed = [...(owner.firstAttackFieldsUsed ?? []), key];
+        applyEffect(state, { kind: 'apply-field', field: extend({ ...mechanic.field,
+          side: 'allies', remainingActions: null }) }, ownerPairId);
+        state.history.push(`first-attack:field:${ownerPairId}:${mechanic.field.id}`);
+      }
+    }
     if (mechanic.kind === 'move-success-team-stat' && action.actorPairId === ownerPairId && action.kind !== 'sync') {
       applyEffect(state, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, ownerPairId);
     }

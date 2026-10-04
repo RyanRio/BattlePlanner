@@ -183,6 +183,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // Model 16012801: personal Sync PowerBoost / SingleStatScaling; target Sp. Atk lowered.
+  // Dynamic zero resolves through SINGLE_STAT_SYNC_MULTIPLIERS, not a stat buff.
+  if (passive.id === 16012801 || /^Devastation\b/i.test(passive.name)) {
+    if (passive.id === 16012801 && /^Devastation$/i.test(passive.name) && !passive.childIds.length
+      && /^The more the target['\u2019]s Sp\. Atk is lowered, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'total-stat-rank-scaled-damage-boost', scope: 'sync', subject: 'target', direction: 'lowered',
+        stats: ['specialAttack'], multipliers: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Model 16014201: Sync PowerBoost / TotalStatScaling (dynamic zero placeholder).
   if (passive.id === 16014201 || /^Power Play$/i.test(passive.name)) {
     if (passive.id === 16014201 && /^Power Play$/i.test(passive.name) && !passive.childIds.length

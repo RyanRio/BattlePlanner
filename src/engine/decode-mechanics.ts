@@ -404,9 +404,9 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (refresh) return refresh;
   // Do not let another partial decoder discard clauses in a refresh skill.
   if (/charging .*move gauge/i.test(passive.description)) return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
-  const entryZone = /^Turns the field of play[\u2019']s zone into a Fairy Zone the first time the user enters a battle each battle\. \(A Fairy Zone powers up Fairy-type attacks\.\)$/i;
-  if (!passive.childIds.length && entryZone.test(passive.description.trim())) return [{
-    kind: 'entry-field', field: { kind: 'zone', id: 'Fairy Zone' }, extensionSeconds: 0,
+  const entryZone = passive.description.trim().match(/^Turns the field of play[\u2019']s zone into a (Fairy|Dragon) Zone the first time the user enters a battle each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i);
+  if (!passive.childIds.length && entryZone) return [{
+    kind: 'entry-field', field: { kind: 'zone', id: /^Dragon$/i.test(entryZone[1]!) ? 'Dragon Zone' : 'Fairy Zone' }, extensionSeconds: 0,
   }];
   // A near match or compound must not fall through to a partial clause decoder.
   if (/Turns the field of play[\u2019']s zone into a Fairy Zone/i.test(passive.description)) return [{
@@ -419,6 +419,9 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   const firstAttackZone = passive.description.match(/^Turns the field of play[\u2019']s zone into a (Dragon Zone) the first time the user[\u2019']s attack move is successful each battle\. \(A Dragon Zone powers up Dragon-type attacks\.\)$/i);
   if (firstAttackZone && passive.childIds.length === 0) return [{
     kind: 'first-attack-field', field: { kind: 'zone', id: 'Dragon Zone' }, usesPerBattle: 1,
+  }];
+  if (/Turns the field of play[\u2019']s zone into a Dragon Zone/i.test(passive.description)) return [{
+    kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
   }];
   const superPowered = passive.name.match(/^Super Powered (\d+)$/i);
   if (superPowered) return [{ kind: 'damage-boost', scope: 'all', additive: Number(superPowered[1]) / 10,

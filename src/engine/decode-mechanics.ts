@@ -43,6 +43,18 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools models 16030505/09: personal Sync PowerBoost / BattleCircleActive.
+  const circleSyncBoosts: Partial<Record<number, number>> = { 16030505: 0.5, 16030509: 0.9 };
+  const circleSyncBoost = circleSyncBoosts[passive.id];
+  if (circleSyncBoost !== undefined || /^Circle: S-Moves/i.test(passive.name)) {
+    if (circleSyncBoost !== undefined && !passive.childIds.length
+      && passive.name === `Circle: S-Moves \u2191 ${passive.id % 100}`
+      && /^Powers up the user['\u2019]s sync move when a circle applies to the allied field of play\.$/.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'sync', additive: circleSyncBoost,
+        target: 'self', condition: { kind: 'allied-circle-active' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified circle sync boost: ${passive.name}` }];
+  }
   // Calculator model 16014505: personal Sync PowerBoost 0.5 / opponent HindranceActive.
   if (passive.id === 16014505 || /^Interference Sync\b/i.test(passive.name)) {
     if (passive.id === 16014505 && /^Interference Sync 5$/i.test(passive.name)

@@ -43,6 +43,14 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Only the verified Haymaker family; never drop child effects or extra clauses.
+  if (passive.id === 16010601 || /^Haymaker$/i.test(passive.name)) {
+    if (!passive.childIds.length && /^The more the user['\u2019]s Attack is raised, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'stat-rank-scaled-damage-boost', scope: 'sync', subject: 'user', stat: 'attack',
+        direction: 'raised', multipliers: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Entry critical-rate boosts must account for the entire description.
   if (/Raises the critical-hit rate/i.test(passive.description)) {
     const match = passive.description.trim().match(/^Raises the critical-hit rate of all allied sync pairs by (one|two|three|[1-3]) stat ranks? when the user enters a battle\.$/i);

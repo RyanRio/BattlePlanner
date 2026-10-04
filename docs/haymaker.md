@@ -1,0 +1,9 @@
+Haymaker (passive 16010601) powers up the user's sync move according to raised Attack ranks. It does not raise Attack, affect allies or power up ordinary moves. Its complete verified description decodes to `stat-rank-scaled-damage-boost`; extra clauses and child IDs remain unsupported.
+
+The reusable kind accepts user Attack or Sp. Atk, raised/lowered direction, move/sync/all scope and seven nonnegative finite additive coefficients starting at zero. Wrong-direction ranks use index zero; ranks cap at six. These parameter options do not automatically decode other passive families. Replay already supplies both supported stats independently. Tables add to existing power boosts before power flooring. Overrides reject unavailable stat/subject/scope combinations.
+
+Reference model 16010601 in https://pomatools.site/data/generated_passive_models.json (SHA-256 `d1504b3622a5fcd2079a216268ac44b96cf0e4ad26f5e6644e8c0e4846bfe756`) specifies PowerBoost, Sync scope, self Attack raised and SingleStatScaling. Its zero boost value is a dynamic placeholder, and isStatBoost is false.
+
+Focused inspection of https://pomatools.site/assets/index-C82dByet.js (SHA-256 `56164f197596213c524f64987b4ed220196bc7f802d60c22a9f14cb7d3b63c54`) established getPassiveMultipliers scope filtering, getPassiveScalingMultiplier direction filtering and six-rank cap, SINGLE_STAT_SYNC_MULTIPLIERS `[0, .17, .33, .5, .67, .84, 1]`, and resolvePassiveSum additive grouping. The local research guide was read. This is calculator reference evidence, not independent proof of game rules; implementation is independent of upstream code.
+
+Tests cover full-description decoding and rejection, override validation, replay numerical powers for all ranks, negative ranks, cap, stat independence, ordinary-move exclusion and additive stacking using relevant pair Florian & Ogerpon. Test execution and catalog regeneration are pending controller verification.

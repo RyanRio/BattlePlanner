@@ -25,6 +25,7 @@ export type TypedMechanic =
   | { kind: 'passive-reference'; passiveSkillId: number }
   | { kind: 'additional-move-effect'; moveId: number; passiveSkillId: number }
   | { kind: 'damage-boost'; scope: DamageScope; additive: number; condition: MechanicCondition }
+  | { kind: 'stat-rank-scaled-damage-boost'; scope: 'move' | 'sync' | 'all'; subject: 'user'; stat: 'attack' | 'specialAttack'; direction: 'raised' | 'lowered'; multipliers: number[] }
   | { kind: 'team-scaled-damage-boost'; scope: DamageScope; theme: string; base: number; perAdditionalPair: number; maximum: number }
   | { kind: 'type-rebuff-change'; target: 'allies' | 'opponents'; type: string; ranks: number; trigger: 'entry' }
   | { kind: 'guaranteed-critical'; scope: 'move-and-sync' }

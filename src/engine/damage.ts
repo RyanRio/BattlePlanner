@@ -56,7 +56,12 @@ export function calculateDamage(input: DamageInput): DamageResult {
   trace.push({ label: 'Grid power', operation: `+ ${input.gridPower}`, input: beforeGrid, output: movePower });
   const additiveBoost = input.additivePowerBoosts.reduce((sum, boost) => sum + boost.value, 0);
   const beforeAdditive = movePower;
-  movePower = Math.floor(movePower * (1 + additiveBoost));
+  const boostedPower = movePower * (1 + additiveBoost);
+  // Decimal coefficients can land a few floating-point ULPs below an integer
+  // (250 * (1 + .84), for example). Preserve mathematical flooring there.
+  const nearestPower = Math.round(boostedPower);
+  const roundingTolerance = 4 * Number.EPSILON * Math.max(1, Math.abs(boostedPower));
+  movePower = Math.floor(Math.abs(boostedPower - nearestPower) <= roundingTolerance ? nearestPower : boostedPower);
   trace.push({ label: 'Additive power boosts', operation: `${input.additivePowerBoosts.map((boost) => `${boost.label} +${boost.value * 100}%`).join(' · ') || 'none'}; floor(power × ${1 + additiveBoost})`, input: beforeAdditive, output: movePower });
   const beforeConditional = movePower;
   movePower = Math.floor(movePower * input.conditionalMoveMultiplier);

@@ -10,7 +10,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'flinch-immunity',
   'status-cleanse',
   'mp-refresh', 'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
-  'damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
+  'damage-boost', 'stat-rank-scaled-damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
   'team-scaled-countdown-reduction', 'countdown-reduction', 'entry-next', 'entry-type-rebuff', 'entry-team-stat',
   'entry-field', 'move-success-team-stat', 'field-triggered-next', 'field-duration-extension',
   'ally-targeted-super-effective-next', 'ally-attack-next', 'team-sync-follow-up',
@@ -26,6 +26,16 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'stat-rank-scaled-damage-boost') {
+      const m = mechanic as Record<string, unknown>;
+      if (!['move', 'sync', 'all'].includes(String(m.scope)) || m.subject !== 'user'
+        || !['attack', 'specialAttack'].includes(String(m.stat)) || !['raised', 'lowered'].includes(String(m.direction))
+        || !Array.isArray(m.multipliers) || m.multipliers.length !== 7 || m.multipliers[0] !== 0
+        || m.multipliers.some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+        || Object.keys(m).some(key => !['kind', 'scope', 'subject', 'stat', 'direction', 'multipliers'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid stat rank scaling parameters.`);
+      }
     }
     if (mechanic.kind === 'interference-cleanse') {
       const m = mechanic as Record<string, unknown>;

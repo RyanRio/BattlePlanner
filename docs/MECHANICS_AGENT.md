@@ -24,8 +24,8 @@ npm.cmd run mechanics:agent
 npm.cmd run mechanics:agent -- --max-families 3 --max-minutes 15 --max-tokens 100000
 ```
 
-`--max-minutes` limits each family turn. `--max-tokens` limits cumulative session usage
-between families, including cached input; a running turn can exceed it. This is not
+`--max-minutes` limits each family, including planning and repairs. `--max-tokens` limits cumulative session usage
+before each model turn, including cached input; a running turn can exceed it. This is not
 a dollar cap. Configure your OpenAI project spending controls separately if needed.
 Failed/aborted turns may incur usage that is unavailable in the SDK completion event.
 
@@ -102,3 +102,24 @@ Test execution and catalog regeneration run in the local controller after the wo
 returns its code and tests; they are not required inside the Windows sandbox, where
 Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` result
 means ready for those checks, not already verified.
+# Planning and automatic repairs
+
+Each new family starts with a focused, non-editing planning turn in the same worker thread.
+The worker checks existing typed mechanics and relevant decoder/execution snippets first.
+It selects `decoder-only` when existing mechanics cover every clause, or `engine-extension`
+when simulation behavior is missing. Decoder-only changes are restricted to the decoder,
+tests, and documentation by the controller. Insufficient evidence stops as `needs-research`.
+Selection remains limited to the current GVG's relevant sync pairs.
+
+The controller regenerates the catalog and runs compilation and tests. Compilation, test,
+and incomplete-catalog failures feed diagnostics back to the same thread with its diff
+preserved. The default is two repairs per family; use `--max-repairs 0` to disable this or
+`--max-repairs N` to change it. Safety, access, process timeout, and branch-history failures
+stop immediately. Repairs cannot weaken tests or change TypeScript settings.
+
+All planning, implementation, and repair turns count toward the session token budget.
+The controller checks the budget before each model turn; one turn can exceed the limit.
+The per-family time limit includes planning and repairs. Session records retain each turn's
+usage, the plan, and repair diagnostics. Saved failures can be resumed with
+`--resume-family <id>`; the previous diagnostics are included in the continuation prompt.
+`--verify-family <id>` still validates a manually fixed saved diff without an API call.

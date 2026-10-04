@@ -104,6 +104,17 @@ Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` r
 means ready for those checks, not already verified.
 # Planning and automatic repairs
 
+Worker context is kept small by passing family evidence once during planning and using a
+short implementation continuation in the same thread. Planning omits existing unsupported
+decoder boilerplate and receives at most six example pair identities plus the full relevant
+pair count; all passive IDs, descriptions, child IDs and PoMaTools models remain supplied.
+Resumes retain their full source prompt to support older sessions. A bounded UTF-8 reader is
+copied into each worker's ignored `.mechanics-agent/read-context.mjs`, including old resumed
+checkouts. It supports literal snippet searches and line ranges, with a 6,000-character cap,
+and clips long minified lines. Workers are instructed to use focused reads, reuse visible
+unchanged code, and expand only when correctness requires it. Shell tools remain available;
+the read cap does not constrain every shell command or guarantee a particular token saving.
+
 Inspect completed and unfinished batch work with `npm.cmd run mechanics:batch:status`.
 This checks worker session records, patch-equivalent commits on main, retained checkouts,
 and failure messages rather than treating worker verification alone as a completed merge.

@@ -75,7 +75,7 @@ export function evaluateActionDamage(
     && TERRAIN_TYPE_IDS[field.id] !== undefined
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
-  const zoneTypes: Record<string, number> = { 'Dragon Zone': 15, 'Fairy Zone': 18 };
+  const zoneTypes: Record<string, number> = { 'Rock Zone': 13, 'Dragon Zone': 15, 'Fairy Zone': 18 };
   const zone = before.fields.find(field => field.kind === 'zone' && zoneTypes[field.id] !== undefined
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));

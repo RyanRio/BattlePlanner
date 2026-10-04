@@ -426,7 +426,17 @@ export function applyActionWithTeamTriggers(
       ...(current.opponentRebuffRanks?.[target.targetId] ?? target.typeRebuffRanks),
     };
   }
+  const firstSyncFieldsApplied = new Set<string>();
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'first-sync-field' && isFirstSync && ownerPairId === action.actorPairId) {
+      const key = `${ownerPairId}:${mechanic.field.kind}:${mechanic.field.id}`;
+      if (!firstSyncFieldsApplied.has(key)) {
+        firstSyncFieldsApplied.add(key);
+        applyEffect(state, { kind: 'apply-field', field: extend({ ...mechanic.field,
+          side: 'allies', remainingActions: null }) }, ownerPairId);
+        state.history.push(`first-sync:field:${ownerPairId}:${mechanic.field.id}`);
+      }
+    }
     if (mechanic.kind === 'first-attack-target-rebuff' && ownerPairId === action.actorPairId && activatesRebuff && hitTargets.length) {
       const owner = pairState(state, ownerPairId);
       if (!owner.firstAttackTargetRebuffUsed) {

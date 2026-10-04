@@ -36,6 +36,17 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         throw new Error(`Mechanic ${index + 1} has invalid guaranteed critical parameters.`);
       }
     }
+    if (mechanic.kind === 'entry-field') {
+      const m = mechanic as Record<string, unknown>;
+      const field = m.field as Record<string, unknown> | undefined;
+      if (!field || !['weather', 'terrain', 'zone', 'circle'].includes(String(field.kind))
+        || typeof field.id !== 'string' || !field.id.trim()
+        || typeof m.extensionSeconds !== 'number' || !Number.isFinite(m.extensionSeconds) || m.extensionSeconds < 0
+        || Object.keys(m).some(key => !['kind', 'field', 'extensionSeconds'].includes(key))
+        || Object.keys(field).some(key => !['kind', 'id'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid entry field parameters.`);
+      }
+    }
     if (mechanic.kind === 'first-attack-field') {
       const m = mechanic as Record<string, unknown>;
       const field = m.field as Record<string, unknown> | undefined;

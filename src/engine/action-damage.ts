@@ -52,7 +52,8 @@ export function evaluateActionDamage(
   if (!action.damageCategory) return null;
   const focal = context.builds.find((build) => build.pair.id === action.actorPairId);
   if (!focal) return null;
-  const moveId = Number(action.id);
+  // Ally-target variants retain the move ID before their target suffix.
+  const moveId = Number(action.id.split('@')[0]);
   const move = focal.pair.moves.find((candidate) => candidate.id === moveId)
     ?? (focal.pair.syncMove?.id === moveId ? focal.pair.syncMove : null);
   if (!move) return null;
@@ -67,7 +68,8 @@ export function evaluateActionDamage(
   const weatherKey = weatherField?.id.trim().toLowerCase() as keyof typeof weatherIds | undefined;
   const weather = weatherKey ? weatherIds[weatherKey] ?? 'none' : 'none';
   const grassy = before.fields.find((field) => field.id === 'Grassy Terrain');
-  const dragonZone = before.fields.find(field => field.kind === 'zone' && field.id === 'Dragon Zone'
+  const zoneTypes: Record<string, number> = { 'Dragon Zone': 15, 'Fairy Zone': 18 };
+  const zone = before.fields.find(field => field.kind === 'zone' && zoneTypes[field.id] !== undefined
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
   // PoMaTools' move 6183 handler is 100% + 50% per positive user Grass
@@ -90,7 +92,7 @@ export function evaluateActionDamage(
       syncBuffRanks: before.syncBuffRanks,
       weather, ...(weatherField && weather !== 'none' ? { weatherVariant: weatherField.variant ?? 'normal' } : {}),
       terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}),
-      zoneTypeId: dragonZone ? 15 : null, ...(dragonZone ? { zoneVariant: dragonZone.variant ?? 'normal' } : {}),
+      zoneTypeId: zone ? zoneTypes[zone.id]! : null, ...(zone ? { zoneVariant: zone.variant ?? 'normal' } : {}),
       superEffective: move.typeId === context.weaknessTypeId,
       superEffectiveUpNext: pairState?.superEffectiveUpNext ?? false,
       physicalMovesUpNext: pairState?.physicalMovesUpNext ?? 0,

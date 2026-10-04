@@ -43,6 +43,14 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Brainpower uses the existing additive sync scaling, not a Sp. Atk buff.
+  if (passive.id === 16014401 || /^Brainpower$/i.test(passive.name)) {
+    if (!passive.childIds.length && /^The more the user['\u2019]s Sp\. Atk is raised, the more it powers up its sync move\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'stat-rank-scaled-damage-boost', scope: 'sync', subject: 'user', stat: 'specialAttack',
+        direction: 'raised', multipliers: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Only the verified Haymaker family; never drop child effects or extra clauses.
   if (passive.id === 16010601 || /^Haymaker$/i.test(passive.name)) {
     if (!passive.childIds.length && /^The more the user['\u2019]s Attack is raised, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {

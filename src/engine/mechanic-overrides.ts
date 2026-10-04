@@ -6,6 +6,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'interference-cleanse',
   'flinch-immunity',
   'status-cleanse',
   'mp-refresh', 'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
@@ -25,6 +26,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'interference-cleanse') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.trigger !== 'interference-inflicted' || m.target !== 'self' || m.scope !== 'confused-flinching-trapped'
+        || m.usesPerBattle !== 1 || Object.keys(m).some(key => !['kind', 'trigger', 'target', 'scope', 'usesPerBattle'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid interference cleanse parameters.`);
+      }
     }
     if (mechanic.kind === 'flinch-immunity') {
       const m = mechanic as Record<string, unknown>;

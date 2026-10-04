@@ -8,6 +8,7 @@ export interface CombatantMechanics {
 }
 
 const blankPairState = (): PairBattleState => ({
+  confused: false, trapped: false, interferenceCleanseUsed: false,
   flinching: false,
   statusConditions: [], statusCleanseUsed: false,
   attackRank: 0, specialAttackRank: 0, speedRank: 0, criticalRateRank: 0,
@@ -61,12 +62,48 @@ export function applyFlinchEvent(
   if (!previous) throw new Error(`Unknown flinch target ${pairId}.`);
   if (event !== 'attempt' && event !== 'end') throw new Error('Invalid flinch event.');
   const blocked = event === 'attempt' && (mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'flinch-immunity');
-  return { ...current,
+  const result = { ...current,
     pairStates: { ...current.pairStates, [pairId]: { ...previous,
       flinching: event === 'end' ? false : blocked ? (previous.flinching ?? false) : true,
     } },
     history: [...current.history, `flinch-${blocked ? 'blocked' : event}:${pairId}`],
   };
+  return event === 'attempt' && !blocked && !previous.flinching
+    ? cleanseInterference(result, pairId, mechanicsByPair) : result;
+}
+
+function cleanseInterference(
+  current: PlannerBattleState, pairId: string,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+): PlannerBattleState {
+  const previous = current.pairStates[pairId]!;
+  if (previous.interferenceCleanseUsed || !(mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'interference-cleanse')) return current;
+  return { ...current,
+    pairStates: { ...current.pairStates, [pairId]: { ...previous,
+      confused: false, flinching: false, trapped: false, interferenceCleanseUsed: true,
+    } },
+    history: [...current.history, `interference-cleanse:${pairId}`],
+  };
+}
+
+/** Explicit successful infliction or observed ending, with no inferred duration,
+ * probability, damage, or action restriction. Only one condition is recorded per event. */
+export function applyInterferenceEvent(
+  current: PlannerBattleState, pairId: string, condition: 'confused' | 'flinching' | 'trapped',
+  event: 'inflicted' | 'end', mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+): PlannerBattleState {
+  if (!['confused', 'flinching', 'trapped'].includes(condition) || !['inflicted', 'end'].includes(event)) {
+    throw new Error('Invalid interference event.');
+  }
+  if (condition === 'flinching') return applyFlinchEvent(current, pairId, event === 'end' ? 'end' : 'attempt', mechanicsByPair);
+  const previous = current.pairStates[pairId];
+  if (!previous) throw new Error(`Unknown interference target ${pairId}.`);
+  if (event === 'inflicted' && previous[condition]) return current;
+  const result = { ...current,
+    pairStates: { ...current.pairStates, [pairId]: { ...previous, [condition]: event === 'inflicted' } },
+    history: [...current.history, `${condition}-${event}:${pairId}`],
+  };
+  return event === 'inflicted' ? cleanseInterference(result, pairId, mechanicsByPair) : result;
 }
 
 /** Advances real battle time without inventing an action. WTZ fields use seconds;

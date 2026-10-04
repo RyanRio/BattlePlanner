@@ -43,6 +43,16 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Critical Eye: source ranks, self only, and the entire successful-move clause.
+  if (passive.id === 18094401 || /^Critical Eye\b/i.test(passive.name)
+    || /Raises the user['\u2019]s critical-hit rate/i.test(passive.description)) {
+    const match = passive.description.trim().match(/^Raises the user['\u2019]s critical-hit rate by (one|two|three|[1-3]) stat ranks? when its move is successful\.$/i);
+    if (match && !passive.childIds.length) {
+      const ranks = Number(match[1]) || ({ one: 1, two: 2, three: 3 }[match[1]!.toLowerCase()] ?? 0);
+      return [{ kind: 'move-success-self-stat', stat: 'criticalRate', ranks }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Models 16015803/09: fixed personal Sync PowerBoost / StatChange.
   const speedsterSyncBoosts: Partial<Record<number, number>> = { 16015803: 0.3, 16015809: 0.9 };
   const speedsterSyncBoost = speedsterSyncBoosts[passive.id];

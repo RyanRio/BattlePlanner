@@ -42,6 +42,7 @@ export type TypedMechanic =
   | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
+  | { kind: 'move-success-self-stat'; stat: 'criticalRate'; ranks: number; moveId?: number }
   | { kind: 'field-triggered-next'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }
   | { kind: 'field-duration-extension'; field: string; seconds: number }
   | { kind: 'ally-targeted-super-effective-next'; chance: number }

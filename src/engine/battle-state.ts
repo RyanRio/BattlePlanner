@@ -394,6 +394,11 @@ export function applyActionWithTeamTriggers(
     if (mechanic.kind === 'move-success-team-stat' && action.actorPairId === ownerPairId && action.kind !== 'sync') {
       applyEffect(state, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, ownerPairId);
     }
+    if (mechanic.kind === 'move-success-self-stat' && action.actorPairId === ownerPairId
+      && action.kind !== 'sync' && action.successful !== false
+      && (mechanic.moveId === undefined || mechanic.moveId === Number(action.id.split('@')[0]))) {
+      applyEffect(state, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'self' }, ownerPairId);
+    }
     if (mechanic.kind === 'countdown-reduction' && mechanic.trigger === 'first-sync'
       && isFirstSync && ownerPairId === action.actorPairId) {
       applyEffect(state, { kind: 'reduce-sync-countdown', ranks: mechanic.ranks }, ownerPairId);

@@ -1,0 +1,11 @@
+# Critical Eye
+
+Passive 18094401 raises the user's critical-hit rate by one rank when its move succeeds. The imported description supplies the amount and trigger; the local raw description parts (`p999641`) express the same rule with a rank placeholder. No probability or once-per-battle limit is stated.
+
+`move-success-self-stat` represents this self-only stat change, with a source rank and optional move ID. Execution reuses `applyEffect`'s critical-rate cap of three and the existing successful-move convention (non-sync actions, unless `successful` is false). `mechanicsForBuild` preserves additional-move-effect bindings without mutating passive definitions. The relevant grids bind Brycen-Man & Zoroark's cell 1030100034 to move 13010 and Lisia (New Year's 2023) & Rapidash's cell 1021540036 to move 12154. Unselected tiles do not activate; grid legality remains subject to existing build validation.
+
+Existing `move-success-team-stat` targets all allies; `entry-team-stat` has an entry trigger. Neither represents Critical Eye. The new decoder requires the complete description and no children, reads ranks from the text, and rejects extra clauses. Parameter validation permits criticalRate ranks 1–3 and positive integer move IDs. This does not assert additional passive IDs exist.
+
+PoMaTools calculator reference: supplied model 18094401 is null; the local model file also omits that ID. No scaling table or dynamic calculation is needed for the explicitly stated one-rank change. The local research guide was read. Reference URL: https://pomatools.site/data/generated_passive_models.json; SHA-256 d1504b3622a5fcd2079a216268ac44b96cf0e4ad26f5e6644e8c0e4846bfe756. Bundle reference: https://pomatools.site/assets/index-C82dByet.js; SHA-256 56164f197596213c524f64987b4ed220196bc7f802d60c22a9f14cb7d3b63c54. No upstream implementation was copied; its missing calculator model is not evidence of omitted game clauses.
+
+Regression tests cover source ranks, compound rejection, self targeting, repeat activation, stacking, the cap, failed moves, other actors, sync exclusion, both relevant grids, move binding and mechanic-language validation. Test execution and catalog regeneration are pending controller verification.

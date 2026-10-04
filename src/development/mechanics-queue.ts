@@ -43,6 +43,21 @@ export function familyPattern(description: string, name: string): string {
     .replace(/\s+/g, ' ').trim();
 }
 
+/** Recover an attempt's source family after catalog regeneration marks its decoder supported.
+ * This affects scheduling only and never changes the real catalog or its supported status. */
+export function restoreAttemptFamily(challenge: ChallengeSelection, pairs: StructuredPair[],
+  catalog: MechanicsCatalog, familyId: string): MechanicFamily | undefined {
+  const schedulingCatalog: MechanicsCatalog = { ...catalog, passives: catalog.passives.map((record) => {
+    const id = createHash('sha256').update(familyPattern(record.description, record.name)).digest('hex').slice(0, 16);
+    return id === familyId ? { ...record, mechanics: [...record.mechanics,
+      { kind: 'unsupported' as const, sourceId: String(record.id), reason: 'Saved attempt awaits verification' }] } : record;
+  }) };
+  const family = buildMechanicsQueue(challenge, pairs, schedulingCatalog).families.find((candidate) => candidate.id === familyId);
+  if (!family) return undefined;
+  // Keep the actual source records, not the temporary scheduling markers, in worker prompts.
+  return { ...family, passives: family.passives.map((record) => catalog.passives.find((source) => source.id === record.id)!) };
+}
+
 export function buildMechanicsQueue(
   challenge: ChallengeSelection, pairs: StructuredPair[], catalog: MechanicsCatalog,
 ): MechanicsQueue {

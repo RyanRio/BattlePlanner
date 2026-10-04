@@ -104,6 +104,31 @@ Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` r
 means ready for those checks, not already verified.
 # Planning and automatic repairs
 
+Resume and verification operate on the saved family, even if catalog regeneration has
+already removed it from the unsupported queue. A decoder match is not controller
+verification. New attempts retain their full source family; older sessions reconstruct it
+from the worker catalog and current GVG selection without changing generated data.
+
+PoMaTools reference evidence is loaded automatically when a local snapshot exists. Refresh
+it with `npm.cmd run mechanics:reference:refresh`; inspect one skill with
+`npm.cmd run mechanics:reference -- --passive-id 16010501`. The controller passes focused
+models and relevant numeric tables into both worker turns and copies the ignored snapshot
+into existing worker checkouts. Source URLs, timestamps and hashes are preserved in the
+attempt's `pomaToolsEvidence`. See [the research guide](POMATOOLS_MECHANIC_REFERENCE.md).
+
+To revisit research-only attempts now that reference evidence is available, run:
+
+```powershell
+npm.cmd run mechanics:agent -- --retry-researched --max-families 5
+```
+
+This includes eligible `needs-research` families when they have new, nonempty reference
+models, alongside unattempted families, using the current damage priority ordering. It
+archives previous research results, respects normal family/time/session token limits, and
+does not repeatedly retry unchanged evidence. Explicit `--retry-family ID` still works
+for a specific family. An already running process receives the new evidence on its next
+invocation; no paid model call is made by the reference refresh command.
+
 Cherry-pick all verified commits from the current GVG session into main with:
 
 ```powershell

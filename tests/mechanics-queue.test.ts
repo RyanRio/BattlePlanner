@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildMechanicsQueue, type ChallengeSelection, type MechanicsCatalog, type PassiveRecord } from '../src/development/mechanics-queue.js';
+import { buildMechanicsQueue, restoreAttemptFamily, type ChallengeSelection, type MechanicsCatalog, type PassiveRecord } from '../src/development/mechanics-queue.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
 
 const selection: ChallengeSelection = { id: 'current-gvg', name: 'Current GVG', significantPairs: [
@@ -66,4 +66,20 @@ test('GVG queue keeps partially decoded clauses and distinguishes targets and tr
       unsupported(3, 'Raises ally Defense by one rank when entering battle.')], gridAbilities: [],
   });
   assert.equal(queue.families.length, 3);
+});
+
+test('saved failed family can be restored after its decoder disappears from the unsupported queue', () => {
+  const source = unsupported(1, 'Powers up sync moves when a circle is active.');
+  const selectedPairs = [pair('001|0001', [1])];
+  const catalog: MechanicsCatalog = { passives: [source], gridAbilities: [] };
+  const original = buildMechanicsQueue(selection, selectedPairs, catalog).families[0]!;
+  source.mechanics = [{ kind: 'damage-boost', scope: 'sync', additive: 0.2, condition: { kind: 'always' } }];
+  assert.equal(buildMechanicsQueue(selection, selectedPairs, catalog).families.length, 0);
+  const restored = restoreAttemptFamily(selection, selectedPairs, catalog, original.id)!;
+  assert.equal(restored.id, original.id);
+  assert.deepEqual(restored.pairs, original.pairs);
+  assert.equal(restored.passives[0], source);
+  assert.equal(restored.passives[0]!.mechanics[0]!.kind, 'damage-boost');
+  assert.equal(buildMechanicsQueue(selection, selectedPairs, catalog).families.length, 0);
+  assert.equal(restoreAttemptFamily(selection, [pair('999|0999', [1])], catalog, original.id), undefined);
 });

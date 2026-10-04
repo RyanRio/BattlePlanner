@@ -13,6 +13,8 @@
     "mechanics:queue": "tsx scripts/run-mechanics-agent.ts queue",
     "mechanics:agent": "tsx scripts/run-mechanics-agent.ts run",
     "mechanics:merge": "tsx scripts/merge-mechanics-session.ts",
+    "mechanics:reference": "tsx scripts/pomatools-reference.ts",
+    "mechanics:reference:refresh": "tsx scripts/pomatools-reference.ts --refresh",
     "import:duos": "tsx src/importers/import-duos.ts",
     "reconcile:sources": "tsx src/importers/reconcile-sources.ts",
     "report:demo": "tsx scripts/generate-sequence-demo.ts",

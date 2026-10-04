@@ -202,6 +202,7 @@ async function printSessionSummary(session: Session): Promise<void> {
     }
   }
   console.log(`Worker branch: ${session.branch}\nCheckout: ${session.worktree}`);
+  console.log('Apply all verified commits from main: npm.cmd run mechanics:merge (preview: add -- --dry-run).');
   console.log(`Session tokens: ${session.totalTokens}. A token-limit stop before the next family requires a regular run with an explicitly higher --max-tokens, not --resume-family.`);
 }
 

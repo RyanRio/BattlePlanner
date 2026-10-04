@@ -104,6 +104,21 @@ Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` r
 means ready for those checks, not already verified.
 # Planning and automatic repairs
 
+Cherry-pick all verified commits from the current GVG session into main with:
+
+```powershell
+npm.cmd run mechanics:merge
+```
+
+Preview with `npm.cmd run mechanics:merge -- --dry-run`. To select an older session,
+pass `--session .mechanics-agent/sessions/<session-file>.json`; this also works offline.
+The command requires a clean main checkout, applies verified commits in branch history
+order, skips already-applied or patch-equivalent commits, then regenerates the mechanics
+catalog and runs checks. It never merges baseline snapshots, failed work, or research-only
+attempts. No model calls or pushes are made. If a conflict occurs, Git preserves its
+sequencer: resolve and run `git cherry-pick --continue`, or `git cherry-pick --abort` to
+undo the batch. After manually continuing, rerun `import:mechanics` and `check`.
+
 Normal batches prioritize damage mechanics: direct move/sync power, critical hits, next-hit
 boosts and type rebuffs first; offensive stats, enemy defense debuffs, fields, resources,
 sync timing, accuracy and inflicted conditions next. Within each tier, families affecting

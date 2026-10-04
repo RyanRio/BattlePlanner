@@ -11,7 +11,7 @@ export interface SavedPairLoadout {
   exRoleUnlocked: boolean;
   gridUrl: string;
   gear: { attack: number; specialAttack: number; moveDamagePercent: number; syncDamagePercent: number };
-  ranks: { attack: number; specialAttack: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
+  ranks: { attack: number; specialAttack: number; speed?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
 }
 
 export interface SavedTeamSlot {

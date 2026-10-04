@@ -39,7 +39,7 @@ interface SlotInput {
   exRoleUnlocked: boolean;
   gridUrl: string;
   gear: { attack: number; specialAttack: number; moveDamagePercent: number; syncDamagePercent: number };
-  ranks: { attack: number; specialAttack: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
+  ranks: { attack: number; specialAttack: number; speed?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
 }
 
 interface SetupState {
@@ -133,7 +133,7 @@ let activeTeamId: string | null = null;
 
 const blankSlot = (pairId: string): SlotInput => ({ pairId, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: 0, luckySkillId: null, isEx: true, exRoleUnlocked: true, gridUrl: '',
   gear: { attack: 0, specialAttack: 0, moveDamagePercent: 0, syncDamagePercent: 0 },
-  ranks: { attack: 0, specialAttack: 0, criticalRate: 0, physicalNext: 0, specialNext: 0, syncNext: 0 } });
+  ranks: { attack: 0, specialAttack: 0, speed: 0, criticalRate: 0, physicalNext: 0, specialNext: 0, syncNext: 0 } });
 
 function defaultSetup(): SetupState {
   return {
@@ -480,6 +480,7 @@ function renderSetup(): void {
     <details><summary>Starting pair state</summary><div class="grid three">
       ${input('Attack', slot.ranks.attack, `slots.${index}.ranks.attack`, -6, 6)}
       ${input('Sp. Atk', slot.ranks.specialAttack, `slots.${index}.ranks.specialAttack`, -6, 6)}
+      ${input('Speed', slot.ranks.speed ?? 0, `slots.${index}.ranks.speed`, -6, 6)}
       ${input('Critical', slot.ranks.criticalRate, `slots.${index}.ranks.criticalRate`, 0, 3)}
       ${input('PMUN', slot.ranks.physicalNext, `slots.${index}.ranks.physicalNext`, 0)}
       ${input('SpMUN', slot.ranks.specialNext, `slots.${index}.ranks.specialNext`, 0)}
@@ -630,6 +631,7 @@ function startBattle(): void {
     for (const [index, build] of builds.entries()) {
       const ranks = setup.slots[index]!.ranks;
       Object.assign(battle.pairStates[build.pair.id]!, { attackRank: ranks.attack, specialAttackRank: ranks.specialAttack,
+        speedRank: ranks.speed ?? 0,
         criticalRateRank: ranks.criticalRate, physicalMovesUpNext: ranks.physicalNext, specialMovesUpNext: ranks.specialNext, syncMoveUpNext: ranks.syncNext });
     }
     if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,

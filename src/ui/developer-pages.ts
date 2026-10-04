@@ -43,7 +43,7 @@ const languageRows: Array<[string, string, string, string]> = [
 ];
 
 // Rank tables index ranks 0..6, cap at six, and add to other power boosts.
-languageRows.push(['stat-rank-scaled-damage-boost', 'scope (move/sync/all), subject (user), stat (attack/specialAttack), direction, multipliers (seven finite nonnegative values, starting at zero)', 'Damage evaluation; current user rank', '[{"kind":"stat-rank-scaled-damage-boost","scope":"sync","subject":"user","stat":"attack","direction":"raised","multipliers":[0,0.17,0.33,0.5,0.67,0.84,1]}]']);
+languageRows.push(['stat-rank-scaled-damage-boost', 'scope (move/sync/all), subject (user), stat (attack/specialAttack/speed), direction, multipliers (seven finite nonnegative values, starting at zero)', 'Damage evaluation; current user rank', '[{"kind":"stat-rank-scaled-damage-boost","scope":"sync","subject":"user","stat":"attack","direction":"raised","multipliers":[0,0.17,0.33,0.5,0.67,0.84,1]}]']);
 
 const conditionRows: Array<[string, string, string]> = [
   ['always', 'none', '{"kind":"always"}'], ['critical-hit', 'none', '{"kind":"critical-hit"}'],

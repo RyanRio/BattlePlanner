@@ -28,7 +28,7 @@ test('Brainpower decodes the entire verified source, not additional clauses or d
 
 test('rank scaling override validation rejects incomplete or unexecutable parameters', () => {
   assert.deepEqual(parseMechanicList(JSON.stringify(effects)), effects);
-  for (const change of [{ scope: 'max' }, { subject: 'target' }, { stat: 'speed' }, { direction: 'any' },
+  for (const change of [{ scope: 'max' }, { subject: 'target' }, { stat: 'hp' }, { direction: 'any' },
     { multipliers: [0, 1] }, { multipliers: [1, 1, 1, 1, 1, 1, 1] },
     { multipliers: [0, -1, 0, 0, 0, 0, 0] }, { multipliers: [0, null, 0, 0, 0, 0, 0] }, { chance: 1 }]) {
     assert.throws(() => parseMechanicList(JSON.stringify([{ ...effects[0], ...change }])), /invalid stat rank/);

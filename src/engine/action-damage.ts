@@ -73,6 +73,7 @@ export function evaluateActionDamage(
     state: {
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
+      speedRank: pairState?.speedRank ?? 0,
       critical: action.guaranteedCritical === true || (pairState?.criticalRateRank ?? 0) >= 3,
       syncBuffRanks: before.syncBuffRanks,
       weather: 'none', terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}), zoneTypeId: null,

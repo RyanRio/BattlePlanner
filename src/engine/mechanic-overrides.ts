@@ -30,7 +30,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'stat-rank-scaled-damage-boost') {
       const m = mechanic as Record<string, unknown>;
       if (!['move', 'sync', 'all'].includes(String(m.scope)) || m.subject !== 'user'
-        || !['attack', 'specialAttack'].includes(String(m.stat)) || !['raised', 'lowered'].includes(String(m.direction))
+        || !['attack', 'specialAttack', 'speed'].includes(String(m.stat)) || !['raised', 'lowered'].includes(String(m.direction))
         || !Array.isArray(m.multipliers) || m.multipliers.length !== 7 || m.multipliers[0] !== 0
         || m.multipliers.some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0)
         || Object.keys(m).some(key => !['kind', 'scope', 'subject', 'stat', 'direction', 'multipliers'].includes(key))) {

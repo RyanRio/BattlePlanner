@@ -101,7 +101,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   };
   for (const effect of passiveMechanics) {
     if (effect.kind === 'stat-rank-scaled-damage-boost' && scopeApplies(effect.scope)) {
-      const rank = effect.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank;
+      const rank = effect.stat === 'speed' ? (scenario.state.speedRank ?? 0)
+        : effect.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank;
       const directedRank = effect.direction === 'raised' ? rank : -rank;
       const index = Number.isFinite(directedRank) ? Math.max(0, Math.min(6, Math.trunc(directedRank))) : 0;
       const value = effect.multipliers[index] ?? 0;

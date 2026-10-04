@@ -13,6 +13,7 @@ const escape = (value: unknown): string => String(value).replace(/[&<>"']/g, (ch
 const json = (value: unknown): string => escape(JSON.stringify(value, null, 2));
 
 const languageRows: Array<[string, string, string, string]> = [
+  ['entry-self-stat', 'stat: criticalRate, ranks: integer 1–3', 'Entry; owner only; stacks up to the critical-rate rank cap of three', '[{"kind":"entry-self-stat","stat":"criticalRate","ranks":1}]'],
   ['damage-boost: target-rebuff-lowered', 'condition {kind: target-rebuff-lowered}; scope, additive, optional target', 'Any negative target Type Rebuff, regardless of attack type; fixed additive power, not rank scaling', '[{"kind":"damage-boost","scope":"move","additive":0.2,"target":"all-allies","condition":{"kind":"target-rebuff-lowered"}}]'],
   ['interference-cleanse', 'trigger, target, scope, usesPerBattle', 'Clears confusion, flinching and trapping on first self infliction; one shared use each battle', '[{"kind":"interference-cleanse","trigger":"interference-inflicted","target":"self","scope":"confused-flinching-trapped","usesPerBattle":1}]'],
   ['flinch-immunity', 'target: "self"', 'Blocks explicit self flinch attempts; no duration inferred', '[{"kind":"flinch-immunity","target":"self"}]'],

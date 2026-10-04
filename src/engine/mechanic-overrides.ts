@@ -15,7 +15,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'damage-boost', 'stat-rank-scaled-damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
   'total-stat-rank-scaled-damage-boost',
   'team-scaled-countdown-reduction', 'countdown-reduction', 'entry-next', 'entry-type-rebuff', 'entry-team-stat',
-  'entry-field', 'move-success-team-stat', 'move-success-self-stat', 'field-triggered-next', 'field-duration-extension',
+  'entry-field', 'entry-self-stat', 'move-success-team-stat', 'move-success-self-stat', 'field-triggered-next', 'field-duration-extension',
   'ally-targeted-super-effective-next', 'ally-attack-next', 'team-sync-follow-up',
   'circle-applies-damage-reduction', 'unsupported',
 ]);
@@ -35,6 +35,14 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       if (!['move-and-sync', 'sync'].includes(String(m.scope))
         || Object.keys(m).some(key => !['kind', 'scope'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid guaranteed critical parameters.`);
+      }
+    }
+    if (mechanic.kind === 'entry-self-stat') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.stat !== 'criticalRate' || typeof m.ranks !== 'number' || !Number.isInteger(m.ranks)
+        || m.ranks < 1 || m.ranks > 3
+        || Object.keys(m).some(key => !['kind', 'stat', 'ranks'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid entry self stat parameters.`);
       }
     }
     if (mechanic.kind === 'move-success-self-stat') {

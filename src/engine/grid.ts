@@ -54,5 +54,5 @@ export function availableGridCells(pair: StructuredPair, moveLevel: 1 | 2 | 3 | 
 
 export function activeGridCells(pair: StructuredPair, selectedCellIds: readonly number[], moveLevel: 1 | 2 | 3 | 4 | 5): StructuredPair['grid'] {
   const selected = new Set(selectedCellIds);
-  return pair.grid.filter((cell) => selected.has(cell.cellId) || (cell.energyCost === 0 && cell.requiredMoveLevel <= moveLevel));
+  return pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && (selected.has(cell.cellId) || cell.energyCost === 0));
 }

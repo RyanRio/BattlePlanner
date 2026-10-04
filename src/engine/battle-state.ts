@@ -267,6 +267,10 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       applyEffect(current, { kind: 'raise-type-rebuff', typeId: mechanic.typeId, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
       continue;
     }
+    if (mechanic.kind === 'entry-self-stat') {
+      applyEffect(current, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
+      continue;
+    }
     if (mechanic.kind === 'entry-team-stat') {
       applyEffect(current, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, member.pairId);
       continue;

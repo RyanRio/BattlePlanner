@@ -39,6 +39,7 @@ export type TypedMechanic =
   | { kind: 'countdown-reduction'; trigger: 'entry' | 'first-sync'; ranks: number; sourceName: string }
   | { kind: 'entry-next'; next: 'physical' | 'special' | 'sync'; ranks: number }
   | { kind: 'entry-type-rebuff'; typeId: number; ranks: number }
+  | { kind: 'entry-self-stat'; stat: 'criticalRate'; ranks: number }
   | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }

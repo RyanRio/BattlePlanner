@@ -43,6 +43,12 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Sharp Entry: full source clause, self only, on entry (not move success).
+  const sharpEntry = passive.description.trim().match(/^Raises the user['\u2019]s critical-hit rate by (one|two|three|[1-3]) stat ranks? when it enters a battle\.$/i);
+  if (sharpEntry && !passive.childIds.length) {
+    const ranks = Number(sharpEntry[1]) || ({ one: 1, two: 2, three: 3 }[sharpEntry[1]!.toLowerCase()] ?? 0);
+    return [{ kind: 'entry-self-stat', stat: 'criticalRate', ranks }];
+  }
   // Critical Eye: source ranks, self only, and the entire successful-move clause.
   if (passive.id === 18094401 || /^Critical Eye\b/i.test(passive.name)
     || /Raises the user['\u2019]s critical-hit rate/i.test(passive.description)) {

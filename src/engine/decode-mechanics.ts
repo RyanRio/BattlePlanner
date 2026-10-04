@@ -43,6 +43,19 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools models 13018403/05: fixed personal Move PowerBoost / StatChange.
+  const sharpenedMindBoosts: Partial<Record<number, number>> = { 13018403: 0.3, 13018405: 0.5 };
+  const sharpenedMindBoost = sharpenedMindBoosts[passive.id];
+  if (sharpenedMindBoost !== undefined || /^Sharpened Mind\b/i.test(passive.name)) {
+    if (sharpenedMindBoost !== undefined
+      && new RegExp(`^Sharpened Mind ${passive.id % 100}$`, 'i').test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when its Sp\. Atk is raised\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'self', additive: sharpenedMindBoost,
+        condition: { kind: 'stat-rank', subject: 'user', stat: 'specialAttack', direction: 'raised' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Models 13082802/03: party MoveAndSync PowerBoost, fixed 0.2/0.3, Weather.
   const sunnyTeamBoosts: Partial<Record<number, number>> = { 13082802: 0.2, 13082803: 0.3 };
   const sunnyTeamBoost = sunnyTeamBoosts[passive.id];

@@ -1,0 +1,60 @@
+#mechanics-modal {
+  position: relative; width: min(1180px, 96vw); max-width: none; height: min(900px, 92vh); max-height: none;
+  padding: 22px; overflow: hidden; border: 0; border-radius: 18px; color: var(--ink); background: var(--panel);
+  box-shadow: 0 24px 80px rgb(5 42 54 / 35%);
+}
+#mechanics-modal::backdrop { background: rgb(3 31 40 / 65%); backdrop-filter: blur(3px); }
+#mechanics-modal-content { height: 100%; overflow: auto; padding-right: 4px; }
+.mechanics-head h2 { margin: 4px 0; }
+.mechanics-head p { margin-top: 5px; color: var(--muted); }
+.language-help { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: #f5fafb; }
+.language-help pre { overflow: auto; white-space: pre-wrap; font-size: 12px; }
+.direct-grid { margin-top: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.direct-grid p { color: var(--muted); font-size: 12px; }
+.mechanic-table-scroll { overflow: auto; }
+.direct-grid table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.direct-grid th,.direct-grid td { padding: 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.direct-grid code { white-space: nowrap; font-size: 11px; }
+.mechanic-list { display: grid; gap: 12px; margin-top: 12px; }
+.mechanic-card { padding: 15px; border: 1px solid var(--line); border-left: 5px solid var(--grass); border-radius: 12px; }
+.mechanic-card.unsupported { border-left-color: var(--gold); }
+.mechanic-title { display: flex; justify-content: space-between; gap: 16px; }
+.mechanic-title h3 { margin: 3px 0; }
+.mechanic-title small,.mechanic-card p { color: var(--muted); }
+.mechanic-status { align-self: start; flex: none; padding: 5px 8px; border-radius: 99px; background: #e8f5ed; font-size: 11px; font-weight: 800; }
+.unsupported .mechanic-status { background: #fff2dc; }
+.mechanic-json { min-height: 130px; font-family: ui-monospace,SFMono-Regular,Consolas,monospace; font-size: 12px; }
+.mechanic-message { color: var(--danger); font-size: 12px; }
+@media(max-width:620px){#mechanics-modal{width:97vw;height:94vh;padding:14px}.mechanic-title{display:block}.mechanic-status{display:inline-block;margin-top:6px}}
+
+.calculation-audit { max-width: 100%; margin: 10px 0; overflow: auto; }
+.calculation-audit table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.calculation-audit th,.calculation-audit td { padding: 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.calculation-audit ul { padding-left: 18px; color: var(--muted); font-size: 11px; }
+
+.developer-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+.developer-nav a { padding: 7px 9px; border: 1px solid #ffffff44; border-radius: 8px; color: #d9f6fb; text-decoration: none; font-size: 12px; }
+.developer-nav a.active { color: var(--teal-dark); background: #fff; }
+.developer-page { max-width: 1600px; }
+.developer-page code,.developer-page pre { font-family: ui-monospace,SFMono-Regular,Consolas,monospace; }
+.developer-section { margin-bottom: 14px; padding: 20px; }
+.developer-section > h2 { margin-top: 0; }
+.developer-section > pre { overflow: auto; padding: 14px; border-radius: 9px; background: #edf5f6; }
+.guide-table-scroll { overflow: auto; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.guide-table th,.guide-table td { padding: 9px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.guide-table th { position: sticky; top: 0; background: #fff; }
+.guide-table pre { min-width: 390px; margin: 0; white-space: pre-wrap; }
+.guide-columns { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+.guide-columns h3 { margin-bottom: 5px; }
+.guide-columns ul { margin-top: 0; padding-left: 20px; }
+.catalog-controls { display: flex; align-items: end; gap: 9px; flex-wrap: wrap; padding: 15px; margin-bottom: 14px; }
+.catalog-controls label:first-child { flex: 1 1 360px; }
+.catalog-search { flex: 1 1 230px; }
+.catalog-summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 5px; }
+.catalog-summary h2 { margin: 4px 0; }
+.catalog-summary p { color: var(--muted); }
+.catalog-summary a { color: var(--teal); font-weight: 800; }
+.catalog-direct { padding: 12px 16px; }
+@media(max-width:900px){.guide-columns{grid-template-columns:repeat(2,1fr)}.topbar{align-items:flex-start;gap:10px;flex-wrap:wrap}}
+@media(max-width:620px){.guide-columns{grid-template-columns:1fr}.catalog-summary{display:block}.developer-nav{width:100%}}

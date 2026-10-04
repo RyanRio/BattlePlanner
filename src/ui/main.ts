@@ -1,0 +1,897 @@
+import './styles.css';
+import './rolls.css';
+import './team-library.css';
+import './grid-view.css';
+import './mechanics-dev.css';
+import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
+import type { BattleReference } from '../domain/battle-reference.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
+import type { EnemyState, PairBuildSelection } from '../domain/scenario.js';
+import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
+import { POKEMON_TYPES, pokemonTypeName } from '../domain/pokemon-types.js';
+import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
+import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
+  type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
+import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
+import { advanceBattleTime, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { mechanicsByTeam } from '../engine/pair-mechanics.js';
+import { validateGridSelection } from '../engine/grid.js';
+import { activeGridCells } from '../engine/grid.js';
+import { superawakeningBonuses } from '../engine/superawakening.js';
+import { applyMechanicOverrides, emptyMechanicOverrides, parseMechanicList, parseMechanicOverrides,
+  type MechanicOverrideDocument } from '../engine/mechanic-overrides.js';
+import { developerNav, renderDeveloperGuide, renderMechanicsCatalog } from './developer-pages.js';
+import { importPomaToolsGrid } from '../importers/pomatools-link.js';
+
+interface MechanicsJson {
+  passives: Array<{ id: number; name: string; description: string; mechanics: TypedMechanic[] }>;
+  gridAbilities: Array<{ abilityId: string; mechanic: TypedMechanic }>;
+}
+
+interface SlotInput {
+  pairId: string;
+  level: number;
+  potential: number;
+  moveLevel: 1 | 2 | 3 | 4 | 5;
+  superawakeningLevel: 0 | 1 | 2 | 3 | 4 | 5;
+  luckySkillId: number | null;
+  isEx: boolean;
+  exRoleUnlocked: boolean;
+  gridUrl: string;
+  gear: { attack: number; specialAttack: number; moveDamagePercent: number; syncDamagePercent: number };
+  ranks: { attack: number; specialAttack: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
+}
+
+interface SetupState {
+  slots: [SlotInput, SlotInput, SlotInput];
+  enemy: EnemyState;
+  weaknessTypeId: number;
+  opponentCount: 1 | 3;
+  syncCountdown: number;
+  syncBuffRanks: number;
+  enforceGauge: boolean;
+  initialTerrain: 'none' | 'normal-grass' | 'ex-grass';
+}
+
+interface EnemyRuntime extends EnemyState {
+  conditions: string[];
+  attackRank: number;
+  specialAttackRank: number;
+}
+
+interface Outcome {
+  id: string;
+  label: string;
+  optional: boolean;
+  apply(enemy: EnemyRuntime): void;
+}
+
+interface PendingAction {
+  baseAction: PlannerAction;
+  action: PlannerAction;
+  gaugeUsed: number;
+  damage: ReturnType<typeof evaluateActionDamage>;
+  outcomes: Outcome[];
+  selected: Set<string>;
+  observedDamage: number | null;
+  durationSeconds: number;
+  note: string;
+  error?: string;
+}
+
+interface HistoryEntry {
+  action: PlannerAction;
+  before: PlannerBattleState;
+  enemyBefore: EnemyRuntime;
+  after: PlannerBattleState;
+  enemyAfter: EnemyRuntime;
+  calculatedDamage: number;
+  observedDamage: number | null;
+  durationSeconds: number;
+  note: string;
+  selectedOutcomeIds: string[];
+  range: [number, number] | null;
+  rolls: Array<{ roll: number; damage: number }>;
+  outcomes: string[];
+}
+
+interface Session {
+  builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection];
+  actions: PlannerAction[];
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>;
+  battle: PlannerBattleState;
+  enemy: EnemyRuntime;
+  initialBattle: PlannerBattleState;
+  initialEnemy: EnemyRuntime;
+  context: ActionDamageContext;
+  history: HistoryEntry[];
+  pending: PendingAction | null;
+}
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+const AUTOSAVE_KEY = 'battleplanner.simulator.reference.v1';
+const TEAM_LIBRARY_KEY = 'battleplanner.team-library.v1';
+const MECHANIC_OVERRIDES_KEY = 'battleplanner.mechanic-overrides.v1';
+const numberWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const count = (value: string) => Number(value) || numberWords[value.toLowerCase()] || 0;
+const clone = <T>(value: T): T => structuredClone(value);
+const escape = (value: unknown) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+
+let catalog: StructuredPair[] = [];
+let mechanics: ActionDamageContext['mechanics'];
+let passiveNames = new Map<number, string>();
+let passiveRecords = new Map<number, MechanicsJson['passives'][number]>();
+let importedPassiveMechanics = new Map<number, TypedMechanic[]>();
+let mechanicOverrides: MechanicOverrideDocument = emptyMechanicOverrides();
+let catalogPairId = '';
+let catalogFilter: 'all' | 'unsupported' | 'typed' | 'overridden' = 'unsupported';
+let catalogSearch = '';
+let setup: SetupState;
+let session: Session | null = null;
+let teamLibrary: TeamLibrary = emptyTeamLibrary();
+let activeTeamId: string | null = null;
+
+const blankSlot = (pairId: string): SlotInput => ({ pairId, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: 0, luckySkillId: null, isEx: true, exRoleUnlocked: true, gridUrl: '',
+  gear: { attack: 0, specialAttack: 0, moveDamagePercent: 0, syncDamagePercent: 0 },
+  ranks: { attack: 0, specialAttack: 0, criticalRate: 0, physicalNext: 0, specialNext: 0, syncNext: 0 } });
+
+function defaultSetup(): SetupState {
+  return {
+    slots: [blankSlot('10286400000'), blankSlot('10367000000'), blankSlot('10282100000')],
+    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigation: 0.5 },
+    weaknessTypeId: 5, opponentCount: 3, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, initialTerrain: 'none',
+  };
+}
+
+function pairName(id: string): string { return catalog.find((pair) => pair.id === id)?.displayName ?? id; }
+function moveForAction(action: PlannerAction, build: PairBuildSelection): StructuredMove | null {
+  const id = Number(action.id.split('@')[0]);
+  return build.pair.moves.find((move) => move.id === id) ?? (build.pair.syncMove?.id === id ? build.pair.syncMove : null);
+}
+
+function outcomesFor(action: PlannerAction, builds: readonly PairBuildSelection[]): Outcome[] {
+  const build = builds.find((entry) => entry.pair.id === action.actorPairId);
+  const move = build ? moveForAction(action, build) : null;
+  const description = move?.description ?? '';
+  const outcomes: Outcome[] = [];
+  const statPattern = /(Has a chance \(\d+%\) of lowering|Lowers) the target.s (Defense|Sp\.\s*Def|Attack|Sp\.\s*Atk) by (\w+) stat ranks?/gi;
+  for (const match of description.matchAll(statPattern)) {
+    const optional = /^Has a chance/i.test(match[1]!);
+    const stat = match[2]!.replace(/\s/g, '').toLowerCase();
+    const ranks = count(match[3]!);
+    const key = stat === 'defense' ? 'defenseRank' : stat === 'sp.def' ? 'specialDefenseRank'
+      : stat === 'attack' ? 'attackRank' : 'specialAttackRank';
+    outcomes.push({ id: `${action.id}:${key}:${outcomes.length}`, optional,
+      label: `${optional ? 'Proc: ' : ''}enemy ${match[2]} −${ranks}`,
+      apply(enemy) { enemy[key] = Math.max(-6, enemy[key] - ranks); } });
+  }
+  for (const [pattern, condition] of [
+    [/Leaves the target paralyzed/i, 'Paralyzed'], [/Puts the target to sleep/i, 'Asleep'],
+    [/Leaves the target trapped/i, 'Trapped'], [/making the target flinch/i, 'Flinching'],
+  ] as const) if (pattern.test(description)) {
+    const optional = /chance/i.test(description.slice(Math.max(0, description.search(pattern) - 80), description.search(pattern) + 30));
+    outcomes.push({ id: `${action.id}:condition:${condition}`, optional, label: `${optional ? 'Proc: ' : ''}${condition}`,
+      apply(enemy) { if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition); } });
+  }
+  return outcomes;
+}
+
+function input(label: string, value: number, path: string, min?: number, max?: number): string {
+  return `<label><span>${escape(label)}</span><input type="number" data-path="${path}" value="${value}" ${min === undefined ? '' : `min="${min}"`} ${max === undefined ? '' : `max="${max}"`}></label>`;
+}
+
+function pairOptions(selected: string): string {
+  return [...catalog].sort((a, b) => a.displayName.localeCompare(b.displayName)).map((pair) =>
+    `<option value="${pair.id}" ${pair.id === selected ? 'selected' : ''}>${escape(pair.displayName)}</option>`).join('');
+}
+
+function gridMechanicLabel(pair: StructuredPair, abilityId: string): string {
+  const mechanic = mechanics?.gridAbilities.get(abilityId);
+  if (!mechanic) return abilityId;
+  if (mechanic.kind === 'stat-add') return `${mechanic.stat.replace('special', 'Sp. ')} +${mechanic.value}`;
+  if (mechanic.kind === 'move-power-add') return `${pair.moves.find((move) => move.id === mechanic.moveId)?.name ?? 'Move'} +${mechanic.value}`;
+  if (mechanic.kind === 'move-accuracy-add') return `Accuracy +${mechanic.value}`;
+  if (mechanic.kind === 'passive-reference' || mechanic.kind === 'additional-move-effect') return passiveNames.get(mechanic.passiveSkillId) ?? `Passive ${mechanic.passiveSkillId}`;
+  return mechanic.kind.replaceAll('-', ' ');
+}
+
+function gridMapContents(slot: SlotInput, pair: StructuredPair): string {
+  if (!pair.grid.length) return '<div class="empty">No sync grid available.</div>';
+  let selected = new Set<number>();
+  if (slot.gridUrl) try {
+    selected = new Set(importPomaToolsGrid(slot.gridUrl, catalog).find((entry) => entry.pairId === pair.id)?.selectedGridCellIds ?? []);
+  } catch { /* Build validation reports malformed links. */ }
+  const points = pair.grid.map((cell) => ({ cell, left: cell.x * 44, top: (cell.z + cell.x / 2) * 50 }));
+  const minLeft = Math.min(...points.map((point) => point.left)); const minTop = Math.min(...points.map((point) => point.top));
+  const maxLeft = Math.max(...points.map((point) => point.left)); const maxTop = Math.max(...points.map((point) => point.top));
+  const nodes = points.map(({ cell, left, top }) => {
+    const automatic = cell.energyCost === 0 && cell.requiredMoveLevel <= slot.moveLevel;
+    const active = automatic || selected.has(cell.cellId); const label = gridMechanicLabel(pair, cell.abilityId);
+    return `<div class="grid-node ${active ? 'active' : ''} ${automatic ? 'automatic' : ''}" style="left:${left - minLeft + 8}px;top:${top - minTop + 8}px" title="${escape(label)} · ${cell.energyCost} energy · move level ${cell.requiredMoveLevel}"><span>${escape(label)}</span><b>${cell.energyCost}</b></div>`;
+  }).join('');
+  const energy = pair.grid.filter((cell) => selected.has(cell.cellId)).reduce((sum, cell) => sum + cell.energyCost, 0);
+  return `<div class="grid-modal-head"><div><div class="eyebrow">Imported sync grid</div><h2>${escape(pair.displayName)}</h2></div><strong>${energy} energy · Move level ${slot.moveLevel} · Superawakening ${slot.superawakeningLevel}</strong></div>
+    <div class="grid-scroll"><div class="grid-map" style="width:${maxLeft - minLeft + 78}px;height:${maxTop - minTop + 72}px">${nodes}</div></div>
+    <div class="grid-legend"><span>Selected</span><span>Automatic zero-energy</span><span>Inactive</span></div>`;
+}
+
+function renderGridButton(slot: SlotInput, pair: StructuredPair, index: number): string {
+  if (!pair.grid.length) return '<div class="muted grid-view-button">No sync grid available</div>';
+  let energy = 0;
+  if (slot.gridUrl) try {
+    const imported = importPomaToolsGrid(slot.gridUrl, catalog).find((entry) => entry.pairId === pair.id);
+    const selected = new Set(imported?.selectedGridCellIds ?? []);
+    energy = pair.grid.filter((cell) => selected.has(cell.cellId)).reduce((sum, cell) => sum + cell.energyCost, 0);
+  } catch { /* Build validation reports malformed links. */ }
+  return `<button class="grid-view-button" data-view-grid="${index}">View sync grid · ${energy} energy</button>`;
+}
+const typeOptions = (selected: number): string => POKEMON_TYPES.map(([id, name]) =>
+  `<option value="${id}" ${id === selected ? 'selected' : ''}>${name}</option>`).join('');
+const luckySkillOptions = (selected: number | null): string => `<option value="">None</option>${LUCKY_SKILLS.map((skill) =>
+  `<option value="${skill.id}" ${skill.id === selected ? 'selected' : ''}>${skill.name}</option>`).join('')}`;
+
+const activeTeam = (): SavedTeam | undefined => teamLibrary.teams.find((team) => team.id === activeTeamId);
+const slotLoadout = (slot: SlotInput, id: string, name: string): SavedPairLoadout => ({ id, name, pairId: slot.pairId,
+  level: slot.level, potential: slot.potential, moveLevel: slot.moveLevel, superawakeningLevel: slot.superawakeningLevel, isEx: slot.isEx,
+  luckySkillId: slot.luckySkillId, exRoleUnlocked: slot.exRoleUnlocked, gridUrl: slot.gridUrl, gear: clone(slot.gear), ranks: clone(slot.ranks) });
+const applyLoadout = (index: number, loadout: SavedPairLoadout): void => {
+  setup.slots[index] = { pairId: loadout.pairId, level: loadout.level ?? 200,
+    potential: loadout.isEx ? 20 : (loadout.potential ?? 0), moveLevel: loadout.moveLevel,
+    superawakeningLevel: loadout.superawakeningLevel, luckySkillId: loadout.luckySkillId ?? null, isEx: loadout.isEx, exRoleUnlocked: loadout.exRoleUnlocked,
+    gridUrl: loadout.gridUrl, gear: clone(loadout.gear), ranks: clone(loadout.ranks) };
+};
+const persistTeams = (): void => localStorage.setItem(TEAM_LIBRARY_KEY, JSON.stringify(teamLibrary));
+
+function snapshotTeam(id: string, name: string, existing?: SavedTeam): SavedTeam {
+  const slots = setup.slots.map((slot, index) => {
+    const previous = existing?.slots[index];
+    const loadouts = previous?.pairId === slot.pairId ? clone(previous.loadouts) : [];
+    let activeLoadoutId = previous?.pairId === slot.pairId ? previous.activeLoadoutId : '';
+    const activeIndex = loadouts.findIndex((loadout) => loadout.id === activeLoadoutId);
+    if (activeIndex >= 0) loadouts[activeIndex] = slotLoadout(slot, activeLoadoutId, loadouts[activeIndex]!.name);
+    else {
+      activeLoadoutId = createLibraryId('loadout');
+      loadouts.push(slotLoadout(slot, activeLoadoutId, 'Default'));
+    }
+    return { pairId: slot.pairId, activeLoadoutId, loadouts };
+  }) as SavedTeam['slots'];
+  return { id, name, updatedAt: new Date().toISOString(), slots,
+    battle: { enemy: clone(setup.enemy), weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount,
+      syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, enforceGauge: setup.enforceGauge,
+      initialTerrain: setup.initialTerrain } };
+}
+
+function saveTeam(saveAs: boolean): void {
+  const existing = saveAs ? undefined : activeTeam();
+  const name = existing?.name ?? prompt('Team name', `Team ${teamLibrary.teams.length + 1}`)?.trim();
+  if (!name) return;
+  const id = existing?.id ?? createLibraryId('team');
+  teamLibrary = upsertTeam(teamLibrary, snapshotTeam(id, name, existing));
+  activeTeamId = id; persistTeams(); renderSetup();
+}
+
+function loadTeam(id: string): void {
+  const team = teamLibrary.teams.find((candidate) => candidate.id === id);
+  if (!team) return;
+  team.slots.forEach((slot, index) => {
+    const loadout = slot.loadouts.find((candidate) => candidate.id === slot.activeLoadoutId) ?? slot.loadouts[0];
+    if (loadout) applyLoadout(index, loadout);
+  });
+  setup.enemy = clone(team.battle.enemy); setup.weaknessTypeId = team.battle.weaknessTypeId;
+  setup.opponentCount = team.battle.opponentCount; setup.syncCountdown = team.battle.syncCountdown;
+  setup.syncBuffRanks = team.battle.syncBuffRanks; setup.enforceGauge = team.battle.enforceGauge;
+  setup.initialTerrain = team.battle.initialTerrain; activeTeamId = id; renderSetup();
+}
+
+function saveLoadout(index: number): void {
+  if (!activeTeam()) { saveTeam(false); if (!activeTeam()) return; }
+  const team = activeTeam()!; const slot = setup.slots[index]!;
+  const name = prompt(`Loadout name for ${pairName(slot.pairId)}`, 'Damage build')?.trim();
+  if (!name) return;
+  const savedSlot = team.slots[index]!;
+  if (savedSlot.pairId !== slot.pairId) { savedSlot.pairId = slot.pairId; savedSlot.loadouts = []; }
+  const id = createLibraryId('loadout'); savedSlot.loadouts.push(slotLoadout(slot, id, name)); savedSlot.activeLoadoutId = id;
+  team.updatedAt = new Date().toISOString(); persistTeams(); renderSetup();
+}
+
+function downloadTeamLibrary(): void {
+  const blob = new Blob([JSON.stringify(teamLibrary, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'battleplanner-teams.json';
+  link.click(); URL.revokeObjectURL(link.href);
+}
+
+function activePassiveSources(): Array<{ id: number; pair: string; source: string }> {
+  const result: Array<{ id: number; pair: string; source: string }> = [];
+  for (const slot of setup.slots) {
+    const build = buildForSlot(slot);
+    const add = (id: number, source: string) => result.push({ id, pair: build.pair.displayName, source });
+    build.pair.passiveSkillIds.forEach((id) => add(id, 'Innate passive'));
+    if (build.luckySkillId) add(build.luckySkillId, 'Lucky Skill');
+    superawakeningBonuses(build).passiveSkillIds.forEach((id) => add(id, 'Superawakening'));
+    for (const cell of activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)) {
+      const grid = mechanics.gridAbilities.get(cell.abilityId);
+      if (grid?.kind === 'passive-reference' || grid?.kind === 'additional-move-effect') {
+        add(grid.passiveSkillId, `Grid cell ${cell.cellId}${grid.kind === 'additional-move-effect' ? ' (move-specific)' : ''}`);
+      }
+    }
+  }
+  return result;
+}
+
+function activeDirectGridTiles(): Array<{ pair: string; cellId: number; energy: number; automatic: boolean; mechanic: TypedMechanic }> {
+  const result: Array<{ pair: string; cellId: number; energy: number; automatic: boolean; mechanic: TypedMechanic }> = [];
+  for (const slot of setup.slots) {
+    const build = buildForSlot(slot);
+    for (const cell of activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)) {
+      const mechanic = mechanics.gridAbilities.get(cell.abilityId);
+      if (!mechanic || mechanic.kind === 'passive-reference' || mechanic.kind === 'additional-move-effect') continue;
+      result.push({ pair: build.pair.displayName, cellId: cell.cellId, energy: cell.energyCost,
+        automatic: cell.energyCost === 0, mechanic });
+    }
+  }
+  return result;
+}
+
+function renderMechanicsInspector(): void {
+  const target = document.querySelector<HTMLDivElement>('#mechanics-modal-content')!;
+  try {
+    const grouped = new Map<number, { pair: Set<string>; source: Set<string> }>();
+    for (const item of activePassiveSources()) {
+      const group = grouped.get(item.id) ?? { pair: new Set(), source: new Set() };
+      group.pair.add(item.pair); group.source.add(item.source); grouped.set(item.id, group);
+    }
+    const cards = [...grouped].map(([id, usage]) => {
+      const record = passiveRecords.get(id);
+      const decoded = mechanics.passives.get(id) ?? [{ kind: 'unsupported', sourceId: String(id), reason: 'No mechanic record' } as const];
+      const overridden = Object.hasOwn(mechanicOverrides.passives, String(id));
+      const unsupported = decoded.some((entry) => entry.kind === 'unsupported');
+      return `<article class="mechanic-card ${unsupported ? 'unsupported' : 'supported'}">
+        <div class="mechanic-title"><div><div class="eyebrow">Passive ${id} · ${escape([...usage.source].join(', '))}</div><h3>${escape(record?.name ?? `Passive ${id}`)}</h3>
+          <small>${escape([...usage.pair].join(' · '))}</small></div><span class="mechanic-status">${overridden ? 'Local override' : unsupported ? 'Needs decoding' : 'Typed'}</span></div>
+        <p>${escape(record?.description ?? 'No resolved source description.')}</p>
+        <label><span>Typed mechanic JSON</span><textarea class="mechanic-json" data-mechanic-json="${id}">${escape(JSON.stringify(decoded, null, 2))}</textarea></label>
+        <div class="inline"><button class="primary" data-save-mechanic="${id}">Validate and apply</button>
+          ${overridden ? `<button data-reset-mechanic="${id}">Reset to imported decoder</button>` : ''}<span class="mechanic-message" data-mechanic-message="${id}"></span></div>
+      </article>`;
+    }).join('');
+    const unsupportedCount = [...grouped.keys()].filter((id) => (mechanics.passives.get(id) ?? []).some((entry) => entry.kind === 'unsupported')).length;
+    const directTiles = activeDirectGridTiles();
+    const directCards = directTiles.map((tile) => `<tr><td>${escape(tile.pair)}</td><td>${tile.cellId}</td>
+      <td>${tile.automatic ? 'Automatic' : `${tile.energy} energy`}</td><td><code>${escape(JSON.stringify(tile.mechanic))}</code></td></tr>`).join('');
+    target.innerHTML = `<div class="mechanics-head"><div><div class="eyebrow">Developer mechanics inspector</div><h2>Active passive language</h2>
+      <p>${grouped.size} active passive records · ${unsupportedCount} need decoding · ${directTiles.length} active direct grid tiles. Overrides are local to this browser and affect newly started battles.</p></div></div>
+      <details class="language-help"><summary>Mechanic language quick reference</summary><pre>${escape(`Always-on damage:
+[{"kind":"damage-boost","scope":"move","additive":0.2,"condition":{"kind":"always"}}]
+
+Entry field:
+[{"kind":"entry-field","field":{"kind":"circle","id":"Galar Circle (Defensive)"},"extensionSeconds":50}]
+
+Entry countdown:
+[{"kind":"countdown-reduction","trigger":"entry","ranks":1,"sourceName":"Head Start 1"}]
+
+Multiple clauses belong in the same array. Values use decimals: 0.2 = 20%.` )}</pre></details>
+      <details class="direct-grid"><summary>Active direct grid tiles (${directTiles.length})</summary>
+        <p>These numeric effects are decoded from the grid record itself and do not require passive-language overrides.</p>
+        <div class="mechanic-table-scroll"><table><thead><tr><th>Pair</th><th>Cell</th><th>Activation</th><th>Typed effect</th></tr></thead>
+          <tbody>${directCards || '<tr><td colspan="4">No direct tiles active.</td></tr>'}</tbody></table></div></details>
+      <div class="mechanic-list">${cards || '<div class="empty">No active passives found.</div>'}</div>`;
+    bindMechanicsInspector();
+  } catch (error) { target.innerHTML = `<div class="error">${escape(error instanceof Error ? error.message : String(error))}</div>`; }
+}
+
+function refreshMechanicView(): void {
+  if (location.hash.startsWith('#/mechanics-catalog')) renderMechanicsCatalogPage();
+  else renderMechanicsInspector();
+}
+
+function bindMechanicsInspector(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-save-mechanic]').forEach((button) => button.addEventListener('click', () => {
+    const id = Number(button.dataset.saveMechanic); const message = document.querySelector<HTMLElement>(`[data-mechanic-message="${id}"]`)!;
+    try {
+      const value = document.querySelector<HTMLTextAreaElement>(`[data-mechanic-json="${id}"]`)!.value;
+      mechanicOverrides.passives[String(id)] = parseMechanicList(value);
+      localStorage.setItem(MECHANIC_OVERRIDES_KEY, JSON.stringify(mechanicOverrides));
+      mechanics.passives = applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides);
+      refreshMechanicView();
+    } catch (error) { message.textContent = error instanceof Error ? error.message : String(error); }
+  }));
+  document.querySelectorAll<HTMLButtonElement>('[data-reset-mechanic]').forEach((button) => button.addEventListener('click', () => {
+    delete mechanicOverrides.passives[button.dataset.resetMechanic!];
+    localStorage.setItem(MECHANIC_OVERRIDES_KEY, JSON.stringify(mechanicOverrides));
+    mechanics.passives = applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides); refreshMechanicView();
+  }));
+}
+
+function downloadMechanicOverrides(): void {
+  const blob = new Blob([JSON.stringify(mechanicOverrides, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'battleplanner-mechanic-overrides.json';
+  link.click(); URL.revokeObjectURL(link.href);
+}
+
+function renderMechanicsCatalogPage(): void {
+  const pair = catalog.find((entry) => entry.id === catalogPairId) ?? catalog[0];
+  if (!pair) return;
+  catalogPairId = pair.id;
+  app.innerHTML = renderMechanicsCatalog({ catalog, pair, records: passiveRecords, passives: mechanics.passives,
+    gridAbilities: mechanics.gridAbilities, overriddenIds: new Set(Object.keys(mechanicOverrides.passives).map(Number)),
+    filter: catalogFilter, search: catalogSearch });
+  bindMechanicsInspector();
+  document.querySelector<HTMLSelectElement>('#catalog-pair')?.addEventListener('change', (event) => {
+    catalogPairId = (event.target as HTMLSelectElement).value; catalogSearch = ''; renderMechanicsCatalogPage();
+  });
+  const ordered = [...catalog].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const movePair = (offset: number) => { const index = ordered.findIndex((entry) => entry.id === catalogPairId);
+    catalogPairId = ordered[(index + offset + ordered.length) % ordered.length]!.id; catalogSearch = ''; renderMechanicsCatalogPage(); };
+  document.querySelector('#previous-pair')?.addEventListener('click', () => movePair(-1));
+  document.querySelector('#next-pair')?.addEventListener('click', () => movePair(1));
+  document.querySelector<HTMLSelectElement>('#mechanic-filter')?.addEventListener('change', (event) => {
+    catalogFilter = (event.target as HTMLSelectElement).value as typeof catalogFilter; renderMechanicsCatalogPage();
+  });
+  document.querySelector<HTMLInputElement>('#mechanic-search')?.addEventListener('change', (event) => {
+    catalogSearch = (event.target as HTMLInputElement).value; renderMechanicsCatalogPage();
+  });
+  document.querySelector('#export-mechanics')?.addEventListener('click', downloadMechanicOverrides);
+  document.querySelector<HTMLInputElement>('#import-mechanics')?.addEventListener('change', async (event) => {
+    try { const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;
+      mechanicOverrides = parseMechanicOverrides(await file.text()); localStorage.setItem(MECHANIC_OVERRIDES_KEY, JSON.stringify(mechanicOverrides));
+      mechanics.passives = applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides); renderMechanicsCatalogPage();
+    } catch (error) { alert(error instanceof Error ? error.message : String(error)); }
+  });
+}
+
+function renderRoute(): void {
+  if (location.hash.startsWith('#/developer-guide')) { app.innerHTML = renderDeveloperGuide(); return; }
+  if (location.hash.startsWith('#/mechanics-catalog')) { renderMechanicsCatalogPage(); return; }
+  if (session) renderSimulator(); else renderSetup();
+}
+
+function renderSetup(): void {
+  const selectedTeam = activeTeam();
+  const teamOptions = teamLibrary.teams.map((team) => `<option value="${escape(team.id)}" ${team.id === activeTeamId ? 'selected' : ''}>${escape(team.name)}</option>`).join('');
+  const slots = setup.slots.map((slot, index) => {
+    const pair = catalog.find((candidate) => candidate.id === slot.pairId);
+    const savedSlot = selectedTeam?.slots[index];
+    const loadouts = savedSlot?.pairId === slot.pairId ? savedSlot.loadouts : [];
+    const loadoutOptions = loadouts.map((loadout) => `<option value="${escape(loadout.id)}" ${loadout.id === savedSlot?.activeLoadoutId ? 'selected' : ''}>${escape(loadout.name)}</option>`).join('');
+    return `<section class="pair-setup panel">
+    <div class="eyebrow">Team slot ${index + 1}</div>
+    <select class="pair-select" data-slot="${index}">${pairOptions(slot.pairId)}</select>
+    <div class="loadout-bar"><select data-loadout="${index}" ${loadouts.length ? '' : 'disabled'}><option value="">${loadouts.length ? 'Choose loadout' : 'No saved loadouts'}</option>${loadoutOptions}</select>
+      <button data-save-loadout="${index}">Save loadout</button>${loadouts.length > 1 ? `<button data-delete-loadout="${index}" class="danger">Delete</button>` : ''}</div>
+    <div class="inline checks"><label><input type="checkbox" data-slot-check="${index}:isEx" ${slot.isEx ? 'checked' : ''}> EX</label>
+      <label><input type="checkbox" data-slot-check="${index}:exRoleUnlocked" ${slot.exRoleUnlocked ? 'checked' : ''}> EX Role</label></div>
+    <div class="grid two">${input('Level', slot.level, `slots.${index}.level`, 1, 200)}
+      ${input('Potential', slot.potential, `slots.${index}.potential`, 0, 20)}
+      ${input('Move level', slot.moveLevel, `slots.${index}.moveLevel`, 1, 5)}
+      ${input(pair?.superawakening ? 'Superawakening (0-5)' : 'Superawakening (unavailable)', slot.superawakeningLevel, `slots.${index}.superawakeningLevel`, 0, pair?.superawakening ? 5 : 0)}
+      <label><span>Lucky Skill</span><select data-lucky-skill="${index}">${luckySkillOptions(slot.luckySkillId)}</select></label>
+      ${input('Attack gear', slot.gear.attack, `slots.${index}.gear.attack`, 0)}
+      ${input('Sp. Atk gear', slot.gear.specialAttack, `slots.${index}.gear.specialAttack`, 0)}
+      ${input('Move boost %', slot.gear.moveDamagePercent, `slots.${index}.gear.moveDamagePercent`, 0)}
+      ${input('Sync boost %', slot.gear.syncDamagePercent, `slots.${index}.gear.syncDamagePercent`, 0)}</div>
+    <details><summary>Starting pair state</summary><div class="grid three">
+      ${input('Attack', slot.ranks.attack, `slots.${index}.ranks.attack`, -6, 6)}
+      ${input('Sp. Atk', slot.ranks.specialAttack, `slots.${index}.ranks.specialAttack`, -6, 6)}
+      ${input('Critical', slot.ranks.criticalRate, `slots.${index}.ranks.criticalRate`, 0, 3)}
+      ${input('PMUN', slot.ranks.physicalNext, `slots.${index}.ranks.physicalNext`, 0)}
+      ${input('SpMUN', slot.ranks.specialNext, `slots.${index}.ranks.specialNext`, 0)}
+      ${input('Sync ↑ Next', slot.ranks.syncNext, `slots.${index}.ranks.syncNext`, 0)}
+    </div></details>
+    <label class="wide"><span>PoMaTools grid link</span><textarea data-grid-url="${index}" placeholder="Paste #/sync?data=…">${escape(slot.gridUrl)}</textarea></label>
+    ${renderGridButton(slot, pair!, index)}
+  </section>`;
+  }).join('');
+  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="open-mechanics">Active mechanics</button>${developerNav('simulator')}</div></header>
+  <main><section class="hero"><div><div class="eyebrow">Battle setup</div><h2>Choose the team and initial state once.</h2><p>Each committed action carries buffs, fields, MP, countdown, enemy debuffs, and damage into the next turn.</p></div></section>
+  <section class="panel team-library"><div><div class="eyebrow">Team library</div><h2>${escape(selectedTeam?.name ?? 'Unsaved team')}</h2></div>
+    <div class="team-library-actions"><select id="saved-team"><option value="">Choose a saved team</option>${teamOptions}</select>
+      <button id="save-team" class="primary">${selectedTeam ? 'Update team' : 'Save team'}</button><button id="save-team-as">Save as</button>
+      <button id="delete-team" ${selectedTeam ? '' : 'disabled'}>Delete</button><button id="export-teams">Export</button>
+      <label class="file-button">Import<input id="import-teams" type="file" accept="application/json,.json"></label></div></section>
+  <div class="team-grid">${slots}</div>
+  <section class="panel battlefield"><div><div class="eyebrow">Enemy and field</div><h2>Initial battle conditions</h2></div>
+    <div class="grid four">${input('Defense', setup.enemy.defense, 'enemy.defense', 1)}${input('Sp. Defense', setup.enemy.specialDefense, 'enemy.specialDefense', 1)}
+    ${input('Defense rank', setup.enemy.defenseRank, 'enemy.defenseRank', -6, 6)}${input('Sp. Def rank', setup.enemy.specialDefenseRank, 'enemy.specialDefenseRank', -6, 6)}
+    ${input('Grass rebuff', setup.enemy.typeRebuffRanks[5] ?? 0, 'enemy.grassRebuff', -3, 3)}${input('Sync countdown', setup.syncCountdown, 'syncCountdown', 0, 9)}
+    ${input('Sync buffs', setup.syncBuffRanks, 'syncBuffRanks', 0)}<label><span>Enemy weakness</span><select data-setting="weaknessTypeId">${typeOptions(setup.weaknessTypeId)}</select></label></div>
+    <div class="inline controls"><label><span>Targets</span><select data-setting="opponentCount"><option value="1" ${setup.opponentCount === 1 ? 'selected' : ''}>1</option><option value="3" ${setup.opponentCount === 3 ? 'selected' : ''}>3</option></select></label>
+    <label><span>Initial terrain</span><select data-setting="initialTerrain"><option value="none">None</option><option value="normal-grass" ${setup.initialTerrain === 'normal-grass' ? 'selected' : ''}>Grassy Terrain</option><option value="ex-grass" ${setup.initialTerrain === 'ex-grass' ? 'selected' : ''}>EX Grassy Terrain</option></select></label>
+    <label class="check"><input type="checkbox" data-setting="enforceGauge" ${setup.enforceGauge ? 'checked' : ''}> Enforce gauge</label></div>
+    <div id="setup-error" class="error"></div><div class="inline"><button id="start" class="primary">Start battle</button>
+      ${localStorage.getItem(AUTOSAVE_KEY) ? '<button id="restore">Resume autosaved battle</button>' : ''}</div>
+  </section></main><dialog id="grid-modal"><button class="modal-close" data-close-grid aria-label="Close grid">×</button><div id="grid-modal-content"></div></dialog>
+    <dialog id="mechanics-modal"><button class="modal-close" data-close-mechanics aria-label="Close mechanics inspector">×</button><div id="mechanics-modal-content"></div></dialog>`;
+  bindSetup();
+}
+
+function setPath(path: string, value: number): void {
+  const parts = path.split('.');
+  if (path === 'enemy.grassRebuff') { setup.enemy.typeRebuffRanks[5] = value; return; }
+  let target: any = setup;
+  for (const part of parts.slice(0, -1)) target = /^\d+$/.test(part) ? target[Number(part)] : target[part];
+  target[parts.at(-1)!] = value;
+}
+
+function bindSetup(): void {
+  document.querySelector('#open-mechanics')?.addEventListener('click', () => {
+    renderMechanicsInspector(); document.querySelector<HTMLDialogElement>('#mechanics-modal')!.showModal();
+  });
+  document.querySelector('[data-close-mechanics]')?.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#mechanics-modal')?.close());
+  document.querySelector<HTMLDialogElement>('#mechanics-modal')?.addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) (event.currentTarget as HTMLDialogElement).close();
+  });
+  app.querySelectorAll<HTMLInputElement>('input[data-path]').forEach((element) => element.addEventListener('change', () => setPath(element.dataset.path!, Number(element.value))));
+  app.querySelectorAll<HTMLSelectElement>('.pair-select').forEach((element) => element.addEventListener('change', () => {
+    const slot = setup.slots[Number(element.dataset.slot)]!;
+    slot.pairId = element.value;
+    if (!catalog.find((pair) => pair.id === element.value)?.superawakening) slot.superawakeningLevel = 0;
+    renderSetup();
+  }));
+  app.querySelectorAll<HTMLSelectElement>('select[data-loadout]').forEach((element) => element.addEventListener('change', () => {
+    const index = Number(element.dataset.loadout); const savedSlot = activeTeam()?.slots[index];
+    const loadout = savedSlot?.loadouts.find((candidate) => candidate.id === element.value);
+    if (loadout) { savedSlot!.activeLoadoutId = loadout.id; applyLoadout(index, loadout); persistTeams(); renderSetup(); }
+  }));
+  app.querySelectorAll<HTMLButtonElement>('button[data-view-grid]').forEach((button) => button.addEventListener('click', () => {
+    const index = Number(button.dataset.viewGrid); const slot = setup.slots[index]!;
+    const pair = catalog.find((candidate) => candidate.id === slot.pairId); if (!pair) return;
+    const modal = document.querySelector<HTMLDialogElement>('#grid-modal')!;
+    document.querySelector<HTMLDivElement>('#grid-modal-content')!.innerHTML = gridMapContents(slot, pair);
+    modal.showModal();
+  }));
+  document.querySelector('[data-close-grid]')?.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#grid-modal')?.close());
+  document.querySelector<HTMLDialogElement>('#grid-modal')?.addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) (event.currentTarget as HTMLDialogElement).close();
+  });
+  app.querySelectorAll<HTMLButtonElement>('button[data-save-loadout]').forEach((button) => button.addEventListener('click', () => saveLoadout(Number(button.dataset.saveLoadout))));
+  app.querySelectorAll<HTMLButtonElement>('button[data-delete-loadout]').forEach((button) => button.addEventListener('click', () => {
+    const index = Number(button.dataset.deleteLoadout); const slot = activeTeam()?.slots[index]; if (!slot) return;
+    slot.loadouts = slot.loadouts.filter((loadout) => loadout.id !== slot.activeLoadoutId);
+    slot.activeLoadoutId = slot.loadouts[0]!.id; applyLoadout(index, slot.loadouts[0]!); persistTeams(); renderSetup();
+  }));
+  app.querySelectorAll<HTMLInputElement>('input[data-slot-check]').forEach((element) => element.addEventListener('change', () => {
+    const [index, key] = element.dataset.slotCheck!.split(':') as [string, 'isEx' | 'exRoleUnlocked'];
+    const slot = setup.slots[Number(index)]!; slot[key] = element.checked;
+    if (key === 'isEx' && element.checked) { slot.potential = 20; renderSetup(); }
+  }));
+  app.querySelectorAll<HTMLSelectElement>('select[data-lucky-skill]').forEach((element) => element.addEventListener('change', () => {
+    setup.slots[Number(element.dataset.luckySkill)]!.luckySkillId = element.value ? Number(element.value) : null;
+  }));
+  app.querySelectorAll<HTMLTextAreaElement>('textarea[data-grid-url]').forEach((element) => element.addEventListener('change', () => {
+    const slot = setup.slots[Number(element.dataset.gridUrl)]!; slot.gridUrl = element.value.trim();
+    if (slot.gridUrl) try { const imported = importPomaToolsGrid(slot.gridUrl, catalog).find((entry) => entry.pairId === slot.pairId);
+      if (imported) { slot.level = imported.level; slot.potential = imported.rarity === 6 ? 20 : imported.potential;
+        slot.isEx = imported.rarity === 6; slot.moveLevel = imported.moveLevel as 1 | 2 | 3 | 4 | 5;
+        slot.superawakeningLevel = imported.superawakeningLevel as 0 | 1 | 2 | 3 | 4 | 5;
+        slot.exRoleUnlocked = imported.exRoleEnabled; }
+    } catch { /* Start battle displays the detailed import error. */ }
+    renderSetup();
+  }));
+  app.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach((element) => element.addEventListener('change', () => {
+    if (element.dataset.setting === 'opponentCount') setup.opponentCount = Number(element.value) as 1 | 3;
+    if (element.dataset.setting === 'initialTerrain') setup.initialTerrain = element.value as SetupState['initialTerrain'];
+    if (element.dataset.setting === 'weaknessTypeId') setup.weaknessTypeId = Number(element.value);
+  }));
+  app.querySelector<HTMLInputElement>('input[data-setting="enforceGauge"]')?.addEventListener('change', (event) => { setup.enforceGauge = (event.target as HTMLInputElement).checked; });
+  document.querySelector('#start')?.addEventListener('click', startBattle);
+  document.querySelector('#restore')?.addEventListener('click', restoreAutosave);
+  document.querySelector<HTMLSelectElement>('#saved-team')?.addEventListener('change', (event) => loadTeam((event.target as HTMLSelectElement).value));
+  document.querySelector('#save-team')?.addEventListener('click', () => saveTeam(false));
+  document.querySelector('#save-team-as')?.addEventListener('click', () => saveTeam(true));
+  document.querySelector('#delete-team')?.addEventListener('click', () => {
+    const team = activeTeam(); if (!team || !confirm(`Delete team “${team.name}”?`)) return;
+    teamLibrary.teams = teamLibrary.teams.filter((candidate) => candidate.id !== team.id); activeTeamId = null; persistTeams(); renderSetup();
+  });
+  document.querySelector('#export-teams')?.addEventListener('click', downloadTeamLibrary);
+  document.querySelector<HTMLInputElement>('#import-teams')?.addEventListener('change', async (event) => {
+    try { const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;
+      const imported = parseTeamLibrary(await file.text());
+      for (const team of imported.teams) teamLibrary = upsertTeam(teamLibrary, team);
+      persistTeams(); renderSetup();
+    } catch (error) { alert(error instanceof Error ? error.message : String(error)); }
+  });
+}
+
+function buildForSlot(slot: SlotInput): PairBuildSelection {
+  const pair = catalog.find((candidate) => candidate.id === slot.pairId);
+  if (!pair) throw new Error(`Pair ${slot.pairId} was not found.`);
+  if (!Number.isInteger(slot.level) || slot.level < 1 || slot.level > 200) throw new Error(`${pair.displayName}: level must be 1–200.`);
+  if (!Number.isInteger(slot.potential) || slot.potential < 0 || slot.potential > 20) throw new Error(`${pair.displayName}: potential must be 0–20.`);
+  if (slot.isEx) slot.potential = 20;
+  let selectedGridCellIds: number[] = [];
+  if (slot.gridUrl) {
+    const imported = importPomaToolsGrid(slot.gridUrl, catalog).find((entry) => entry.pairId === pair.id);
+    if (!imported) throw new Error(`The grid link does not contain ${pair.displayName}.`);
+    selectedGridCellIds = imported.selectedGridCellIds;
+  }
+  const validation = validateGridSelection(pair, selectedGridCellIds, slot.moveLevel);
+  if (!validation.valid) throw new Error(`${pair.displayName}: ${validation.errors.join(' ')}`);
+  return { pair, level: slot.level, potential: slot.potential, moveLevel: slot.moveLevel, superawakeningLevel: slot.superawakeningLevel, luckySkillId: slot.luckySkillId, selectedGridCellIds,
+    gear: { ...slot.gear }, isEx: slot.isEx, exRoleUnlocked: slot.exRoleUnlocked };
+}
+
+function startBattle(): void {
+  try {
+    const builds = setup.slots.map(buildForSlot) as [PairBuildSelection, PairBuildSelection, PairBuildSelection];
+    if (new Set(builds.map((build) => build.pair.id)).size !== 3) throw new Error('Choose three different sync pairs.');
+    const byPair = mechanicsByTeam(builds, mechanics);
+    let battle = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
+      syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks };
+    battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
+      themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })));
+    for (const [index, build] of builds.entries()) {
+      const ranks = setup.slots[index]!.ranks;
+      Object.assign(battle.pairStates[build.pair.id]!, { attackRank: ranks.attack, specialAttackRank: ranks.specialAttack,
+        criticalRateRank: ranks.criticalRate, physicalMovesUpNext: ranks.physicalNext, specialMovesUpNext: ranks.specialNext, syncMoveUpNext: ranks.syncNext });
+    }
+    if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,
+      variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50,
+      remainingDurationSeconds: 50, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
+    const enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: [], attackRank: 0, specialAttackRank: 0 };
+    const actions = actionsForBuilds(builds);
+    session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(battle), initialEnemy: clone(enemy),
+      context: { builds, mechanics, enemy, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [], pending: null };
+    renderSimulator();
+  } catch (error) {
+    const target = document.querySelector('#setup-error'); if (target) target.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
+function fieldLabel(field: TimedField): string {
+  const timing = field.remainingDurationSeconds === undefined ? '' : ` · ${field.remainingDurationSeconds}s · ${field.actionsSinceApplication ?? 0} actions since set`;
+  return `${field.variant === 'ex' ? 'EX ' : ''}${field.id}${timing}`;
+}
+
+function stateCards(state: PlannerBattleState): string {
+  const entryEffects = state.history.flatMap((entry) => {
+    const match = entry.match(/^entry:countdown:(.+):(\d+)$/); return match ? [`${match[1]} −${match[2]}`] : [];
+  });
+  const global = `<div class="state-card"><div class="eyebrow">Battle</div><strong>Countdown ${state.syncCountdown}</strong><span>${state.syncBuffRanks} sync buffs · Gauge ${state.moveGauge}${entryEffects.length ? ` · Entry: ${escape(entryEffects.join(', '))}` : ''}</span></div>`;
+  const fields = `<div class="state-card"><div class="eyebrow">Fields</div><strong>${state.fields.length ? state.fields.map(fieldLabel).map(escape).join('<br>') : 'No active fields'}</strong></div>`;
+  const enemy = session!.enemy;
+  const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>Grass rebuff ${enemy.typeRebuffRanks[5] ?? 0} · ${enemy.conditions.join(', ') || 'No conditions'}</span></div>`;
+  return global + fields + foe;
+}
+
+function actionCard(action: PlannerAction): string {
+  const owner = session!.builds.find((build) => build.pair.id === action.actorPairId)!;
+  const move = moveForAction(action, owner);
+  const state = session!.battle.pairStates[action.actorPairId]!;
+  const usesKey = action.id.split('@')[0]!;
+  const remaining = action.maximumUses ? state.remainingUses[usesKey] ?? action.maximumUses : null;
+  return `<button class="move ${action.damageCategory ?? 'status'}" data-action="${escape(action.id)}" data-actor="${action.actorPairId}">
+    <span class="move-top"><b>${escape(action.label)}</b><i>${escape(action.kind)}</i></span>
+    <span>${move?.basePower ? `Power ${move.basePower}` : 'Status / setup'} · Gauge ${action.variableGauge ? `${action.variableGauge.minimum}–${action.variableGauge.maximum}` : action.gaugeCost}${remaining === null ? '' : ` · MP ${remaining}`}</span>
+  </button>`;
+}
+
+function pendingPanel(): string {
+  const pending = session!.pending;
+  if (!pending) return '<div class="empty">Select an action to preview its damage and state transition.</div>';
+  if (pending.error) return `<div class="pending"><div class="error">${escape(pending.error)}</div><button data-cancel>Close</button></div>`;
+  const range: [number, number] | null = pending.damage
+    ? [pending.damage.scoreRolls[0]!.damage, pending.damage.scoreRolls.at(-1)!.damage] : null;
+  const rollOptions = pending.damage?.scoreRolls.map((option) => `<div class="roll-option" data-roll-damage="${option.damage}">
+    <span>${Math.round(option.roll * 100)}%</span><strong>${option.damage.toLocaleString()}</strong></div>`).join('') ?? '';
+  const checks = pending.outcomes.map((outcome) => outcome.optional
+    ? `<label class="outcome"><input type="checkbox" data-outcome="${escape(outcome.id)}" ${pending.selected.has(outcome.id) ? 'checked' : ''}> ${escape(outcome.label)}</label>`
+    : `<div class="outcome guaranteed">Guaranteed: ${escape(outcome.label)}</div>`).join('');
+  const owner = session!.builds.find((build) => build.pair.id === pending.action.actorPairId);
+  const pendingMove = owner ? moveForAction(pending.action, owner) : null;
+  const effectiveness = pendingMove?.typeId
+    ? `${pokemonTypeName(pendingMove.typeId)} · ${pendingMove.typeId === session!.context.weaknessTypeId ? 'Super effective ×2' : `Neutral against ${pokemonTypeName(session!.context.weaknessTypeId)} weakness`}` : '';
+  const audit = pending.damage ? `<details class="calculation-audit"><summary>Calculation audit</summary>
+    <table><thead><tr><th>Stage</th><th>Input</th><th>Operation</th><th>Output</th></tr></thead><tbody>${pending.damage.damage.trace.map((step) =>
+      `<tr><td>${escape(step.label)}</td><td>${step.input}</td><td>${escape(step.operation)}</td><td>${step.output}</td></tr>`).join('')}</tbody></table>
+    <h4>Active Team Skill stat contributions</h4><ul>${pending.damage.teamSkills.contributions.filter((entry) => entry.attack || entry.specialAttack)
+      .map((entry) => `<li>${escape(entry.pairName)} · ${escape(entry.theme)}: Atk +${entry.attack}, Sp. Atk +${entry.specialAttack}</li>`).join('') || '<li>None</li>'}</ul></details>` : '';
+  return `<div class="pending"><div class="eyebrow">Next action</div><h2>${escape(pending.action.label)}</h2>
+    <div class="damage-preview"><strong>${range ? `${range[0].toLocaleString()}–${range[1].toLocaleString()}` : 'No direct damage'}</strong><span>predicted damage${effectiveness ? ` · ${escape(effectiveness)}` : ''}</span>
+      ${pending.damage ? `<span>${escape(pending.damage.assumptions.join(' · '))}</span>` : ''}</div>
+    ${audit}
+    ${rollOptions ? `<div class="roll-heading"><b>All possible damage rolls</b><span>90%–100%</span></div><div class="roll-grid">${rollOptions}</div>` : ''}
+    ${pending.baseAction.variableGauge ? `<label class="wide"><span>Move gauge used (${pending.baseAction.variableGauge.minimum}–${pending.baseAction.variableGauge.maximum})</span>
+      <input type="number" min="${pending.baseAction.variableGauge.minimum}" max="${pending.baseAction.variableGauge.maximum}" step="1" data-pending="gaugeUsed" value="${pending.gaugeUsed}"></label>` : ''}
+    ${checks || '<p class="muted">No additional outcomes detected.</p>'}
+    <div class="grid two calibration"><label><span>Observed damage (optional)</span><input type="number" min="0" data-pending="observedDamage" value="${pending.observedDamage ?? ''}" placeholder="Actual in-game value"></label>
+      <label><span>Action duration (seconds)</span><input type="number" min="0" step="0.1" data-pending="durationSeconds" value="${pending.durationSeconds}"></label></div>
+    <label class="wide"><span>Reference note</span><textarea data-pending="note" placeholder="Timing, target, reset condition, unusual behavior…">${escape(pending.note)}</textarea></label>
+    <div class="inline"><button data-cancel>Cancel</button><button class="primary" data-confirm>Commit action</button></div></div>`;
+}
+
+function timeline(): string {
+  let cumulative = 0;
+  return session!.history.map((entry, index) => {
+    const scored = entry.observedDamage ?? entry.calculatedDamage; cumulative += scored;
+    return `<article class="history-row"><span class="turn">${index + 1}</span><div><b>${escape(entry.action.label)}</b><small>${escape(pairName(entry.action.actorPairId))}${entry.outcomes.length ? ` · ${escape(entry.outcomes.join(', '))}` : ''}${entry.durationSeconds ? ` · ${entry.durationSeconds}s` : ''}</small>${entry.note ? `<small class="note">${escape(entry.note)}</small>` : ''}</div><strong>+${scored.toLocaleString()}<small>${entry.observedDamage === null ? 'calculated' : 'observed'} · ${cumulative.toLocaleString()} total</small></strong></article>`;
+  }).join('') || '<div class="empty">No committed actions yet.</div>';
+}
+
+function renderSimulator(): void {
+  const s = session!;
+  const columns = s.builds.map((build) => `<section class="action-column panel"><div class="pair-head"><div class="eyebrow">${escape(build.pair.trainerName)}</div><h2>${escape(build.pair.pokemonName)}</h2>
+    <span>Lv. ${build.level ?? 200} · ${build.potential ?? 0}/20 · ${build.isEx ? '6★ EX' : '5★'} · Move Lv. ${build.moveLevel} · SA ${build.superawakeningLevel ?? 0}</span>
+    <span>Atk ${s.battle.pairStates[build.pair.id]!.attackRank} · SpA ${s.battle.pairStates[build.pair.id]!.specialAttackRank} · Speed ${s.battle.pairStates[build.pair.id]!.speedRank ?? 0} · Crit ${s.battle.pairStates[build.pair.id]!.criticalRateRank}</span></div>
+    <div class="moves">${s.actions.filter((action) => action.actorPairId === build.pair.id).map(actionCard).join('')}</div></section>`).join('');
+  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="export" ${s.history.length ? '' : 'disabled'}>Export reference</button><button id="new-battle">Setup</button><button id="undo" ${s.history.length ? '' : 'disabled'}>Undo</button>${developerNav('simulator')}</div></header>
+  <main><section class="live-state">${stateCards(s.battle)}</section><div class="sim-grid"><div class="team-actions">${columns}</div><aside class="panel preview">${pendingPanel()}</aside></div>
+  <section class="panel history"><div class="section-head"><div><div class="eyebrow">Battle log</div><h2>Committed turns</h2></div><strong>${s.history.reduce((sum, entry) => sum + (entry.observedDamage ?? entry.calculatedDamage), 0).toLocaleString()} damage · ${s.battle.elapsedSeconds.toFixed(1)}s</strong></div>${timeline()}</section></main>`;
+  bindSimulator();
+}
+
+function chooseAction(action: PlannerAction): void {
+  const s = session!;
+  try {
+    const gaugeUsed = action.variableGauge ? Math.min(action.variableGauge.maximum, s.battle.moveGauge) : action.gaugeCost;
+    const resolvedAction = resolveVariableGaugeAction(action, gaugeUsed);
+    applyActionWithTeamTriggers(s.battle, resolvedAction, s.mechanicsByPair, s.actions);
+    s.context.enemy = s.enemy;
+    const damage = evaluateActionDamage(s.battle, resolvedAction, s.context);
+    const outcomes = outcomesFor(resolvedAction, s.builds);
+    s.pending = { baseAction: action, action: resolvedAction, gaugeUsed, damage, outcomes,
+      selected: new Set(outcomes.filter((outcome) => !outcome.optional).map((outcome) => outcome.id)),
+      observedDamage: null, durationSeconds: 0, note: '' };
+  } catch (error) {
+    s.pending = { baseAction: action, action, gaugeUsed: action.gaugeCost, damage: null, outcomes: [], selected: new Set(), observedDamage: null, durationSeconds: 0, note: '',
+      error: error instanceof Error ? error.message : String(error) };
+  }
+  renderSimulator();
+}
+
+function commitPending(): void {
+  const s = session!; const pending = s.pending; if (!pending || pending.error) return;
+  const before = clone(s.battle); const enemyBefore = clone(s.enemy);
+  const range: [number, number] | null = pending.damage ? [pending.damage.scoreRolls[0]!.damage, pending.damage.scoreRolls.at(-1)!.damage] : null;
+  const rolls = pending.damage ? pending.damage.scoreRolls.map((option) => ({ ...option })) : [];
+  s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions);
+  const applied = pending.outcomes.filter((outcome) => !outcome.optional || pending.selected.has(outcome.id));
+  for (const outcome of applied) outcome.apply(s.enemy);
+  s.battle = advanceBattleTime(s.battle, pending.durationSeconds);
+  s.history.push({ action: pending.action, before, enemyBefore, after: clone(s.battle), enemyAfter: clone(s.enemy),
+    calculatedDamage: range?.[1] ?? 0, observedDamage: pending.observedDamage, durationSeconds: pending.durationSeconds,
+    note: pending.note, selectedOutcomeIds: [...pending.selected], range, rolls, outcomes: applied.map((outcome) => outcome.label) });
+  s.pending = null; persistReference(); renderSimulator();
+}
+
+function battleReference(): BattleReference {
+  const s = session!;
+  const observed = s.history.filter((entry) => entry.observedDamage !== null);
+  return {
+    schemaVersion: 1,
+    createdAt: new Date().toISOString(),
+    app: 'BattlePlanner',
+    stage: { weaknessTypeId: s.context.weaknessTypeId, opponentCount: s.context.opponentCount },
+    builds: s.builds.map((build) => ({ pairId: build.pair.id, pairName: build.pair.displayName,
+      level: build.level ?? 200, potential: build.potential ?? 0, moveLevel: build.moveLevel,
+      superawakeningLevel: build.superawakeningLevel ?? 0,
+      luckySkillId: build.luckySkillId ?? null,
+      isEx: build.isEx === true, exRoleUnlocked: build.exRoleUnlocked === true, selectedGridCellIds: [...build.selectedGridCellIds],
+      gear: { attack: build.gear.attack, specialAttack: build.gear.specialAttack, moveDamagePercent: build.gear.moveDamagePercent ?? 0,
+        syncDamagePercent: build.gear.syncDamagePercent ?? 0 }, initialPairState: clone(s.initialBattle.pairStates[build.pair.id]!) })) as BattleReference['builds'],
+    initial: { battle: clone(s.initialBattle), enemy: clone(s.initialEnemy) },
+    turns: s.history.map((entry, index) => ({ turn: index + 1, actorPairId: entry.action.actorPairId, actionId: entry.action.id,
+      actionLabel: entry.action.label, targetPairId: entry.action.targetPairId ?? null, selectedOutcomeIds: [...entry.selectedOutcomeIds],
+      outcomeLabels: [...entry.outcomes], predictedDamageRange: entry.range, predictedDamageRolls: entry.rolls.map((roll) => ({ ...roll })), calculatedDamage: entry.calculatedDamage,
+      observedDamage: entry.observedDamage, durationSeconds: entry.durationSeconds, note: entry.note,
+      before: { battle: clone(entry.before), enemy: clone(entry.enemyBefore) }, after: { battle: clone(entry.after), enemy: clone(entry.enemyAfter) } })),
+    totals: { calculatedDamage: s.history.reduce((sum, entry) => sum + entry.calculatedDamage, 0),
+      observedDamage: observed.length ? observed.reduce((sum, entry) => sum + entry.observedDamage!, 0) : null,
+      elapsedSeconds: s.battle.elapsedSeconds },
+  };
+}
+
+function exportReference(): void {
+  const reference = battleReference();
+  const blob = new Blob([JSON.stringify(reference, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `battle-reference-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function updateRollMatches(observed: number | null): void {
+  const options = [...app.querySelectorAll<HTMLElement>('[data-roll-damage]')];
+  for (const option of options) option.classList.remove('exact', 'nearest');
+  if (observed === null || !options.length) return;
+  const distances = options.map((option) => Math.abs(Number(option.dataset.rollDamage) - observed));
+  const nearest = Math.min(...distances);
+  options.forEach((option, index) => {
+    if (distances[index] === 0) option.classList.add('exact');
+    else if (distances[index] === nearest) option.classList.add('nearest');
+  });
+}
+
+function persistReference(): void {
+  if (!session?.history.length) localStorage.removeItem(AUTOSAVE_KEY);
+  else localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(battleReference()));
+}
+
+function restoreAutosave(): void {
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) throw new Error('No autosaved battle exists.');
+    const reference = JSON.parse(raw) as BattleReference;
+    if (reference.schemaVersion !== 1) throw new Error(`Unsupported battle reference version ${reference.schemaVersion}.`);
+    const builds = reference.builds.map((saved) => {
+      const pair = catalog.find((candidate) => candidate.id === saved.pairId);
+      if (!pair) throw new Error(`Saved pair ${saved.pairId} is not in the current catalog.`);
+      return { pair, level: saved.level ?? 200, potential: saved.potential ?? 0, moveLevel: saved.moveLevel as 1 | 2 | 3 | 4 | 5,
+        superawakeningLevel: (saved.superawakeningLevel ?? 0) as 0 | 1 | 2 | 3 | 4 | 5, selectedGridCellIds: saved.selectedGridCellIds,
+        luckySkillId: saved.luckySkillId ?? null, gear: saved.gear, isEx: saved.isEx, exRoleUnlocked: saved.exRoleUnlocked };
+    }) as [PairBuildSelection, PairBuildSelection, PairBuildSelection];
+    const byPair = mechanicsByTeam(builds, mechanics);
+    const actions = actionsForBuilds(builds);
+    const last = reference.turns.at(-1)?.after;
+    const battle = clone(last?.battle ?? reference.initial.battle);
+    const enemy = clone(last?.enemy ?? reference.initial.enemy) as EnemyRuntime;
+    session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(reference.initial.battle),
+      initialEnemy: clone(reference.initial.enemy) as EnemyRuntime, context: { builds, mechanics, enemy,
+        weaknessTypeId: reference.stage.weaknessTypeId, opponentCount: reference.stage.opponentCount }, pending: null,
+      history: reference.turns.map((turn) => {
+        const action = actions.find((candidate) => candidate.actorPairId === turn.actorPairId && candidate.id === turn.actionId);
+        if (!action) throw new Error(`Saved action ${turn.actorPairId}:${turn.actionId} is unavailable.`);
+        return { action, before: clone(turn.before.battle), enemyBefore: clone(turn.before.enemy) as EnemyRuntime,
+          after: clone(turn.after.battle), enemyAfter: clone(turn.after.enemy) as EnemyRuntime, calculatedDamage: turn.calculatedDamage,
+          observedDamage: turn.observedDamage, durationSeconds: turn.durationSeconds, note: turn.note,
+          selectedOutcomeIds: [...turn.selectedOutcomeIds], range: turn.predictedDamageRange,
+          rolls: (turn.predictedDamageRolls ?? []).map((roll) => ({ ...roll })), outcomes: [...turn.outcomeLabels] };
+      }) };
+    renderSimulator();
+  } catch (error) {
+    const target = document.querySelector('#setup-error'); if (target) target.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
+function bindSimulator(): void {
+  app.querySelectorAll<HTMLButtonElement>('button[data-action]').forEach((button) => button.addEventListener('click', () => {
+    const action = session!.actions.find((candidate) => candidate.id === button.dataset.action && candidate.actorPairId === button.dataset.actor);
+    if (action) chooseAction(action);
+  }));
+  app.querySelectorAll<HTMLInputElement>('input[data-outcome]').forEach((checkbox) => checkbox.addEventListener('change', () => {
+    checkbox.checked ? session!.pending!.selected.add(checkbox.dataset.outcome!) : session!.pending!.selected.delete(checkbox.dataset.outcome!);
+  }));
+  app.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-pending]').forEach((element) => element.addEventListener('input', () => {
+    const key = element.dataset.pending!;
+    if (key === 'note') session!.pending!.note = element.value;
+    if (key === 'gaugeUsed') {
+      const pending = session!.pending!; pending.gaugeUsed = Number(element.value);
+      try { pending.action = resolveVariableGaugeAction(pending.baseAction, pending.gaugeUsed);
+        applyActionWithTeamTriggers(session!.battle, pending.action, session!.mechanicsByPair, session!.actions);
+        delete pending.error;
+      } catch (error) { pending.error = error instanceof Error ? error.message : String(error); }
+    }
+    if (key === 'durationSeconds') session!.pending!.durationSeconds = Math.max(0, Number(element.value) || 0);
+    if (key === 'observedDamage') {
+      session!.pending!.observedDamage = element.value === '' ? null : Math.max(0, Number(element.value) || 0);
+      updateRollMatches(session!.pending!.observedDamage);
+    }
+  }));
+  app.querySelector('[data-confirm]')?.addEventListener('click', commitPending);
+  app.querySelector('[data-cancel]')?.addEventListener('click', () => { session!.pending = null; renderSimulator(); });
+  app.querySelector('#undo')?.addEventListener('click', () => { const entry = session!.history.pop(); if (entry) { session!.battle = entry.before; session!.enemy = entry.enemyBefore; session!.context.enemy = session!.enemy; } persistReference(); renderSimulator(); });
+  app.querySelector('#new-battle')?.addEventListener('click', () => { session = null; renderSetup(); });
+  app.querySelector('#export')?.addEventListener('click', exportReference);
+}
+
+async function boot(): Promise<void> {
+  app.innerHTML = '<div class="loading">Loading 660 sync pairs and battle mechanics…</div>';
+  try {
+    const [pairResponse, mechanicResponse] = await Promise.all([fetch('/structured-pairs.json'), fetch('/mechanics-catalog.json')]);
+    if (!pairResponse.ok || !mechanicResponse.ok) throw new Error('Could not load generated data. Run the import scripts first.');
+    catalog = ((await pairResponse.json()) as { pairs: StructuredPair[] }).pairs;
+    const raw = await mechanicResponse.json() as MechanicsJson;
+    passiveNames = new Map(raw.passives.map((entry) => [entry.id, entry.name]));
+    passiveRecords = new Map(raw.passives.map((entry) => [entry.id, entry]));
+    importedPassiveMechanics = new Map(raw.passives.map((entry) => [entry.id, entry.mechanics]));
+    const savedOverrides = localStorage.getItem(MECHANIC_OVERRIDES_KEY);
+    if (savedOverrides) try { mechanicOverrides = parseMechanicOverrides(savedOverrides); } catch { mechanicOverrides = emptyMechanicOverrides(); }
+    mechanics = { passives: applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides),
+      gridAbilities: new Map(raw.gridAbilities.map((entry) => [entry.abilityId, entry.mechanic])) };
+    const savedLibrary = localStorage.getItem(TEAM_LIBRARY_KEY);
+    if (savedLibrary) try { teamLibrary = parseTeamLibrary(savedLibrary); } catch { teamLibrary = emptyTeamLibrary(); }
+    setup = defaultSetup(); catalogPairId = catalog[0]?.id ?? ''; window.addEventListener('hashchange', renderRoute); renderRoute();
+  } catch (error) { app.innerHTML = `<div class="loading error">${escape(error instanceof Error ? error.message : error)}</div>`; }
+}
+
+void boot();

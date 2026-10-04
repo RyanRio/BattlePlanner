@@ -1,0 +1,48 @@
+export type CombatStat = 'hp' | 'attack' | 'defense' | 'specialAttack' | 'specialDefense' | 'speed';
+export type DamageScope = 'move' | 'sync' | 'max' | 'all';
+
+export type MechanicCondition =
+  | { kind: 'always' }
+  | { kind: 'critical-hit' }
+  | { kind: 'weather'; weather: string }
+  | { kind: 'terrain'; terrain: string }
+  | { kind: 'zone'; zone: string }
+  | { kind: 'target-status'; status: string }
+  | { kind: 'stat-rank'; subject: 'user' | 'target'; stat: CombatStat; direction: 'raised' | 'lowered' }
+  | { kind: 'team-theme-count'; theme: string; minimum: number }
+  | { kind: 'super-effective' };
+
+export type TypedMechanic =
+  | { kind: 'stat-add'; stat: CombatStat; value: number }
+  | { kind: 'move-power-add'; moveId: number; value: number }
+  | { kind: 'move-accuracy-add'; moveId: number; value: number }
+  | { kind: 'learn-move'; moveId: number }
+  | { kind: 'passive-reference'; passiveSkillId: number }
+  | { kind: 'additional-move-effect'; moveId: number; passiveSkillId: number }
+  | { kind: 'damage-boost'; scope: DamageScope; additive: number; condition: MechanicCondition }
+  | { kind: 'team-scaled-damage-boost'; scope: DamageScope; theme: string; base: number; perAdditionalPair: number; maximum: number }
+  | { kind: 'type-rebuff-change'; target: 'allies' | 'opponents'; type: string; ranks: number; trigger: 'entry' }
+  | { kind: 'guaranteed-critical'; scope: 'move-and-sync' }
+  | { kind: 'team-scaled-countdown-reduction'; trigger: 'entry'; theme: string; base: number; perAdditionalPair: number; maximum: number; stackingKey: string }
+  | { kind: 'countdown-reduction'; trigger: 'entry' | 'first-sync'; ranks: number; sourceName: string }
+  | { kind: 'entry-next'; next: 'physical' | 'special' | 'sync'; ranks: number }
+  | { kind: 'entry-type-rebuff'; typeId: number; ranks: number }
+  | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
+  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string }; extensionSeconds: number }
+  | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
+  | { kind: 'field-triggered-next'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }
+  | { kind: 'field-duration-extension'; field: string; seconds: number }
+  | { kind: 'ally-targeted-super-effective-next'; chance: number }
+  | { kind: 'ally-attack-next'; physical: number; special: number; sync: number }
+  | { kind: 'team-sync-follow-up'; consumeMoveName?: string; restoreMoveName?: string; countdown: number;
+      field?: { kind: 'terrain' | 'circle'; id: string }; selfPhysicalNext: number; selfSpecialNext: number;
+      selfSyncNext: number; teamPhysicalNext: number; teamSpecialNext: number; teamSyncNext: number }
+  | { kind: 'circle-applies-damage-reduction'; circle: string; physical: boolean; special: boolean }
+  | { kind: 'unsupported'; sourceId: string; reason: string };
+
+export interface ResolvedPassiveText {
+  id: number;
+  name: string;
+  description: string;
+  childIds: number[];
+}

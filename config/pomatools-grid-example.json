@@ -1,0 +1,23 @@
+{
+  "battle": {
+    "maxActions": 12,
+    "beamWidth": 10000,
+    "enforceGauge": false
+  },
+  "defaults": {
+    "moveLevel": 5,
+    "isEx": true,
+    "exRoleUnlocked": true,
+    "gear": {
+      "attack": 0,
+      "specialAttack": 0,
+      "moveDamagePercent": 0,
+      "syncDamagePercent": 0
+    }
+  },
+  "pairs": {
+    "10091900000": {
+      "pomaToolsGridUrl": "https://pomatools.site#/sync?data=_QEBAAJZhixgyAUAoAAAAADMzMzGAAAAZAAAAABkACgAKAAoACgAKAUACg4QCw"
+    }
+  }
+}

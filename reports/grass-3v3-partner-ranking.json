@@ -1,0 +1,362 @@
+[
+  {
+    "team": [
+      "Urbain & Meganium",
+      "Sygna Suit  Ball Guy & Electrode",
+      "Gloria  (Anniversary 2025) & Cinderace"
+    ],
+    "score": 1480287,
+    "exploredStates": 257602,
+    "pruned": true,
+    "sequence": [
+      {
+        "label": "All the Fun!",
+        "actorPairId": "10243410000",
+        "targetPairId": null
+      },
+      {
+        "label": "Believe in Our Team!",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Meteor Quick Attack",
+        "actorPairId": "10243410000",
+        "targetPairId": null
+      },
+      {
+        "label": "Max Shining Fun Tera Blast",
+        "actorPairId": "10243410000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Luxuriant Leaf Storm",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Remarka-ball Fireworks! → Sygna Suit  Ball Guy & Electrode",
+        "actorPairId": "10282100000",
+        "targetPairId": "10282100000"
+      },
+      {
+        "label": "Helping People and Pokémon Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      }
+    ]
+  },
+  {
+    "team": [
+      "Florian  (Anniversary 2026) & Ogerpon",
+      "Sygna Suit  Ball Guy & Electrode",
+      "Urbain & Meganium"
+    ],
+    "score": 1462269,
+    "exploredStates": 266117,
+    "pruned": true,
+    "sequence": [
+      {
+        "label": "Shine, Teal Mask!",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Believe in Our Team!",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Lush Ivy Cudgel",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Village Teal Mask Tera Blast",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Remarka-ball Fireworks! → Sygna Suit  Ball Guy & Electrode",
+        "actorPairId": "10282100000",
+        "targetPairId": "10282100000"
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Luxuriant Leaf Storm",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Village Teal Mask Tera Blast",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      }
+    ]
+  },
+  {
+    "team": [
+      "Urbain & Meganium",
+      "Sygna Suit  Ball Guy & Electrode",
+      "Drayton & Archaludon"
+    ],
+    "score": 1073457,
+    "exploredStates": 296431,
+    "pruned": true,
+    "sequence": [
+      {
+        "label": "Remarka-ball Fireworks! → Sygna Suit  Ball Guy & Electrode",
+        "actorPairId": "10282100000",
+        "targetPairId": "10282100000"
+      },
+      {
+        "label": "Believe in Our Team!",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Paldea Analysis",
+        "actorPairId": "10360000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Helping People and Pokémon Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Paldea Analysis",
+        "actorPairId": "10360000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Kalos Analysis",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Four-Fleur Solar Beam",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Luxuriant Leaf Storm",
+        "actorPairId": "10367000000",
+        "targetPairId": null
+      }
+    ]
+  },
+  {
+    "team": [
+      "Florian  (Anniversary 2026) & Ogerpon",
+      "Sygna Suit  Ball Guy & Electrode",
+      "Gloria  (Anniversary 2025) & Cinderace"
+    ],
+    "score": 851158,
+    "exploredStates": 248022,
+    "pruned": true,
+    "sequence": [
+      {
+        "label": "Remarka-ball Fireworks! → Sygna Suit  Ball Guy & Electrode",
+        "actorPairId": "10282100000",
+        "targetPairId": "10282100000"
+      },
+      {
+        "label": "Shine, Teal Mask!",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Lush Ivy Cudgel",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Max Shining Fun Tera Blast",
+        "actorPairId": "10243410000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Village Teal Mask Tera Blast",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Meteor Quick Attack",
+        "actorPairId": "10243410000",
+        "targetPairId": null
+      },
+      {
+        "label": "Lush Ivy Cudgel",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Village Teal Mask Tera Blast",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      }
+    ]
+  },
+  {
+    "team": [
+      "Florian  (Anniversary 2026) & Ogerpon",
+      "Sygna Suit  Ball Guy & Electrode",
+      "Drayton & Archaludon"
+    ],
+    "score": 802815,
+    "exploredStates": 293419,
+    "pruned": true,
+    "sequence": [
+      {
+        "label": "Remarka-ball Fireworks! → Sygna Suit  Ball Guy & Electrode",
+        "actorPairId": "10282100000",
+        "targetPairId": "10282100000"
+      },
+      {
+        "label": "Shine, Teal Mask!",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Paldea Analysis",
+        "actorPairId": "10360000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Paldea Analysis",
+        "actorPairId": "10360000000",
+        "targetPairId": null
+      },
+      {
+        "label": "Village Teal Mask Tera Blast",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Buddy Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Lush Ivy Cudgel",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Chloroblast",
+        "actorPairId": "10282100000",
+        "targetPairId": null
+      },
+      {
+        "label": "Village Teal Mask Tera Blast",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      },
+      {
+        "label": "Lush Ivy Cudgel",
+        "actorPairId": "10286400000",
+        "targetPairId": null
+      }
+    ]
+  }
+]

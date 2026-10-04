@@ -1,0 +1,313 @@
+import type { BattleEffect, EffectTarget, PairBattleState, PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
+
+export interface CombatantMechanics {
+  pairId: string;
+  themes: string[];
+  mechanics: TypedMechanic[];
+}
+
+const blankPairState = (): PairBattleState => ({
+  attackRank: 0, specialAttackRank: 0, speedRank: 0, criticalRateRank: 0,
+  physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, superEffectiveUpNext: false,
+  remainingUses: {}, actionUses: {}, actionsTaken: 0, transformed: false, typeRebuffRanks: {}, syncsUsed: 0,
+});
+
+export const initialBattleState = (pairIds: string[] = []): PlannerBattleState => ({
+  actionIndex: 0,
+  elapsedSeconds: 0,
+  moveGauge: 6,
+  enforceGauge: true,
+  syncCountdown: 9,
+  syncBuffRanks: 0,
+  pairStates: Object.fromEntries(pairIds.map((id) => [id, blankPairState()])),
+  fields: [],
+  history: [],
+});
+
+/** Advances real battle time without inventing an action. WTZ fields use seconds;
+ * action-count fields continue to expire through applyAction. */
+export function advanceBattleTime(current: PlannerBattleState, seconds: number): PlannerBattleState {
+  if (!Number.isFinite(seconds) || seconds < 0) throw new Error(`Invalid elapsed time ${seconds}.`);
+  if (seconds === 0) return current;
+  return {
+    ...current,
+    elapsedSeconds: current.elapsedSeconds + seconds,
+    fields: current.fields.flatMap((field) => {
+      if (field.remainingDurationSeconds === undefined) return [{ ...field }];
+      const remainingDurationSeconds = Math.max(0, field.remainingDurationSeconds - seconds);
+      return remainingDurationSeconds > 0 ? [{ ...field, remainingDurationSeconds }] : [];
+    }),
+  };
+}
+
+function targets(state: PlannerBattleState, actorPairId: string, target: EffectTarget): string[] {
+  if (target === 'self') return [actorPairId];
+  if (target === 'all-allies') return Object.keys(state.pairStates);
+  return [target.pairId];
+}
+
+function pairState(state: PlannerBattleState, id: string): PairBattleState {
+  return state.pairStates[id] ??= blankPairState();
+}
+
+function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairId: string): void {
+  if (effect.kind === 'reduce-sync-countdown') state.syncCountdown = Math.max(0, state.syncCountdown - effect.ranks);
+  if (effect.kind === 'grant-next') {
+    const key = effect.next === 'physical' ? 'physicalMovesUpNext'
+      : effect.next === 'special' ? 'specialMovesUpNext' : 'syncMoveUpNext';
+    for (const id of targets(state, actorPairId, effect.target)) pairState(state, id)[key] += effect.ranks;
+  }
+  if (effect.kind === 'grant-super-effective-up-next') {
+    for (const id of targets(state, actorPairId, effect.target)) pairState(state, id).superEffectiveUpNext = true;
+  }
+  if (effect.kind === 'raise-stat') {
+    const cap = effect.stat === 'criticalRate' ? 3 : 6;
+    for (const id of targets(state, actorPairId, effect.target)) {
+      const pair = pairState(state, id);
+      const key = effect.stat === 'attack' ? 'attackRank' : effect.stat === 'specialAttack' ? 'specialAttackRank'
+        : effect.stat === 'speed' ? 'speedRank' : 'criticalRateRank';
+      pair[key] = Math.min(cap, pair[key] + effect.ranks);
+    }
+  }
+  if (effect.kind === 'raise-type-rebuff') {
+    for (const id of targets(state, actorPairId, effect.target)) {
+      const pair = pairState(state, id);
+      pair.typeRebuffRanks[effect.typeId] = Math.max(-3, Math.min(3, (pair.typeRebuffRanks[effect.typeId] ?? 0) + effect.ranks));
+    }
+  }
+  if (effect.kind === 'apply-field') {
+    const incoming = effect.field;
+    const isWtz = incoming.kind === 'weather' || incoming.kind === 'terrain' || incoming.kind === 'zone';
+    const existing = isWtz ? state.fields.find((field) => field.kind === incoming.kind && field.side === incoming.side) : undefined;
+    if (isWtz && existing?.variant === 'ex') {
+      if (existing.id === incoming.id) {
+        existing.remainingDurationSeconds = (existing.remainingDurationSeconds ?? existing.totalDurationSeconds ?? 50) + 30;
+        existing.totalDurationSeconds = (existing.totalDurationSeconds ?? 50) + 30;
+        existing.applications = (existing.applications ?? 1) + 1;
+        existing.lastAppliedActionIndex = state.actionIndex;
+        existing.actionsSinceApplication = 0;
+        return;
+      }
+      if ((incoming.variant ?? 'normal') === 'normal') return;
+    }
+    const exclusive = incoming.kind !== 'effect';
+    state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
+      && (exclusive || field.id === incoming.id)));
+    if (isWtz) {
+      const duration = (incoming.baseDurationSeconds ?? 50) + (incoming.extensionSeconds ?? 0);
+      state.fields.push({ ...incoming, variant: incoming.variant ?? 'normal', baseDurationSeconds: incoming.baseDurationSeconds ?? 50,
+        totalDurationSeconds: duration, remainingDurationSeconds: duration, appliedAtActionIndex: state.actionIndex,
+        appliedAtElapsedSeconds: state.elapsedSeconds, lastAppliedActionIndex: state.actionIndex, applications: 1, actionsSinceApplication: 0 });
+    } else state.fields.push({ ...incoming });
+  }
+}
+
+export function applyAction(current: PlannerBattleState, action: PlannerAction): PlannerBattleState {
+  if (current.enforceGauge && action.gaugeCost > current.moveGauge) throw new Error(`${action.label} needs ${action.gaugeCost} gauge; only ${current.moveGauge} is available.`);
+  if (action.kind === 'sync' && current.syncCountdown > 0) throw new Error(`${action.label} cannot sync with ${current.syncCountdown} countdown remaining.`);
+  const state: PlannerBattleState = {
+    ...current,
+    fields: current.fields.map((field) => ({ ...field })),
+    pairStates: Object.fromEntries(Object.entries(current.pairStates).map(([id, value]) => [id, {
+      ...value, remainingUses: { ...value.remainingUses }, actionUses: { ...value.actionUses }, typeRebuffRanks: { ...value.typeRebuffRanks },
+    }])),
+    history: [...current.history, `${action.actorPairId}:${action.id}`],
+    actionIndex: current.actionIndex + 1,
+    moveGauge: current.enforceGauge ? current.moveGauge - action.gaugeCost : current.moveGauge,
+  };
+  const actor = pairState(state, action.actorPairId);
+  const usageKey = action.id.split('@')[0]!;
+  if ((action.requiresPriorActions ?? 0) > actor.actionsTaken) throw new Error(`${action.label} requires the user to act first.`);
+  const requiredFieldPrefix = action.requiresFieldPrefix;
+  if (requiredFieldPrefix && !current.fields.some((field) => field.id.startsWith(requiredFieldPrefix))) {
+    throw new Error(`${action.label} requires ${requiredFieldPrefix}.`);
+  }
+  if (action.maximumUses && !(usageKey in actor.remainingUses)) actor.remainingUses[usageKey] = action.maximumUses;
+  if (action.maximumUses && actor.remainingUses[usageKey]! <= 0) throw new Error(`${action.label} has no uses remaining.`);
+  if (action.maximumUses) actor.remainingUses[usageKey]!--;
+  const priorUses = actor.actionUses[usageKey] ?? 0;
+  if (action.kind === 'sync') {
+    actor.syncMoveUpNext = 0;
+    actor.superEffectiveUpNext = false;
+  } else if (action.damageCategory) {
+    if (action.damageCategory === 'physical') actor.physicalMovesUpNext = 0;
+    else actor.specialMovesUpNext = 0;
+    actor.superEffectiveUpNext = false;
+  }
+  if (action.kind === 'sync') {
+    state.syncCountdown = 9;
+    state.syncBuffRanks += 1;
+    if (actor.syncsUsed === 0 && action.syncRoles?.includes('support')) state.syncBuffRanks += 1;
+    if (actor.syncsUsed === 0 && action.syncRoles?.includes('sprint')) state.syncCountdown = Math.max(0, state.syncCountdown - 3);
+    if (actor.syncsUsed === 0 && action.syncRoles?.includes('field') && action.syncField) {
+      applyEffect(state, { kind: 'apply-field', field: action.syncField }, action.actorPairId);
+    }
+    actor.syncsUsed++;
+    if (action.transformsActor) actor.transformed = true;
+  } else {
+    state.syncCountdown = Math.max(0, state.syncCountdown - 1);
+  }
+  for (const effect of action.effects) applyEffect(state, effect, action.actorPairId);
+  if (priorUses === 0) for (const effect of action.firstUseEffects ?? []) applyEffect(state, effect, action.actorPairId);
+  actor.actionUses[usageKey] = priorUses + 1;
+  actor.actionsTaken++;
+  state.fields = state.fields.flatMap((field) => {
+    if ((field.kind === 'weather' || field.kind === 'terrain' || field.kind === 'zone') && field.lastAppliedActionIndex !== state.actionIndex) {
+      field = { ...field, actionsSinceApplication: (field.actionsSinceApplication ?? 0) + 1 };
+    }
+    if (field.remainingActions === null) return [field];
+    const remainingActions = field.remainingActions - 1;
+    return remainingActions > 0 ? [{ ...field, remainingActions }] : [];
+  });
+  return state;
+}
+
+export function resolveVariableGaugeAction(action: PlannerAction, gaugeUsed: number): PlannerAction {
+  if (!action.variableGauge) return action;
+  if (!Number.isInteger(gaugeUsed) || gaugeUsed < action.variableGauge.minimum || gaugeUsed > action.variableGauge.maximum) {
+    throw new Error(`${action.label} must use ${action.variableGauge.minimum}–${action.variableGauge.maximum} gauge slots.`);
+  }
+  return { ...action, gaugeCost: gaugeUsed, effects: [...action.effects, ...action.variableGauge.scaledEffects.map((effect) => ({
+    kind: effect.kind, stat: effect.stat, ranks: Math.floor(gaugeUsed * effect.ranksPerGauge), target: effect.target,
+  }))] };
+}
+
+export function applyTeamEntryMechanics(current: PlannerBattleState, team: CombatantMechanics[]): PlannerBattleState {
+  const themeCounts = new Map<string, number>();
+  for (const member of team) for (const theme of new Set(member.themes)) themeCounts.set(theme, (themeCounts.get(theme) ?? 0) + 1);
+  const reductions = new Map<string, number>();
+  for (const member of team) for (const mechanic of member.mechanics) {
+    if (mechanic.kind === 'entry-next') {
+      applyEffect(current, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
+      continue;
+    }
+    if (mechanic.kind === 'entry-type-rebuff') {
+      applyEffect(current, { kind: 'raise-type-rebuff', typeId: mechanic.typeId, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
+      continue;
+    }
+    if (mechanic.kind === 'entry-team-stat') {
+      applyEffect(current, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, member.pairId);
+      continue;
+    }
+    if (mechanic.kind === 'entry-field') {
+      applyEffect(current, { kind: 'apply-field', field: { ...mechanic.field, side: 'allies', remainingActions: null,
+        extensionSeconds: mechanic.extensionSeconds } }, member.pairId);
+      current.history.push(`entry:field:${mechanic.field.id}`);
+      continue;
+    }
+    if (mechanic.kind === 'countdown-reduction' && mechanic.trigger === 'entry') {
+      const key = `${member.pairId}:${mechanic.sourceName}`;
+      reductions.set(key, (reductions.get(key) ?? 0) + mechanic.ranks);
+      continue;
+    }
+    if (mechanic.kind !== 'team-scaled-countdown-reduction') continue;
+    const count = themeCounts.get(mechanic.theme) ?? 0;
+    const reduction = Math.min(mechanic.maximum, mechanic.base + Math.max(0, count - 1) * mechanic.perAdditionalPair);
+    reductions.set(mechanic.stackingKey, Math.max(reductions.get(mechanic.stackingKey) ?? 0, reduction));
+  }
+  const total = [...reductions.values()].reduce((sum, value) => sum + value, 0);
+  const trace = [...reductions.entries()].sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, reduction]) => `entry:countdown:${key.includes(':') ? key.slice(key.indexOf(':') + 1) : key}:${reduction}`);
+  return { ...current, syncCountdown: Math.max(0, current.syncCountdown - total),
+    history: [...current.history, ...trace, `entry:countdown-total:${total}`] };
+}
+
+export function applyActionWithTriggers(
+  current: PlannerBattleState,
+  action: PlannerAction,
+  actorMechanics: readonly TypedMechanic[],
+): PlannerBattleState {
+  const triggered: BattleEffect[] = [];
+  for (const mechanic of actorMechanics) {
+    if (mechanic.kind === 'field-triggered-next') {
+      const applied = action.effects.some((effect) => effect.kind === 'apply-field' && effect.field.id === mechanic.field);
+      if (applied) triggered.push({ kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: 'all-allies' });
+    }
+    if (mechanic.kind === 'ally-targeted-super-effective-next' && action.targetPairId && mechanic.chance === 1) {
+      triggered.push({ kind: 'grant-super-effective-up-next', target: { pairId: action.targetPairId } });
+    }
+  }
+  return applyAction(current, { ...action, effects: [...action.effects, ...triggered] });
+}
+
+function changeMoveUses(
+  state: PlannerBattleState,
+  pairId: string,
+  moveName: string,
+  actions: PlannerAction[],
+  delta: number,
+): boolean {
+  const move = actions.find((candidate) => candidate.actorPairId === pairId && candidate.label === moveName && candidate.maximumUses);
+  if (!move?.maximumUses) return false;
+  const owner = pairState(state, pairId);
+  const current = owner.remainingUses[move.id] ?? move.maximumUses;
+  if (delta < 0 && current < -delta) return false;
+  owner.remainingUses[move.id] = Math.max(0, Math.min(move.maximumUses, current + delta));
+  return true;
+}
+
+export function applyActionWithTeamTriggers(
+  current: PlannerBattleState,
+  action: PlannerAction,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+  availableActions: PlannerAction[],
+): PlannerBattleState {
+  const isFirstSync = action.kind === 'sync' && (current.pairStates[action.actorPairId]?.syncsUsed ?? 0) === 0;
+  const extensionSeconds = (fieldId: string): number => [...mechanicsByPair.values()].flat()
+    .filter((mechanic): mechanic is Extract<TypedMechanic, { kind: 'field-duration-extension' }> =>
+      mechanic.kind === 'field-duration-extension' && mechanic.field === fieldId)
+    .reduce((sum, mechanic) => sum + mechanic.seconds, 0);
+  const extend = <T extends TimedField>(field: T): T => ({ ...field,
+    extensionSeconds: (field.extensionSeconds ?? 0) + extensionSeconds(field.id) });
+  const extendedAction: PlannerAction = {
+    ...action,
+    effects: action.effects.map((effect) => effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect),
+    ...(action.firstUseEffects ? { firstUseEffects: action.firstUseEffects.map((effect) =>
+      effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect) } : {}),
+    ...(action.syncField ? { syncField: extend(action.syncField) } : {}),
+  };
+  const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? []);
+  for (const [ownerPairId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'move-success-team-stat' && action.actorPairId === ownerPairId && action.kind !== 'sync') {
+      applyEffect(state, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, ownerPairId);
+    }
+    if (mechanic.kind === 'countdown-reduction' && mechanic.trigger === 'first-sync'
+      && isFirstSync && ownerPairId === action.actorPairId) {
+      applyEffect(state, { kind: 'reduce-sync-countdown', ranks: mechanic.ranks }, ownerPairId);
+      state.history.push(`first-sync:countdown:${mechanic.sourceName}:${mechanic.ranks}`);
+    }
+    if (mechanic.kind === 'ally-attack-next' && action.kind === 'move' && action.damageCategory && action.actorPairId !== ownerPairId) {
+      if (mechanic.physical) applyEffect(state, { kind: 'grant-next', next: 'physical', ranks: mechanic.physical, target: { pairId: ownerPairId } }, ownerPairId);
+      if (mechanic.special) applyEffect(state, { kind: 'grant-next', next: 'special', ranks: mechanic.special, target: { pairId: ownerPairId } }, ownerPairId);
+      if (mechanic.sync) applyEffect(state, { kind: 'grant-next', next: 'sync', ranks: mechanic.sync, target: { pairId: ownerPairId } }, ownerPairId);
+    }
+    if (mechanic.kind === 'team-sync-follow-up' && action.kind === 'sync') {
+      if (mechanic.consumeMoveName && !changeMoveUses(state, ownerPairId, mechanic.consumeMoveName, availableActions, -1)) continue;
+      if (mechanic.restoreMoveName) changeMoveUses(state, ownerPairId, mechanic.restoreMoveName, availableActions, 1);
+      if (mechanic.countdown) applyEffect(state, { kind: 'reduce-sync-countdown', ranks: mechanic.countdown }, ownerPairId);
+      if (mechanic.field) {
+        applyEffect(state, { kind: 'apply-field', field: extend({ ...mechanic.field, side: 'allies', remainingActions: null }) }, ownerPairId);
+        if (mechanic.field.kind === 'circle') for (const reaction of mechanics) {
+          if (reaction.kind !== 'circle-applies-damage-reduction' || reaction.circle !== mechanic.field.id) continue;
+          if (reaction.physical) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Physical Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
+          if (reaction.special) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Special Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
+        }
+      }
+      for (const [next, selfRanks, teamRanks] of [
+        ['physical', mechanic.selfPhysicalNext, mechanic.teamPhysicalNext],
+        ['special', mechanic.selfSpecialNext, mechanic.teamSpecialNext],
+        ['sync', mechanic.selfSyncNext, mechanic.teamSyncNext],
+      ] as const) {
+        if (selfRanks) applyEffect(state, { kind: 'grant-next', next, ranks: selfRanks, target: { pairId: ownerPairId } }, ownerPairId);
+        if (teamRanks) applyEffect(state, { kind: 'grant-next', next, ranks: teamRanks, target: 'all-allies' }, ownerPairId);
+      }
+    }
+    if (mechanic.kind === 'circle-applies-damage-reduction' && action.actorPairId === ownerPairId) {
+      const applied = action.effects.some((effect) => effect.kind === 'apply-field' && effect.field.id === mechanic.circle);
+      if (applied && mechanic.physical) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Physical Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
+      if (applied && mechanic.special) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Special Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
+    }
+  }
+  return state;
+}

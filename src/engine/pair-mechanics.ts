@@ -1,0 +1,27 @@
+import type { TypedMechanic } from '../domain/mechanics.js';
+import type { PairBuildSelection } from '../domain/scenario.js';
+import type { MechanicsLookup } from './scenario.js';
+import { superawakeningBonuses } from './superawakening.js';
+import { activeGridCells } from './grid.js';
+
+export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLookup): TypedMechanic[] {
+  const mechanics = [...build.pair.passiveSkillIds, ...(build.luckySkillId ? [build.luckySkillId] : [])]
+    .flatMap((id) => lookup.passives.get(id) ?? []);
+  mechanics.push(...superawakeningBonuses(build).passiveSkillIds.flatMap((id) => lookup.passives.get(id) ?? []));
+  for (const cell of activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)) {
+    const grid = lookup.gridAbilities.get(cell.abilityId);
+    if (!grid) continue;
+    mechanics.push(grid);
+    if (grid.kind === 'passive-reference' || grid.kind === 'additional-move-effect') {
+      mechanics.push(...(lookup.passives.get(grid.passiveSkillId) ?? []));
+    }
+  }
+  return mechanics;
+}
+
+export function mechanicsByTeam(
+  builds: readonly PairBuildSelection[],
+  lookup: MechanicsLookup,
+): ReadonlyMap<string, readonly TypedMechanic[]> {
+  return new Map(builds.map((build) => [build.pair.id, mechanicsForBuild(build, lookup)]));
+}

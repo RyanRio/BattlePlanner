@@ -1,0 +1,175 @@
+import type { CombatStat, ResolvedPassiveText, TypedMechanic } from '../domain/mechanics.js';
+
+const STAT_BY_ABILITY_TYPE: Partial<Record<number, CombatStat>> = {
+  1: 'hp', 2: 'attack', 3: 'defense', 4: 'specialAttack', 5: 'specialDefense', 6: 'speed',
+};
+
+export interface RawAbility {
+  abilityId: string;
+  type: number;
+  passiveId: number;
+  moveId: number;
+  value: number;
+}
+
+export function decodeGridAbility(ability: RawAbility): TypedMechanic {
+  const stat = STAT_BY_ABILITY_TYPE[ability.type];
+  if (stat) return { kind: 'stat-add', stat, value: ability.value };
+  if (ability.type === 7) return { kind: 'passive-reference', passiveSkillId: ability.passiveId };
+  if (ability.type === 8) return { kind: 'additional-move-effect', moveId: ability.moveId, passiveSkillId: ability.passiveId };
+  if (ability.type === 9) return { kind: 'move-power-add', moveId: ability.moveId, value: ability.value };
+  if (ability.type === 10) return { kind: 'move-accuracy-add', moveId: ability.moveId, value: ability.value };
+  if (ability.type === 11) return { kind: 'learn-move', moveId: ability.moveId };
+  return { kind: 'unsupported', sourceId: ability.abilityId, reason: `Unknown grid ability type ${ability.type}` };
+}
+
+export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  const superPowered = passive.name.match(/^Super Powered (\d+)$/i);
+  if (superPowered) return [{ kind: 'damage-boost', scope: 'all', additive: Number(superPowered[1]) / 10,
+    condition: { kind: 'super-effective' } }];
+  const entrySyncNext = passive.description.match(/Increases the user.s Sync Move\s*[^N]*Next effect by (\w+) ranks? the first time it enters a battle/i);
+  const entryTypeRebuff = passive.description.match(/Raises the user.s (\w+) Type Rebuff by (\w+) ranks? the first time it enters a battle/i);
+  if (entrySyncNext || entryTypeRebuff) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+    const number = (value: string): number => Number(value) || values[value.toLowerCase()] || 0;
+    const typeIds: Record<string, number> = { Normal: 1, Fire: 2, Water: 3, Electric: 4, Grass: 5, Ice: 6,
+      Fighting: 7, Poison: 8, Ground: 9, Flying: 10, Psychic: 11, Bug: 12, Rock: 13, Ghost: 14,
+      Dragon: 15, Dark: 16, Steel: 17, Fairy: 18 };
+    return [
+      ...(entrySyncNext ? [{ kind: 'entry-next' as const, next: 'sync' as const, ranks: number(entrySyncNext[1]!) }] : []),
+      ...(entryTypeRebuff ? [{ kind: 'entry-type-rebuff' as const, typeId: typeIds[entryTypeRebuff[1]!] ?? 0,
+        ranks: number(entryTypeRebuff[2]!) }] : []),
+    ];
+  }
+  const pepRally = passive.description.match(/Raises the Speed of all allied sync pairs by (\w+) stat ranks? when the user.s move is successful/i);
+  if (pepRally) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+    return [{ kind: 'move-success-team-stat', stat: 'speed', ranks: Number(pepRally[1]) || values[pepRally[1]!.toLowerCase()] || 0 }];
+  }
+  const teamSpeedyEntry = passive.description.match(/Raises the Speed of all allied sync pairs by (\w+) stat ranks? when the user enters a battle/i);
+  if (teamSpeedyEntry) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+    return [{ kind: 'entry-team-stat', stat: 'speed', ranks: Number(teamSpeedyEntry[1]) || values[teamSpeedyEntry[1]!.toLowerCase()] || 0 }];
+  }
+  const entryField = passive.description.match(/Applies (.+?) to the allied field of play the first time the user enters a battle/i);
+  if (entryField) {
+    const field = entryField[1]!.trim();
+    const extensionRank = Number(passive.name.match(/Extension (\d+)/i)?.[1] ?? 0);
+    const kind = /Circle \(/i.test(field) ? 'circle' as const
+      : /Terrain$/i.test(field) ? 'terrain' as const
+      : /Zone$/i.test(field) ? 'zone' as const : 'weather' as const;
+    return [{ kind: 'entry-field', field: { kind, id: field }, extensionSeconds: extensionRank * 10 }];
+  }
+  const extensionRank = Number(passive.name.match(/Extension (\d+)/i)?.[1] ?? 0);
+  const extendedFields = [...passive.description.matchAll(/Extends the duration of (?:the )?(.+?) when (?:the )?(?:terrain|zone|weather)/gi)]
+    .map((match) => match[1]!.trim());
+  if (extensionRank && extendedFields.length) {
+    return extendedFields.map((field) => ({ kind: 'field-duration-extension' as const, field, seconds: extensionRank * 10 }));
+  }
+  const teamScalingAll = passive.description.match(
+    /Powers up the moves and sync moves of all allied sync pairs by (\d+)%[\s\S]*?with the (\w+) theme[\s\S]*?Each additional sync pair powers up moves and sync moves by (\d+)%[\s\S]*?maximum power-up is (\d+)%/i,
+  );
+  if (teamScalingAll) {
+    const decoded: TypedMechanic[] = [{
+    kind: 'team-scaled-damage-boost', scope: 'all', theme: teamScalingAll[2]!,
+    base: Number(teamScalingAll[1]) / 100, perAdditionalPair: Number(teamScalingAll[3]) / 100,
+    maximum: Number(teamScalingAll[4]) / 100,
+    }];
+    if (/successful hits with the user[’']s following attacks become critical hits:[\s\S]*Pok(?:é|Ã©|e)mon[’']s moves or sync move/i.test(passive.description)) {
+      decoded.push({ kind: 'guaranteed-critical', scope: 'move-and-sync' });
+    }
+    return decoded;
+  }
+  const teamScaling = passive.description.match(
+    /Powers up the moves of all allied sync pairs by (\d+)%[\s\S]*?with the (\w+) theme[\s\S]*?Each additional sync pair powers up moves by (\d+)%[\s\S]*?maximum power-up is (\d+)%/i,
+  );
+  if (teamScaling) return [{
+    kind: 'team-scaled-damage-boost', scope: 'move', theme: teamScaling[2]!,
+    base: Number(teamScaling[1]) / 100, perAdditionalPair: Number(teamScaling[3]) / 100, maximum: Number(teamScaling[4]) / 100,
+  }];
+
+  const countdownScaling = passive.description.match(/Reduces the user.s sync move countdown by (\w+)[\s\S]*?with the (\w+) theme[\s\S]*?Each additional sync pair increases the reduction by (\w+)[\s\S]*?maximum reduction is (\w+)/i);
+  if (countdownScaling) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3 };
+    const number = (value: string): number => Number(value) || values[value.toLowerCase()] || 0;
+    return [{ kind: 'team-scaled-countdown-reduction', trigger: 'entry', theme: countdownScaling[2]!,
+      base: number(countdownScaling[1]!), perAdditionalPair: number(countdownScaling[3]!), maximum: number(countdownScaling[4]!), stackingKey: passive.name }];
+  }
+
+  const countdownNumber = (value: string): number => Number(value)
+    || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, nine: 9 }[value.toLowerCase()] ?? 0);
+  const firstSyncCountdown = passive.description.match(/Reduces the sync move countdown by (\w+) the first time the user.s sync move is used/i);
+  if (firstSyncCountdown) return [{ kind: 'countdown-reduction', trigger: 'first-sync',
+    ranks: countdownNumber(firstSyncCountdown[1]!), sourceName: passive.name }];
+  const entryCountdown = passive.description.match(/Reduces the user.s sync move countdown by (\w+) the first time it enters a battle/i);
+  if (entryCountdown) return [{ kind: 'countdown-reduction', trigger: 'entry',
+    ranks: countdownNumber(entryCountdown[1]!), sourceName: passive.name }];
+
+  const fieldNext = passive.description.match(/Increases the (Physical|Special|Sync) Moves?\s*↑ Next effect of all allied sync pairs by (\w+) rank when the user applies (.+?) to the allied field/i);
+  if (fieldNext) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3 };
+    return [{ kind: 'field-triggered-next', field: fieldNext[3]!, next: fieldNext[1]!.toLowerCase() as 'physical' | 'special' | 'sync',
+      ranks: Number(fieldNext[2]) || values[fieldNext[2]!.toLowerCase()] || 0, target: 'all-allies' }];
+  }
+
+  if (/move targeting an allied sync pair[\s\S]*applies the Supereffective\s*↑ Next effect/i.test(passive.description)) {
+    const chance = Number(passive.name.match(/(\d+)$/)?.[1] ?? 9);
+    return [{ kind: 'ally-targeted-super-effective-next', chance: chance >= 9 ? 1 : (chance + 1) / 10 }];
+  }
+
+  const allyHitNext = passive.description.match(/Increases the user.s Physical Moves\s*↑ Next effect by (\w+) rank when an ally.s attack move is successful[\s\S]*?Increases the user.s Sync Move\s*↑ Next effect by (\w+) ranks?/i);
+  if (allyHitNext) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3 };
+    const number = (value: string): number => Number(value) || values[value.toLowerCase()] || 0;
+    return [{ kind: 'ally-attack-next', physical: number(allyHitNext[1]!), special: 0, sync: number(allyHitNext[2]!) }];
+  }
+
+  if (/Restores one MP of the user.s buddy move after your team.s sync pair uses their sync move/i.test(passive.description)
+    && /Grassy Terrain/i.test(passive.description)) {
+    return [{ kind: 'team-sync-follow-up', restoreMoveName: 'Lush Ivy Cudgel', consumeMoveName: 'Grassy Terrain', countdown: 3,
+      field: { kind: 'terrain', id: 'Grassy Terrain' }, selfPhysicalNext: 0, selfSpecialNext: 0, selfSyncNext: 0,
+      teamPhysicalNext: 0, teamSpecialNext: 0, teamSyncNext: 0 }];
+  }
+
+  const circleAfterSync = passive.description.match(/Reduces the MP for the user.s (.+?) by one[\s\S]*?after your team.s sync pair uses their sync move:[\s\S]*?Applies (.+? Circle \([^)]+\))[\s\S]*?user.s Special Moves\s*↑ Next effect by (\w+) ranks?[\s\S]*?Special Moves\s*↑ Next effect of all allied sync pairs by (\w+) rank/i);
+  if (circleAfterSync) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3 };
+    const number = (value: string): number => Number(value) || values[value.toLowerCase()] || 0;
+    return [{ kind: 'team-sync-follow-up', consumeMoveName: circleAfterSync[1]!, countdown: 0,
+      field: { kind: 'circle', id: circleAfterSync[2]! }, selfPhysicalNext: 0, selfSpecialNext: number(circleAfterSync[3]!), selfSyncNext: 0,
+      teamPhysicalNext: 0, teamSpecialNext: number(circleAfterSync[4]!), teamSyncNext: 0 }];
+  }
+
+  const circleReduction = passive.description.match(/Applies the Physical Damage Reduction effect and the Special Damage Reduction effect[\s\S]*?when the user applies (.+? Circle \([^)]+\))/i);
+  if (circleReduction) return [{ kind: 'circle-applies-damage-reduction', circle: circleReduction[1]!, physical: true, special: true }];
+
+  const rebuff = passive.description.match(/Raises the (\w+) Type Rebuff of all allied sync pairs by one rank[\s\S]*?Lowers the \1 Type Rebuff of all opposing sync pairs by one rank/i);
+  if (rebuff) return [
+    { kind: 'type-rebuff-change', target: 'allies', type: rebuff[1]!, ranks: 1, trigger: 'entry' },
+    { kind: 'type-rebuff-change', target: 'opponents', type: rebuff[1]!, ranks: -1, trigger: 'entry' },
+  ];
+
+  if (/successful hits with the user[’']s following attacks become critical hits:[\s\S]*Pokémon[’']s moves or sync move/i.test(passive.description)) {
+    return [{ kind: 'guaranteed-critical', scope: 'move-and-sync' }];
+  }
+
+  const criticalStrike = passive.name.match(/^Critical Strike (\d+)$/i);
+  if (criticalStrike) return [{
+    kind: 'damage-boost', scope: 'all', additive: Number(criticalStrike[1]) / 10,
+    condition: { kind: 'critical-hit' },
+  }];
+
+  const weatheredWarrior = passive.name.match(/^Weathered Warrior (\d+)$/i);
+  if (weatheredWarrior) return [{
+    kind: 'damage-boost', scope: 'all', additive: Number(weatheredWarrior[1]) / 10,
+    condition: { kind: 'weather', weather: 'any' },
+  }];
+
+  const directPercent = passive.description.match(/Powers up (?:the user's |)moves by (\d+)%/i);
+  if (directPercent) return [{
+    kind: 'damage-boost', scope: 'move', additive: Number(directPercent[1]) / 100,
+    condition: { kind: 'always' },
+  }];
+
+  return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not decoded: ${passive.name}` }];
+}

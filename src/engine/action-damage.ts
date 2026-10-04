@@ -1,0 +1,97 @@
+import type { PlannerAction, PlannerBattleState } from '../domain/battle-state.js';
+import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain/scenario.js';
+import { decodeMoveBattleEffects } from './decode-move-effects.js';
+import { createSyncAction } from './ex-roles.js';
+import { evaluateAttack, type MechanicsLookup } from './scenario.js';
+
+export interface ActionDamageContext {
+  builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection];
+  mechanics: MechanicsLookup;
+  enemy: EnemyState;
+  weaknessTypeId: number;
+  opponentCount: 1 | 3;
+}
+
+export function actionsForBuilds(builds: readonly PairBuildSelection[]): PlannerAction[] {
+  return builds.flatMap((build) => {
+    const moves = build.pair.moves.flatMap((move) => {
+      if (/\ban ally\b/i.test(move.description ?? '')) {
+        return builds.map((target) => ({
+          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id),
+          label: `${move.name} → ${target.pair.displayName}`,
+        }));
+      }
+      return [decodeMoveBattleEffects(move, build.pair.id)];
+    });
+    if (!build.pair.syncMove) return moves;
+    return [...moves, createSyncAction(build.pair, {
+      isEx: build.isEx === true,
+      exRoleUnlocked: build.exRoleUnlocked === true,
+    })];
+  });
+}
+
+function circleBoost(state: PlannerBattleState, action: PlannerAction, context: ActionDamageContext): number {
+  if (!action.damageCategory) return 0;
+  const matchingCategory = action.damageCategory === 'special' ? '(Special)' : '(Physical)';
+  const circle = state.fields.find((field) => field.kind === 'circle'
+    && (field.id.endsWith(matchingCategory) || field.id.endsWith('(Defensive)')));
+  if (!circle) return 0;
+  const region = circle.id.split(' Circle')[0]!;
+  const count = context.builds.filter((build) => build.pair.teamSkills.some((skill) => skill.theme === region)).length;
+  const defensive = circle.id.endsWith('(Defensive)');
+  const base = defensive ? 0.05 : 0.1;
+  return Math.min(defensive ? 0.2 : 0.4, base + count * base);
+}
+
+export function evaluateActionDamage(
+  before: PlannerBattleState,
+  action: PlannerAction,
+  context: ActionDamageContext,
+): AttackEvaluation | null {
+  if (!action.damageCategory) return null;
+  const focal = context.builds.find((build) => build.pair.id === action.actorPairId);
+  if (!focal) return null;
+  const moveId = Number(action.id);
+  const move = focal.pair.moves.find((candidate) => candidate.id === moveId)
+    ?? (focal.pair.syncMove?.id === moveId ? focal.pair.syncMove : null);
+  if (!move) return null;
+  const partners = context.builds.filter((build) => build.pair.id !== focal.pair.id);
+  if (partners.length !== 2) return null;
+  const pairState = before.pairStates[focal.pair.id];
+  const grassy = before.fields.find((field) => field.id === 'Grassy Terrain');
+  // PoMaTools' move 6183 handler is 100% + 50% per positive user Grass
+  // Type Rebuff rank. This is separate from target rebuff damage scaling.
+  const userRebuffPowerMultiplier = moveId === 6183
+    ? 1 + Math.max(0, pairState?.typeRebuffRanks[5] ?? 0) * 0.5
+    : 1;
+  return evaluateAttack({
+    focal,
+    partners: [partners[0]!, partners[1]!],
+    moveId,
+    enemy: context.enemy,
+    state: {
+      attackRank: pairState?.attackRank ?? 0,
+      specialAttackRank: pairState?.specialAttackRank ?? 0,
+      critical: action.guaranteedCritical === true || (pairState?.criticalRateRank ?? 0) >= 3,
+      syncBuffRanks: before.syncBuffRanks,
+      weather: 'none', terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}), zoneTypeId: null,
+      superEffective: move.typeId === context.weaknessTypeId,
+      superEffectiveUpNext: pairState?.superEffectiveUpNext ?? false,
+      physicalMovesUpNext: pairState?.physicalMovesUpNext ?? 0,
+      specialMovesUpNext: pairState?.specialMovesUpNext ?? 0,
+      syncMoveUpNext: pairState?.syncMoveUpNext ?? 0,
+      targetCount: context.opponentCount,
+      ignoreAoeDecay: false,
+      circleDamageBoost: circleBoost(before, action, context),
+      physicalDamageReduction: before.fields.some((field) => field.id === 'Physical Damage Reduction'),
+      specialDamageReduction: before.fields.some((field) => field.id === 'Special Damage Reduction'),
+      movePowerMultiplier: userRebuffPowerMultiplier,
+    },
+  }, context.mechanics);
+}
+
+export function maximumDamageTransition(context: ActionDamageContext) {
+  return (before: PlannerBattleState, action: PlannerAction, _after: PlannerBattleState, accumulated: number): number =>
+    accumulated + (evaluateActionDamage(before, action, context)?.scoreRolls.at(-1)?.damage ?? 0);
+}

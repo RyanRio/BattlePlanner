@@ -1,0 +1,27 @@
+.team-library {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.team-library h2 { margin: 4px 0; }
+.team-library-actions, .loadout-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.team-library-actions select { min-width: 210px; }
+.loadout-bar { margin: -5px 0 12px; }
+.loadout-bar select { flex: 1; min-width: 130px; }
+.loadout-bar button { padding: 8px 10px; font-size: 12px; }
+.danger { color: var(--danger); border-color: #e8bdc3; }
+.file-button {
+  display: inline-flex;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.file-button input { display: none; }
+@media (max-width: 800px) { .team-library { align-items: stretch; flex-direction: column; } }

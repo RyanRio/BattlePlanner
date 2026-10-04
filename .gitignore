@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.vite/
+data/normalized/*
+!data/normalized/.gitkeep
+data/raw/brybry-duos/*
+!data/raw/brybry-duos/.gitkeep
+data/raw/upstream/*
+!data/raw/upstream/.gitkeep
+data/raw/brybry-structured/*
+!data/raw/brybry-structured/.gitkeep
+research-manifest.json

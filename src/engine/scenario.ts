@@ -1,0 +1,186 @@
+import type { AttackEvaluation, AttackScenario, ScenarioWarning } from '../domain/scenario.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
+import type { StructuredMove } from '../domain/structured-pair.js';
+import { calculateDamage } from './damage.js';
+import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
+import { resolveTeamSkills } from './team-skills.js';
+import { superawakeningBonuses } from './superawakening.js';
+import { buildStats } from './stats.js';
+
+export interface MechanicsLookup {
+  gridAbilities: ReadonlyMap<string, TypedMechanic>;
+  passives: ReadonlyMap<number, TypedMechanic[]>;
+}
+
+const rebuffMultiplier = (ranks: number): number => [1, 1.3, 1.5, 1.6][Math.max(0, Math.min(3, -ranks))] ?? 1;
+
+function fieldMultiplier(move: StructuredMove, scenario: AttackScenario): Array<{ label: string; value: number }> {
+  const result: Array<{ label: string; value: number }> = [];
+  if (move.typeId === 2 && scenario.state.weather === 'sun') result.push({ label: scenario.state.weatherVariant === 'ex' ? 'EX Sun' : 'Sun', value: scenario.state.weatherVariant === 'ex' ? 3 : 1.5 });
+  if (move.typeId === 3 && scenario.state.weather === 'rain') result.push({ label: scenario.state.weatherVariant === 'ex' ? 'EX Rain' : 'Rain', value: scenario.state.weatherVariant === 'ex' ? 3 : 1.5 });
+  if (scenario.state.terrainTypeId === move.typeId) result.push({ label: scenario.state.terrainVariant === 'ex' ? 'EX Terrain' : 'Terrain', value: scenario.state.terrainVariant === 'ex' ? 3 : 1.5 });
+  if (scenario.state.zoneTypeId === move.typeId) result.push({ label: scenario.state.zoneVariant === 'ex' ? 'EX Zone' : 'Zone', value: scenario.state.zoneVariant === 'ex' ? 3 : 1.5 });
+  return result;
+}
+
+export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLookup): AttackEvaluation {
+  const warnings: ScenarioWarning[] = [];
+  const team = [scenario.focal.pair, ...scenario.partners.map((partner) => partner.pair)];
+  const move = scenario.focal.pair.moves.find((candidate) => candidate.id === scenario.moveId)
+    ?? (scenario.focal.pair.syncMove?.id === scenario.moveId ? scenario.focal.pair.syncMove : null);
+  if (!move) throw new Error(`Move ${scenario.moveId} is not available to ${scenario.focal.pair.displayName}.`);
+  const isSync = scenario.focal.pair.syncMove?.id === move.id;
+  const superawakening = superawakeningBonuses(scenario.focal);
+  const hasTechSyncEffect = isSync && ((scenario.focal.isEx === true && scenario.focal.pair.roleId === 3)
+    || (scenario.focal.exRoleUnlocked === true && scenario.focal.pair.exRoleId === 3));
+  const innateAoe = move.target === 'OpponentAll';
+  const exStrikeAoe = isSync && scenario.focal.isEx === true && scenario.focal.pair.roleId <= 1;
+  const targetsHit = Math.min(scenario.state.targetCount, innateAoe || exStrikeAoe ? scenario.state.targetCount : 1);
+  const ignoresAoeDecay = scenario.state.ignoreAoeDecay || /power (?:of this move )?is not lowered even if there are multiple targets/i.test(move.description ?? '');
+  const gridValidation = validateGridSelection(scenario.focal.pair, scenario.focal.selectedGridCellIds, scenario.focal.moveLevel);
+  if (!gridValidation.valid) throw new Error(gridValidation.errors.join(' '));
+
+  const selectedCells = activeGridCells(scenario.focal.pair, scenario.focal.selectedGridCellIds, scenario.focal.moveLevel);
+  const gridMechanics = selectedCells.flatMap((cell): TypedMechanic[] => {
+    const mechanic = mechanics.gridAbilities.get(cell.abilityId);
+    if (!mechanic) { warnings.push({ code: 'missing-grid-ability', message: `Missing grid ability ${cell.abilityId}.`, sourceId: cell.abilityId }); return []; }
+    return [mechanic];
+  });
+  const selectedPassiveIds = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'passive-reference' }> => effect.kind === 'passive-reference')
+    .map((effect) => effect.passiveSkillId);
+  const passiveIds = [...scenario.focal.pair.passiveSkillIds, ...selectedPassiveIds, ...superawakening.passiveSkillIds,
+    ...(scenario.focal.luckySkillId ? [scenario.focal.luckySkillId] : [])];
+  const decodePassiveIds = (ids: number[]): TypedMechanic[] => ids.flatMap((id) => {
+    const effects = mechanics.passives.get(id);
+    if (!effects) { warnings.push({ code: 'missing-passive', message: `Passive ${id} has no decoded record.`, sourceId: String(id) }); return []; }
+    for (const effect of effects) if (effect.kind === 'unsupported') warnings.push({ code: 'unsupported-passive', message: effect.reason, sourceId: effect.sourceId });
+    return effects;
+  });
+  const personalMechanics = decodePassiveIds(passiveIds).filter((effect) => effect.kind !== 'team-scaled-damage-boost');
+  const teamBuilds = [scenario.focal, ...scenario.partners];
+  const teamWideMechanics = teamBuilds.flatMap((build) => {
+    const gridPassiveIds = activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)
+      .flatMap((cell) => {
+        const effect = mechanics.gridAbilities.get(cell.abilityId);
+        return effect?.kind === 'passive-reference' || effect?.kind === 'additional-move-effect' ? [effect.passiveSkillId] : [];
+      });
+    return [...build.pair.passiveSkillIds, ...gridPassiveIds, ...superawakeningBonuses(build).passiveSkillIds]
+      .flatMap((id) => mechanics.passives.get(id) ?? []);
+  }).filter((effect): effect is Extract<TypedMechanic, { kind: 'team-scaled-damage-boost' }> => effect.kind === 'team-scaled-damage-boost');
+  const passiveMechanics: TypedMechanic[] = [...personalMechanics, ...teamWideMechanics];
+  // Team Skill type names are localized names while moves use numeric IDs; use the focal pair's type theme as the bridge.
+  const focalTypeTheme = scenario.focal.pair.teamSkills.find((skill) => skill.group === 'type' && scenario.focal.pair.typeId === move.typeId)?.theme;
+  const resolvedTeamSkills = resolveTeamSkills(team, focalTypeTheme ?? '');
+
+  const teamThemeCounts = new Map<string, number>();
+  for (const pair of team) for (const skill of pair.teamSkills) teamThemeCounts.set(skill.theme, (teamThemeCounts.get(skill.theme) ?? 0) + 1);
+  const additivePowerBoosts: Array<{ label: string; value: number }> = [];
+  const appliedPassiveLabels: string[] = [];
+  let critical = scenario.state.critical;
+  let entryRebuff = 0;
+  const scopeApplies = (scope: Extract<TypedMechanic, { kind: 'damage-boost' }>['scope']): boolean =>
+    scope === 'all' || (isSync ? scope === 'sync' : scope === 'move');
+  const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
+    if (condition.kind === 'always') return true;
+    if (condition.kind === 'critical-hit') return critical;
+    if (condition.kind === 'super-effective') return scenario.state.superEffective;
+    if (condition.kind === 'weather') return scenario.state.weather !== 'none'
+      && (condition.weather === 'any' || condition.weather === scenario.state.weather);
+    if (condition.kind === 'terrain') return scenario.state.terrainTypeId !== null;
+    if (condition.kind === 'zone') return scenario.state.zoneTypeId !== null;
+    if (condition.kind === 'target-status') return (scenario.enemy.conditions ?? [])
+      .some((status) => status.toLowerCase().includes(condition.status.toLowerCase()));
+    if (condition.kind === 'stat-rank') {
+      const rank = condition.subject === 'user'
+        ? (condition.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank)
+        : (condition.stat === 'defense' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank);
+      return condition.direction === 'raised' ? rank > 0 : rank < 0;
+    }
+    if (condition.kind === 'team-theme-count') return (teamThemeCounts.get(condition.theme) ?? 0) >= condition.minimum;
+    return false;
+  };
+  for (const effect of passiveMechanics) {
+    if (effect.kind === 'damage-boost' && scopeApplies(effect.scope) && conditionApplies(effect.condition)) {
+      additivePowerBoosts.push({ label: `Passive (${effect.condition.kind})`, value: effect.additive });
+    }
+    if (effect.kind === 'team-scaled-damage-boost' && (effect.scope === 'all' || (isSync ? effect.scope === 'sync' : effect.scope === 'move'))) {
+      const count = teamThemeCounts.get(effect.theme) ?? 0;
+      const value = Math.min(effect.maximum, effect.base + Math.max(0, count - 1) * effect.perAdditionalPair);
+      additivePowerBoosts.push({ label: `${effect.theme} team scaling`, value });
+      appliedPassiveLabels.push(`${effect.theme} team passive +${Math.round(value * 100)}%`);
+    }
+    if (effect.kind === 'guaranteed-critical') critical = true;
+    if (effect.kind === 'type-rebuff-change' && effect.target === 'opponents' && effect.type.toLowerCase() === focalTypeTheme?.toLowerCase()) entryRebuff += effect.ranks;
+  }
+  const gridPower = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'move-power-add' }> =>
+    effect.kind === 'move-power-add' && effect.moveId === move.id).reduce((sum, effect) => sum + effect.value, 0);
+  const offensiveStat = move.category === 'Physical' ? 'attack' : 'specialAttack';
+  const gridStat = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'stat-add' }> =>
+    effect.kind === 'stat-add' && effect.stat === offensiveStat).reduce((sum, effect) => sum + effect.value, 0);
+  const resolvedStats = buildStats(scenario.focal.pair, scenario.focal.level ?? 200,
+    scenario.focal.potential ?? 0, scenario.focal.isEx === true);
+  const baseStat = resolvedStats[offensiveStat];
+  const gearStat = offensiveStat === 'attack' ? scenario.focal.gear.attack : scenario.focal.gear.specialAttack;
+  const teamStat = resolvedTeamSkills.bonus[offensiveStat];
+  const enemyStat = move.category === 'Physical' ? scenario.enemy.defense : scenario.enemy.specialDefense;
+  const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
+  const totalRebuff = (scenario.enemy.typeRebuffRanks[move.typeId] ?? 0) + entryRebuff;
+  const environment = fieldMultiplier(move, scenario);
+  if (scenario.state.circleDamageBoost) environment.push({ label: 'Circle', value: 1 + scenario.state.circleDamageBoost });
+  if (critical) environment.push({ label: 'Critical hit', value: 1.5 });
+  if (scenario.state.superEffective) environment.push({ label: 'Super effective', value: scenario.state.superEffectiveUpNext ? 3 : 2 });
+  if (totalRebuff < 0) environment.push({ label: 'Type rebuff', value: rebuffMultiplier(totalRebuff) });
+  if (scenario.state.syncBuffRanks) environment.push({ label: 'Sync buff', value: 1 + scenario.state.syncBuffRanks * 0.5 });
+  if (!isSync && targetsHit > 1 && !ignoresAoeDecay) {
+    environment.push({ label: 'Multi-target decay', value: targetsHit === 2 ? 2 / 3 : 0.5 });
+  }
+  const nextBoost = isSync ? scenario.state.syncMoveUpNext * 0.1
+    : (move.category === 'Physical' ? scenario.state.physicalMovesUpNext : scenario.state.specialMovesUpNext) * 0.4;
+  if (nextBoost) additivePowerBoosts.push({ label: isSync ? 'Sync Move ↑ Next' : 'Moves ↑ Next', value: nextBoost });
+  const gearDamagePercent = isSync ? (scenario.focal.gear.syncDamagePercent ?? 0) : (scenario.focal.gear.moveDamagePercent ?? 0);
+  const statusPower = move.description?.match(/power increases (\d+)% when the target is (paralyzed|asleep|poisoned|burned)/i);
+  const statusMoveMultiplier = statusPower && (scenario.enemy.conditions ?? [])
+    .some((status) => status.toLowerCase().includes(statusPower[2]!.toLowerCase().replace(/ed$/, '')))
+    ? 1 + Number(statusPower[1]) / 100 : 1;
+
+  const damage = calculateDamage({
+    basePower: move.basePower,
+    moveLevel: scenario.focal.moveLevel,
+    gridPower,
+    additivePowerBoosts,
+    conditionalMoveMultiplier: (hasTechSyncEffect ? 1.5 : 1)
+      * (isSync ? superawakening.syncPowerMultiplier : superawakening.movePowerMultiplier)
+      * (scenario.state.movePowerMultiplier ?? 1)
+      * statusMoveMultiplier
+      * (/power is doubled if both the Physical Damage Reduction effect and Special Damage Reduction effect apply/i.test(move.description ?? '')
+        && scenario.state.physicalDamageReduction && scenario.state.specialDamageReduction ? 2 : 1),
+    attackStat: baseStat,
+    additiveAttack: gearStat + teamStat + gridStat,
+    additiveAttackSources: [{ label: 'Gear', value: gearStat }, { label: 'Team Skills', value: teamStat },
+      { label: 'Grid', value: gridStat }],
+    attackRank: offensiveStat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank,
+    attackStatMultipliers: superawakening.statMultiplier === 1 ? []
+      : [{ label: `Superawakening Lv. ${5 + (scenario.focal.superawakeningLevel ?? 0)} stats`, value: superawakening.statMultiplier }],
+    defenseStat: enemyStat,
+    defenseRank: enemyRank,
+    ...(scenario.enemy.statReductionMitigation === undefined ? {} : { defenseStatReductionMitigation: scenario.enemy.statReductionMitigation }),
+    critical,
+    environmentMultipliers: environment,
+    gearDamageMultiplier: 1 + gearDamagePercent / 100,
+  });
+  return {
+    exact: warnings.length === 0,
+    pair: scenario.focal.pair.displayName,
+    move: move.name,
+    teamSkills: resolvedTeamSkills,
+    damage,
+    scoreRolls: damage.rolls.map((roll) => ({ roll: roll.roll, damage: roll.damage * targetsHit })),
+    targetsHit,
+    activeGridCellIds: selectedCells.map((cell) => cell.cellId),
+    assumptions: [`Level ${scenario.focal.level ?? 200}`, `Potential ${scenario.focal.potential ?? 0}/20`,
+      `${scenario.focal.isEx === true ? '6★ EX' : '5★'} stats`, `Team Skills level ${resolvedTeamSkills.level}`, `${scenario.focal.moveLevel}/5 move level`,
+      `${gridValidation.energy}/${gridEnergyLimit(scenario.focal.moveLevel)} grid energy`,
+      `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`, ...appliedPassiveLabels],
+    warnings,
+  };
+}

@@ -1,0 +1,39 @@
+.grid-view-button { width: 100%; margin-top: 10px; color: var(--teal); font-weight: 700; }
+
+#grid-modal {
+  position: relative; width: min(1100px, 94vw); max-width: none; height: min(850px, 90vh); max-height: none;
+  padding: 22px; overflow: hidden; border: 0; border-radius: 18px; color: var(--ink);
+  background: var(--panel, #fff); box-shadow: 0 24px 80px rgb(5 42 54 / 35%);
+}
+#grid-modal::backdrop { background: rgb(3 31 40 / 65%); backdrop-filter: blur(3px); }
+#grid-modal-content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.modal-close {
+  position: absolute; z-index: 2; top: 12px; right: 14px; width: 34px; height: 34px;
+  padding: 0; border-radius: 50%; font-size: 22px; line-height: 1;
+}
+.grid-modal-head { flex: none; padding-right: 42px; }
+.grid-modal-head h2 { margin: 0 0 4px; }
+.grid-modal-head p { margin: 0 0 12px; color: var(--muted); }
+.grid-scroll {
+  flex: 1; min-height: 0; overflow: auto; padding: 18px; border-radius: 12px;
+  background: #edf5f6; overscroll-behavior: contain;
+}
+.grid-map { position: relative; margin: auto; }
+.grid-node {
+  position: absolute; display: grid; place-items: center; box-sizing: border-box; width: 58px; height: 52px; padding: 5px; overflow: hidden;
+  clip-path: polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);
+  color: #6e858e; background: #d7e3e6; text-align: center; cursor: help;
+}
+.grid-node.active { color: #fff; background: linear-gradient(135deg,#087d98,#07596d); }
+.grid-node.automatic { color: #fff; background: linear-gradient(135deg,#607f87,#496970); }
+.grid-node span { max-width: 48px; overflow: hidden; font-size: 8px; line-height: 1.05; max-height: 25px; }
+.grid-node b { font-size: 9px; }
+.grid-legend { display: flex; flex: none; gap: 12px; flex-wrap: wrap; margin-top: 9px; color: var(--muted); font-size: 10px; }
+.grid-legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; background: var(--teal); }
+.grid-legend span:nth-child(2)::before { background: #607f87; }
+.grid-legend span:nth-child(3)::before { background: #d7e3e6; }
+
+@media (max-width: 640px) {
+  #grid-modal { width: 96vw; height: 92vh; padding: 14px; }
+  .grid-scroll { padding: 10px; }
+}

@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-08-29T22:12:59.072Z",
+  "inputDirectory": "D:\\AlgorithmicArtisans\\BattlePlanner\\data\\raw\\brybry-duos",
+  "pairCount": 656,
+  "formCount": 798,
+  "moveCount": 2987,
+  "passiveCount": 2148,
+  "syncMoveCount": 366,
+  "warningCounts": {
+    "missing-form-moves": 30,
+    "missing-form-passives": 37,
+    "source-placeholder": 656
+  }
+}

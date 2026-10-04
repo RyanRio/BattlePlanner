@@ -43,6 +43,18 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools 16017702/03: party Move PowerBoost, Rebuff (any), 0.2/0.3.
+  const rebuffTeamBoosts: Partial<Record<number, number>> = { 16017702: 0.2, 16017703: 0.3 };
+  const rebuffTeamBoost = rebuffTeamBoosts[passive.id];
+  if (rebuffTeamBoost !== undefined || /^Opp Rebuff\b/i.test(passive.name)) {
+    if (rebuffTeamBoost !== undefined && !passive.childIds.length
+      && passive.name === `Opp Rebuff \u2193: Team Moves \u2191 ${passive.id % 100}`
+      && /^Powers up the moves of all allied sync pairs when attacking a target with a lowered Type Rebuff\.$/.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'all-allies', additive: rebuffTeamBoost,
+        condition: { kind: 'target-rebuff-lowered' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified rebuff team boost: ${passive.name}` }];
+  }
   // PoMaTools models 13018403/05: fixed personal Move PowerBoost / StatChange.
   const sharpenedMindBoosts: Partial<Record<number, number>> = { 13018403: 0.3, 13018405: 0.5 };
   const sharpenedMindBoost = sharpenedMindBoosts[passive.id];

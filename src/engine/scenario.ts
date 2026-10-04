@@ -82,11 +82,21 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   // Resolve guarantees before critical-hit conditions, regardless of passive order.
   const critical = scenario.state.critical || passiveMechanics.some(effect =>
     effect.kind === 'guaranteed-critical' && (effect.scope === 'move-and-sync' || isSync));
-  let entryRebuff = 0;
+  // Resolve entry changes before conditional boosts, independently of passive order.
+  const typeNames = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison',
+    'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
+  const effectiveRebuffs = { ...scenario.enemy.typeRebuffRanks };
+  for (const effect of passiveMechanics) {
+    if (effect.kind !== 'type-rebuff-change' || effect.target !== 'opponents') continue;
+    const typeId = typeNames.findIndex(name => name.toLowerCase() === effect.type.toLowerCase()) + 1;
+    if (typeId > 0) effectiveRebuffs[typeId] = (effectiveRebuffs[typeId] ?? 0) + effect.ranks;
+  }
   const scopeApplies = (scope: Extract<TypedMechanic, { kind: 'damage-boost' }>['scope']): boolean =>
     scope === 'all' || (isSync ? scope === 'sync' : scope === 'move');
   const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
     if (condition.kind === 'always') return true;
+    if (condition.kind === 'target-rebuff-lowered') return Object.values(effectiveRebuffs)
+      .some(rank => typeof rank === 'number' && Number.isFinite(rank) && rank < 0);
     if (condition.kind === 'allied-circle-active') return scenario.state.alliedCircleActive === true;
     if (condition.kind === 'critical-hit') return critical;
     if (condition.kind === 'super-effective') return scenario.state.superEffective;
@@ -139,7 +149,6 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       additivePowerBoosts.push({ label: `${effect.theme} team scaling`, value });
       appliedPassiveLabels.push(`${effect.theme} team passive +${Math.round(value * 100)}%`);
     }
-    if (effect.kind === 'type-rebuff-change' && effect.target === 'opponents' && effect.type.toLowerCase() === focalTypeTheme?.toLowerCase()) entryRebuff += effect.ranks;
   }
   const gridPower = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'move-power-add' }> =>
     effect.kind === 'move-power-add' && effect.moveId === move.id).reduce((sum, effect) => sum + effect.value, 0);
@@ -153,7 +162,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const teamStat = resolvedTeamSkills.bonus[offensiveStat];
   const enemyStat = move.category === 'Physical' ? scenario.enemy.defense : scenario.enemy.specialDefense;
   const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
-  const totalRebuff = (scenario.enemy.typeRebuffRanks[move.typeId] ?? 0) + entryRebuff;
+  const totalRebuff = effectiveRebuffs[move.typeId] ?? 0;
   const environment = fieldMultiplier(move, scenario);
   if (scenario.state.circleDamageBoost) environment.push({ label: 'Circle', value: 1 + scenario.state.circleDamageBoost });
   if (critical) environment.push({ label: 'Critical hit', value: 1.5 });

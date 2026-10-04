@@ -30,6 +30,8 @@ export interface PlannerBattleState {
 }
 
 export interface PairBattleState {
+  statusConditions?: string[];
+  statusCleanseUsed?: boolean;
   attackRank: number;
   specialAttackRank: number;
   speedRank: number;

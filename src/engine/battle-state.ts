@@ -8,6 +8,7 @@ export interface CombatantMechanics {
 }
 
 const blankPairState = (): PairBattleState => ({
+  statusConditions: [], statusCleanseUsed: false,
   attackRank: 0, specialAttackRank: 0, speedRank: 0, criticalRateRank: 0,
   physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, superEffectiveUpNext: false,
   remainingUses: {}, actionUses: {}, actionsTaken: 0, transformed: false, typeRebuffRanks: {}, syncsUsed: 0,
@@ -24,6 +25,29 @@ export const initialBattleState = (pairIds: string[] = []): PlannerBattleState =
   fields: [],
   history: [],
 });
+
+/** Record an explicitly confirmed successful status infliction, not an attempt.
+ * Conditions are caller-supplied status conditions, never interference or stat drops.
+ * Duplicate conditions are not a new infliction. Duplicate cleanse sources share
+ * the first-infliction event and cannot provide extra activations later. */
+export function applyStatusInfliction(
+  current: PlannerBattleState, pairId: string, condition: string,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+): PlannerBattleState {
+  const previous = current.pairStates[pairId];
+  if (!previous) throw new Error(`Unknown status target ${pairId}.`);
+  const status = condition.trim();
+  if (!status) throw new Error('A status condition is required.');
+  if ((previous.statusConditions ?? []).includes(status)) return current;
+  const cleanse = !previous.statusCleanseUsed && (mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'status-cleanse');
+  return { ...current,
+    pairStates: { ...current.pairStates, [pairId]: { ...previous,
+      statusConditions: cleanse ? [] : [...(previous.statusConditions ?? []), status],
+      statusCleanseUsed: previous.statusCleanseUsed || cleanse,
+    } },
+    history: [...current.history, `status-inflicted:${pairId}:${status}`, ...(cleanse ? [`status-cleanse:${pairId}`] : [])],
+  };
+}
 
 /** Advances real battle time without inventing an action. WTZ fields use seconds;
  * action-count fields continue to expire through applyAction. */

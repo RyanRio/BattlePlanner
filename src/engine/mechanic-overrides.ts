@@ -6,6 +6,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'status-cleanse',
   'mp-refresh', 'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
   'damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
   'team-scaled-countdown-reduction', 'countdown-reduction', 'entry-next', 'entry-type-rebuff', 'entry-team-stat',
@@ -23,6 +24,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'status-cleanse') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.trigger !== 'status-inflicted' || m.target !== 'self' || m.scope !== 'all-status-conditions'
+        || m.usesPerBattle !== 1 || Object.keys(m).some(key => !['kind', 'trigger', 'target', 'scope', 'usesPerBattle'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid status cleanse parameters.`);
+      }
     }
     if (mechanic.kind === 'mp-refresh') {
       const m = mechanic as Record<string, unknown>;

@@ -13,7 +13,7 @@ import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
 import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
-import { advanceBattleTime, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { advanceBattleTime, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
 import { validateGridSelection } from '../engine/grid.js';
 import { activeGridCells } from '../engine/grid.js';
@@ -172,6 +172,10 @@ function outcomesFor(action: PlannerAction, builds: readonly PairBuildSelection[
     const optional = /chance/i.test(description.slice(Math.max(0, description.search(pattern) - 80), description.search(pattern) + 30));
     outcomes.push({ id: `${action.id}:condition:${condition}`, optional, label: `${optional ? 'Proc: ' : ''}${condition}`,
       apply(enemy) { if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition); } });
+  }
+  for (const outcome of moveGaugeRefreshOutcomes(action, session?.mechanicsByPair.get(action.actorPairId) ?? [])) {
+    outcomes.push({ id: outcome.id, optional: true,
+      label: `Proc (${Math.round(outcome.chance * 100)}%): gauge +${outcome.amount}`, apply() {} });
   }
   return outcomes;
 }
@@ -743,6 +747,7 @@ function commitPending(): void {
   const before = clone(s.battle); const enemyBefore = clone(s.enemy);
   const range: [number, number] | null = pending.damage ? [pending.damage.scoreRolls[0]!.damage, pending.damage.scoreRolls.at(-1)!.damage] : null;
   const rolls = pending.damage ? pending.damage.scoreRolls.map((option) => ({ ...option })) : [];
+  pending.action = { ...pending.action, selectedOutcomeIds: [...pending.selected] };
   s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions);
   const applied = pending.outcomes.filter((outcome) => !outcome.optional || pending.selected.has(outcome.id));
   for (const outcome of applied) outcome.apply(s.enemy);

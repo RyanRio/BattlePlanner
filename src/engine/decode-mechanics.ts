@@ -23,7 +23,21 @@ export function decodeGridAbility(ability: RawAbility): TypedMechanic {
   return { kind: 'unsupported', sourceId: ability.abilityId, reason: `Unknown grid ability type ${ability.type}` };
 }
 
+/** Full-description match: extra clauses must remain unsupported. */
+export function decodeMoveGaugeRefresh(passive: ResolvedPassiveText): TypedMechanic[] | null {
+  const match = passive.description.trim().match(/^Has a chance \((\d+)%\) of charging the user['\u2019]s move gauge by (one|two|three|four|five|six|[1-6]) when its move is successful\.$/i);
+  if (!match || passive.childIds.length) return null;
+  const chance = Number(match[1]) / 100;
+  if (chance <= 0 || chance > 1) return null;
+  const amount = Number(match[2]) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[match[2]!.toLowerCase()] ?? 0);
+  return [{ kind: 'move-gauge-refresh', trigger: 'move-success', target: 'self', chance, amount }];
+}
+
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  const refresh = decodeMoveGaugeRefresh(passive);
+  if (refresh) return refresh;
+  // Do not let another partial decoder discard clauses in a refresh skill.
+  if (/charging .*move gauge/i.test(passive.description)) return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   const superPowered = passive.name.match(/^Super Powered (\d+)$/i);
   if (superPowered) return [{ kind: 'damage-boost', scope: 'all', additive: Number(superPowered[1]) / 10,
     condition: { kind: 'super-effective' } }];

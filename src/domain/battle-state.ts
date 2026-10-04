@@ -62,6 +62,8 @@ export interface PlannerAction {
   actorPairId: string;
   kind: 'move' | 'trainer-move' | 'sync';
   gaugeCost: number;
+  successful?: boolean;
+  selectedOutcomeIds?: string[];
   variableGauge?: {
     minimum: number;
     maximum: number;

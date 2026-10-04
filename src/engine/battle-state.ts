@@ -213,6 +213,16 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
     history: [...current.history, ...trace, `entry:countdown-total:${total}`] };
 }
 
+/** Stable per-instance IDs allow independent outcomes for duplicate grid tiles. */
+export function moveGaugeRefreshOutcomes(action: PlannerAction, mechanics: readonly TypedMechanic[]) {
+  if (action.kind === 'sync' || action.successful === false) return [];
+  return mechanics.flatMap((mechanic, index) => {
+    if (mechanic.kind !== 'move-gauge-refresh'
+      || (mechanic.moveId !== undefined && mechanic.moveId !== Number(action.id.split('@')[0]))) return [];
+    return [{ id: `${action.id}:gauge-refresh:${index}`, chance: mechanic.chance, amount: mechanic.amount }];
+  });
+}
+
 export function applyActionWithTriggers(
   current: PlannerBattleState,
   action: PlannerAction,
@@ -228,7 +238,11 @@ export function applyActionWithTriggers(
       triggered.push({ kind: 'grant-super-effective-up-next', target: { pairId: action.targetPairId } });
     }
   }
-  return applyAction(current, { ...action, effects: [...action.effects, ...triggered] });
+  const state = applyAction(current, { ...action, effects: [...action.effects, ...triggered] });
+  for (const outcome of moveGaugeRefreshOutcomes(action, actorMechanics)) {
+    if (action.selectedOutcomeIds?.includes(outcome.id)) state.moveGauge = Math.min(6, state.moveGauge + outcome.amount);
+  }
+  return state;
 }
 
 function changeMoveUses(

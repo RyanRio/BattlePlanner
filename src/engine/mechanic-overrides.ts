@@ -1,4 +1,5 @@
 import type { TypedMechanic } from '../domain/mechanics.js';
+import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 
 export interface MechanicOverrideDocument {
   schemaVersion: 1;
@@ -59,6 +60,15 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'damage-boost') {
       const m = mechanic as Record<string, unknown>;
       const condition = m.condition as Record<string, unknown> | undefined;
+      if (condition?.kind === 'zone') {
+        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+          || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
+          || (condition.zone !== 'any' && !POKEMON_TYPES.some(([, name]) => name === condition.zone))
+          || Object.keys(condition).some(key => !['kind', 'zone'].includes(key))
+          || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition', 'target'].includes(key))) {
+          throw new Error(`Mechanic ${index + 1} has invalid zone damage boost parameters.`);
+        }
+      }
       if ((m.target !== undefined && !['self', 'all-allies'].includes(String(m.target)))) {
         throw new Error(`Mechanic ${index + 1} has invalid damage boost target.`);
       }

@@ -43,6 +43,18 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Calculator models 13084303/05: personal MoveAndSync PowerBoost, Zone, 0.3/0.5.
+  const dragonZoneBoosts: Partial<Record<number, number>> = { 13084303: 0.3, 13084305: 0.5 };
+  const dragonZoneBoost = dragonZoneBoosts[passive.id];
+  if (dragonZoneBoost !== undefined || /^Dragon Zone: P-Moves/i.test(passive.name)) {
+    if (dragonZoneBoost !== undefined && !passive.childIds.length
+      && passive.name === `Dragon Zone: P-Moves \u2191 & S-Moves \u2191 ${passive.id % 100}`
+      && /^Powers up the user['\u2019]s moves and sync move when the zone is a Dragon Zone\.$/.test(passive.description.trim())) {
+      return (['move', 'sync'] as const).map(scope => ({ kind: 'damage-boost', scope,
+        target: 'self', additive: dragonZoneBoost, condition: { kind: 'zone', zone: 'Dragon' } }));
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Dragon Zone boost: ${passive.name}` }];
+  }
   // PoMaTools 16017702/03: party Move PowerBoost, Rebuff (any), 0.2/0.3.
   const rebuffTeamBoosts: Partial<Record<number, number>> = { 16017702: 0.2, 16017703: 0.3 };
   const rebuffTeamBoost = rebuffTeamBoosts[passive.id];

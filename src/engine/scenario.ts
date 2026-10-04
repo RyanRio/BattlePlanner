@@ -1,6 +1,7 @@
 import type { AttackEvaluation, AttackScenario, ScenarioWarning } from '../domain/scenario.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
+import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import { calculateDamage } from './damage.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
@@ -103,7 +104,9 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (condition.kind === 'weather') return scenario.state.weather !== 'none'
       && (condition.weather === 'any' || condition.weather === scenario.state.weather);
     if (condition.kind === 'terrain') return scenario.state.terrainTypeId !== null;
-    if (condition.kind === 'zone') return scenario.state.zoneTypeId !== null;
+    if (condition.kind === 'zone') return scenario.state.zoneTypeId !== null
+      && (condition.zone === 'any' || POKEMON_TYPES.some(([id, name]) =>
+        id === scenario.state.zoneTypeId && name === condition.zone));
     if (condition.kind === 'target-status') return (scenario.enemy.conditions ?? [])
       .some((status) => status.toLowerCase().includes(condition.status.toLowerCase()));
     if (condition.kind === 'target-condition-any') return (scenario.enemy.conditions ?? [])

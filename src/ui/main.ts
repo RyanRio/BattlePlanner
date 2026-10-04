@@ -13,7 +13,7 @@ import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
 import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
-import { applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
 import { validateGridSelection } from '../engine/grid.js';
 import { activeGridCells } from '../engine/grid.js';
@@ -658,7 +658,7 @@ function stateCards(state: PlannerBattleState): string {
   const fields = `<div class="state-card"><div class="eyebrow">Fields</div><strong>${state.fields.length ? state.fields.map(fieldLabel).map(escape).join('<br>') : 'No active fields'}</strong></div>`;
   const enemy = session!.enemy;
   const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>Grass rebuff ${enemy.typeRebuffRanks[5] ?? 0} · ${enemy.conditions.join(', ') || 'No conditions'}</span></div>`;
-  const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong><span>${escape((state.pairStates[build.pair.id]?.statusConditions ?? []).join(', ') || 'No status conditions')}</span><input data-status-input="${escape(build.pair.id)}" placeholder="Confirmed status condition" aria-label="Confirmed status condition"><button data-inflict-status="${escape(build.pair.id)}">Record status infliction</button></div>`).join('');
+  const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong><span>${escape((state.pairStates[build.pair.id]?.statusConditions ?? []).join(', ') || 'No status conditions')}</span><input data-status-input="${escape(build.pair.id)}" placeholder="Confirmed status condition" aria-label="Confirmed status condition"><button data-inflict-status="${escape(build.pair.id)}">Record status infliction</button><span>${state.pairStates[build.pair.id]?.flinching ? 'Flinching' : 'Not flinching'}</span><button data-flinch="${escape(build.pair.id)}" data-flinch-event="attempt">Record flinch attempt (roll confirmed)</button><button data-flinch="${escape(build.pair.id)}" data-flinch-event="end">Record flinch ending</button></div>`).join('');
   return global + fields + foe + allies;
 }
 
@@ -854,6 +854,19 @@ function restoreAutosave(): void {
 }
 
 function bindSimulator(): void {
+  app.querySelectorAll<HTMLButtonElement>('[data-flinch]').forEach(button => button.addEventListener('click', () => {
+    const s = session!;
+    if (s.pending) return;
+    const pairId = button.dataset.flinch!;
+    const event = button.dataset.flinchEvent === 'end' ? 'end' : 'attempt';
+    const before = clone(s.battle);
+    s.battle = applyFlinchEvent(s.battle, pairId, event, s.mechanicsByPair);
+    s.history.push({ action: { id: `flinch-${event}`, label: `Flinch ${event}`, actorPairId: pairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+      before, enemyBefore: clone(s.enemy), after: clone(s.battle), enemyAfter: clone(s.enemy), calculatedDamage: 0,
+      observedDamage: null, durationSeconds: 0, note: 'Explicit interference event; no action or countdown consumed.',
+      selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
+    persistReference(); renderSimulator();
+  }));
   app.querySelectorAll<HTMLButtonElement>('[data-inflict-status]').forEach(button => button.addEventListener('click', () => {
     const s = session!;
     if (s.pending) return;

@@ -43,6 +43,12 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  if (/flinch/i.test(passive.description)) {
+    if (!passive.childIds.length && /^Prevents the user from flinching\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'flinch-immunity', target: 'self' }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   if (/Removes all status conditions/i.test(passive.description)) {
     if (!passive.childIds.length && /^Removes all status conditions from the user the first time it is inflicted by any status condition each battle\.$/i.test(passive.description.trim())) {
       return [{ kind: 'status-cleanse', trigger: 'status-inflicted', target: 'self', scope: 'all-status-conditions', usesPerBattle: 1 }];

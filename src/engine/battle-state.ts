@@ -8,6 +8,7 @@ export interface CombatantMechanics {
 }
 
 const blankPairState = (): PairBattleState => ({
+  flinching: false,
   statusConditions: [], statusCleanseUsed: false,
   attackRank: 0, specialAttackRank: 0, speedRank: 0, criticalRateRank: 0,
   physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, superEffectiveUpNext: false,
@@ -46,6 +47,25 @@ export function applyStatusInfliction(
       statusCleanseUsed: previous.statusCleanseUsed || cleanse,
     } },
     history: [...current.history, `status-inflicted:${pairId}:${status}`, ...(cleanse ? [`status-cleanse:${pairId}`] : [])],
+  };
+}
+
+/** Explicit confirmed flinch attempt (after any chance roll), or observed end.
+ * Interference is separate from status conditions. No duration or action restrictions
+ * are inferred; the caller records the observed end explicitly. */
+export function applyFlinchEvent(
+  current: PlannerBattleState, pairId: string, event: 'attempt' | 'end',
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+): PlannerBattleState {
+  const previous = current.pairStates[pairId];
+  if (!previous) throw new Error(`Unknown flinch target ${pairId}.`);
+  if (event !== 'attempt' && event !== 'end') throw new Error('Invalid flinch event.');
+  const blocked = event === 'attempt' && (mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'flinch-immunity');
+  return { ...current,
+    pairStates: { ...current.pairStates, [pairId]: { ...previous,
+      flinching: event === 'end' ? false : blocked ? (previous.flinching ?? false) : true,
+    } },
+    history: [...current.history, `flinch-${blocked ? 'blocked' : event}:${pairId}`],
   };
 }
 

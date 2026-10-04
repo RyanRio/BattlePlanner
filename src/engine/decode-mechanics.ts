@@ -43,6 +43,22 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools models 13012701/02/03/05: personal Move PowerBoost / opponent poison.
+  // Fixed additive values; the existing poison condition includes badly poisoned.
+  const toxicPowerBoosts: Partial<Record<number, number>> = {
+    13012701: 0.1, 13012702: 0.2, 13012703: 0.3, 13012705: 0.5,
+  };
+  const toxicPowerBoost = toxicPowerBoosts[passive.id];
+  if (toxicPowerBoost !== undefined || /^Toxic Power\b/i.test(passive.name)) {
+    if (toxicPowerBoost !== undefined
+      && new RegExp(`^Toxic Power ${passive.id % 100}$`, 'i').test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when the target is poisoned or badly poisoned\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', additive: toxicPowerBoost,
+        condition: { kind: 'target-status', status: 'poisoned' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools model 16010501: Sync PowerBoost / SingleStatScaling.
   // Dynamic zero placeholder resolves through the literal sync table, not a Speed buff.
   if (passive.id === 16010501 || /^Inertia$/i.test(passive.name)) {

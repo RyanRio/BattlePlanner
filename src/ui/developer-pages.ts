@@ -45,6 +45,8 @@ const languageRows: Array<[string, string, string, string]> = [
 // Rank tables index ranks 0..6, cap at six, and add to other power boosts.
 languageRows.push(['stat-rank-scaled-damage-boost', 'scope (move/sync/all), subject (user), stat (attack/specialAttack/speed), direction, multipliers (seven finite nonnegative values, starting at zero)', 'Damage evaluation; current user rank', '[{"kind":"stat-rank-scaled-damage-boost","scope":"sync","subject":"user","stat":"attack","direction":"raised","multipliers":[0,0.17,0.33,0.5,0.67,0.84,1]}]']);
 
+languageRows.push(['total-stat-rank-scaled-damage-boost', 'scope (sync), subject (target), direction (lowered), stats (unique non-HP rank stats), multipliers (finite nonnegative table starting at zero)', 'Additive sync power; sum negative target ranks, saturate at final table entry', '[{"kind":"total-stat-rank-scaled-damage-boost","scope":"sync","subject":"target","direction":"lowered","stats":["attack","defense","specialAttack","specialDefense","speed","accuracy","evasiveness","criticalRate"],"multipliers":[0,0.07,0.13,0.2,0.27,0.33,0.4,0.47,0.53,0.6,0.67,0.73,0.8,0.87,0.93,1,1.07,1.13,1.2]}]']);
+
 const conditionRows: Array<[string, string, string]> = [
   ['always', 'none', '{"kind":"always"}'], ['critical-hit', 'none', '{"kind":"critical-hit"}'],
   ['super-effective', 'none', '{"kind":"super-effective"}'], ['weather', 'weather', '{"kind":"weather","weather":"sun"}'],

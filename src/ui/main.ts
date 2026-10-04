@@ -163,7 +163,7 @@ function outcomesFor(action: PlannerAction, builds: readonly PairBuildSelection[
       : stat === 'attack' ? 'attackRank' : 'specialAttackRank';
     outcomes.push({ id: `${action.id}:${key}:${outcomes.length}`, optional,
       label: `${optional ? 'Proc: ' : ''}enemy ${match[2]} −${ranks}`,
-      apply(enemy) { enemy[key] = Math.max(-6, enemy[key] - ranks); } });
+      apply(enemy) { enemy[key] = Math.max(-6, (enemy[key] ?? 0) - ranks); } });
   }
   for (const [pattern, condition] of [
     [/Leaves the target paralyzed/i, 'Paralyzed'], [/Puts the target to sleep/i, 'Asleep'],
@@ -501,6 +501,9 @@ function renderSetup(): void {
   <section class="panel battlefield"><div><div class="eyebrow">Enemy and field</div><h2>Initial battle conditions</h2></div>
     <div class="grid four">${input('Defense', setup.enemy.defense, 'enemy.defense', 1)}${input('Sp. Defense', setup.enemy.specialDefense, 'enemy.specialDefense', 1)}
     ${input('Defense rank', setup.enemy.defenseRank, 'enemy.defenseRank', -6, 6)}${input('Sp. Def rank', setup.enemy.specialDefenseRank, 'enemy.specialDefenseRank', -6, 6)}
+    ${input('Attack rank', setup.enemy.attackRank ?? 0, 'enemy.attackRank', -6, 6)}${input('Sp. Atk rank', setup.enemy.specialAttackRank ?? 0, 'enemy.specialAttackRank', -6, 6)}
+    ${input('Speed rank', setup.enemy.speedRank ?? 0, 'enemy.speedRank', -6, 6)}${input('Accuracy rank', setup.enemy.accuracyRank ?? 0, 'enemy.accuracyRank', -6, 6)}
+    ${input('Evasiveness rank', setup.enemy.evasivenessRank ?? 0, 'enemy.evasivenessRank', -6, 6)}${input('Critical rate rank', setup.enemy.criticalRateRank ?? 0, 'enemy.criticalRateRank', -3, 3)}
     ${input('Grass rebuff', setup.enemy.typeRebuffRanks[5] ?? 0, 'enemy.grassRebuff', -3, 3)}${input('Sync countdown', setup.syncCountdown, 'syncCountdown', 0, 9)}
     ${input('Sync buffs', setup.syncBuffRanks, 'syncBuffRanks', 0)}<label><span>Enemy weakness</span><select data-setting="weaknessTypeId">${typeOptions(setup.weaknessTypeId)}</select></label></div>
     <div class="inline controls"><label><span>Targets</span><select data-setting="opponentCount"><option value="1" ${setup.opponentCount === 1 ? 'selected' : ''}>1</option><option value="3" ${setup.opponentCount === 3 ? 'selected' : ''}>3</option></select></label>
@@ -637,7 +640,7 @@ function startBattle(): void {
     if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,
       variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50,
       remainingDurationSeconds: 50, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
-    const enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: [], attackRank: 0, specialAttackRank: 0 };
+    const enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: [], attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 };
     const actions = actionsForBuilds(builds);
     session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(battle), initialEnemy: clone(enemy),
       context: { builds, mechanics, enemy, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [], pending: null };

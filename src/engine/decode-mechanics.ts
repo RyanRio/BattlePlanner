@@ -43,6 +43,16 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Model 16014201: Sync PowerBoost / TotalStatScaling (dynamic zero placeholder).
+  if (passive.id === 16014201 || /^Power Play$/i.test(passive.name)) {
+    if (passive.id === 16014201 && /^Power Play$/i.test(passive.name) && !passive.childIds.length
+      && /^The more the target['\u2019]s stats are lowered, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'total-stat-rank-scaled-damage-boost', scope: 'sync', subject: 'target', direction: 'lowered',
+        stats: ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed', 'evasiveness', 'accuracy', 'criticalRate'],
+        multipliers: [0, 0.07, 0.13, 0.2, 0.27, 0.33, 0.4, 0.47, 0.53, 0.6, 0.67, 0.73, 0.8, 0.87, 0.93, 1, 1.07, 1.13, 1.2] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools model 13012301: additive Move PowerBoost, SingleStatScaling.
   // Zero boost.value is a placeholder; use the literal single-stat move table.
   if (passive.id === 13012301 || /^Ramming Speed$/i.test(passive.name)) {

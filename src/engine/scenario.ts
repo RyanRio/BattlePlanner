@@ -100,6 +100,17 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     return false;
   };
   for (const effect of passiveMechanics) {
+    if (effect.kind === 'total-stat-rank-scaled-damage-boost' && scopeApplies(effect.scope)) {
+      const total = effect.stats.reduce((sum, stat) => {
+        const rank = scenario.enemy[`${stat}Rank`] ?? 0;
+        return sum + (Number.isFinite(rank) ? Math.max(0, -Math.trunc(rank)) : 0);
+      }, 0);
+      const value = effect.multipliers[Math.min(total, effect.multipliers.length - 1)] ?? 0;
+      if (value > 0) {
+        additivePowerBoosts.push({ label: 'Target total lowered ranks', value });
+        appliedPassiveLabels.push(`Target total lowered ranks +${Math.round(value * 100)}%`);
+      }
+    }
     if (effect.kind === 'stat-rank-scaled-damage-boost' && scopeApplies(effect.scope)) {
       const rank = effect.stat === 'speed' ? (scenario.state.speedRank ?? 0)
         : effect.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank;

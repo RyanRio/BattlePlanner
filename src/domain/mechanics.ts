@@ -1,5 +1,6 @@
 export type CombatStat = 'hp' | 'attack' | 'defense' | 'specialAttack' | 'specialDefense' | 'speed';
 export type DamageScope = 'move' | 'sync' | 'max' | 'all';
+export type RankStat = Exclude<CombatStat, 'hp'> | 'accuracy' | 'evasiveness' | 'criticalRate';
 
 export type MechanicCondition =
   | { kind: 'always' }
@@ -25,6 +26,7 @@ export type TypedMechanic =
   | { kind: 'passive-reference'; passiveSkillId: number }
   | { kind: 'additional-move-effect'; moveId: number; passiveSkillId: number }
   | { kind: 'damage-boost'; scope: DamageScope; additive: number; condition: MechanicCondition }
+  | { kind: 'total-stat-rank-scaled-damage-boost'; scope: 'sync'; subject: 'target'; stats: RankStat[]; direction: 'lowered'; multipliers: number[] }
   | { kind: 'stat-rank-scaled-damage-boost'; scope: 'move' | 'sync' | 'all'; subject: 'user'; stat: 'attack' | 'specialAttack' | 'speed'; direction: 'raised' | 'lowered'; multipliers: number[] }
   | { kind: 'team-scaled-damage-boost'; scope: DamageScope; theme: string; base: number; perAdditionalPair: number; maximum: number }
   | { kind: 'type-rebuff-change'; target: 'allies' | 'opponents'; type: string; ranks: number; trigger: 'entry' }

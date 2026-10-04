@@ -11,6 +11,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'status-cleanse',
   'mp-refresh', 'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
   'damage-boost', 'stat-rank-scaled-damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
+  'total-stat-rank-scaled-damage-boost',
   'team-scaled-countdown-reduction', 'countdown-reduction', 'entry-next', 'entry-type-rebuff', 'entry-team-stat',
   'entry-field', 'move-success-team-stat', 'field-triggered-next', 'field-duration-extension',
   'ally-targeted-super-effective-next', 'ally-attack-next', 'team-sync-follow-up',
@@ -26,6 +27,18 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'total-stat-rank-scaled-damage-boost') {
+      const m = mechanic as Record<string, unknown>;
+      const stats = ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed', 'accuracy', 'evasiveness', 'criticalRate'];
+      if (m.scope !== 'sync' || m.subject !== 'target' || m.direction !== 'lowered'
+        || !Array.isArray(m.stats) || !m.stats.length || new Set(m.stats).size !== m.stats.length
+        || m.stats.some(stat => !stats.includes(String(stat)))
+        || !Array.isArray(m.multipliers) || m.multipliers.length < 2 || m.multipliers[0] !== 0
+        || m.multipliers.some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0)
+        || Object.keys(m).some(key => !['kind', 'scope', 'subject', 'stats', 'direction', 'multipliers'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid total stat rank scaling parameters.`);
+      }
     }
     if (mechanic.kind === 'stat-rank-scaled-damage-boost') {
       const m = mechanic as Record<string, unknown>;

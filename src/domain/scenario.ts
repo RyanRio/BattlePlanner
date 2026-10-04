@@ -24,6 +24,12 @@ export interface PairBuildSelection {
 }
 
 export interface EnemyState {
+  attackRank?: number;
+  specialAttackRank?: number;
+  speedRank?: number;
+  accuracyRank?: number;
+  evasivenessRank?: number;
+  criticalRateRank?: number;
   defense: number;
   specialDefense: number;
   defenseRank: number;

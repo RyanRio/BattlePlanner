@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
+import { mechanicDamagePriority, damagePriorityOrder, type DamagePriority } from './mechanic-priority.js';
 
 export interface ChallengeSelection {
   id: string;
@@ -20,6 +21,8 @@ export interface MechanicFamily {
   passives: PassiveRecord[];
   pairs: Array<{ id: string; trackerPairId: string; name: string; categories: string[]; leaders: string[] }>;
   sources: string[];
+  damagePriority?: DamagePriority;
+  priorityReason?: string;
 }
 export interface MechanicsQueue {
   schemaVersion: 1;
@@ -98,5 +101,10 @@ export function buildMechanicsQueue(
     selectedPairCount: selected.size, matchedPairCount: matched.size,
     unmatchedPairs: challenge.significantPairs.filter((entry) => !matched.has(entry.pairId)),
     missingPassiveIds: [...missing].sort((a, b) => a - b),
-    families: [...families.values()].sort((a, b) => b.pairs.length - a.pairs.length || a.id.localeCompare(b.id)) };
+    families: [...families.values()].map((family) => {
+      const assessments = family.passives.map((record) => mechanicDamagePriority(record.description || record.name));
+      const assessment = assessments.sort((a, b) => damagePriorityOrder[a.priority] - damagePriorityOrder[b.priority])[0]!;
+      return { ...family, damagePriority: assessment.priority, priorityReason: assessment.reason };
+    }).sort((a, b) => damagePriorityOrder[a.damagePriority] - damagePriorityOrder[b.damagePriority]
+      || b.pairs.length - a.pairs.length || a.id.localeCompare(b.id)) };
 }

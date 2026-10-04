@@ -104,6 +104,40 @@ Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` r
 means ready for those checks, not already verified.
 # Planning and automatic repairs
 
+Normal batches prioritize damage mechanics: direct move/sync power, critical hits, next-hit
+boosts and type rebuffs first; offensive stats, enemy defense debuffs, fields, resources,
+sync timing, accuracy and inflicted conditions next. Within each tier, families affecting
+more current-GVG pairs come first. Source-description heuristics classify priority only;
+they never establish game rules or mark mechanics supported. Unknown descriptions remain
+eligible after recognized damage effects so unusual offensive mechanics are not lost.
+Recognized healing, defensive buffs and condition cures/protection are deferred by default.
+Use `--include-other-effects` to include them after damage work, or target a family explicitly
+with retry/resume to override deferral. Queue JSON records each family's priority and reason.
+An already running batch retains its selection; this ordering applies on the next run.
+
+For a family awaiting game-rule evidence, write your clarification in a UTF-8 text or
+Markdown file and pass it with `--retry-family ID --clarification-file PATH` (or
+`--resume-family ID --clarification-file PATH` for a failed implementation). For example:
+
+```powershell
+npm.cmd run mechanics:agent -- --retry-family d71c894c7c8bd13a --clarification-file .mechanics-agent/quick-cure.md --max-tokens 1500000
+```
+
+Choose an explicit cumulative token limit above current session usage. This targets only
+the named family. State the confirmed rule, edge cases, and how you know it. The worker
+receives the text during planning and implementation as user-confirmed game-rule evidence;
+unspecified behavior remains uncertain. The session records the exact text for review and
+preserves it when resuming. Do not include API keys or other secrets in clarification files.
+
+Run `npm.cmd run mechanics:agent -- --status` to inspect the current selection's saved
+session without a model call. The runner also prints this summary after a batch or failure:
+family IDs, statuses, verified commit hashes with review/cherry-pick commands, and resume
+commands for failed attempts. Verified commits are listed in implementation order because
+later families may depend on earlier ones. Review each commit from main before cherry-picking.
+`needs-research` requires additional source evidence and is not eligible for `--resume-family`.
+A token limit reached between families requires a regular run with an explicitly higher
+cumulative `--max-tokens`; there is no failed family to resume in that case.
+
 Each new family starts with a focused, non-editing planning turn in the same worker thread.
 The worker checks existing typed mechanics and relevant decoder/execution snippets first.
 It selects `decoder-only` when existing mechanics cover every clause, or `engine-extension`

@@ -43,6 +43,16 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools model 16010501: Sync PowerBoost / SingleStatScaling.
+  // Dynamic zero placeholder resolves through the literal sync table, not a Speed buff.
+  if (passive.id === 16010501 || /^Inertia$/i.test(passive.name)) {
+    if (passive.id === 16010501 && /^Inertia$/i.test(passive.name) && !passive.childIds.length
+      && /^The more the user['\u2019]s Speed is raised, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'stat-rank-scaled-damage-boost', scope: 'sync', subject: 'user', stat: 'speed',
+        direction: 'raised', multipliers: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 16013502/03/05/09: fixed additive Sync PowerBoost.
   // The existing poisoned target condition also accepts badly poisoned targets.
   const virulentToxinBoosts: Partial<Record<number, number>> = {

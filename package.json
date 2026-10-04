@@ -13,6 +13,8 @@
     "mechanics:queue": "tsx scripts/run-mechanics-agent.ts queue",
     "mechanics:agent": "tsx scripts/run-mechanics-agent.ts run",
     "mechanics:batch": "tsx scripts/run-mechanics-batch.ts",
+    "mechanics:batch:status": "tsx scripts/mechanics-reports.ts status",
+    "mechanics:context": "tsx scripts/mechanics-reports.ts context",
     "mechanics:merge": "tsx scripts/merge-mechanics-session.ts",
     "mechanics:reference": "tsx scripts/pomatools-reference.ts",
     "mechanics:reference:refresh": "tsx scripts/pomatools-reference.ts --refresh",

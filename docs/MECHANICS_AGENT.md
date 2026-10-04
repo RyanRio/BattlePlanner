@@ -104,6 +104,30 @@ Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` r
 means ready for those checks, not already verified.
 # Planning and automatic repairs
 
+Inspect completed and unfinished batch work with `npm.cmd run mechanics:batch:status`.
+This checks worker session records, patch-equivalent commits on main, retained checkouts,
+and failure messages rather than treating worker verification alone as a completed merge.
+It writes `.mechanics-agent/reports/latest-batch-status.json`. Supply `--ledger PATH` to
+inspect a specific batch ledger instead of the most recently modified one.
+
+Export recorded worker context with `npm.cmd run mechanics:context`. The readable file is
+`.mechanics-agent/reports/latest-batch-context.md`; use `--family ID` to narrow it or
+`--output PATH` for a different destination. It includes recorded runtime instructions,
+actual task prompts, evidence, tool calls, tool outputs and visible replies, with character
+counts and deduplicated per-response usage. It excludes reasoning/encrypted records and
+redacts recognizable API keys and bearer tokens. No credential files or APIs are read.
+The trace cannot reproduce invisible tool definitions, platform metadata, compaction or
+truncation exactly, so it is not an exact serialized request dump. New attempts also save
+the exact controller prompts and output schemas in `contextTurns` before each model turn.
+
+The installed CLI's `turn.completed` usage was observed to contain cumulative thread totals
+(despite the SDK declaration describing per-turn usage). The controller now adds only the
+increment after each turn and when resuming. Older ledger/session totals remain historical
+and may double-count earlier turns; the context report's per-response trace usage is a
+better inspection source, including usage from failed turns where recorded. Cached input
+is already included in total input and must not be added again. These are token counts,
+not a billing estimate.
+
 ## Fresh-session batches
 
 Run the full sequential cycle with:

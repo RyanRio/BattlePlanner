@@ -13,6 +13,7 @@ import { workerCodexConfig, reportsAccessFailure } from './worker-access.js';
 import { VerificationFailure, withVerificationRepairs, repairPrompt } from './worker-repair.js';
 import { allowedForPlan, planPrompt, planSchema, type WorkerPlan } from './worker-plan.js';
 import { loadPomaToolsReference, familyReference, copyPomaToolsReference, hasNewReferenceEvidence } from './pomatools-reference.js';
+import { threadUsageDelta } from './worker-usage.js';
 
 const execute = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,6 +37,8 @@ interface Attempt {
   clarification?: { file: string; text: string };
   pomaToolsEvidence?: unknown;
   family?: MechanicFamily;
+  contextTurns?: Array<{ input: string; outputSchema: object; capturedAt: string }>;
+  usageAccounting?: 'thread-deltas-v1';
 }
 interface Session {
   schemaVersion: 1; challengeId: string; worktree: string; branch: string;
@@ -434,10 +437,13 @@ export async function runMechanicsAgent(): Promise<void> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), maxMinutes * 60_000);
     const baselineCommit = await git(session.worktree, 'rev-parse', 'HEAD');
+    let previousThreadUsage = resumeAttempt?.usage;
     try {
       const runTurn = async <T>(input: string, schema: object): Promise<T> => {
         if (controller.signal.aborted) throw new Error('Family time limit reached; diff preserved.');
         if (session.totalTokens >= maxTokens) throw new Error('Session token limit reached; diff preserved. Increase --max-tokens explicitly to continue.');
+        (attempt.contextTurns ??= []).push({ input, outputSchema: schema, capturedAt: new Date().toISOString() });
+        await save(sessionFile, session);
         let finalResponse = '';
         let completed = false;
         const streamed = await thread.runStreamed(input, { outputSchema: schema, signal: controller.signal });
@@ -445,8 +451,11 @@ export async function runMechanicsAgent(): Promise<void> {
           if (event.type === 'thread.started') {
             attempt.threadId = event.thread_id; await save(sessionFile, session);
           } else if (event.type === 'turn.completed') {
-            attempt.usage = event.usage; attempt.turns!.push(event.usage);
-            session.totalTokens += event.usage.input_tokens + event.usage.output_tokens;
+            const increment = threadUsageDelta(event.usage, previousThreadUsage);
+            previousThreadUsage = event.usage;
+            attempt.usage = event.usage; attempt.turns!.push(increment);
+            attempt.usageAccounting = 'thread-deltas-v1';
+            session.totalTokens += increment.input_tokens + increment.output_tokens;
             completed = true; await save(sessionFile, session);
           } else if (event.type === 'turn.failed' || event.type === 'error') {
             throw new Error(event.type === 'error' ? event.message : event.error.message);

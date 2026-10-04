@@ -138,6 +138,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // PoMaTools model 13014901: personal Move PowerBoost / SingleStatScaling.
+  // The dynamic zero placeholder resolves through SINGLE_STAT_MOVE_MULTIPLIERS.
+  if (passive.id === 13014901 || /^Furious Brain$/i.test(passive.name)) {
+    if (passive.id === 13014901 && /^Furious Brain$/i.test(passive.name) && !passive.childIds.length
+      && /^The more the user['\u2019]s Sp\. Atk is raised, the more it powers up the user['\u2019]s moves\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'stat-rank-scaled-damage-boost', scope: 'move', subject: 'user', stat: 'specialAttack',
+        direction: 'raised', multipliers: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 13010401/02/03/05/09: PowerBoost, Move, SuperEffective.
   // Keep this family guarded before partial description decoders can discard clauses.
   const superduperBoosts: Partial<Record<number, number>> = {

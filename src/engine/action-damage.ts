@@ -59,6 +59,13 @@ export function evaluateActionDamage(
   const partners = context.builds.filter((build) => build.pair.id !== focal.pair.id);
   if (partners.length !== 2) return null;
   const pairState = before.pairStates[focal.pair.id];
+  const weatherField = before.fields.find(field => field.kind === 'weather'
+    && (field.remainingActions === null || field.remainingActions > 0)
+    && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
+  const weatherIds = { sun: 'sun', sunny: 'sun', sunlight: 'sun', rain: 'rain', rainy: 'rain',
+    sandstorm: 'sandstorm', hail: 'hail' } as const;
+  const weatherKey = weatherField?.id.trim().toLowerCase() as keyof typeof weatherIds | undefined;
+  const weather = weatherKey ? weatherIds[weatherKey] ?? 'none' : 'none';
   const grassy = before.fields.find((field) => field.id === 'Grassy Terrain');
   const dragonZone = before.fields.find(field => field.kind === 'zone' && field.id === 'Dragon Zone'
     && (field.remainingActions === null || field.remainingActions > 0)
@@ -81,7 +88,8 @@ export function evaluateActionDamage(
       critical: action.guaranteedCritical === true
         || (focal.pair.syncMove?.id !== move.id && (pairState?.criticalRateRank ?? 0) >= 3),
       syncBuffRanks: before.syncBuffRanks,
-      weather: 'none', terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}),
+      weather, ...(weatherField && weather !== 'none' ? { weatherVariant: weatherField.variant ?? 'normal' } : {}),
+      terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}),
       zoneTypeId: dragonZone ? 15 : null, ...(dragonZone ? { zoneVariant: dragonZone.variant ?? 'normal' } : {}),
       superEffective: move.typeId === context.weaknessTypeId,
       superEffectiveUpNext: pairState?.superEffectiveUpNext ?? false,

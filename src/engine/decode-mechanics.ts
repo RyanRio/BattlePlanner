@@ -43,6 +43,18 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Models 13082802/03: party MoveAndSync PowerBoost, fixed 0.2/0.3, Weather.
+  const sunnyTeamBoosts: Partial<Record<number, number>> = { 13082802: 0.2, 13082803: 0.3 };
+  const sunnyTeamBoost = sunnyTeamBoosts[passive.id];
+  if (sunnyTeamBoost !== undefined || /^Sunny: Team P-Moves/i.test(passive.name)) {
+    if (sunnyTeamBoost !== undefined && !passive.childIds.length
+      && passive.name === `Sunny: Team P-Moves \u2191 & S-Moves \u2191 ${passive.id % 100}`
+      && /^Powers up the moves and sync moves of all allied sync pairs when the weather is sunny\.$/.test(passive.description.trim())) {
+      return (['move', 'sync'] as const).map(scope => ({ kind: 'damage-boost', scope,
+        additive: sunnyTeamBoost, target: 'all-allies', condition: { kind: 'weather', weather: 'sun' } }));
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified sunny team boost: ${passive.name}` }];
+  }
   // User-confirmed Soften Up 1 behavior; do not infer other ranks or clauses.
   if (passive.id === 18050901 && /^Soften Up 1$/i.test(passive.name)
     && !passive.childIds.length

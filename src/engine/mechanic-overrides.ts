@@ -28,6 +28,21 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
     }
+    if (mechanic.kind === 'damage-boost') {
+      const m = mechanic as Record<string, unknown>;
+      const condition = m.condition as Record<string, unknown> | undefined;
+      if (condition?.kind === 'target-condition-any') {
+        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+          || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
+          || !Array.isArray(condition.conditions) || !condition.conditions.length
+          || new Set(condition.conditions).size !== condition.conditions.length
+          || condition.conditions.some(value => !['flinching', 'confused', 'trapped'].includes(String(value)))
+          || Object.keys(condition).some(key => !['kind', 'conditions'].includes(key))
+          || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition'].includes(key))) {
+          throw new Error(`Mechanic ${index + 1} has invalid any-of target condition parameters.`);
+        }
+      }
+    }
     if (mechanic.kind === 'total-stat-rank-scaled-damage-boost') {
       const m = mechanic as Record<string, unknown>;
       const stats = ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed', 'accuracy', 'evasiveness', 'criticalRate'];

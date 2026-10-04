@@ -9,6 +9,7 @@ export type MechanicCondition =
   | { kind: 'terrain'; terrain: string }
   | { kind: 'zone'; zone: string }
   | { kind: 'target-status'; status: string }
+  | { kind: 'target-condition-any'; conditions: Array<'flinching' | 'confused' | 'trapped'> }
   | { kind: 'stat-rank'; subject: 'user' | 'target'; stat: CombatStat; direction: 'raised' | 'lowered' }
   | { kind: 'team-theme-count'; theme: string; minimum: number }
   | { kind: 'super-effective' };

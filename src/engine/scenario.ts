@@ -90,6 +90,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (condition.kind === 'zone') return scenario.state.zoneTypeId !== null;
     if (condition.kind === 'target-status') return (scenario.enemy.conditions ?? [])
       .some((status) => status.toLowerCase().includes(condition.status.toLowerCase()));
+    if (condition.kind === 'target-condition-any') return (scenario.enemy.conditions ?? [])
+      .some(status => condition.conditions.some(expected => status.trim().toLowerCase() === expected));
     if (condition.kind === 'stat-rank') {
       const rank = condition.subject === 'user'
         ? (condition.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank)

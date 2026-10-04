@@ -52,6 +52,7 @@ const conditionRows: Array<[string, string, string]> = [
   ['super-effective', 'none', '{"kind":"super-effective"}'], ['weather', 'weather', '{"kind":"weather","weather":"sun"}'],
   ['terrain', 'terrain', '{"kind":"terrain","terrain":"Grassy Terrain"}'], ['zone', 'zone', '{"kind":"zone","zone":"Rock Zone"}'],
   ['target-status', 'status', '{"kind":"target-status","status":"burned"}'],
+  ['target-condition-any', 'conditions: nonempty unique subset of flinching/confused/trapped; exact case-insensitive target condition match; boost applies once', '{"kind":"target-condition-any","conditions":["flinching","confused","trapped"]}'],
   ['stat-rank', 'subject, stat, direction', '{"kind":"stat-rank","subject":"user","stat":"attack","direction":"raised"}'],
   ['team-theme-count', 'theme, minimum', '{"kind":"team-theme-count","theme":"Galar","minimum":2}'],
 ];

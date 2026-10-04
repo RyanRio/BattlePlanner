@@ -43,6 +43,19 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Calculator models 13012203/05: personal Move PowerBoost / opponent HindranceActive.
+  const foulFightingBoosts: Partial<Record<number, number>> = { 13012203: 0.3, 13012205: 0.5 };
+  const foulFightingBoost = foulFightingBoosts[passive.id];
+  if (foulFightingBoost !== undefined || /^Foul Fighting\b/i.test(passive.name)) {
+    if (foulFightingBoost !== undefined
+      && new RegExp(`^Foul Fighting ${passive.id % 100}$`, 'i').test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves against targets that are flinching, confused, or trapped\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', additive: foulFightingBoost,
+        condition: { kind: 'target-condition-any', conditions: ['flinching', 'confused', 'trapped'] } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 13012701/02/03/05: personal Move PowerBoost / opponent poison.
   // Fixed additive values; the existing poison condition includes badly poisoned.
   const toxicPowerBoosts: Partial<Record<number, number>> = {

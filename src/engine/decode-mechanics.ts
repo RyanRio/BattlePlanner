@@ -104,6 +104,17 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified rebuff team boost: ${passive.name}` }];
   }
+  // PoMaTools model 13018303: fixed personal Move PowerBoost 0.3 / Attack StatChange.
+  if (passive.id === 13018303 || /^Sharpened Body\b/i.test(passive.name)) {
+    if (passive.id === 13018303
+      && /^Sharpened Body 3$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when its Attack is raised\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'self', additive: 0.3,
+        condition: { kind: 'stat-rank', subject: 'user', stat: 'attack', direction: 'raised' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 13018403/05: fixed personal Move PowerBoost / StatChange.
   const sharpenedMindBoosts: Partial<Record<number, number>> = { 13018403: 0.3, 13018405: 0.5 };
   const sharpenedMindBoost = sharpenedMindBoosts[passive.id];

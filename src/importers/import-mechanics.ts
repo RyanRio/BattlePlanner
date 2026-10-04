@@ -31,7 +31,10 @@ const children = new Map(childRows.map((row) => [Number(row.passiveSkillId), (ro
 const abilities = await entries('data/proto/Ability.json') as unknown as RawAbility[];
 const pairData = JSON.parse(await readFile(join(output, 'structured-pairs.json'), 'utf8')) as { pairs: StructuredPair[] };
 
-const passiveIds = new Set<number>(pairData.pairs.flatMap((pair) => pair.passiveSkillIds));
+const passiveIds = new Set<number>(pairData.pairs.flatMap((pair) => [
+  ...pair.passiveSkillIds,
+  ...(pair.superawakening ? [pair.superawakening.passiveId, ...pair.superawakening.passiveSkillIds] : []),
+]));
 for (const pair of pairData.pairs) {
   for (const cell of pair.grid) {
     const ability = abilities.find((candidate) => candidate.abilityId === cell.abilityId);

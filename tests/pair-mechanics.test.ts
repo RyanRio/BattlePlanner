@@ -12,6 +12,16 @@ import type { PairBuildSelection } from '../src/domain/scenario.js';
 const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const mechanics = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
 
+test('mechanics import includes every referenced Superawakening passive and child', () => {
+  const awakened = data.pairs.filter((pair) => pair.superawakening);
+  assert.ok(awakened.length > 0);
+  for (const pair of awakened) {
+    for (const id of [pair.superawakening!.passiveId, ...pair.superawakening!.passiveSkillIds]) {
+      assert.ok(mechanics.passives.has(id), `${pair.displayName}: missing Superawakening passive ${id}`);
+    }
+  }
+});
+
 test('real Florian and Urbain builds expose their sequence-trigger mechanics', () => {
   const build = (name: string) => ({ pair: data.pairs.find((pair) => pair.displayName === name)!, moveLevel: 5 as const,
     selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } });

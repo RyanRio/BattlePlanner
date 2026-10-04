@@ -1,0 +1,104 @@
+# Current GVG mechanics worker
+
+The local worker groups unsupported passive descriptions into reusable families and
+prioritizes those shared by the most selected pairs in the current GVG. Selection comes
+from GVGPlanner's current challenge: important attackers, rebuff pairs, and every shared
+setup category, including off-type picks. It reads Supabase without changing GVG data.
+Stable SyncPairsTracker IDs join selections to BattlePlanner's imported pair catalog.
+
+Prepare the queue without an OpenAI key or model calls:
+
+```powershell
+npm.cmd run mechanics:queue
+```
+
+After `npm.cmd run update:data`, create a gitignored `.env` in BattlePlanner containing
+`OPENAI_API_KEY=...`. Optionally set `OPENAI_MODEL` to an API model available to your
+project; the default is `gpt-6.1-sol`. The key is used only by the local worker. It is
+never copied to the worker checkout or embedded in the frontend.
+
+Run one family (the default) or a bounded batch:
+
+```powershell
+npm.cmd run mechanics:agent
+npm.cmd run mechanics:agent -- --max-families 3 --max-minutes 15 --max-tokens 100000
+```
+
+`--max-minutes` limits each family turn. `--max-tokens` limits cumulative session usage
+between families, including cached input; a running turn can exceed it. This is not
+a dollar cap. Configure your OpenAI project spending controls separately if needed.
+Failed/aborted turns may incur usage that is unavailable in the SDK completion event.
+
+Optional flags:
+
+- `--model MODEL`: override the API model.
+- `--prepare-only`: create/install/check the isolated checkout without any API calls or key.
+- `--env-file PATH`: read the key/model from a different file (environment values take precedence).
+- `--gvg-root PATH`: location of GVGPlanner (default `../GVGPlanner`).
+- `--gym-id UUID`: select a gym when multiple current challenges exist.
+- `--new-session`: start from the main checkout's latest code/data, archiving an existing
+  session record and preserving its branch and checkout.
+- `--retry-family ID`: retry a failed/research family after resolving its unfinished diff;
+  the prior attempt record is archived.
+- `--resume-family ID`: continue a failed worker's recorded thread with its existing partial
+  diff. Only engine/domain/UI, test and documentation changes are allowed. The prior attempt
+  is archived; token usage remains cumulative. If the session has exceeded its token limit,
+  the runner stops before a model call until a larger `--max-tokens` is explicitly supplied.
+- `--verify-family ID`: verify a failed worker's saved patch locally, regenerate its catalog,
+  require all passive variants in that family to be supported, and commit only if compilation
+  and regression tests pass. This performs no API calls and does not require a key. Use it
+  when the implementation is complete but sandboxed test subprocesses were blocked.
+- `--snapshot ../GVGPlanner/gym-roster-browser/public/data/rosters.json`: use the static
+  browser's curated selection offline. Its recorded timestamp is printed; it may be stale.
+  There is no silent fallback from the live database to a snapshot.
+
+The queue includes base passives, grid passive references, additional move effect passives,
+Superawakening passives, and compound children. All grid nodes and Superawakening levels
+are considered; these are possible builds, not assertions that everyone owns them.
+The worker's initial scope is unsupported passive families. Move-text decoding has no
+complete unsupported-clause inventory yet and is not claimed as covered by this queue.
+An already typed passive can also contain a previously dropped clause; this worker does
+not constitute a full correctness audit of existing support.
+
+## Changes and resuming
+
+Each selected scope has a resumable session under `.mechanics-agent/sessions/`. The worker
+uses a separate git worktree and branch under `.mechanics-agent/workspaces/`. It snapshots
+the current application code, including local uncommitted changes, and imported data;
+credentials and other ignored files are excluded. Dependencies install in that checkout.
+Later data refreshes in the main checkout do not refresh an existing worker session.
+
+The controller uses an isolated Codex configuration and API authentication, disables
+worker network access, and permits workspace writes. It asks the worker to edit only
+engine/domain code, simulator UI, tests, and documentation. Before accepting a result, it checks the
+changed paths, regenerates mechanics, runs compilation and tests, and checks reported
+passive IDs are actually decoded. Successful changes are committed only on the worker
+branch. Passing these checks is not independent proof of game-rule accuracy; review
+the evidence and tests before incorporating a worker commit.
+
+Verified families and families needing research are skipped on the next invocation.
+Failures preserve the diff and stop the batch. Review that checkout before rerunning;
+the runner never discards an unfinished diff. The session records thread IDs, completed
+turn token usage, returned evidence, and research questions. The SDK also retains local
+thread history under `.mechanics-agent/codex-home/`.
+
+Inspect `queue.json`, `worker-queue.json`, and the session file to see coverage and progress.
+Review/cherry-pick the individual mechanic commits when ready; the initial baseline commit
+only snapshots your existing changes. Nothing is merged, pushed, or deployed automatically.
+Keep the main checkout available: git worktrees share its git metadata.
+
+Implementation uses the [OpenAI Codex TypeScript SDK](https://developers.openai.com/codex/sdk).
+
+On native Windows the isolated worker explicitly selects the `unelevated` sandbox,
+which requires no administrator setup. Before any family model call, a local sandbox
+probe verifies it can read the checkout and write an ignored temporary file. A failed
+probe stops before spending API tokens. Worker-reported policy/access failures are
+recorded as failures, rather than skipped as game-rule research. Retry a previously
+misclassified attempt with `--retry-family ID`; its old record and token usage are retained.
+See [Windows sandbox documentation](https://developers.openai.com/codex/windows).
+Windows worker instructions use `npm.cmd` rather than the execution-policy-sensitive
+`npm.ps1` entry point, and tell the worker to discover ignored raw data explicitly.
+Test execution and catalog regeneration run in the local controller after the worker
+returns its code and tests; they are not required inside the Windows sandbox, where
+Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` result
+means ready for those checks, not already verified.

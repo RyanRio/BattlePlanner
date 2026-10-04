@@ -18,7 +18,17 @@ Grass reports read editable build and gear preconditions from `config/grass-3v3.
 
 Run `npm.cmd run dev` for the local stateful battle simulator. It supports a persistent named team/loadout library, PoMaTools grid links, action-by-action damage previews, explicit chance-proc choices, persistent battle state, a cumulative timeline, and undo. See `docs/SIMULATOR.md`.
 
-Run the research refresh from PowerShell:
+Refresh pair data, enrich Superawakening metadata, regenerate the supported mechanics catalog, and run compilation plus tests from PowerShell:
+
+```powershell
+npm.cmd run update:data
+```
+
+The command stops if any step fails and does not start the dev server. New mechanic families still require decoder/engine support; review `data/normalized/structured-import-report.json` and `data/normalized/mechanics-import-report.json` after refreshing. Run `npm.cmd run dev` separately when ready to use the simulator.
+
+Use `npm.cmd run mechanics:queue` to inventory unsupported passive families for the current GVG's curated pairs. `npm.cmd run mechanics:agent` processes one family in an isolated checkout using the API key in your local `.env`. See [docs/MECHANICS_AGENT.md](docs/MECHANICS_AGENT.md) for setup, limits, offline selection, and reviewing the worker branch.
+
+Run the older research snapshot refresh from PowerShell:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/fetch-research-sources.ps1

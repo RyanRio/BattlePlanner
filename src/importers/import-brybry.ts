@@ -1,7 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pathToFileURL } from 'node:url';
 import { BRYBRY_FILES, localStructuredFilename } from './brybry-sources.js';
 import { normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
 
@@ -18,8 +17,8 @@ for (const remotePath of BRYBRY_FILES) {
 
 const versions = dataset.version_release_dates as Record<string, unknown>[];
 const sourceVersion = String(versions[0]?.version ?? 'unknown');
-const trackerModulePath = resolve(root, '../GauntletPlanner/SyncPairsTracker/js/syncpairs.js');
-const trackerModule = await import(pathToFileURL(trackerModulePath).href) as {
+const trackerDataPath = resolve(root, '../GauntletPlanner/SyncPairsTracker/js/syncpairs.json');
+const trackerModule = JSON.parse(await readFile(trackerDataPath, 'utf8')) as {
   SYNCPAIRS: Array<{
     dexNumber: string;
     pokemonNumber: string;
@@ -36,7 +35,7 @@ const report = {
   generatedAt: new Date().toISOString(), sourceVersion, pairCount: pairs.length,
   moveCount: pairs.reduce((sum, pair) => sum + pair.moves.length, 0),
   syncMoveCount: pairs.filter((pair) => pair.syncMove).length,
-  missingMoveNames: pairs.flatMap((pair) => pair.moves).filter((move) => move.name.startsWith('Move ')).length,
+  missingMoveNames: pairs.flatMap((pair) => pair.moves).filter((move) => move.name === `Move ${move.id}`).length,
   missingPokemonNames: pairs.filter((pair) => pair.pokemonName.startsWith('Monster ')).length,
 };
 await mkdir(output, { recursive: true });

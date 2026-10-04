@@ -43,6 +43,22 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools models 13010401/02/03/05/09: PowerBoost, Move, SuperEffective.
+  // Keep this family guarded before partial description decoders can discard clauses.
+  const superduperBoosts: Partial<Record<number, number>> = {
+    13010401: 0.1, 13010402: 0.2, 13010403: 0.3, 13010405: 0.5, 13010409: 0.9,
+  };
+  const superduperBoost = superduperBoosts[passive.id];
+  if (superduperBoost !== undefined || /^Superduper Effective\b/i.test(passive.name)) {
+    if (superduperBoost !== undefined
+      && new RegExp(`^Superduper Effective ${passive.id % 100}$`, 'i').test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up moves that are super effective\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', additive: superduperBoost,
+        condition: { kind: 'super-effective' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Brainpower uses the existing additive sync scaling, not a Sp. Atk buff.
   if (passive.id === 16014401 || /^Brainpower$/i.test(passive.name)) {
     if (!passive.childIds.length && /^The more the user['\u2019]s Sp\. Atk is raised, the more it powers up its sync move\.$/i.test(passive.description.trim())) {

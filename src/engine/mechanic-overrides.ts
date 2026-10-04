@@ -1,5 +1,6 @@
 import type { TypedMechanic } from '../domain/mechanics.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
+import { TERRAIN_TYPE_IDS } from './terrain.js';
 
 export interface MechanicOverrideDocument {
   schemaVersion: 1;
@@ -77,6 +78,16 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'damage-boost') {
       const m = mechanic as Record<string, unknown>;
       const condition = m.condition as Record<string, unknown> | undefined;
+      if (condition?.kind === 'terrain') {
+        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+          || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
+          || typeof condition.terrain !== 'string'
+          || (condition.terrain !== 'any' && TERRAIN_TYPE_IDS[condition.terrain] === undefined)
+          || Object.keys(condition).some(key => !['kind', 'terrain'].includes(key))
+          || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition', 'target'].includes(key))) {
+          throw new Error(`Mechanic ${index + 1} has invalid terrain damage boost parameters.`);
+        }
+      }
       if (condition?.kind === 'zone') {
         if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0

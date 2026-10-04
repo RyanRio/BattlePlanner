@@ -3,6 +3,7 @@ import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
 import { createSyncAction } from './ex-roles.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
+import { TERRAIN_TYPE_IDS } from './terrain.js';
 
 export interface ActionDamageContext {
   builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection];
@@ -67,7 +68,10 @@ export function evaluateActionDamage(
     sandstorm: 'sandstorm', hail: 'hail' } as const;
   const weatherKey = weatherField?.id.trim().toLowerCase() as keyof typeof weatherIds | undefined;
   const weather = weatherKey ? weatherIds[weatherKey] ?? 'none' : 'none';
-  const grassy = before.fields.find((field) => field.id === 'Grassy Terrain');
+  const terrain = before.fields.find(field => field.kind === 'terrain'
+    && TERRAIN_TYPE_IDS[field.id] !== undefined
+    && (field.remainingActions === null || field.remainingActions > 0)
+    && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
   const zoneTypes: Record<string, number> = { 'Dragon Zone': 15, 'Fairy Zone': 18 };
   const zone = before.fields.find(field => field.kind === 'zone' && zoneTypes[field.id] !== undefined
     && (field.remainingActions === null || field.remainingActions > 0)
@@ -91,7 +95,8 @@ export function evaluateActionDamage(
         || (focal.pair.syncMove?.id !== move.id && (pairState?.criticalRateRank ?? 0) >= 3),
       syncBuffRanks: before.syncBuffRanks,
       weather, ...(weatherField && weather !== 'none' ? { weatherVariant: weatherField.variant ?? 'normal' } : {}),
-      terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}),
+      terrainTypeId: terrain ? TERRAIN_TYPE_IDS[terrain.id]! : null,
+      ...(terrain ? { terrainVariant: terrain.variant ?? 'normal' } : {}),
       zoneTypeId: zone ? zoneTypes[zone.id]! : null, ...(zone ? { zoneVariant: zone.variant ?? 'normal' } : {}),
       superEffective: move.typeId === context.weaknessTypeId,
       superEffectiveUpNext: pairState?.superEffectiveUpNext ?? false,

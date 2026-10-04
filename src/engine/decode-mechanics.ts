@@ -165,6 +165,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified circle team sync boost: ${passive.name}` }];
   }
+  // PoMaTools model 13013701: self Move PowerBoost 0.1 / Electric Terrain.
+  if (passive.id === 13013701 || /^Power Induction\b/i.test(passive.name)) {
+    if (passive.id === 13013701 && /^Power Induction 1$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when the terrain is Electric Terrain\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', additive: 0.1, target: 'self',
+        condition: { kind: 'terrain', terrain: 'Electric Terrain' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Power Induction: ${passive.name}` }];
+  }
   // Calculator models 13012203/05: personal Move PowerBoost / opponent HindranceActive.
   const foulFightingBoosts: Partial<Record<number, number>> = { 13012203: 0.3, 13012205: 0.5 };
   const foulFightingBoost = foulFightingBoosts[passive.id];

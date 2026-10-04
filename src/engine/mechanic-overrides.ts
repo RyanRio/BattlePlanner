@@ -31,6 +31,19 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'damage-boost') {
       const m = mechanic as Record<string, unknown>;
       const condition = m.condition as Record<string, unknown> | undefined;
+      if ((m.target !== undefined && !['self', 'all-allies'].includes(String(m.target)))) {
+        throw new Error(`Mechanic ${index + 1} has invalid damage boost target.`);
+      }
+      if (m.target !== undefined || condition?.kind === 'allied-circle-active') {
+        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+          || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
+          || !condition || !['always', 'critical-hit', 'weather', 'terrain', 'zone', 'target-status',
+            'target-condition-any', 'stat-rank', 'team-theme-count', 'super-effective', 'allied-circle-active'].includes(String(condition.kind))
+          || (condition.kind === 'allied-circle-active' && Object.keys(condition).some(key => key !== 'kind'))
+          || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition', 'target'].includes(key))) {
+          throw new Error(`Mechanic ${index + 1} has invalid targeted or circle damage boost parameters.`);
+        }
+      }
       if (condition?.kind === 'target-condition-any') {
         if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
@@ -38,7 +51,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
           || new Set(condition.conditions).size !== condition.conditions.length
           || condition.conditions.some(value => !['flinching', 'confused', 'trapped'].includes(String(value)))
           || Object.keys(condition).some(key => !['kind', 'conditions'].includes(key))
-          || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition'].includes(key))) {
+          || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition', 'target'].includes(key))) {
           throw new Error(`Mechanic ${index + 1} has invalid any-of target condition parameters.`);
         }
       }

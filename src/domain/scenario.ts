@@ -59,6 +59,8 @@ export interface AttackState {
   targetCount: 1 | 2 | 3;
   ignoreAoeDecay: boolean;
   circleDamageBoost?: number;
+  /** Presence of any active allied circle, independent of its ordinary damage bonus. */
+  alliedCircleActive?: boolean;
   physicalDamageReduction?: boolean;
   specialDamageReduction?: boolean;
   movePowerMultiplier?: number;

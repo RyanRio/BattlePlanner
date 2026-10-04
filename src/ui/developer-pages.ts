@@ -16,7 +16,7 @@ const languageRows: Array<[string, string, string, string]> = [
   ['interference-cleanse', 'trigger, target, scope, usesPerBattle', 'Clears confusion, flinching and trapping on first self infliction; one shared use each battle', '[{"kind":"interference-cleanse","trigger":"interference-inflicted","target":"self","scope":"confused-flinching-trapped","usesPerBattle":1}]'],
   ['flinch-immunity', 'target: "self"', 'Blocks explicit self flinch attempts; no duration inferred', '[{"kind":"flinch-immunity","target":"self"}]'],
   ['status-cleanse', 'trigger, target, scope, usesPerBattle', 'First confirmed self status infliction each battle', '[{"kind":"status-cleanse","trigger":"status-inflicted","target":"self","scope":"all-status-conditions","usesPerBattle":1}]'],
-  ['damage-boost', 'scope, additive, condition', 'Damage evaluation', '[{"kind":"damage-boost","scope":"move","additive":0.3,"condition":{"kind":"super-effective"}}]'],
+  ['damage-boost', 'scope, additive, condition, optional target (self/all-allies)', 'Damage evaluation; all-allies gathers each team owner once', '[{"kind":"damage-boost","scope":"sync","additive":0.3,"target":"all-allies","condition":{"kind":"allied-circle-active"}}]'],
   ['team-scaled-damage-boost', 'scope, theme, base, perAdditionalPair, maximum', 'Damage evaluation', '[{"kind":"team-scaled-damage-boost","scope":"all","theme":"Galar","base":0.2,"perAdditionalPair":0.15,"maximum":0.5}]'],
   ['guaranteed-critical', 'scope: "move-and-sync"', 'Damage evaluation', '[{"kind":"guaranteed-critical","scope":"move-and-sync"}]'],
   ['countdown-reduction', 'trigger, ranks, sourceName', 'Entry or first sync', '[{"kind":"countdown-reduction","trigger":"entry","ranks":1,"sourceName":"Head Start 1"}]'],
@@ -48,6 +48,7 @@ languageRows.push(['stat-rank-scaled-damage-boost', 'scope (move/sync/all), subj
 languageRows.push(['total-stat-rank-scaled-damage-boost', 'scope (move/sync), subject (target), direction (lowered), stats (unique non-HP rank stats), multipliers (finite nonnegative table starting at zero)', 'Additive move or sync power; sum negative target ranks, saturate at final table entry', '[{"kind":"total-stat-rank-scaled-damage-boost","scope":"sync","subject":"target","direction":"lowered","stats":["attack","defense","specialAttack","specialDefense","speed","accuracy","evasiveness","criticalRate"],"multipliers":[0,0.07,0.13,0.2,0.27,0.33,0.4,0.47,0.53,0.6,0.67,0.73,0.8,0.87,0.93,1,1.07,1.13,1.2]}]']);
 
 const conditionRows: Array<[string, string, string]> = [
+  ['allied-circle-active', 'any active allied circle; independent of category, region and ordinary circle bonus', '{"kind":"allied-circle-active"}'],
   ['always', 'none', '{"kind":"always"}'], ['critical-hit', 'none', '{"kind":"critical-hit"}'],
   ['super-effective', 'none', '{"kind":"super-effective"}'], ['weather', 'weather', '{"kind":"weather","weather":"sun"}'],
   ['terrain', 'terrain', '{"kind":"terrain","terrain":"Grassy Terrain"}'], ['zone', 'zone', '{"kind":"zone","zone":"Rock Zone"}'],

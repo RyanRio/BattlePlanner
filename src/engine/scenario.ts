@@ -56,17 +56,20 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     for (const effect of effects) if (effect.kind === 'unsupported') warnings.push({ code: 'unsupported-passive', message: effect.reason, sourceId: effect.sourceId });
     return effects;
   });
-  const personalMechanics = decodePassiveIds(passiveIds).filter((effect) => effect.kind !== 'team-scaled-damage-boost');
+  const personalMechanics = decodePassiveIds(passiveIds).filter((effect) => effect.kind !== 'team-scaled-damage-boost'
+    && !(effect.kind === 'damage-boost' && effect.target === 'all-allies'));
   const teamBuilds = [scenario.focal, ...scenario.partners];
   const teamWideMechanics = teamBuilds.flatMap((build) => {
     const gridPassiveIds = activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)
       .flatMap((cell) => {
         const effect = mechanics.gridAbilities.get(cell.abilityId);
-        return effect?.kind === 'passive-reference' || effect?.kind === 'additional-move-effect' ? [effect.passiveSkillId] : [];
+        return effect?.kind === 'passive-reference'
+          || (effect?.kind === 'additional-move-effect' && effect.moveId === move.id) ? [effect.passiveSkillId] : [];
       });
     return [...build.pair.passiveSkillIds, ...gridPassiveIds, ...superawakeningBonuses(build).passiveSkillIds]
       .flatMap((id) => mechanics.passives.get(id) ?? []);
-  }).filter((effect): effect is Extract<TypedMechanic, { kind: 'team-scaled-damage-boost' }> => effect.kind === 'team-scaled-damage-boost');
+  }).filter(effect => effect.kind === 'team-scaled-damage-boost'
+    || (effect.kind === 'damage-boost' && effect.target === 'all-allies'));
   const passiveMechanics: TypedMechanic[] = [...personalMechanics, ...teamWideMechanics];
   // Team Skill type names are localized names while moves use numeric IDs; use the focal pair's type theme as the bridge.
   const focalTypeTheme = scenario.focal.pair.teamSkills.find((skill) => skill.group === 'type' && scenario.focal.pair.typeId === move.typeId)?.theme;
@@ -82,6 +85,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     scope === 'all' || (isSync ? scope === 'sync' : scope === 'move');
   const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
     if (condition.kind === 'always') return true;
+    if (condition.kind === 'allied-circle-active') return scenario.state.alliedCircleActive === true;
     if (condition.kind === 'critical-hit') return critical;
     if (condition.kind === 'super-effective') return scenario.state.superEffective;
     if (condition.kind === 'weather') return scenario.state.weather !== 'none'

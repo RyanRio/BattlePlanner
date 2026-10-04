@@ -85,6 +85,9 @@ export function evaluateActionDamage(
       targetCount: context.opponentCount,
       ignoreAoeDecay: false,
       circleDamageBoost: circleBoost(before, action, context),
+      alliedCircleActive: before.fields.some(field => field.kind === 'circle' && field.side === 'allies'
+        && (field.remainingActions === null || field.remainingActions > 0)
+        && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0)),
       physicalDamageReduction: before.fields.some((field) => field.id === 'Physical Damage Reduction'),
       specialDamageReduction: before.fields.some((field) => field.id === 'Special Damage Reduction'),
       movePowerMultiplier: userRebuffPowerMultiplier,

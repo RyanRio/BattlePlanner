@@ -43,6 +43,18 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools models 16017302/03: party Sync PowerBoost, BattleCircleActive.
+  const circleTeamSyncBoosts: Partial<Record<number, number>> = { 16017302: 0.2, 16017303: 0.3 };
+  const circleTeamSyncBoost = circleTeamSyncBoosts[passive.id];
+  if (circleTeamSyncBoost !== undefined || /^Circle: Team S-Moves/i.test(passive.name)) {
+    if (circleTeamSyncBoost !== undefined && !passive.childIds.length
+      && passive.name === `Circle: Team S-Moves \u2191 ${passive.id === 16017302 ? 2 : 3}`
+      && /^Powers up the sync moves of all allied sync pairs when a circle applies to the allied field of play\.$/.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'sync', additive: circleTeamSyncBoost,
+        target: 'all-allies', condition: { kind: 'allied-circle-active' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified circle team sync boost: ${passive.name}` }];
+  }
   // Calculator models 13012203/05: personal Move PowerBoost / opponent HindranceActive.
   const foulFightingBoosts: Partial<Record<number, number>> = { 13012203: 0.3, 13012205: 0.5 };
   const foulFightingBoost = foulFightingBoosts[passive.id];

@@ -17,11 +17,22 @@ the effect. Independent owners stack; duplicate references share an activation.
 The existing rebuff range of minus three through plus three is retained.
 
 An unknown weakness is rejected rather than replaced with the move's type.
-Opponent snapshots are keyed by target ID. The simulator retains its existing
-single shared enemy representation; this change does not infer separate rules
-for multi-target hits. The successful-hit transition follows the engine's
-existing post-action trigger order. The supplied evidence does not establish
-additional within-hit timing or special handling for multi-target attacks.
+Opponent snapshots are keyed by target ID. A transition accepts one target or
+an array containing every attempted target of the same attack. Successful targets
+each receive one reduction of their own weakness type; missed targets do not.
+The owner consumes one activation after all successful targets are processed.
+All misses leave the activation available. Duplicate target IDs are rejected.
+Existing battle snapshots take precedence over stale initial target ranks.
+
+The reduction follows triggering damage, as confirmed in
+`.mechanics-agent/rebuff-reducing.md`. That evidence also confirms that spread
+attacks apply the effect to each target. Replay and search accept a target resolver;
+`maximumDamageTransition` carries the shared enemy resolver automatically and
+damage reads the pre-action battle snapshot. Search includes opponent rebuffs in
+its state key. The current UI and damage reports retain their single shared enemy
+representation; callers modeling distinct opponents must supply every hit target
+and evaluate damage with the corresponding target ID. The shared representation
+cannot distinguish individual side opponents with different weaknesses.
 
 Evidence: the supplied base-passive description for 17063101 specifies the
 target, weakness type, rank, successful attack trigger and battle limit.

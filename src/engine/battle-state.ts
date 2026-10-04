@@ -368,25 +368,42 @@ export interface AttackTargetRebuffContext {
   targetId: string;
   weaknessTypeId: number;
   typeRebuffRanks: Readonly<Partial<Record<number, number>>>;
+  successful?: boolean;
 }
+
+export type AttackTargetResolver = (state: PlannerBattleState, action: PlannerAction) =>
+  readonly AttackTargetRebuffContext[];
+
+export type ScoreTransition = ((before: PlannerBattleState, action: PlannerAction, after: PlannerBattleState, accumulated: number) => number)
+  & { attackTargets?: AttackTargetResolver };
 
 export function applyActionWithTeamTriggers(
   current: PlannerBattleState,
   action: PlannerAction,
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
   availableActions: PlannerAction[],
-  attackTarget?: AttackTargetRebuffContext,
+  attackTarget?: AttackTargetRebuffContext | readonly AttackTargetRebuffContext[],
 ): PlannerBattleState {
   const rebuffOwner = mechanicsByPair.get(action.actorPairId)?.some(m => m.kind === 'first-attack-target-rebuff');
   const activatesRebuff = rebuffOwner && !current.pairStates[action.actorPairId]?.firstAttackTargetRebuffUsed
     && action.kind === 'move' && !!action.damageCategory && action.successful !== false && !action.targetPairId;
-  if (activatesRebuff && (!attackTarget?.targetId || !Number.isInteger(attackTarget.weaknessTypeId)
-    || attackTarget.weaknessTypeId < 1 || attackTarget.weaknessTypeId > 18)) {
+  const targets: readonly AttackTargetRebuffContext[] = attackTarget
+    ? (Array.isArray(attackTarget) ? attackTarget : [attackTarget as AttackTargetRebuffContext]) : [];
+  const hitTargets = targets.filter(target => target.successful !== false);
+  if (activatesRebuff && !targets.length) {
     throw new Error('First attack target rebuff requires an explicit opponent and known weakness type.');
   }
-  if (activatesRebuff && attackTarget) {
-    const rank = attackTarget.typeRebuffRanks[attackTarget.weaknessTypeId] ?? 0;
-    if (!Number.isInteger(rank) || rank < -3 || rank > 3) throw new Error('Invalid target type rebuff rank.');
+  const targetIds = new Set<string>();
+  for (const target of targets) {
+    if (!target.targetId || targetIds.has(target.targetId)) throw new Error('Opponent target IDs must be nonempty and unique.');
+    targetIds.add(target.targetId);
+    if (activatesRebuff && target.successful !== false) {
+      if (!Number.isInteger(target.weaknessTypeId) || target.weaknessTypeId < 1 || target.weaknessTypeId > 18) {
+        throw new Error('First attack target rebuff requires an explicit opponent and known weakness type.');
+      }
+      const rank = (current.opponentRebuffRanks?.[target.targetId] ?? target.typeRebuffRanks)[target.weaknessTypeId] ?? 0;
+      if (!Number.isInteger(rank) || rank < -3 || rank > 3) throw new Error('Invalid target type rebuff rank.');
+    }
   }
   const isFirstSync = action.kind === 'sync' && (current.pairStates[action.actorPairId]?.syncsUsed ?? 0) === 0;
   const extensionSeconds = (fieldId: string): number => [...mechanicsByPair.values()].flat()
@@ -403,19 +420,23 @@ export function applyActionWithTeamTriggers(
     ...(action.syncField ? { syncField: extend(action.syncField) } : {}),
   };
   const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? []);
-  if (attackTarget) {
-    state.opponentRebuffRanks = { ...current.opponentRebuffRanks,
-      [attackTarget.targetId]: { ...attackTarget.typeRebuffRanks } };
+  if (targets.length) {
+    state.opponentRebuffRanks = { ...current.opponentRebuffRanks };
+    for (const target of targets) state.opponentRebuffRanks[target.targetId] = {
+      ...(current.opponentRebuffRanks?.[target.targetId] ?? target.typeRebuffRanks),
+    };
   }
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
-    if (mechanic.kind === 'first-attack-target-rebuff' && ownerPairId === action.actorPairId && activatesRebuff && attackTarget) {
+    if (mechanic.kind === 'first-attack-target-rebuff' && ownerPairId === action.actorPairId && activatesRebuff && hitTargets.length) {
       const owner = pairState(state, ownerPairId);
       if (!owner.firstAttackTargetRebuffUsed) {
+        for (const target of hitTargets) {
+          const ranks = state.opponentRebuffRanks![target.targetId]!;
+          const typeId = target.weaknessTypeId;
+          ranks[typeId] = Math.max(-3, (ranks[typeId] ?? 0) + mechanic.ranks);
+          state.history.push(`first-attack:target-rebuff:${ownerPairId}:${target.targetId}:${typeId}`);
+        }
         owner.firstAttackTargetRebuffUsed = true;
-        const ranks = state.opponentRebuffRanks![attackTarget.targetId]!;
-        const typeId = attackTarget.weaknessTypeId;
-        ranks[typeId] = Math.max(-3, (ranks[typeId] ?? 0) + mechanic.ranks);
-        state.history.push(`first-attack:target-rebuff:${ownerPairId}:${attackTarget.targetId}:${typeId}`);
       }
     }
     if (mechanic.kind === 'first-attack-field' && action.actorPairId === ownerPairId

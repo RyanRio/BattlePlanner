@@ -1,11 +1,12 @@
 import type { PlannerAction, PlannerBattleState } from '../domain/battle-state.js';
-import { applyActionWithTeamTriggers } from '../engine/battle-state.js';
+import { type AttackTargetResolver, type ScoreTransition, applyActionWithTeamTriggers } from '../engine/battle-state.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 
 export interface SequenceSearchOptions {
   maxActions: number;
   beamWidth?: number;
-  scoreTransition?: (before: PlannerBattleState, action: PlannerAction, after: PlannerBattleState, accumulated: number) => number;
+  scoreTransition?: ScoreTransition;
+  attackTargets?: AttackTargetResolver;
 }
 
 export interface SequenceSearchResult {
@@ -29,6 +30,7 @@ const stateKey = (state: PlannerBattleState): string => JSON.stringify({
   syncBuffRanks: state.syncBuffRanks,
   pairStates: state.pairStates,
   fields: state.fields,
+  opponentRebuffRanks: state.opponentRebuffRanks,
 });
 
 export function searchActionSequences(
@@ -38,6 +40,13 @@ export function searchActionSequences(
   scoreState: (state: PlannerBattleState) => number,
   options: SequenceSearchOptions,
 ): SequenceSearchResult {
+  const attackTargets = options.attackTargets ?? options.scoreTransition?.attackTargets;
+  if (!attackTargets && actions.some(action => action.kind === 'move' && action.damageCategory
+    && action.successful !== false && !action.targetPairId
+    && !initial.pairStates[action.actorPairId]?.firstAttackTargetRebuffUsed
+    && mechanicsByPair.get(action.actorPairId)?.some(mechanic => mechanic.kind === 'first-attack-target-rebuff'))) {
+    throw new Error('Sequence search requires an attackTargets resolver for first attack target rebuff.');
+  }
   const beamWidth = options.beamWidth ?? 2_000;
   let frontier: Candidate[] = [{ state: initial, actions: [], score: scoreState(initial) }];
   let best = frontier[0]!;
@@ -48,7 +57,8 @@ export function searchActionSequences(
     for (const candidate of frontier) for (const action of actions) {
       let state: PlannerBattleState;
       try {
-        state = applyActionWithTeamTriggers(candidate.state, action, mechanicsByPair, actions);
+        state = applyActionWithTeamTriggers(candidate.state, action, mechanicsByPair, actions,
+          attackTargets?.(candidate.state, action));
       } catch {
         continue;
       }

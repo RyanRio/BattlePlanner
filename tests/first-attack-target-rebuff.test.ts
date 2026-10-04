@@ -1,3 +1,5 @@
+import { replaySequence } from '../src/search/replay-sequence.js';
+import { searchActionSequences } from '../src/search/sequence-search.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { PlannerAction, PlannerBattleState } from '../src/domain/battle-state.js';
@@ -91,9 +93,44 @@ test('missing or invalid target evidence is rejected without mutating or consumi
   assert.throws(() => applyActionWithTeamTriggers(initial, attack, mechanics, [attack]), /explicit opponent/);
   for (const context of [{ ...target, targetId: '' }, { ...target, weaknessTypeId: 0 },
     { ...target, weaknessTypeId: 19 }, { ...target, weaknessTypeId: 1.5 }]) {
-    assert.throws(() => apply(initial, attack, context), /explicit opponent/);
+    assert.throws(() => apply(initial, attack, context), /explicit opponent|nonempty/);
   }
   assert.throws(() => apply(initial, attack, { ...target, typeRebuffRanks: { 5: -4 } }), /Invalid target type rebuff rank/);
   assert.equal(initial.pairStates.owner?.firstAttackTargetRebuffUsed, undefined);
   assert.equal(initial.actionIndex, 0);
+});
+
+
+test('first successful spread attack reduces each hit target once, using its own weakness and floor', () => {
+  const targets = [target, { targetId: 'b', weaknessTypeId: 10, typeRebuffRanks: { 10: -3 } },
+    { targetId: 'missed', weaknessTypeId: 2, typeRebuffRanks: {}, successful: false }];
+  const initial = initialBattleState(['owner']);
+  const first = applyActionWithTeamTriggers(initial, attack, mechanics, [attack], targets);
+  assert.equal(first.opponentRebuffRanks?.[target.targetId]?.[5], -1);
+  assert.equal(first.opponentRebuffRanks?.b?.[10], -3);
+  assert.equal(first.opponentRebuffRanks?.missed?.[2], undefined);
+  assert.equal(first.history.filter(entry => entry.startsWith('first-attack:target-rebuff')).length, 2);
+  const second = applyActionWithTeamTriggers(first, attack, mechanics, [attack], targets);
+  assert.equal(second.opponentRebuffRanks?.[target.targetId]?.[5], -1, 'stale initial context cannot overwrite battle state');
+  assert.equal(initial.opponentRebuffRanks, undefined);
+  const missed = applyActionWithTeamTriggers(initial, attack, mechanics, [attack], [{ ...target, successful: false }]);
+  assert.equal(missed.pairStates.owner?.firstAttackTargetRebuffUsed, undefined);
+  assert.equal(apply(missed).opponentRebuffRanks?.[target.targetId]?.[5], -1);
+  assert.throws(() => applyActionWithTeamTriggers(initial, attack, mechanics, [attack], [target, target]), /unique/);
+});
+
+
+test('spread-target resolver works in replay and search; missing search context fails explicitly', () => {
+  const targets = [target, { targetId: 'b', weaknessTypeId: 10, typeRebuffRanks: {} }];
+  const resolver = () => targets;
+  const initial = initialBattleState(['owner']);
+  const steps = replaySequence(initial, [attack, attack], mechanics, (_before, _action, _after, score) => score + 1,
+    [attack], resolver);
+  assert.equal(steps[1]!.after.opponentRebuffRanks?.b?.[10], -1);
+  assert.equal(steps[1]!.after.opponentRebuffRanks?.[target.targetId]?.[5], -1);
+  const result = searchActionSequences(initial, [attack], mechanics, state => state.actionIndex,
+    { maxActions: 2, attackTargets: resolver });
+  assert.equal(result.actions.length, 2);
+  assert.deepEqual(result.state.opponentRebuffRanks, steps[1]!.after.opponentRebuffRanks);
+  assert.throws(() => searchActionSequences(initial, [attack], mechanics, () => 0, { maxActions: 2 }), /attackTargets resolver/);
 });

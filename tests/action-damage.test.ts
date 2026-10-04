@@ -1,10 +1,12 @@
+import { replaySequence } from '../src/search/replay-sequence.js';
+import { searchActionSequences } from '../src/search/sequence-search.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../src/engine/action-damage.js';
+import { actionsForBuilds, evaluateActionDamage, maximumDamageTransition, type ActionDamageContext } from '../src/engine/action-damage.js';
 import { applyActionWithTeamTriggers, initialBattleState } from '../src/engine/battle-state.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { mechanicsByTeam } from '../src/engine/pair-mechanics.js';
@@ -151,4 +153,23 @@ test('recorded enemy conditions activate move-text status power multipliers', ()
   const plain = evaluateActionDamage(state, action, plainContext)!;
   const boosted = evaluateActionDamage(state, action, paralyzedContext)!;
   assert.equal(boosted.damage.movePower, Math.floor(plain.damage.movePower * 1.5));
+});
+
+
+test('rebuff replay and search score the triggering hit before the reduction and subsequent hits afterward', () => {
+  const action = actionsForBuilds(builds).find(candidate => candidate.label === 'Energy Ball')!;
+  const unlimited = { ...action, gaugeCost: 0, maximumUses: 10 };
+  const team = new Map([[unlimited.actorPairId, [{ kind: 'first-attack-target-rebuff' as const,
+    target: 'attack-target' as const, type: 'target-weakness' as const, ranks: -1 as const, usesPerBattle: 1 as const }]]]);
+  const initial = { ...initialBattleState(builds.map(build => build.pair.id)), enforceGauge: false };
+  const score = maximumDamageTransition(context);
+  const base = evaluateActionDamage(initial, unlimited, context)!.scoreRolls.at(-1)!.damage;
+  const steps = replaySequence(initial, [unlimited, unlimited], team, score);
+  assert.equal(steps[0]!.scoreDelta, base);
+  assert.ok(steps[1]!.scoreDelta > base);
+  assert.equal(steps[1]!.after.opponentRebuffRanks?.enemy?.[5], -1);
+  assert.deepEqual(context.enemy.typeRebuffRanks, {});
+  const result = searchActionSequences(initial, [unlimited], team, () => 0, { maxActions: 2, scoreTransition: score });
+  assert.equal(result.actions.length, 2);
+  assert.equal(result.score, steps[1]!.cumulativeScore);
 });

@@ -764,6 +764,7 @@ function commitPending(): void {
   s.enemy.typeRebuffRanks = { ...s.battle.opponentRebuffRanks!.enemy! };
   const applied = pending.outcomes.filter((outcome) => !outcome.optional || pending.selected.has(outcome.id));
   for (const outcome of applied) outcome.apply(s.enemy);
+  s.battle.opponentRebuffRanks!.enemy = { ...s.enemy.typeRebuffRanks };
   s.battle = advanceBattleTime(s.battle, pending.durationSeconds);
   s.history.push({ action: pending.action, before, enemyBefore, after: clone(s.battle), enemyAfter: clone(s.enemy),
     calculatedDamage: range?.[1] ?? 0, observedDamage: pending.observedDamage, durationSeconds: pending.durationSeconds,

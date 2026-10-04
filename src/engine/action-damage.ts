@@ -3,6 +3,7 @@ import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
 import { createSyncAction } from './ex-roles.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
+import type { AttackTargetResolver, ScoreTransition } from './battle-state.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 
 export interface ActionDamageContext {
@@ -11,6 +12,8 @@ export interface ActionDamageContext {
   enemy: EnemyState;
   weaknessTypeId: number;
   opponentCount: 1 | 3;
+  /** ID of the enemy represented by this damage context. */
+  targetId?: string;
 }
 
 export function actionsForBuilds(builds: readonly PairBuildSelection[]): PlannerAction[] {
@@ -85,7 +88,8 @@ export function evaluateActionDamage(
     focal,
     partners: [partners[0]!, partners[1]!],
     moveId,
-    enemy: context.enemy,
+    enemy: { ...context.enemy, typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
+      ?? context.enemy.typeRebuffRanks },
     state: {
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
@@ -116,7 +120,15 @@ export function evaluateActionDamage(
   }, context.mechanics);
 }
 
-export function maximumDamageTransition(context: ActionDamageContext) {
-  return (before: PlannerBattleState, action: PlannerAction, _after: PlannerBattleState, accumulated: number): number =>
+/** The simulator currently represents opponents with one shared enemy snapshot. */
+export function damageAttackTargets(context: ActionDamageContext): AttackTargetResolver {
+  return () => [{ targetId: context.targetId ?? 'enemy', weaknessTypeId: context.weaknessTypeId,
+    typeRebuffRanks: context.enemy.typeRebuffRanks }];
+}
+
+export function maximumDamageTransition(context: ActionDamageContext): ScoreTransition {
+  const transition: ScoreTransition = (before, action, _after, accumulated) =>
     accumulated + (evaluateActionDamage(before, action, context)?.scoreRolls.at(-1)?.damage ?? 0);
+  transition.attackTargets = damageAttackTargets(context);
+  return transition;
 }

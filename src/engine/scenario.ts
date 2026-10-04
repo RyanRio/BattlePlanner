@@ -110,6 +110,9 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (condition.kind === 'zone') return scenario.state.zoneTypeId !== null
       && (condition.zone === 'any' || POKEMON_TYPES.some(([id, name]) =>
         id === scenario.state.zoneTypeId && name === condition.zone));
+    if (condition.kind === 'target-status-any') return (scenario.enemy.conditions ?? [])
+      .some(status => ['poisoned', 'badly poisoned', 'burned', 'paralyzed', 'asleep', 'frozen']
+        .includes(status.trim().toLowerCase()));
     if (condition.kind === 'target-status') return (scenario.enemy.conditions ?? [])
       .some((status) => status.toLowerCase().includes(condition.status.toLowerCase()));
     if (condition.kind === 'target-condition-any') return (scenario.enemy.conditions ?? [])

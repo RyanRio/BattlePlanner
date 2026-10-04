@@ -197,6 +197,17 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   }
   // PoMaTools models 13012701/02/03/05: personal Move PowerBoost / opponent poison.
   // Fixed additive values; the existing poison condition includes badly poisoned.
+  // Model 13012103: personal PowerBoost / Move, fixed additive 0.3.
+  // The full imported description supplies the any-status target requirement.
+  if (passive.id === 13012103 || /^Dirty Fighting\b/i.test(passive.name)) {
+    if (passive.id === 13012103 && /^Dirty Fighting 3$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves against targets that are affected by a status condition\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', additive: 0.3,
+        condition: { kind: 'target-status-any' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   const toxicPowerBoosts: Partial<Record<number, number>> = {
     13012701: 0.1, 13012702: 0.2, 13012703: 0.3, 13012705: 0.5,
   };

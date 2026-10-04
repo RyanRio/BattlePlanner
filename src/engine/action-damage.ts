@@ -77,7 +77,9 @@ export function evaluateActionDamage(
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
       speedRank: pairState?.speedRank ?? 0,
-      critical: action.guaranteedCritical === true || (pairState?.criticalRateRank ?? 0) >= 3,
+      // +3 guarantees ordinary moves, but not syncs. No proc odds are inferred.
+      critical: action.guaranteedCritical === true
+        || (focal.pair.syncMove?.id !== move.id && (pairState?.criticalRateRank ?? 0) >= 3),
       syncBuffRanks: before.syncBuffRanks,
       weather: 'none', terrainTypeId: grassy ? 5 : null, ...(grassy ? { terrainVariant: grassy.variant ?? 'normal' } : {}),
       zoneTypeId: dragonZone ? 15 : null, ...(dragonZone ? { zoneVariant: dragonZone.variant ?? 'normal' } : {}),

@@ -18,7 +18,7 @@ const languageRows: Array<[string, string, string, string]> = [
   ['status-cleanse', 'trigger, target, scope, usesPerBattle', 'First confirmed self status infliction each battle', '[{"kind":"status-cleanse","trigger":"status-inflicted","target":"self","scope":"all-status-conditions","usesPerBattle":1}]'],
   ['damage-boost', 'scope, additive, condition, optional target (self/all-allies)', 'Damage evaluation; all-allies gathers each team owner once', '[{"kind":"damage-boost","scope":"sync","additive":0.3,"target":"all-allies","condition":{"kind":"allied-circle-active"}}]'],
   ['team-scaled-damage-boost', 'scope, theme, base, perAdditionalPair, maximum', 'Damage evaluation', '[{"kind":"team-scaled-damage-boost","scope":"all","theme":"Galar","base":0.2,"perAdditionalPair":0.15,"maximum":0.5}]'],
-  ['guaranteed-critical', 'scope: "move-and-sync"', 'Damage evaluation', '[{"kind":"guaranteed-critical","scope":"move-and-sync"}]'],
+  ['guaranteed-critical', 'scope: "move-and-sync" or "sync"', 'Guaranteed critical for matching attacks; resolved before critical-hit boosts', '[{"kind":"guaranteed-critical","scope":"sync"}]'],
   ['countdown-reduction', 'trigger, ranks, sourceName', 'Entry or first sync', '[{"kind":"countdown-reduction","trigger":"entry","ranks":1,"sourceName":"Head Start 1"}]'],
   ['team-scaled-countdown-reduction', 'trigger, theme, base, perAdditionalPair, maximum, stackingKey', 'Entry', '[{"kind":"team-scaled-countdown-reduction","trigger":"entry","theme":"Galar","base":1,"perAdditionalPair":1,"maximum":3,"stackingKey":"Galar Rush"}]'],
   ['entry-field', 'field {kind,id}, extensionSeconds', 'Entry', '[{"kind":"entry-field","field":{"kind":"circle","id":"Galar Circle (Defensive)"},"extensionSeconds":50}]'],

@@ -46,8 +46,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (!mechanic) { warnings.push({ code: 'missing-grid-ability', message: `Missing grid ability ${cell.abilityId}.`, sourceId: cell.abilityId }); return []; }
     return [mechanic];
   });
-  const selectedPassiveIds = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'passive-reference' }> => effect.kind === 'passive-reference')
-    .map((effect) => effect.passiveSkillId);
+  const selectedPassiveIds = gridMechanics.flatMap(effect => effect.kind === 'passive-reference'
+    || (effect.kind === 'additional-move-effect' && effect.moveId === move.id) ? [effect.passiveSkillId] : []);
   const passiveIds = [...scenario.focal.pair.passiveSkillIds, ...selectedPassiveIds, ...superawakening.passiveSkillIds,
     ...(scenario.focal.luckySkillId ? [scenario.focal.luckySkillId] : [])];
   const decodePassiveIds = (ids: number[]): TypedMechanic[] => ids.flatMap((id) => {
@@ -79,7 +79,9 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   for (const pair of team) for (const skill of pair.teamSkills) teamThemeCounts.set(skill.theme, (teamThemeCounts.get(skill.theme) ?? 0) + 1);
   const additivePowerBoosts: Array<{ label: string; value: number }> = [];
   const appliedPassiveLabels: string[] = [];
-  let critical = scenario.state.critical;
+  // Resolve guarantees before critical-hit conditions, regardless of passive order.
+  const critical = scenario.state.critical || passiveMechanics.some(effect =>
+    effect.kind === 'guaranteed-critical' && (effect.scope === 'move-and-sync' || isSync));
   let entryRebuff = 0;
   const scopeApplies = (scope: Extract<TypedMechanic, { kind: 'damage-boost' }>['scope']): boolean =>
     scope === 'all' || (isSync ? scope === 'sync' : scope === 'move');
@@ -137,7 +139,6 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       additivePowerBoosts.push({ label: `${effect.theme} team scaling`, value });
       appliedPassiveLabels.push(`${effect.theme} team passive +${Math.round(value * 100)}%`);
     }
-    if (effect.kind === 'guaranteed-critical') critical = true;
     if (effect.kind === 'type-rebuff-change' && effect.target === 'opponents' && effect.type.toLowerCase() === focalTypeTheme?.toLowerCase()) entryRebuff += effect.ranks;
   }
   const gridPower = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'move-power-add' }> =>

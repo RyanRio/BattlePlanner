@@ -43,6 +43,15 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // User-confirmed Soften Up 1 behavior; do not infer other ranks or clauses.
+  if (passive.id === 18050901 && /^Soften Up 1$/i.test(passive.name)
+    && !passive.childIds.length
+    && /^Critical hits land more easily when the user attacks with a sync move\.$/i.test(passive.description.trim())) {
+    return [{ kind: 'guaranteed-critical', scope: 'sync' }];
+  }
+  if (passive.id === 18050901 || /^Soften Up\b/i.test(passive.name)) {
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not decoded: ${passive.name}` }];
+  }
   // PoMaTools models 16030505/09: personal Sync PowerBoost / BattleCircleActive.
   const circleSyncBoosts: Partial<Record<number, number>> = { 16030505: 0.5, 16030509: 0.9 };
   const circleSyncBoost = circleSyncBoosts[passive.id];

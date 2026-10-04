@@ -29,6 +29,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
     }
+    if (mechanic.kind === 'guaranteed-critical') {
+      const m = mechanic as Record<string, unknown>;
+      if (!['move-and-sync', 'sync'].includes(String(m.scope))
+        || Object.keys(m).some(key => !['kind', 'scope'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid guaranteed critical parameters.`);
+      }
+    }
     if (mechanic.kind === 'first-attack-field') {
       const m = mechanic as Record<string, unknown>;
       const field = m.field as Record<string, unknown> | undefined;

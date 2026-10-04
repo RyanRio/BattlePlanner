@@ -33,7 +33,7 @@ export type TypedMechanic =
   | { kind: 'stat-rank-scaled-damage-boost'; scope: 'move' | 'sync' | 'all'; subject: 'user'; stat: 'attack' | 'specialAttack' | 'speed'; direction: 'raised' | 'lowered'; multipliers: number[] }
   | { kind: 'team-scaled-damage-boost'; scope: DamageScope; theme: string; base: number; perAdditionalPair: number; maximum: number }
   | { kind: 'type-rebuff-change'; target: 'allies' | 'opponents'; type: string; ranks: number; trigger: 'entry' }
-  | { kind: 'guaranteed-critical'; scope: 'move-and-sync' }
+  | { kind: 'guaranteed-critical'; scope: 'move-and-sync' | 'sync' }
   | { kind: 'team-scaled-countdown-reduction'; trigger: 'entry'; theme: string; base: number; perAdditionalPair: number; maximum: number; stackingKey: string }
   | { kind: 'countdown-reduction'; trigger: 'entry' | 'first-sync'; ranks: number; sourceName: string }
   | { kind: 'entry-next'; next: 'physical' | 'special' | 'sync'; ranks: number }

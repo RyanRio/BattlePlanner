@@ -98,6 +98,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // Model 13013801: personal Move PowerBoost / SingleStatScaling; target Defense lowered.
+  // Dynamic zero resolves through SINGLE_STAT_MOVE_MULTIPLIERS, not a stat buff.
+  if (passive.id === 13013801 || /^Insult to Injury$/i.test(passive.name)) {
+    if (passive.id === 13013801 && /^Insult to Injury$/i.test(passive.name) && !passive.childIds.length
+      && /^The more the target['\u2019]s Defense is lowered, the more it powers up the user['\u2019]s moves\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'total-stat-rank-scaled-damage-boost', scope: 'move', subject: 'target', direction: 'lowered',
+        stats: ['defense'], multipliers: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Model 16012201: Sync PowerBoost / SingleStatScaling; target Defense only.
   // A singleton target-rank sum reuses the existing evaluator with the single-stat table.
   if (passive.id === 16012201 || /^Relentless$/i.test(passive.name)) {

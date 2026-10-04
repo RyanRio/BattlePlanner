@@ -27,7 +27,7 @@ test('Power Play requires the complete verified description and ID', () => {
 
 test('total-rank override validation rejects unexecutable parameters', () => {
   assert.deepEqual(parseMechanicList(JSON.stringify(effects)), effects);
-  for (const change of [{ scope: 'move' }, { subject: 'user' }, { direction: 'raised' },
+  for (const change of [{ scope: 'max' }, { subject: 'user' }, { direction: 'raised' },
     { stats: ['hp'] }, { stats: [] }, { stats: ['attack', 'attack'] },
     { multipliers: [0] }, { multipliers: [1, 2] }, { multipliers: [0, -1] },
     { multipliers: [0, null] }, { chance: 1 }]) {

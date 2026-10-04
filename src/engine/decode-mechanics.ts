@@ -43,6 +43,16 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Calculator model 16014505: personal Sync PowerBoost 0.5 / opponent HindranceActive.
+  if (passive.id === 16014505 || /^Interference Sync\b/i.test(passive.name)) {
+    if (passive.id === 16014505 && /^Interference Sync 5$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s sync move against targets that are flinching, confused, or trapped\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'sync', additive: 0.5,
+        condition: { kind: 'target-condition-any', conditions: ['flinching', 'confused', 'trapped'] } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 16017302/03: party Sync PowerBoost, BattleCircleActive.
   const circleTeamSyncBoosts: Partial<Record<number, number>> = { 16017302: 0.2, 16017303: 0.3 };
   const circleTeamSyncBoost = circleTeamSyncBoosts[passive.id];

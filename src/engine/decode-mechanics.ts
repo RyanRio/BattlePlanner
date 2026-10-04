@@ -43,6 +43,15 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // Entry critical-rate boosts must account for the entire description.
+  if (/Raises the critical-hit rate/i.test(passive.description)) {
+    const match = passive.description.trim().match(/^Raises the critical-hit rate of all allied sync pairs by (one|two|three|[1-3]) stat ranks? when the user enters a battle\.$/i);
+    if (match && !passive.childIds.length) {
+      const ranks = Number(match[1]) || ({ one: 1, two: 2, three: 3 }[match[1]!.toLowerCase()] ?? 0);
+      return [{ kind: 'entry-team-stat', stat: 'criticalRate', ranks }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   if (/Removes.*(?:confused|flinching|trapped).*conditions/i.test(passive.description)) {
     if (!passive.childIds.length && /^Removes the confused, flinching, and trapped conditions from the user the first time they are inflicted each battle\.$/i.test(passive.description.trim())) {
       return [{ kind: 'interference-cleanse', trigger: 'interference-inflicted', target: 'self', scope: 'confused-flinching-trapped', usesPerBattle: 1 }];

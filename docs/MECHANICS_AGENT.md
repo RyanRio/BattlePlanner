@@ -104,6 +104,37 @@ Node/esbuild test subprocesses can fail with `EPERM`. A worker's `implemented` r
 means ready for those checks, not already verified.
 # Planning and automatic repairs
 
+## Fresh-session batches
+
+Run the full sequential cycle with:
+
+```powershell
+npm.cmd run mechanics:batch
+```
+
+Preview the next families with `npm.cmd run mechanics:batch -- --dry-run`. The command
+pins the current GVG selection, checks main, creates a fresh worker for exactly one family,
+verifies it, automatically cherry-picks its verified commit and checks main again, then
+removes that clean Git worktree before selecting the next family from updated main.
+It retains worker branches, session evidence and a ledger under `.mechanics-agent/batches/`.
+Research-only results are saved and their untouched checkouts removed; those families are
+skipped in subsequent batches unless new PoMaTools evidence is available. Damage ordering
+and non-damage deferral still apply (`--include-other-effects` overrides deferral).
+
+Defaults: five families, 1,000,000 tokens per family, 3,000,000 tokens per batch, 15 minutes
+per family, 60 minutes per batch, two verification repairs. Override with `--max-families`,
+`--max-tokens`, `--max-total-tokens`, `--max-minutes`, `--max-batch-minutes`, `--max-repairs`.
+Token budgets are soft between model turns; batch time is checked between families, while
+the worker limits its model time. Setup and local checks add time outside the model limit.
+The command supports `--model`, `--env-file`, `--snapshot`, `--gvg-root` and `--gym-id`.
+
+Commit or stash local changes before running. Existing failed/running work or verified
+commits awaiting merge must be resolved first. Failures retain the checkout and stop the
+batch: resume the saved family or resolve Git conflicts, then merge and check before
+restarting. Nothing is pushed. A lock prevents another worker from joining an active batch.
+If a process is forcibly interrupted, confirm no worker is running before removing the
+stale `.mechanics-agent/batch.lock`. Branches are kept for recovery; cleanup never uses force.
+
 Resume and verification operate on the saved family, even if catalog regeneration has
 already removed it from the unsupported queue. A decoder match is not controller
 verification. New attempts retain their full source family; older sessions reconstruct it

@@ -206,7 +206,7 @@ async function verifyImplementation(cwd: string, family: MechanicFamily, result:
 
 async function printSessionSummary(session: Session): Promise<void> {
   // Resolve commits for sessions written before the commit field was introduced.
-  const history = (await git(session.worktree, 'log', '--format=%H %s')).split('\n');
+  const history = (await git(root, 'log', '--format=%H %s', session.branch, '--')).split('\n');
   console.log('\nMechanics session results (verified commits listed in implementation order):');
   for (const [id, attempt] of Object.entries(session.attempts)) {
     const description = attempt.result?.summary ?? attempt.plan?.rationale ?? 'No result recorded';
@@ -253,6 +253,7 @@ export async function runMechanicsAgent(): Promise<void> {
     snapshot: { type: 'string' }, 'gvg-root': { type: 'string' }, 'gym-id': { type: 'string' },
     'env-file': { type: 'string' }, model: { type: 'string' },
     'retry-family': { type: 'string' }, 'new-session': { type: 'boolean', default: false },
+    family: { type: 'string' }, 'batch-owner': { type: 'string' },
     'resume-family': { type: 'string' },
     'clarification-file': { type: 'string' },
     'include-other-effects': { type: 'boolean', default: false },
@@ -266,6 +267,15 @@ export async function runMechanicsAgent(): Promise<void> {
   } });
   const mode = positionals[0];
   if (positionals.length !== 1 || (mode !== 'queue' && mode !== 'run')) throw new Error('Expected queue or run.');
+  if (values.family && (values['resume-family'] || values['retry-family'] || values['verify-family'] || values['retry-researched'])) {
+    throw new Error('family selects a fresh task; do not combine it with retry/resume/verify.');
+  }
+  if (mode === 'run' && !values.status) {
+    try {
+      const lock = await json<{ owner: string }>(join(agentRoot, 'batch.lock'));
+      if (lock.owner !== values['batch-owner']) throw new Error('A mechanics batch holds the worker lock. Finish it before running another worker.');
+    } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  }
   if ([values['resume-family'], values['retry-family'], values['verify-family'], values['new-session']].filter(Boolean).length > 1) {
     throw new Error('Choose only one of resume-family, retry-family, verify-family, or new-session.');
   }
@@ -369,7 +379,7 @@ export async function runMechanicsAgent(): Promise<void> {
   }
   queue = await loadQueue(selected.selection, session.worktree);
   const pomaToolsReference = await loadPomaToolsReference(root);
-  const requestedFamily = values['resume-family'] ?? values['retry-family'];
+  const requestedFamily = values['resume-family'] ?? values['retry-family'] ?? values.family;
   const resumedFamily = values['resume-family']
     ? await savedAttemptFamily(values['resume-family'], resumeAttempt, selected.selection, session.worktree) : undefined;
   const pending = requestedFamily

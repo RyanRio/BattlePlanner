@@ -89,6 +89,18 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Aerial Power boost: ${passive.name}` }];
   }
+  // Calculator reference model 13083702: party Move PowerBoost, Dragon Zone, 0.2.
+  // https://pomatools.site/data/generated_passive_models.json
+  // SHA-256 d1504b3622a5fcd2079a216268ac44b96cf0e4ad26f5e6644e8c0e4846bfe756
+  if (passive.id === 13083702 || /^Dragon Zone: Team Moves/i.test(passive.name)) {
+    if (passive.id === 13083702 && passive.name === 'Dragon Zone: Team Moves \u2191 2'
+      && !passive.childIds.length
+      && /^Powers up the moves of all allied sync pairs when the zone is a Dragon Zone\.$/.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'all-allies', additive: 0.2,
+        condition: { kind: 'zone', zone: 'Dragon' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Dragon Zone team move boost: ${passive.name}` }];
+  }
   // Calculator models 13084303/05: personal MoveAndSync PowerBoost, Zone, 0.3/0.5.
   const dragonZoneBoosts: Partial<Record<number, number>> = { 13084303: 0.3, 13084305: 0.5 };
   const dragonZoneBoost = dragonZoneBoosts[passive.id];

@@ -77,6 +77,17 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     const ranks = Number(sharpEntry[1]) || ({ one: 1, two: 2, three: 3 }[sharpEntry[1]!.toLowerCase()] ?? 0);
     return [{ kind: 'entry-self-stat', stat: 'criticalRate', ranks }];
   }
+  // Sinister Aura: both fixed effects occur at battle entry; require every clause.
+  if (passive.id === 15012801 || /^Sinister Aura\b/i.test(passive.name)) {
+    if (!passive.childIds.length
+      && /^Reduces the user['\u2019]s sync move countdown by one the first time it enters a battle each battle\. Raises the user['\u2019]s critical-hit rate by three stat ranks the first time it enters a battle each battle\.$/i.test(passive.description.trim())) {
+      return [
+        { kind: 'countdown-reduction', trigger: 'entry', ranks: 1, sourceName: passive.name },
+        { kind: 'entry-self-stat', stat: 'criticalRate', ranks: 3 },
+      ];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // Critical Eye: source ranks, self only, and the entire successful-move clause.
   if (passive.id === 18094401 || /^Critical Eye\b/i.test(passive.name)
     || /Raises the user['\u2019]s critical-hit rate/i.test(passive.description)) {

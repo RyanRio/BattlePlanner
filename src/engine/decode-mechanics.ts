@@ -119,6 +119,17 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // Calculator reference model 16014104: personal Sync PowerBoost, Dragon Zone, 0.4.
+  // https://pomatools.site/data/generated_passive_models.json
+  // SHA-256 d1504b3622a5fcd2079a216268ac44b96cf0e4ad26f5e6644e8c0e4846bfe756
+  if (passive.id === 16014104 || /^Draconic Sync/i.test(passive.name)) {
+    if (passive.id === 16014104 && passive.name === 'Draconic Sync 4' && !passive.childIds.length
+      && /^Powers up the user['\u2019]s sync move when the zone is a Dragon Zone\.$/.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'sync', target: 'self', additive: 0.4,
+        condition: { kind: 'zone', zone: 'Dragon' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Draconic Sync boost: ${passive.name}` }];
+  }
   // Calculator model 13018703: personal Move PowerBoost, Flying Zone, 0.3.
   if (passive.id === 13018703 || /^Aerial Power/i.test(passive.name)) {
     if (passive.id === 13018703 && passive.name === 'Aerial Power 3' && !passive.childIds.length

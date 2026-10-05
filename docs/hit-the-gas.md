@@ -1,0 +1,5 @@
+Hit the Gas 5 (13014505) and 9 (13014509) add one gauge slot to the owner's attack moves. Their power multipliers are 1.5 and 1.9, separate from additive power passives and excluded from sync attacks. Gauge validation and deduction use the increased cost, including unsuccessful attacks; the action card displays that cost.
+
+Evidence: supplied complete descriptions and PoMaTools models at https://pomatools.site/data/generated_passive_models.json (SHA-256 d1504b3622a5fcd2079a216268ac44b96cf0e4ad26f5e6644e8c0e4846bfe756). The calculator bundle https://pomatools.site/assets/index-C82dByet.js (SHA-256 56164f197596213c524f64987b4ed220196bc7f802d60c22a9f14cb7d3b63c54) excludes GaugeCost from resolvePassiveSum and multiplies it in resolvePassiveIsMulti. These are calculator reference observations, not independent confirmation of all game interactions.
+
+Variable-gauge attacks and multiple gauge-cost modifiers are explicitly rejected until their interaction is sourced. Free-move overrides are not modeled here; the literal attack-move +1 rule applies to the supplied base cost. No pair-name exceptions. Controller verification and catalog regeneration remain pending.

@@ -43,6 +43,17 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools 13014505/09: GaugeCost is multiplicative, not an additive boost.
+  if ([13014505, 13014509].includes(passive.id) || /^Hit the Gas\b/i.test(passive.name)) {
+    const rank = passive.id === 13014505 ? 5 : passive.id === 13014509 ? 9 : null;
+    if (rank !== null && new RegExp(`^Hit the Gas ${rank}$`, 'i').test(passive.name)
+      && !passive.childIds.length
+      && /^Increases the amount of move gauge slots needed to use attack moves by one and powers up moves\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'attack-move-gauge-cost-add', amount: 1 },
+        { kind: 'move-power-multiplier', multiplier: rank === 5 ? 1.5 : 1.9 }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: 'Hit the Gas semantics not fully matched' }];
+  }
   // PoMaTools models 13018803/09: fixed Move boosts, HPDecreased (<100%).
   if ([13018803, 13018809].includes(passive.id) || /^Wounded Power\b/i.test(passive.name)) {
     const rank = passive.id === 13018803 ? 3 : passive.id === 13018809 ? 9 : null;

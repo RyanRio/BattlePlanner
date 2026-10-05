@@ -318,12 +318,33 @@ export function mpRefreshOutcomes(action: PlannerAction, mechanics: readonly Typ
   });
 }
 
+export function effectiveAttackGaugeCost(
+  action: PlannerAction,
+  actorMechanics: readonly TypedMechanic[],
+): number {
+  let gaugeCost = action.gaugeCost;
+  const costModifiers = actorMechanics.filter((mechanic) => mechanic.kind === 'attack-move-gauge-cost-add');
+  for (const mechanic of costModifiers) {
+    if (!Number.isInteger(mechanic.amount) || mechanic.amount <= 0) {
+      throw new Error('Attack move gauge cost increase must be a positive integer.');
+    }
+  }
+  if (action.kind === 'move' && action.damageCategory) {
+    if (costModifiers.length > 1 || (costModifiers.length && action.variableGauge)) {
+      throw new Error('Multiple or variable gauge cost modifier interactions require research.');
+    }
+    gaugeCost += costModifiers.reduce((sum, mechanic) => sum + mechanic.amount, 0);
+  }
+  return gaugeCost;
+}
+
 export function applyActionWithTriggers(
   current: PlannerBattleState,
   action: PlannerAction,
   actorMechanics: readonly TypedMechanic[],
 ): PlannerBattleState {
   const triggered: BattleEffect[] = [];
+  const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics);
   for (const mechanic of actorMechanics) {
     if (mechanic.kind === 'field-triggered-next') {
       const applied = action.effects.some((effect) => effect.kind === 'apply-field' && effect.field.id === mechanic.field);
@@ -333,7 +354,7 @@ export function applyActionWithTriggers(
       triggered.push({ kind: 'grant-super-effective-up-next', target: { pairId: action.targetPairId } });
     }
   }
-  const state = applyAction(current, { ...action, effects: [...action.effects, ...triggered] });
+  const state = applyAction(current, { ...action, gaugeCost, effects: [...action.effects, ...triggered] });
   for (const outcome of moveGaugeRefreshOutcomes(action, actorMechanics)) {
     if (action.selectedOutcomeIds?.includes(outcome.id)) state.moveGauge = Math.min(6, state.moveGauge + outcome.amount);
   }

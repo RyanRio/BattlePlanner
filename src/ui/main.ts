@@ -15,6 +15,7 @@ import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
 import { applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
+import { effectiveAttackGaugeCost } from '../engine/battle-state.js';
 import { validateGridSelection } from '../engine/grid.js';
 import { activeGridCells } from '../engine/grid.js';
 import { superawakeningBonuses } from '../engine/superawakening.js';
@@ -674,9 +675,16 @@ function actionCard(action: PlannerAction): string {
   const state = session!.battle.pairStates[action.actorPairId]!;
   const usesKey = action.id.split('@')[0]!;
   const remaining = action.maximumUses ? state.remainingUses[usesKey] ?? action.maximumUses : null;
+  let gaugeLabel: string;
+  try {
+    const cost = effectiveAttackGaugeCost(action, session!.mechanicsByPair.get(action.actorPairId) ?? []);
+    gaugeLabel = action.variableGauge ? `${action.variableGauge.minimum}–${action.variableGauge.maximum}` : String(cost);
+  } catch {
+    gaugeLabel = 'unresolved';
+  }
   return `<button class="move ${action.damageCategory ?? 'status'}" data-action="${escape(action.id)}" data-actor="${action.actorPairId}">
     <span class="move-top"><b>${escape(action.label)}</b><i>${escape(action.kind)}</i></span>
-    <span>${move?.basePower ? `Power ${move.basePower}` : 'Status / setup'} · Gauge ${action.variableGauge ? `${action.variableGauge.minimum}–${action.variableGauge.maximum}` : action.gaugeCost}${remaining === null ? '' : ` · MP ${remaining}`}</span>
+    <span>${move?.basePower ? `Power ${move.basePower}` : 'Status / setup'} · Gauge ${gaugeLabel}${remaining === null ? '' : ` · MP ${remaining}`}</span>
   </button>`;
 }
 

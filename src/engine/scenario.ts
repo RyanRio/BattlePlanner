@@ -4,6 +4,7 @@ import type { StructuredMove } from '../domain/structured-pair.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 import { calculateDamage } from './damage.js';
+import { resolveMovePowerMultiplier } from './move-power-multiplier.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
 import { superawakeningBonuses } from './superawakening.js';
@@ -200,7 +201,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     moveLevel: scenario.focal.moveLevel,
     gridPower,
     additivePowerBoosts,
-    conditionalMoveMultiplier: (hasTechSyncEffect ? 1.5 : 1)
+    conditionalMoveMultiplier: resolveMovePowerMultiplier(passiveMechanics, isSync) * (hasTechSyncEffect ? 1.5 : 1)
       * (isSync ? superawakening.syncPowerMultiplier : superawakening.movePowerMultiplier)
       * (scenario.state.movePowerMultiplier ?? 1)
       * statusMoveMultiplier

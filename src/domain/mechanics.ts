@@ -19,6 +19,8 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'attack-move-gauge-cost-add'; amount: number }
+  | { kind: 'move-power-multiplier'; multiplier: number }
   | { kind: 'first-sync-field'; field: { kind: 'zone'; id: 'Rock Zone' | 'Poison Zone' }; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'target-weakness'; ranks: -1; usesPerBattle: 1 }
   | { kind: 'first-attack-field'; field: { kind: 'zone'; id: string; variant?: 'ex' }; usesPerBattle: 1 }

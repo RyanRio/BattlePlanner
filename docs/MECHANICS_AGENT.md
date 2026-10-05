@@ -6,6 +6,26 @@ from GVGPlanner's current challenge: important attackers, rebuff pairs, and ever
 setup category, including off-type picks. It reads Supabase without changing GVG data.
 Stable SyncPairsTracker IDs join selections to BattlePlanner's imported pair catalog.
 
+To process specific pairs independently of the current GVG, repeat `--pair`. Names
+resolve against the imported local catalog; exact display names, trainer names,
+internal IDs and SyncPairsTracker IDs are accepted. `Neo Champion Dawn` / `NC Dawn`
+resolve to `Dawn (Champion)` (and the same aliases work for Lucas). Ambiguous or
+unknown names fail before any worker calls. This mode requires no GVG credentials.
+
+```powershell
+npm.cmd run mechanics:queue -- --pair "Neo Champion Dawn" --pair "Neo Champion Lucas" --pair "Drayton"
+npm.cmd run mechanics:agent -- --pair "Neo Champion Dawn" --pair "Neo Champion Lucas" --pair "Drayton" --max-families 3
+```
+
+The same flags work with `mechanics:batch` (including `--dry-run`) and
+`mechanics:merge`. Pair selections have their own resumable sessions; repeat the
+same selection when checking status or resuming. Do not combine `--pair` with
+`--snapshot` or `--gym-id`. Damage and setup families keep their normal priority;
+known non-damage effects remain deferred. The queue covers unsupported families,
+so this is not a new audit of already supported passives. The single-worker command
+leaves verified changes in its isolated checkout for `mechanics:merge`; batch mode
+uses its existing automatic merge workflow.
+
 Prepare the queue without an OpenAI key or model calls:
 
 ```powershell
@@ -23,6 +43,28 @@ Run one family (the default) or a bounded batch:
 npm.cmd run mechanics:agent
 npm.cmd run mechanics:agent -- --max-families 3 --max-minutes 15 --max-tokens 100000
 ```
+
+For several families in the same prompt/thread, use `--families-per-prompt`:
+
+```powershell
+npm.cmd run mechanics:agent -- --pair "Neo Champion Dawn" --pair "Neo Champion Lucas" --pair "Drayton" --families-per-prompt 3 --max-families 12
+```
+
+This processes up to twelve source families in groups of three, preserving queue
+priority. Each group shares one planning turn, implementation thread, controller
+check and commit. The default remains one. `--max-minutes` applies to each group;
+`--max-tokens` remains the cumulative session limit. Repairs stay in the same thread.
+Every passive in the group must pass regenerated catalog checks and regression
+tests before it is committed. A group that needs research leaves no code changes
+and names the missing evidence; partial groups are not committed. Smaller groups
+reduce the chance that one uncertain family holds up the others.
+
+`mechanics:queue` accepts the same grouping and family-limit flags to preview task
+IDs without model calls. Saved groups retain their source families and are resumed,
+retried or verified using their printed `group-...` ID, without specifying
+`--families-per-prompt` again. Repeat your pair selection for those commands.
+`mechanics:batch` keeps its existing separate session and merge per family; this
+grouping option is for `mechanics:agent` and `mechanics:queue`.
 
 `--max-minutes` limits each family, including planning and repairs. `--max-tokens` limits cumulative session usage
 before each model turn, including cached input; a running turn can exceed it. This is not

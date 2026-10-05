@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadGvgSelection } from './gvg-selection.js';
+import { loadMechanicsSelection } from './mechanics-selection.js';
 
 const execute = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -58,12 +58,14 @@ export async function assertMergeReady(cwd: string): Promise<void> {
 
 export async function mergeMechanicsSession(): Promise<void> {
   const { values } = parseArgs({ options: {
+    pair: { type: 'string', multiple: true },
     session: { type: 'string' }, 'dry-run': { type: 'boolean', default: false },
     'gvg-root': { type: 'string' }, snapshot: { type: 'string' }, 'gym-id': { type: 'string' },
   } });
   let sessionFile = values.session ? resolve(values.session) : undefined;
   if (!sessionFile) {
-    const selected = await loadGvgSelection(resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
+    const selected = await loadMechanicsSelection(root, resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
+      ...(values.pair ? { pairs: values.pair } : {}),
       ...(values.snapshot ? { snapshot: values.snapshot } : {}), ...(values['gym-id'] ? { gymId: values['gym-id'] } : {}),
     });
     const scopeHash = createHash('sha256').update(JSON.stringify([...new Set(

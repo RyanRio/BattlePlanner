@@ -16,7 +16,10 @@ export const planSchema = {
 };
 
 export function planPrompt(source: unknown): string {
-  return `Plan one mechanic family without editing files or running builds/tests/imports.
+  return `Plan the supplied mechanic family or group of families without editing files or running builds/tests/imports.
+If memberFamilies is supplied, account for every member in one plan. Choose engine-extension
+if any member requires it; choose decoder-only only if all members can reuse existing execution.
+If any member lacks evidence, return needs-research and identify its family ID and missing rules.
 First read src/domain/mechanics.ts and targeted decoder rules/tests. Read focused execution
 snippets only when needed to establish whether existing kinds already execute every clause.
 Prefer decoder-only: map new descriptions to existing typed mechanics with regression tests.

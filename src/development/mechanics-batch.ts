@@ -6,7 +6,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildMechanicsQueue, type MechanicFamily, type MechanicsCatalog } from './mechanics-queue.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
-import { loadGvgSelection } from './gvg-selection.js';
+import { loadMechanicsSelection } from './mechanics-selection.js';
 import { familyReference, hasNewReferenceEvidence, loadPomaToolsReference } from './pomatools-reference.js';
 import { assertMergeReady, sessionMergePlan, type MergeSession } from './merge-mechanics-session.js';
 
@@ -91,6 +91,7 @@ async function npm(script: string, args: string[] = []): Promise<void> {
 
 export async function runMechanicsBatch(): Promise<void> {
   const { values } = parseArgs({ options: {
+    pair: { type: 'string', multiple: true },
     'max-families': { type: 'string', default: '5' }, 'max-tokens': { type: 'string', default: '1000000' },
     'max-total-tokens': { type: 'string', default: '3000000' }, 'max-minutes': { type: 'string', default: '15' },
     'max-batch-minutes': { type: 'string', default: '60' }, 'max-repairs': { type: 'string', default: '2' },
@@ -106,7 +107,8 @@ export async function runMechanicsBatch(): Promise<void> {
   const maxFamilies = integer('max-families'), perFamilyTokens = integer('max-tokens');
   const totalTokenLimit = integer('max-total-tokens'), minutes = integer('max-minutes');
   const batchMinutes = integer('max-batch-minutes'), repairs = integer('max-repairs', 0);
-  const selected = await loadGvgSelection(resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
+  const selected = await loadMechanicsSelection(root, resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
+    ...(values.pair ? { pairs: values.pair } : {}),
     ...(values.snapshot ? { snapshot: values.snapshot } : {}), ...(values['gym-id'] ? { gymId: values['gym-id'] } : {}),
   });
   const scope = createHash('sha256').update(JSON.stringify([...new Set(selected.selection.significantPairs.map((pair) => pair.pairId))].sort())).digest('hex').slice(0, 12);

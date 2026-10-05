@@ -17,6 +17,7 @@ export interface MechanicsCatalog {
 }
 export interface MechanicFamily {
   id: string;
+  memberFamilies?: MechanicFamily[];
   pattern: string;
   passives: PassiveRecord[];
   pairs: Array<{ id: string; trackerPairId: string; name: string; categories: string[]; leaders: string[] }>;

@@ -8,6 +8,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
   'first-sync-field',
   'first-attack-field',
   'first-attack-target-rebuff',
@@ -32,6 +33,30 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (['attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion'].includes(mechanic.kind)) {
+      const m = mechanic as Record<string, unknown>;
+      const moveValid = m.moveId === undefined || (typeof m.moveId === 'number' && Number.isInteger(m.moveId) && m.moveId > 0);
+      let valid = moveValid;
+      let keys: string[];
+      if (m.kind === 'attack-success-target-stat') {
+        keys = ['kind', 'stat', 'ranks', 'condition', 'moveId'];
+        const c = m.condition as Record<string, unknown> | undefined;
+        valid &&= ['attack', 'defense'].includes(String(m.stat)) && typeof m.ranks === 'number'
+          && Number.isInteger(m.ranks) && m.ranks >= -6 && m.ranks <= -1 && !!c
+          && ((c.kind === 'always' && Object.keys(c).length === 1)
+            || (c.kind === 'target-status' && c.status === 'paralyzed' && Object.keys(c).length === 2));
+      } else if (m.kind === 'first-status-move-countdown') {
+        keys = ['kind', 'ranks', 'usesPerBattle', 'moveId'];
+        valid &&= m.usesPerBattle === 1 && typeof m.ranks === 'number' && Number.isInteger(m.ranks) && m.ranks >= 1 && m.ranks <= 9;
+      } else {
+        keys = ['kind', 'amount', 'selector', 'usesPerBattle', 'moveId'];
+        const s = m.selector as Record<string, unknown> | undefined;
+        valid &&= m.usesPerBattle === 1 && typeof m.amount === 'number' && Number.isInteger(m.amount) && m.amount >= 1 && m.amount <= 6 && !!s
+          && ((s.kind === 'tag' && s.tag === 'Berry' && Object.keys(s).length === 2)
+            || (s.kind === 'move-name' && typeof s.name === 'string' && !!s.name.trim() && Object.keys(s).length === 2));
+      }
+      if (!valid || Object.keys(m).some(key => !keys.includes(key))) throw new Error(`Mechanic ${index + 1} has invalid trigger parameters.`);
     }
     if (mechanic.kind === 'guaranteed-critical') {
       const m = mechanic as Record<string, unknown>;

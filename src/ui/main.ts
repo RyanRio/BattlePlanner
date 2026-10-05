@@ -14,6 +14,7 @@ import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
 import { applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { enemyStatRanks, enemyWithBattleRanks } from '../engine/action-damage.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
 import { effectiveAttackGaugeCost } from '../engine/battle-state.js';
 import { validateGridSelection } from '../engine/grid.js';
@@ -749,7 +750,8 @@ function chooseAction(action: PlannerAction): void {
     const gaugeUsed = action.variableGauge ? Math.min(action.variableGauge.maximum, s.battle.moveGauge) : action.gaugeCost;
     const resolvedAction = resolveVariableGaugeAction(action, gaugeUsed);
     applyActionWithTeamTriggers(s.battle, resolvedAction, s.mechanicsByPair, s.actions,
-      { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks });
+      { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks,
+        statRanks: enemyStatRanks(s.enemy), conditions: s.enemy.conditions });
     s.context.enemy = s.enemy;
     const damage = evaluateActionDamage(s.battle, resolvedAction, s.context);
     const outcomes = outcomesFor(resolvedAction, s.builds);
@@ -770,11 +772,15 @@ function commitPending(): void {
   const rolls = pending.damage ? pending.damage.scoreRolls.map((option) => ({ ...option })) : [];
   pending.action = { ...pending.action, selectedOutcomeIds: [...pending.selected] };
   s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions,
-    { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks });
+    { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks,
+      statRanks: enemyStatRanks(s.enemy), conditions: s.enemy.conditions });
+  s.enemy = enemyWithBattleRanks(s.enemy, s.battle);
+  s.context.enemy = s.enemy;
   s.enemy.typeRebuffRanks = { ...s.battle.opponentRebuffRanks!.enemy! };
   const applied = pending.outcomes.filter((outcome) => !outcome.optional || pending.selected.has(outcome.id));
   for (const outcome of applied) outcome.apply(s.enemy);
   s.battle.opponentRebuffRanks!.enemy = { ...s.enemy.typeRebuffRanks };
+  s.battle.opponentStatRanks!.enemy = enemyStatRanks(s.enemy);
   s.battle = advanceBattleTime(s.battle, pending.durationSeconds);
   s.history.push({ action: pending.action, before, enemyBefore, after: clone(s.battle), enemyAfter: clone(s.enemy),
     calculatedDamage: range?.[1] ?? 0, observedDamage: pending.observedDamage, durationSeconds: pending.durationSeconds,
@@ -932,7 +938,8 @@ function bindSimulator(): void {
       const pending = session!.pending!; pending.gaugeUsed = Number(element.value);
       try { pending.action = resolveVariableGaugeAction(pending.baseAction, pending.gaugeUsed);
         applyActionWithTeamTriggers(session!.battle, pending.action, session!.mechanicsByPair, session!.actions,
-          { targetId: 'enemy', weaknessTypeId: session!.context.weaknessTypeId, typeRebuffRanks: session!.enemy.typeRebuffRanks });
+          { targetId: 'enemy', weaknessTypeId: session!.context.weaknessTypeId, typeRebuffRanks: session!.enemy.typeRebuffRanks,
+            statRanks: enemyStatRanks(session!.enemy), conditions: session!.enemy.conditions });
         delete pending.error;
       } catch (error) { pending.error = error instanceof Error ? error.message : String(error); }
     }

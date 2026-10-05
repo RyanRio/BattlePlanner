@@ -1,3 +1,5 @@
+import type { RankStat } from './mechanics.js';
+
 export type Side = 'allies' | 'opponents';
 
 export interface TimedField {
@@ -28,9 +30,12 @@ export interface PlannerBattleState {
   fields: TimedField[];
   history: string[];
   opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
+  opponentStatRanks?: Record<string, Partial<Record<RankStat, number>>>;
 }
 
 export interface PairBattleState {
+  statusMoveCountdownUsed?: string[];
+  mpExhaustionUsed?: string[];
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */
   currentHPPercent?: number;
   firstAttackFieldsUsed?: string[];
@@ -69,6 +74,9 @@ export type BattleEffect =
   | { kind: 'apply-field'; field: TimedField };
 
 export interface PlannerAction {
+  moveName?: string;
+  pokemonStatusMove?: boolean;
+  effectTags?: string[];
   id: string;
   label: string;
   actorPairId: string;

@@ -43,6 +43,15 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  const resourceOrDebuff = decodeAttackAndExhaustionPassive(passive);
+  if (resourceOrDebuff) return resourceOrDebuff;
+  // Do not fall through to a permissive damage rule after a partial match.
+  const triggerDescription = passive.description.trim();
+  if ((/^Lowers the target['\u2019]s (Attack|Defense) by /i.test(triggerDescription) && /attack move/i.test(triggerDescription))
+    || (/^Reduces the user['\u2019]s sync move countdown by /i.test(triggerDescription) && /Pok[\u00e9e]mon uses a status move/i.test(triggerDescription))
+    || (/^Restores .+ MP of the user['\u2019]s /i.test(triggerDescription) && /Berry effect tag|Paldea Analysis/i.test(triggerDescription))) {
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: 'Attack/status-use/exhaustion description not fully matched' }];
+  }
   // PoMaTools 13014505/09: GaugeCost is multiplicative, not an additive boost.
   if ([13014505, 13014509].includes(passive.id) || /^Hit the Gas\b/i.test(passive.name)) {
     const rank = passive.id === 13014505 ? 5 : passive.id === 13014509 ? 9 : null;
@@ -749,4 +758,22 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   }];
 
   return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not decoded: ${passive.name}` }];
+}
+
+/** Match every clause; names/ranks alone never establish chance or triggers. */
+export function decodeAttackAndExhaustionPassive(passive: ResolvedPassiveText): TypedMechanic[] | null {
+  if (passive.childIds.length) return null;
+  const text = passive.description.trim();
+  const numbers: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  const count = (s: string) => numbers[s.toLowerCase()] ?? Number(s);
+  const lowered = text.match(/^Lowers the target['\u2019]s (Attack|Defense) by (one|two|three|four|five|six|[1-6]) stat ranks? when the user['\u2019]s attack move (?:against it is successful|is successful against a paralyzed opponent)\.$/i);
+  if (lowered) return [{ kind: 'attack-success-target-stat', stat: lowered[1]!.toLowerCase() as 'attack' | 'defense',
+    ranks: -count(lowered[2]!), condition: /paralyzed opponent/i.test(text) ? { kind: 'target-status', status: 'paralyzed' } : { kind: 'always' } }];
+  const countdown = text.match(/^Reduces the user['\u2019]s sync move countdown by (one|two|three|four|five|six|seven|eight|nine|[1-9]) the first time its Pok[\u00e9e]mon uses a status move each battle\.$/i);
+  if (countdown) return [{ kind: 'first-status-move-countdown', ranks: count(countdown[1]!), usesPerBattle: 1 }];
+  const berry = text.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user['\u2019]s moves that have the Berry effect tag the first time the remaining MP for its moves that have the Berry effect tag is zero each battle\.$/i);
+  if (berry) return [{ kind: 'first-mp-exhaustion', amount: count(berry[1]!), selector: { kind: 'tag', tag: 'Berry' }, usesPerBattle: 1 }];
+  const named = text.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user['\u2019]s (Paldea Analysis) the first time the remaining MP for that move is zero each battle\.$/i);
+  if (named) return [{ kind: 'first-mp-exhaustion', amount: count(named[1]!), selector: { kind: 'move-name', name: named[2]! }, usesPerBattle: 1 }];
+  return null;
 }

@@ -6,6 +6,23 @@ import { evaluateAttack, type MechanicsLookup } from './scenario.js';
 import type { AttackTargetResolver, ScoreTransition } from './battle-state.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 
+export function enemyStatRanks(enemy: EnemyState) {
+  return { attack: enemy.attackRank ?? 0, defense: enemy.defenseRank,
+    specialAttack: enemy.specialAttackRank ?? 0, specialDefense: enemy.specialDefenseRank,
+    speed: enemy.speedRank ?? 0, accuracy: enemy.accuracyRank ?? 0,
+    evasiveness: enemy.evasivenessRank ?? 0, criticalRate: enemy.criticalRateRank ?? 0 };
+}
+
+export function enemyWithBattleRanks<T extends EnemyState>(enemy: T, state: PlannerBattleState, targetId = 'enemy'): T {
+  const ranks = state.opponentStatRanks?.[targetId];
+  return { ...enemy, attackRank: ranks?.attack ?? enemy.attackRank ?? 0,
+    defenseRank: ranks?.defense ?? enemy.defenseRank,
+    specialAttackRank: ranks?.specialAttack ?? enemy.specialAttackRank ?? 0,
+    specialDefenseRank: ranks?.specialDefense ?? enemy.specialDefenseRank,
+    speedRank: ranks?.speed ?? enemy.speedRank ?? 0, accuracyRank: ranks?.accuracy ?? enemy.accuracyRank ?? 0,
+    evasivenessRank: ranks?.evasiveness ?? enemy.evasivenessRank ?? 0, criticalRateRank: ranks?.criticalRate ?? enemy.criticalRateRank ?? 0 };
+}
+
 export interface ActionDamageContext {
   builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection];
   mechanics: MechanicsLookup;
@@ -88,7 +105,7 @@ export function evaluateActionDamage(
     focal,
     partners: [partners[0]!, partners[1]!],
     moveId,
-    enemy: { ...context.enemy, typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
+    enemy: { ...enemyWithBattleRanks(context.enemy, before, context.targetId), typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
       ?? context.enemy.typeRebuffRanks },
     state: {
       currentHPPercent: pairState?.currentHPPercent ?? 100,
@@ -125,7 +142,7 @@ export function evaluateActionDamage(
 /** The simulator currently represents opponents with one shared enemy snapshot. */
 export function damageAttackTargets(context: ActionDamageContext): AttackTargetResolver {
   return () => [{ targetId: context.targetId ?? 'enemy', weaknessTypeId: context.weaknessTypeId,
-    typeRebuffRanks: context.enemy.typeRebuffRanks }];
+    typeRebuffRanks: context.enemy.typeRebuffRanks, statRanks: enemyStatRanks(context.enemy), conditions: context.enemy.conditions ?? [] }];
 }
 
 export function maximumDamageTransition(context: ActionDamageContext): ScoreTransition {

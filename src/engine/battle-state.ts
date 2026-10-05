@@ -191,7 +191,10 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     ...current,
     fields: current.fields.map((field) => ({ ...field })),
     pairStates: Object.fromEntries(Object.entries(current.pairStates).map(([id, value]) => [id, {
-      ...value, remainingUses: { ...value.remainingUses }, actionUses: { ...value.actionUses }, typeRebuffRanks: { ...value.typeRebuffRanks },
+      ...value,
+      ...(value.statusMoveCountdownUsed ? { statusMoveCountdownUsed: [...value.statusMoveCountdownUsed] } : {}),
+      ...(value.mpExhaustionUsed ? { mpExhaustionUsed: [...value.mpExhaustionUsed] } : {}),
+      remainingUses: { ...value.remainingUses }, actionUses: { ...value.actionUses }, typeRebuffRanks: { ...value.typeRebuffRanks },
     }])),
     history: [...current.history, `${action.actorPairId}:${action.id}`],
     actionIndex: current.actionIndex + 1,
@@ -342,6 +345,7 @@ export function applyActionWithTriggers(
   current: PlannerBattleState,
   action: PlannerAction,
   actorMechanics: readonly TypedMechanic[],
+  availableActions: readonly PlannerAction[] = [action],
 ): PlannerBattleState {
   const triggered: BattleEffect[] = [];
   const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics);
@@ -355,6 +359,40 @@ export function applyActionWithTriggers(
     }
   }
   const state = applyAction(current, { ...action, gaugeCost, effects: [...action.effects, ...triggered] });
+  const actor = pairState(state, action.actorPairId);
+  const moveKey = action.id.split('@')[0]!;
+  const bound = (m: { moveId?: number }) => m.moveId === undefined || m.moveId === Number(moveKey);
+  if (action.kind === 'move' && action.pokemonStatusMove) {
+    for (const mechanic of actorMechanics) if (mechanic.kind === 'first-status-move-countdown' && bound(mechanic)) {
+      const key = JSON.stringify(mechanic);
+      if (actor.statusMoveCountdownUsed?.includes(key)) continue;
+      state.syncCountdown = Math.max(0, state.syncCountdown - mechanic.ranks);
+      actor.statusMoveCountdownUsed = [...(actor.statusMoveCountdownUsed ?? []), key];
+    }
+  }
+  // Snapshot exhaustion before any refresh. User-confirmed: both can proc on
+  // the same last-MP use, even if a selected refresh also restores MP.
+  const exhausted = action.maximumUses && actor.remainingUses[moveKey] === 0;
+  const restorations: Array<{ action: PlannerAction; amount: number }> = [];
+  if (exhausted && action.kind !== 'sync') for (const mechanic of actorMechanics) {
+    if (mechanic.kind !== 'first-mp-exhaustion' || !bound(mechanic)) continue;
+    const matches = (candidate: PlannerAction) => candidate.actorPairId === action.actorPairId
+      && !!candidate.maximumUses && candidate.kind !== 'sync'
+      && (mechanic.moveId === undefined || Number(candidate.id.split('@')[0]) === mechanic.moveId)
+      && (mechanic.selector.kind === 'tag' ? candidate.effectTags?.includes(mechanic.selector.tag)
+        : (candidate.moveName ?? candidate.label) === mechanic.selector.name);
+    const key = JSON.stringify(mechanic);
+    if (!matches(action) || actor.mpExhaustionUsed?.includes(key)) continue;
+    actor.mpExhaustionUsed = [...(actor.mpExhaustionUsed ?? []), key];
+    const seen = new Set<string>();
+    for (const candidate of [action, ...availableActions]) {
+      const id = candidate.id.split('@')[0]!;
+      if (matches(candidate) && !seen.has(id)) {
+        seen.add(id);
+        restorations.push({ action: candidate, amount: mechanic.amount });
+      }
+    }
+  }
   for (const outcome of moveGaugeRefreshOutcomes(action, actorMechanics)) {
     if (action.selectedOutcomeIds?.includes(outcome.id)) state.moveGauge = Math.min(6, state.moveGauge + outcome.amount);
   }
@@ -363,6 +401,11 @@ export function applyActionWithTriggers(
     const actor = pairState(state, action.actorPairId);
     const key = action.id.split('@')[0]!;
     actor.remainingUses[key] = Math.min(action.maximumUses!, actor.remainingUses[key]! + outcome.amount);
+  }
+  for (const restoration of restorations) {
+    const id = restoration.action.id.split('@')[0]!;
+    const maximum = restoration.action.maximumUses!;
+    actor.remainingUses[id] = Math.min(maximum, (actor.remainingUses[id] ?? maximum) + restoration.amount);
   }
   return state;
 }
@@ -390,6 +433,8 @@ export interface AttackTargetRebuffContext {
   weaknessTypeId?: number;
   typeRebuffRanks: Readonly<Partial<Record<number, number>>>;
   successful?: boolean;
+  statRanks?: Readonly<Partial<Record<import('../domain/mechanics.js').RankStat, number>>>;
+  conditions?: readonly string[];
 }
 
 export type AttackTargetResolver = (state: PlannerBattleState, action: PlannerAction) =>
@@ -451,7 +496,28 @@ export function applyActionWithTeamTriggers(
       effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect) } : {}),
     ...(action.syncField ? { syncField: extend(action.syncField) } : {}),
   };
-  const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? []);
+  const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? [], availableActions);
+  const debuffs = (mechanicsByPair.get(action.actorPairId) ?? []).filter(
+    (m): m is Extract<TypedMechanic, { kind: 'attack-success-target-stat' }> => m.kind === 'attack-success-target-stat'
+      && (m.moveId === undefined || m.moveId === Number(action.id.split('@')[0])));
+  const attackHit = action.kind === 'move' && !!action.damageCategory && action.successful !== false && !action.targetPairId;
+  if (attackHit && debuffs.length && !targets.length) throw new Error('Attack target stat changes require an explicit opponent.');
+  if (targets.length) {
+    state.opponentStatRanks = { ...current.opponentStatRanks };
+    for (const target of targets) {
+      const ranks = { ...(current.opponentStatRanks?.[target.targetId] ?? target.statRanks) };
+      state.opponentStatRanks[target.targetId] = ranks;
+      if (!attackHit || target.successful === false) continue;
+      for (const mechanic of debuffs) {
+        const condition = mechanic.condition;
+        if (condition.kind === 'target-status'
+          && !target.conditions?.some(status => status.trim().toLowerCase() === condition.status)) continue;
+        const rank = ranks[mechanic.stat] ?? 0;
+        if (!Number.isInteger(rank) || rank < -6 || rank > 6) throw new Error('Invalid opponent stat rank.');
+        ranks[mechanic.stat] = Math.max(-6, rank + mechanic.ranks);
+      }
+    }
+  }
   if (targets.length) {
     state.opponentRebuffRanks = { ...current.opponentRebuffRanks };
     for (const target of targets) state.opponentRebuffRanks[target.targetId] = {

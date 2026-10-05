@@ -57,9 +57,12 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
   const fieldActivation = description.match(/Activation Condition:\s*When an? (\w+) Circle is applied/i);
   const variableGauge = description.match(/Uses a maximum of (\w+)\s*slots of the user.s move gauge[\s\S]*?raises the critical-hit rate of all allied sync pairs[\s\S]*?zero to (\w+) stat ranks?/i);
   return {
-    id: targetPairId ? `${move.id}@${targetPairId}` : String(move.id), label: move.name, actorPairId,
+    id: targetPairId ? `${move.id}@${targetPairId}` : String(move.id), label: move.name, moveName: move.name, actorPairId,
     ...(targetPairId ? { targetPairId } : {}),
-    kind: move.group === 'Sync' ? 'sync' : move.category === 'Status' ? 'trainer-move' : 'move',
+    kind: move.group === 'Sync' ? 'sync' : move.category === 'Status' && move.typeId === 0 ? 'trainer-move' : 'move',
+    ...(move.group !== 'Sync' && move.category === 'Status' && move.typeId !== 0 ? { pokemonStatusMove: true } : {}),
+    // Imported effect-tag bit 25 is Berry (e.g. Lum Berry, move 18501).
+    effectTags: String(move.tags) === 'Berry' || ((Number(move.tags) & 33554432) !== 0) ? ['Berry'] : [],
     gaugeCost: move.gauge,
     ...(variableGauge ? { variableGauge: { minimum: 0, maximum: count(variableGauge[1]!), scaledEffects: [{
       kind: 'raise-stat' as const, stat: 'criticalRate' as const, ranksPerGauge: count(variableGauge[2]!) / count(variableGauge[1]!), target: 'all-allies' as const,

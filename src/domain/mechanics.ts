@@ -20,6 +20,9 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'attack-success-target-stat'; stat: 'attack' | 'defense'; ranks: number; condition: { kind: 'always' } | { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }
+  | { kind: 'first-status-move-countdown'; ranks: number; usesPerBattle: 1; moveId?: number }
+  | { kind: 'first-mp-exhaustion'; amount: number; selector: { kind: 'tag'; tag: 'Berry' } | { kind: 'move-name'; name: string }; usesPerBattle: 1; moveId?: number }
   | { kind: 'max-move-field'; field: { kind: 'zone'; id: 'Dark Zone' } }
   | { kind: 'attack-move-gauge-cost-add'; amount: number }
   | { kind: 'move-power-multiplier'; multiplier: number }

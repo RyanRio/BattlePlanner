@@ -477,9 +477,9 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (/Turns the field of play[\u2019']s zone into a Fairy Zone/i.test(passive.description)) return [{
     kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
   }];
-  const firstSyncRockZone = /^Turns the field of play[\u2019']s zone into a Rock Zone the first time the user[\u2019']s sync move is used each battle\. \(A Rock Zone powers up Rock-type attacks\.\)$/i.test(passive.description);
-  if (firstSyncRockZone && passive.childIds.length === 0) return [{
-    kind: 'first-sync-field', field: { kind: 'zone', id: 'Rock Zone' }, usesPerBattle: 1,
+  const firstSyncZone = /^Turns the field of play[\u2019']s zone into a (Rock|Poison) Zone the first time the user[\u2019']s sync move is used each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i.exec(passive.description);
+  if (firstSyncZone && passive.childIds.length === 0) return [{
+    kind: 'first-sync-field', field: { kind: 'zone', id: /^Poison$/i.test(firstSyncZone[1]!) ? 'Poison Zone' : 'Rock Zone' }, usesPerBattle: 1,
   }];
   const firstAttackExFlyingZone = /^Turns the field of play[\u2019']s zone into an EX Flying Zone the first time the user[\u2019']s attack move is successful each battle\. \(An EX Flying Zone powers up Flying-type attacks\.\)$/i.test(passive.description);
   if (firstAttackExFlyingZone && passive.childIds.length === 0) return [{

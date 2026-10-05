@@ -5,8 +5,23 @@ import { promisify } from 'node:util';
 import { mkdtemp, mkdir, writeFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { batchEligible, freshFamilyCycle, removeBatchWorktree } from '../src/development/mechanics-batch.js';
+import { batchEligible, batchWorkspaceTasks, freshFamilyCycle, removeBatchWorktree } from '../src/development/mechanics-batch.js';
 import type { MechanicFamily } from '../src/development/mechanics-queue.js';
+
+test('forty total families in prompts of five schedules eight separate workspace tasks', () => {
+  const families: MechanicFamily[] = Array.from({ length: 43 }, (_, index) => ({
+    id: `family-${index}`, pattern: String(index), passives: [], pairs: [], sources: [],
+  }));
+  const tasks = batchWorkspaceTasks(families, 40, 5);
+  assert.equal(tasks.length, 8);
+  assert.equal(new Set(tasks.map((task) => task.id)).size, 8);
+  assert.ok(tasks.every((task) => task.memberFamilies?.length === 5));
+  assert.deepEqual(tasks.flatMap((task) => task.memberFamilies!.map((member) => member.id)), families.slice(0, 40).map((family) => family.id));
+  const smaller = batchWorkspaceTasks(families.slice(0, 12), 40, 5);
+  assert.deepEqual(smaller.map((task) => task.memberFamilies?.length), [5, 5, 2]);
+  assert.equal(batchWorkspaceTasks([], 40, 5).length, 0);
+  assert.throws(() => batchWorkspaceTasks(families, 0, 5), /positive integer/);
+});
 
 test('fresh verified cycle merges and checks before deleting checkout; research skips merge', async () => {
   for (const status of ['verified', 'needs-research'] as const) {

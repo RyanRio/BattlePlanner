@@ -13,6 +13,7 @@ import { loadMechanicsSelection } from './mechanics-selection.js';
 import { groupMechanicFamilies, mechanicTaskIds } from './mechanics-groups.js';
 import { userMechanicEvidence } from './user-mechanic-evidence.js';
 import { findMechanicsSession } from './mechanics-session-selection.js';
+import { runMechanicsBatch } from './mechanics-batch.js';
 import { workerCodexConfig, reportsAccessFailure } from './worker-access.js';
 import { VerificationFailure, withVerificationRepairs, repairPrompt } from './worker-repair.js';
 import { allowedForPlan, planPrompt, planSchema, type WorkerPlan } from './worker-plan.js';
@@ -273,6 +274,9 @@ export async function runMechanicsAgent(): Promise<void> {
     'env-file': { type: 'string' }, model: { type: 'string' },
     'retry-family': { type: 'string' }, 'new-session': { type: 'boolean', default: false },
     family: { type: 'string' }, 'batch-owner': { type: 'string' },
+    'task-family': { type: 'string', multiple: true },
+    'dry-run': { type: 'boolean', default: false },
+    'max-total-tokens': { type: 'string' }, 'max-batch-minutes': { type: 'string' },
     'resume-family': { type: 'string' },
     'clarification-file': { type: 'string' },
     'include-other-effects': { type: 'boolean', default: false },
@@ -286,6 +290,16 @@ export async function runMechanicsAgent(): Promise<void> {
   } });
   const mode = positionals[0];
   if (positionals.length !== 1 || (mode !== 'queue' && mode !== 'run')) throw new Error('Expected queue or run.');
+  if (mode === 'run' && values.pair && process.argv.some((arg) => arg === '--families-per-prompt' || arg.startsWith('--families-per-prompt='))
+    && !values['batch-owner'] && !values['retry-family'] && !values['resume-family'] && !values['verify-family']
+    && !values.status && !values['prepare-only'] && !values.family && !values.session) {
+    await runMechanicsBatch(process.argv.slice(3));
+    return;
+  }
+  if (values['task-family'] && !values['batch-owner']) throw new Error('task-family is reserved for the batch controller.');
+  if (values['task-family'] && (values.family || values['retry-family'] || values['resume-family'] || values['verify-family'])) {
+    throw new Error('A batch task cannot be combined with family retry/resume/verify selection.');
+  }
   if (values.family && (values['resume-family'] || values['retry-family'] || values['verify-family'] || values['retry-researched'])) {
     throw new Error('family selects a fresh task; do not combine it with retry/resume/verify.');
   }
@@ -434,7 +448,13 @@ export async function runMechanicsAgent(): Promise<void> {
           familyReference(pomaToolsReference, (previous.family ?? family).passives.map((passive) => passive.id)))))
         && (values['include-other-effects'] || family.damagePriority !== 'other');
     }).slice(0, maxFamilies);
-  const pending = requestedFamily ? pendingFamilies : groupMechanicFamilies(pendingFamilies, familiesPerPrompt);
+  const batchFamilies = values['task-family']?.map((id) => {
+    const family = queue.families.find((candidate) => candidate.id === id);
+    if (!family) throw new Error(`Batch-selected family ${id} is absent from the worker queue.`);
+    return family;
+  });
+  const pending = batchFamilies ? groupMechanicFamilies(batchFamilies, familiesPerPrompt)
+    : requestedFamily ? pendingFamilies : groupMechanicFamilies(pendingFamilies, familiesPerPrompt);
   if (requestedFamily && !pending.length) throw new Error('The requested family is not in the current unsupported queue.');
   if (pending.length && session.totalTokens >= maxTokens) {
     await printSessionSummary(session);

@@ -50,10 +50,21 @@ For several families in the same prompt/thread, use `--families-per-prompt`:
 npm.cmd run mechanics:agent -- --pair "Neo Champion Dawn" --pair "Neo Champion Lucas" --pair "Drayton" --families-per-prompt 3 --max-families 12
 ```
 
-This processes up to twelve source families in groups of three, preserving queue
-priority. Each group shares one planning turn, implementation thread, controller
-check and commit. The default remains one. `--max-minutes` applies to each group;
-`--max-tokens` remains the cumulative session limit. Repairs stay in the same thread.
+With `--pair`, this starts a batch of up to twelve source families in groups of
+three, preserving queue priority. Each group gets a fresh workspace and agent
+thread. Its three families share one planning turn, implementation context,
+controller check and commit. Groups run sequentially, merge verified work locally,
+and remove completed checkouts while retaining branches and session evidence.
+Failed groups retain their checkout and stop the batch. Add `--dry-run` to preview
+the workspaces without model calls or Git changes.
+
+For forty total families, five per prompt, use `--max-families 40
+--families-per-prompt 5`: up to eight workspaces, fewer when the eligible queue is
+smaller. `--max-families` counts source families, not workspaces.
+`--max-minutes` and `--max-tokens` apply per workspace; `--max-total-tokens` and
+`--max-batch-minutes` bound the entire batch. Repairs stay in the group's thread.
+Without a pair selection, `mechanics:agent` retains its shared session behavior;
+use `mechanics:batch` explicitly for fresh grouped workspaces with GVG selections.
 Every passive in the group must pass regenerated catalog checks and regression
 tests before it is committed. A group that needs research leaves no code changes
 and names the missing evidence; partial groups are not committed. Smaller groups
@@ -62,9 +73,10 @@ reduce the chance that one uncertain family holds up the others.
 `mechanics:queue` accepts the same grouping and family-limit flags to preview task
 IDs without model calls. Saved groups retain their source families and are resumed,
 retried or verified using their printed `group-...` ID, without specifying
-`--families-per-prompt` again. Repeat your pair selection for those commands.
-`mechanics:batch` keeps its existing separate session and merge per family; this
-grouping option is for `mechanics:agent` and `mechanics:queue`.
+`--families-per-prompt` again. Retry/resume/verify can discover the active session
+by its task ID, or accept an explicit `--session PATH`.
+`mechanics:batch` accepts `--families-per-prompt` directly for both pair and GVG
+selections. Its default remains one family per workspace.
 
 `--max-minutes` limits each family, including planning and repairs. `--max-tokens` limits cumulative session usage
 before each model turn, including cached input; a running turn can exceed it. This is not
@@ -205,8 +217,9 @@ Research-only results are saved and their untouched checkouts removed; those fam
 skipped in subsequent batches unless new PoMaTools evidence is available. Damage ordering
 and non-damage deferral still apply (`--include-other-effects` overrides deferral).
 
-Defaults: five families, 1,000,000 tokens per family, 3,000,000 tokens per batch, 15 minutes
-per family, 60 minutes per batch, two verification repairs. Override with `--max-families`,
+Defaults: five total families, one family per workspace, 1,000,000 tokens per workspace,
+3,000,000 tokens per batch, 15 minutes per workspace, 60 minutes per batch, two
+verification repairs. Override group size with `--families-per-prompt`, and limits with `--max-families`,
 `--max-tokens`, `--max-total-tokens`, `--max-minutes`, `--max-batch-minutes`, `--max-repairs`.
 Token budgets are soft between model turns; batch time is checked between families, while
 the worker limits its model time. Setup and local checks add time outside the model limit.

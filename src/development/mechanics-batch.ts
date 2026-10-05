@@ -9,6 +9,7 @@ import type { StructuredPair } from '../domain/structured-pair.js';
 import { loadMechanicsSelection } from './mechanics-selection.js';
 import { familyReference, hasNewReferenceEvidence, loadPomaToolsReference } from './pomatools-reference.js';
 import { assertMergeReady, sessionMergePlan, type MergeSession } from './merge-mechanics-session.js';
+import { groupMechanicFamilies, mechanicTaskIds } from './mechanics-groups.js';
 
 const execute = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -29,6 +30,7 @@ const git = async (cwd: string, ...args: string[]): Promise<string> =>
 interface BatchAttempt {
   status: 'running' | 'failed' | 'verified' | 'needs-research';
   pomaToolsEvidence?: unknown; commit?: string; error?: string;
+  family?: MechanicFamily;
 }
 interface BatchSession extends MergeSession {
   challengeId: string; worktree: string; totalTokens: number;
@@ -45,6 +47,11 @@ export function batchEligible(family: MechanicFamily, previous: Ledger['families
   if (!includeOther && family.damagePriority === 'other') return false;
   if (!previous) return true;
   return previous.status === 'needs-research' && hasNewReferenceEvidence(previous.pomaToolsEvidence, currentEvidence);
+}
+
+export function batchWorkspaceTasks(families: MechanicFamily[], maxFamilies: number, familiesPerPrompt: number): MechanicFamily[] {
+  if (!Number.isSafeInteger(maxFamilies) || maxFamilies < 1) throw new Error('max-families must be a positive integer.');
+  return groupMechanicFamilies(families.slice(0, maxFamilies), familiesPerPrompt);
 }
 
 /** A failed cycle never reaches cleanup. Merge/check failures retain its checkout too. */
@@ -89,9 +96,10 @@ async function npm(script: string, args: string[] = []): Promise<void> {
   });
 }
 
-export async function runMechanicsBatch(): Promise<void> {
-  const { values } = parseArgs({ options: {
+export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<void> {
+  const { values } = parseArgs({ args, options: {
     pair: { type: 'string', multiple: true },
+    'families-per-prompt': { type: 'string', default: '1' },
     'max-families': { type: 'string', default: '5' }, 'max-tokens': { type: 'string', default: '1000000' },
     'max-total-tokens': { type: 'string', default: '3000000' }, 'max-minutes': { type: 'string', default: '15' },
     'max-batch-minutes': { type: 'string', default: '60' }, 'max-repairs': { type: 'string', default: '2' },
@@ -105,6 +113,7 @@ export async function runMechanicsBatch(): Promise<void> {
     return number;
   };
   const maxFamilies = integer('max-families'), perFamilyTokens = integer('max-tokens');
+  const familiesPerPrompt = integer('families-per-prompt');
   const totalTokenLimit = integer('max-total-tokens'), minutes = integer('max-minutes');
   const batchMinutes = integer('max-batch-minutes'), repairs = integer('max-repairs', 0);
   const selected = await loadMechanicsSelection(root, resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
@@ -117,7 +126,12 @@ export async function runMechanicsBatch(): Promise<void> {
   const ledger = await optionalJson<Ledger>(ledgerFile) ?? { schemaVersion: 1, families: {}, runs: [] };
   const existing = await optionalJson<BatchSession>(sessionFile);
   for (const [id, attempt] of Object.entries(existing?.attempts ?? {})) {
-    if (!ledger.families[id] && attempt.status === 'needs-research') ledger.families[id] = {
+    for (const member of attempt.family?.memberFamilies ?? (attempt.family ? [attempt.family] : [])) {
+      if (!ledger.families[member.id] && attempt.status === 'needs-research') ledger.families[member.id] = {
+        status: attempt.status, ...(attempt.pomaToolsEvidence ? { pomaToolsEvidence: attempt.pomaToolsEvidence } : {}),
+      };
+    }
+    if (!attempt.family && !ledger.families[id] && attempt.status === 'needs-research') ledger.families[id] = {
       status: attempt.status, ...(attempt.pomaToolsEvidence ? { pomaToolsEvidence: attempt.pomaToolsEvidence } : {}),
     };
   }
@@ -130,13 +144,15 @@ export async function runMechanicsBatch(): Promise<void> {
     const result = buildMechanicsQueue(selected.selection, data.pairs, catalog);
     if (result.unmatchedPairs.length || result.missingPassiveIds.length) throw new Error('Refresh data: selected pairs or passive records are missing.');
     return result.families.filter((family) => batchEligible(family, ledger.families[family.id],
-      familyReference(reference, family.passives.map((passive) => passive.id)), values['include-other-effects']!));
+      familyReference(reference, (ledger.families[family.id]?.pomaToolsEvidence as { passiveModels?: { id: number }[] } | undefined)?.passiveModels?.map((record) => record.id) ?? family.passives.map((passive) => passive.id)), values['include-other-effects']!));
   };
   const initial = await queue();
-  console.log(`${selected.selection.name}: ${initial.length} eligible families. Fresh session per family; automatic local merge and checkout cleanup.`);
-  console.log(`Limits: ${maxFamilies} families, ${perFamilyTokens} tokens/family, ${totalTokenLimit} tokens/batch, ${batchMinutes} minutes/batch. Token limits are checked between model turns; a turn can exceed them.`);
+  console.log(`${selected.selection.name}: ${initial.length} eligible families. Fresh session per group of up to ${familiesPerPrompt} families; automatic local merge and checkout cleanup.`);
+  console.log(`Limits: ${maxFamilies} families, ${perFamilyTokens} tokens/workspace, ${totalTokenLimit} tokens/batch, ${batchMinutes} minutes/batch. Token limits are checked between model turns; a turn can exceed them.`);
   if (values['dry-run']) {
-    initial.slice(0, maxFamilies).forEach((family) => console.log(`${family.id} | ${family.damagePriority} | ${family.passives[0]!.name} | ${family.pairs.length} pairs`));
+    const groups = batchWorkspaceTasks(initial, maxFamilies, familiesPerPrompt);
+    console.log(`Planned workspaces: ${groups.length}.`);
+    groups.forEach((group, index) => console.log(`Workspace ${index + 1}: ${mechanicTaskIds(group).length} families | ${group.passives.map((passive) => passive.name).join('; ')}`));
     console.log('Dry run: no workers, API calls, merges, or cleanup.'); return;
   }
   await assertMergeReady(root);
@@ -161,20 +177,22 @@ export async function runMechanicsBatch(): Promise<void> {
     await save(snapshot, { currentChallenge: selected.selection, generatedAt: selected.fetchedAt });
     await npm('import:mechanics');
     await npm('check');
-    let spent = 0, completed = 0;
+    let spent = 0, completed = 0, workspaces = 0;
     const started = Date.now();
-    for (; completed < maxFamilies; completed++) {
+    while (completed < maxFamilies) {
       if (spent >= totalTokenLimit || Date.now() - started >= batchMinutes * 60_000) break;
-      const family = (await queue())[0];
+      const family = batchWorkspaceTasks(await queue(), maxFamilies - completed, familiesPerPrompt)[0];
       if (!family) break;
+      const members = family.memberFamilies ?? [family];
       await assertMergeReady(root);
       const previous = await optionalJson<BatchSession>(sessionFile);
-      console.log(`\nBatch family ${completed + 1}/${maxFamilies}: ${family.passives[0]!.name} (${family.id})`);
+      console.log(`\nBatch workspace ${workspaces + 1}: ${members.length} families (${completed}/${maxFamilies} processed): ${family.passives[0]!.name} (${family.id})`);
       let session: BatchSession | undefined;
       try {
         await freshFamilyCycle({
           work: async () => {
-            await npm('mechanics:agent', ['--new-session', '--family', family.id, '--max-families', '1',
+            await npm('mechanics:agent', ['--new-session', ...members.flatMap((member) => ['--task-family', member.id]),
+              '--families-per-prompt', String(familiesPerPrompt), '--max-families', String(members.length),
               '--snapshot', snapshot, '--batch-owner', owner,
               '--max-tokens', String(Math.min(perFamilyTokens, totalTokenLimit - spent)),
               '--max-minutes', String(Math.min(minutes, Math.max(1, Math.ceil(batchMinutes - (Date.now() - started) / 60_000)))),
@@ -183,7 +201,7 @@ export async function runMechanicsBatch(): Promise<void> {
             session = await json<BatchSession>(sessionFile);
             const attempt = session.attempts[family.id];
             if (session.branch === previous?.branch || Object.keys(session.attempts).length !== 1 || !attempt
-              || (attempt.status !== 'verified' && attempt.status !== 'needs-research')) throw new Error('Expected a fresh, completed one-family session. Checkout retained.');
+              || (attempt.status !== 'verified' && attempt.status !== 'needs-research')) throw new Error('Expected a fresh, completed one-group session. Checkout retained.');
             return attempt.status;
           },
           merge: async () => { await npm('mechanics:merge', ['--session', sessionFile]); },
@@ -200,14 +218,16 @@ export async function runMechanicsBatch(): Promise<void> {
         if (saved && saved.branch !== previous?.branch && saved.attempts[family.id]) {
           const attempt = saved.attempts[family.id]!;
           spent += saved.totalTokens;
-          ledger.families[family.id] = { status: attempt.status,
+          for (const member of members) ledger.families[member.id] = { status: attempt.status,
             ...(attempt.pomaToolsEvidence ? { pomaToolsEvidence: attempt.pomaToolsEvidence } : {}) };
           ledger.runs.push({ familyId: family.id, sessionFile, branch: saved.branch, status: attempt.status, tokens: saved.totalTokens });
           await save(ledgerFile, ledger);
         }
       }
+      completed += members.length;
+      workspaces++;
     }
-    console.log(`Batch finished: ${completed} families processed; ${spent} tokens this batch. Ledger: ${ledgerFile}. Nothing pushed.`);
+    console.log(`Batch finished: ${completed} families processed in ${workspaces} workspaces; ${spent} tokens this batch. Ledger: ${ledgerFile}. Nothing pushed.`);
   } finally {
     await lock.close().catch(() => {});
     await unlink(lockFile);

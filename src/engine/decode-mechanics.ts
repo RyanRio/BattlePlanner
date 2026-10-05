@@ -115,6 +115,19 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // PoMaTools models 16014803/05: fixed personal Sync PowerBoost / StatChange.
+  const brawnSyncBoosts: Partial<Record<number, number>> = { 16014803: 0.3, 16014805: 0.5 };
+  const brawnSyncBoost = brawnSyncBoosts[passive.id];
+  if (brawnSyncBoost !== undefined || /^Brawn Sync\b/i.test(passive.name)) {
+    if (brawnSyncBoost !== undefined
+      && new RegExp(`^Brawn Sync ${passive.id % 100}$`, 'i').test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s sync move when its Attack is raised\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'sync', target: 'self', additive: brawnSyncBoost,
+        condition: { kind: 'stat-rank', subject: 'user', stat: 'attack', direction: 'raised' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 13018403/05: fixed personal Move PowerBoost / StatChange.
   const sharpenedMindBoosts: Partial<Record<number, number>> = { 13018403: 0.3, 13018405: 0.5 };
   const sharpenedMindBoost = sharpenedMindBoosts[passive.id];

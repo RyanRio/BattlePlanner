@@ -29,6 +29,7 @@ export interface PlannerBattleState {
   pairStates: Record<string, PairBattleState>;
   fields: TimedField[];
   history: string[];
+  teamThemeCounts?: Record<string, number>;
   opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
   opponentStatRanks?: Record<string, Partial<Record<RankStat, number>>>;
   opponentBreaks?: Record<string, Partial<Record<'physical' | 'special', { multiplier: number; remainingMoves: number }>>>;
@@ -36,6 +37,11 @@ export interface PlannerBattleState {
 
 export interface PairBattleState {
   entryFieldsUsed?: string[];
+  entryStatsUsed?: string[];
+  statLoweringImmunities?: RankStat[];
+  typeMoveMultipliers?: Record<number, number>;
+  defenseRank?: number;
+  specialDefenseRank?: number;
   firstStatusOpponentEffectsUsed?: string[];
   statusMoveCountdownUsed?: string[];
   mpExhaustionUsed?: string[];
@@ -83,7 +89,7 @@ export type BattleEffect =
   | { kind: 'reduce-sync-countdown'; ranks: number }
   | { kind: 'grant-next'; next: 'physical' | 'special' | 'sync'; ranks: number; target: EffectTarget }
   | { kind: 'grant-super-effective-up-next'; target: EffectTarget }
-  | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number; target: EffectTarget }
+  | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate'; ranks: number; target: EffectTarget }
   | { kind: 'raise-type-rebuff'; typeId: number; ranks: number; target: EffectTarget }
   | { kind: 'apply-field'; field: TimedField };
 

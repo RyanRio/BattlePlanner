@@ -103,7 +103,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (typeId > 0) effectiveRebuffs[typeId] = (effectiveRebuffs[typeId] ?? 0) + effect.ranks;
   }
   const scopeApplies = (scope: Extract<TypedMechanic, { kind: 'damage-boost' }>['scope']): boolean =>
-    scope === 'all' || (isSync ? scope === 'sync' : scope === 'move');
+    scope === 'all' || (scope === 'move-and-sync' ? !/max/i.test(move.group) : (isSync ? scope === 'sync' : scope === 'move'));
   const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
     if (condition.kind === 'always') return true;
     if (condition.kind === 'user-hp-below-full') return currentHPPercent < 100;
@@ -130,7 +130,11 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (condition.kind === 'stat-rank') {
       const rank = condition.subject === 'user'
         ? (condition.stat === 'evasiveness' ? (scenario.state.evasivenessRank ?? 0)
-          : condition.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank)
+          : condition.stat === 'attack' ? scenario.state.attackRank
+          : condition.stat === 'specialAttack' ? scenario.state.specialAttackRank
+          : condition.stat === 'defense' ? (scenario.state.defenseRank ?? 0)
+          : condition.stat === 'specialDefense' ? (scenario.state.specialDefenseRank ?? 0)
+          : condition.stat === 'speed' ? (scenario.state.speedRank ?? 0) : 0)
         : (condition.stat === 'defense' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank);
       return condition.direction === 'raised' ? rank > 0 : rank < 0;
     }
@@ -163,7 +167,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (effect.kind === 'damage-boost' && scopeApplies(effect.scope) && conditionApplies(effect.condition)) {
       additivePowerBoosts.push({ label: `Passive (${effect.condition.kind})`, value: effect.additive });
     }
-    if (effect.kind === 'team-scaled-damage-boost' && (effect.scope === 'all' || (isSync ? effect.scope === 'sync' : effect.scope === 'move'))) {
+    if (effect.kind === 'team-scaled-damage-boost' && scopeApplies(effect.scope)) {
       const count = teamThemeCounts.get(effect.theme) ?? 0;
       const value = Math.min(effect.maximum, effect.base + Math.max(0, count - 1) * effect.perAdditionalPair);
       additivePowerBoosts.push({ label: `${effect.theme} team scaling`, value });
@@ -211,7 +215,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     moveLevel: scenario.focal.moveLevel,
     gridPower,
     additivePowerBoosts,
-    conditionalMoveMultiplier: resolveMovePowerMultiplier(passiveMechanics, isSync) * (hasTechSyncEffect ? 1.5 : 1)
+    conditionalMoveMultiplier: resolveMovePowerMultiplier(passiveMechanics, isSync, move.typeId, /max/i.test(move.group)) * (hasTechSyncEffect ? 1.5 : 1)
       * (isSync ? superawakening.syncPowerMultiplier : superawakening.movePowerMultiplier)
       * (scenario.state.movePowerMultiplier ?? 1)
       * statusMoveMultiplier

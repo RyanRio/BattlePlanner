@@ -43,6 +43,46 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  const familyText = passive.description.trim().replace(/\u2019/g, "'");
+  const sinnohShared = (): TypedMechanic[] => [
+    { kind: 'team-scaled-damage-boost', scope: 'move-and-sync', theme: 'Sinnoh', base: 0.2, perAdditionalPair: 0.15, maximum: 0.5 },
+    { kind: 'team-scaled-incoming-damage-reduction', scope: 'move-and-sync', theme: 'Sinnoh', base: 0.25, perAdditionalPair: 0.03, maximum: 0.31 },
+  ];
+  const defenseEntry = (ranks: number): TypedMechanic[] => [
+    { kind: 'entry-team-stat', stat: 'defense', ranks },
+    { kind: 'entry-team-stat', stat: 'specialDefense', ranks },
+  ];
+  const circleNext: TypedMechanic = { kind: 'ally-circle-next', next: 'special', ranks: 2, target: 'self' };
+  const circleExtension: TypedMechanic = { kind: 'field-duration-extension', field: 'Sinnoh Circle (Defensive)', seconds: 50 };
+  const sinnohText = "Powers up the moves and sync moves of all allied sync pairs by 20%. Reduces attack move and sync move damage taken by all allied sync pairs by 25%. The more allied sync pairs with the Sinnoh theme you have on your team, the higher these percentages are. (Each additional sync pair powers up moves and sync moves by 15% and reduces damage by 3%. The maximum power-up is 50%, and the maximum damage reduction is 31%.)";
+  const circleNextText = "Increases the user's Special Moves \u2191 Next effect by two ranks when an ally applies a circle to the allied field of play.";
+  const circleExtensionText = 'Extends the duration of Sinnoh Circle (Defensive) when Sinnoh Circle (Defensive) is applied to the allied field of play.';
+  // Inferred shared component from Shining Pearl and Unbreakable Brilliance;
+  // only their evidenced distinct siblings are subtracted. No invented child description.
+  if (passive.id === 28030401 && !familyText && !passive.childIds.length) return sinnohShared();
+  if (familyText === sinnohText) return sinnohShared();
+  if (familyText === sinnohText + ' ' + circleNextText) return [...sinnohShared(), circleNext];
+  if (familyText === sinnohText + ' ' + circleExtensionText) return [...sinnohShared(), circleExtension];
+  if (familyText === circleNextText && !passive.childIds.length) return [circleNext];
+  if (familyText === circleExtensionText && /^Sinnoh C \(Defensive\) Extension 5$/.test(passive.name)) return [circleExtension];
+  if (familyText === 'Sp. Atk cannot be lowered.' && !passive.childIds.length)
+    return [{ kind: 'stat-lowering-immunity', stat: 'specialAttack', target: 'self' }];
+  if (familyText === 'The user Sync Terastallizes into Dragon type the first time it enters a battle each battle.' && !passive.childIds.length)
+    return [{ kind: 'entry-type-move-multiplier', typeId: 15, multiplier: 1.5 }];
+  const dualDefense = familyText.match(/^Raises the Defense and Sp\. Def of all allied sync pairs by (two|four|2|4) stat ranks the first time the user enters a battle each battle\.$/);
+  if (dualDefense && !passive.childIds.length) return defenseEntry(Number(dualDefense[1]) || (dualDefense[1] === 'two' ? 2 : 4));
+  if (familyText === "Reduces the user's sync move countdown by three the first time it enters a battle each battle. Raises the Defense and Sp. Def of all allied sync pairs by two stat ranks the first time the user enters a battle each battle.")
+    return [{ kind: 'countdown-reduction', trigger: 'entry', ranks: 3, sourceName: passive.name }, ...defenseEntry(2)];
+  if (familyText === "Grants all of the following effects the first time the user enters a battle each battle: Turns the field of play's zone into an EX Dragon Zone. (An EX Dragon Zone powers up Dragon-type attacks.) Applies Sinnoh Circle (Defensive) to the allied field of play. Raises the Defense and Sp. Def of all allied sync pairs by four stat ranks.")
+    return [
+      { kind: 'entry-field', field: { kind: 'zone', id: 'Dragon Zone', variant: 'ex' }, extensionSeconds: 0 },
+      { kind: 'entry-field', field: { kind: 'circle', id: 'Sinnoh Circle (Defensive)' }, extensionSeconds: 0 },
+      ...defenseEntry(4),
+    ];
+  // Changed or additional clauses must not fall through to a partial generic decode.
+  if ([28030401, 28041401, 28041501, 33011501, 18126702, 18126704, 99047201, 99052401, 17097809, 19027905, 18020301].includes(passive.id))
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: 'Full family description does not match established evidence: ' + passive.name }];
+
   const dragonGroup = decodeDragonResourcePassive(passive);
   if (dragonGroup) return dragonGroup;
   const resourceOrDebuff = decodeAttackAndExhaustionPassive(passive);

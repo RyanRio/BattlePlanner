@@ -44,6 +44,8 @@ export interface AttackState {
   currentHPPercent?: number;
   attackRank: number;
   specialAttackRank: number;
+  defenseRank?: number;
+  specialDefenseRank?: number;
   speedRank?: number;
   evasivenessRank?: number;
   critical: boolean;

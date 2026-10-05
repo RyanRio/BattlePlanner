@@ -44,7 +44,7 @@ interface SlotInput {
   typeRebuffRanks?: Record<number, number>;
   statusConditions?: string[];
   superEffectiveUpNext?: boolean;
-  ranks: { currentHPPercent?: number; attack: number; specialAttack: number; speed?: number; evasiveness?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
+  ranks: { currentHPPercent?: number; attack: number; specialAttack: number; defense?: number; specialDefense?: number; speed?: number; evasiveness?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
 }
 
 interface SetupState {
@@ -526,6 +526,8 @@ function renderSetup(): void {
     <details><summary>Starting pair state</summary><div class="grid three">
       ${input('Attack', slot.ranks.attack, `slots.${index}.ranks.attack`, -6, 6)}
       ${input('Sp. Atk', slot.ranks.specialAttack, `slots.${index}.ranks.specialAttack`, -6, 6)}
+      ${input('Defense', slot.ranks.defense ?? 0, `slots.${index}.ranks.defense`, -6, 6)}
+      ${input('Sp. Def', slot.ranks.specialDefense ?? 0, `slots.${index}.ranks.specialDefense`, -6, 6)}
       ${input('Speed', slot.ranks.speed ?? 0, `slots.${index}.ranks.speed`, -6, 6)}
       ${input('Evasiveness', slot.ranks.evasiveness ?? 0, `slots.${index}.ranks.evasiveness`, -6, 6)}
       ${input('Critical', slot.ranks.criticalRate, `slots.${index}.ranks.criticalRate`, 0, 3)}
@@ -727,11 +729,10 @@ function startBattle(): void {
     const byPair = mechanicsByTeam(builds, mechanics);
     let battle = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
       syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6 };
-    battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
-      themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })));
     for (const [index, build] of builds.entries()) {
       const ranks = setup.slots[index]!.ranks;
       Object.assign(battle.pairStates[build.pair.id]!, { attackRank: ranks.attack, specialAttackRank: ranks.specialAttack,
+        defenseRank: ranks.defense ?? 0, specialDefenseRank: ranks.specialDefense ?? 0,
         speedRank: ranks.speed ?? 0, evasivenessRank: ranks.evasiveness ?? 0, currentHPPercent: ranks.currentHPPercent ?? 100,
         criticalRateRank: ranks.criticalRate, physicalMovesUpNext: ranks.physicalNext, specialMovesUpNext: ranks.specialNext, syncMoveUpNext: ranks.syncNext, superEffectiveUpNext: setup.slots[index]!.superEffectiveUpNext ?? false,
         typeRebuffRanks: { ...battle.pairStates[build.pair.id]!.typeRebuffRanks, ...setup.slots[index]!.typeRebuffRanks },
@@ -740,6 +741,8 @@ function startBattle(): void {
         trapped: setup.slots[index]!.statusConditions?.includes('Trapped') ?? false,
         flinching: setup.slots[index]!.statusConditions?.includes('Flinching') ?? false });
     }
+    battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
+      themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })));
     if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,
       variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50,
       remainingDurationSeconds: 50, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
@@ -846,7 +849,7 @@ function renderSimulator(): void {
   const s = session!;
   const columns = s.builds.map((build) => `<section class="action-column panel"><div class="pair-head"><div class="eyebrow">${escape(build.pair.trainerName)}</div><h2>${escape(build.pair.pokemonName)}</h2>
     <span>Lv. ${build.level ?? 200} · ${build.potential ?? 0}/20 · ${build.isEx ? '6★ EX' : '5★'} · Move Lv. ${build.moveLevel} · SA ${build.superawakeningLevel ?? 0}</span>
-    <span>Atk ${s.battle.pairStates[build.pair.id]!.attackRank} · SpA ${s.battle.pairStates[build.pair.id]!.specialAttackRank} · Speed ${s.battle.pairStates[build.pair.id]!.speedRank ?? 0} · Crit ${s.battle.pairStates[build.pair.id]!.criticalRateRank}</span></div>
+    <span>Atk ${s.battle.pairStates[build.pair.id]!.attackRank} · SpA ${s.battle.pairStates[build.pair.id]!.specialAttackRank} · Def ${s.battle.pairStates[build.pair.id]!.defenseRank ?? 0} · SpD ${s.battle.pairStates[build.pair.id]!.specialDefenseRank ?? 0} · Speed ${s.battle.pairStates[build.pair.id]!.speedRank ?? 0} · Crit ${s.battle.pairStates[build.pair.id]!.criticalRateRank}</span></div>
     <div class="moves">${s.actions.filter((action) => action.actorPairId === build.pair.id).map(actionCard).join('')}</div></section>`).join('');
   app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="export" ${s.history.length ? '' : 'disabled'}>Export reference</button><button id="new-battle">Setup</button><button id="undo" ${s.history.length ? '' : 'disabled'}>Undo</button>${developerNav('simulator')}</div></header>
   <main><section class="live-state">${stateCards(s.battle)}</section><div class="sim-grid"><div class="team-actions">${columns}</div><aside class="panel preview">${pendingPanel()}</aside></div>

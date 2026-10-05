@@ -116,6 +116,8 @@ export function evaluateActionDamage(
       currentHPPercent: pairState?.currentHPPercent ?? 100,
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
+      defenseRank: pairState?.defenseRank ?? 0,
+      specialDefenseRank: pairState?.specialDefenseRank ?? 0,
       speedRank: pairState?.speedRank ?? 0,
       evasivenessRank: pairState?.evasivenessRank ?? 0,
       // +3 guarantees ordinary moves, but not syncs. No proc odds are inferred.

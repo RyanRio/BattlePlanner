@@ -147,8 +147,10 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     for (const id of targets(state, actorPairId, effect.target)) {
       const pair = pairState(state, id);
       const key = effect.stat === 'attack' ? 'attackRank' : effect.stat === 'specialAttack' ? 'specialAttackRank'
+        : effect.stat === 'defense' ? 'defenseRank' : effect.stat === 'specialDefense' ? 'specialDefenseRank'
         : effect.stat === 'speed' ? 'speedRank' : 'criticalRateRank';
-      pair[key] = Math.min(cap, pair[key] + effect.ranks);
+      if (effect.ranks < 0 && pair.statLoweringImmunities?.includes(effect.stat)) continue;
+      pair[key] = Math.max(-cap, Math.min(cap, (pair[key] ?? 0) + effect.ranks));
     }
   }
   if (effect.kind === 'raise-type-rebuff') {
@@ -159,6 +161,15 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
   }
   if (effect.kind === 'apply-field') {
     const incoming = effect.field;
+    if (incoming.kind === 'circle' && incoming.side === 'allies') state.history.push('circle-applied:' + actorPairId);
+    // Explicit timed circles reuse the clock; untimed circles retain caller control.
+    if (incoming.kind === 'circle' && incoming.baseDurationSeconds !== undefined) {
+      const duration = incoming.baseDurationSeconds + (incoming.extensionSeconds ?? 0);
+      state.fields = state.fields.filter(field => field.kind !== 'circle' || field.side !== incoming.side);
+      state.fields.push({ ...incoming, totalDurationSeconds: duration, remainingDurationSeconds: duration,
+        appliedAtElapsedSeconds: state.elapsedSeconds, appliedAtActionIndex: state.actionIndex });
+      return;
+    }
     const isWtz = incoming.kind === 'weather' || incoming.kind === 'terrain' || incoming.kind === 'zone';
     const existing = isWtz ? state.fields.find((field) => field.kind === incoming.kind && field.side === incoming.side) : undefined;
     if (isWtz && existing?.variant === 'ex') {
@@ -257,11 +268,42 @@ export function resolveVariableGaugeAction(action: PlannerAction, gaugeUsed: num
   }))] };
 }
 
+
+function withStatProtections(current: PlannerBattleState,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): PlannerBattleState {
+  if (![...mechanicsByPair.values()].some(mechanics => mechanics.some(m => m.kind === 'stat-lowering-immunity'))) return current;
+  return { ...current, pairStates: Object.fromEntries(
+    Object.entries(current.pairStates).map(([id, pair]) => [id, { ...pair,
+      statLoweringImmunities: [...new Set([...(pair.statLoweringImmunities ?? []),
+        ...(mechanicsByPair.get(id) ?? []).flatMap(m => m.kind === 'stat-lowering-immunity' ? [m.stat] : [])])],
+    }])) };
+}
+
+function applyAllyCircleNext(state: PlannerBattleState, historyStart: number,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): void {
+  const applications = state.history.slice(historyStart).filter(entry => entry.startsWith('circle-applied:')).length;
+  if (!applications) return;
+  for (const [ownerId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'ally-circle-next') applyEffect(state, { kind: 'grant-next', next: mechanic.next,
+      ranks: mechanic.ranks * applications, target: { pairId: ownerId } }, ownerId);
+  }
+}
+
 export function applyTeamEntryMechanics(current: PlannerBattleState, team: CombatantMechanics[]): PlannerBattleState {
+  const entryHistoryStart = current.history.length;
   const themeCounts = new Map<string, number>();
   for (const member of team) for (const theme of new Set(member.themes)) themeCounts.set(theme, (themeCounts.get(theme) ?? 0) + 1);
-  const reductions = new Map<string, number>();
+  current.teamThemeCounts = Object.fromEntries(themeCounts);
+  // Install protections before any entry stat changes, independent of team order.
   for (const member of team) for (const mechanic of member.mechanics) {
+    const owner = pairState(current, member.pairId);
+    if (mechanic.kind === 'stat-lowering-immunity')
+      owner.statLoweringImmunities = [...new Set([...(owner.statLoweringImmunities ?? []), mechanic.stat])];
+    if (mechanic.kind === 'entry-type-move-multiplier')
+      owner.typeMoveMultipliers = { ...owner.typeMoveMultipliers, [mechanic.typeId]: mechanic.multiplier };
+  }
+  const reductions = new Map<string, number>();
+  for (const member of team) for (const [mechanicIndex, mechanic] of member.mechanics.entries()) {
     if (mechanic.kind === 'entry-next') {
       applyEffect(current, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
       continue;
@@ -275,6 +317,10 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       continue;
     }
     if (mechanic.kind === 'entry-team-stat') {
+      const owner = pairState(current, member.pairId);
+      const key = mechanicIndex + ':' + JSON.stringify(mechanic);
+      if (owner.entryStatsUsed?.includes(key)) continue;
+      owner.entryStatsUsed = [...(owner.entryStatsUsed ?? []), key];
       applyEffect(current, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, member.pairId);
       continue;
     }
@@ -284,11 +330,16 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       if (owner.entryFieldsUsed?.includes(key)) continue;
       owner.entryFieldsUsed = [...(owner.entryFieldsUsed ?? []), key];
       applyEffect(current, { kind: 'apply-field', field: { ...mechanic.field, side: 'allies', remainingActions: null,
-        extensionSeconds: mechanic.extensionSeconds } }, member.pairId);
+        extensionSeconds: mechanic.extensionSeconds + team.flatMap(member => member.mechanics)
+          .reduce((sum, m) => sum + (m.kind === 'field-duration-extension' && m.field === mechanic.field.id ? m.seconds : 0), 0) } }, member.pairId);
       current.history.push(`entry:field:${mechanic.field.id}`);
       continue;
     }
     if (mechanic.kind === 'countdown-reduction' && mechanic.trigger === 'entry') {
+      const owner = pairState(current, member.pairId);
+      const usedKey = 'countdown:' + mechanicIndex + ':' + mechanic.sourceName;
+      if (owner.entryStatsUsed?.includes(usedKey)) continue;
+      owner.entryStatsUsed = [...(owner.entryStatsUsed ?? []), usedKey];
       const key = `${member.pairId}:${mechanic.sourceName}`;
       reductions.set(key, (reductions.get(key) ?? 0) + mechanic.ranks);
       continue;
@@ -298,6 +349,7 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
     const reduction = Math.min(mechanic.maximum, mechanic.base + Math.max(0, count - 1) * mechanic.perAdditionalPair);
     reductions.set(mechanic.stackingKey, Math.max(reductions.get(mechanic.stackingKey) ?? 0, reduction));
   }
+  applyAllyCircleNext(current, entryHistoryStart, new Map(team.map(member => [member.pairId, member.mechanics])));
   const total = [...reductions.values()].reduce((sum, value) => sum + value, 0);
   const trace = [...reductions.entries()].sort(([a], [b]) => a.localeCompare(b))
     .map(([key, reduction]) => `entry:countdown:${key.includes(':') ? key.slice(key.indexOf(':') + 1) : key}:${reduction}`);
@@ -350,6 +402,7 @@ export function applyActionWithTriggers(
   action: PlannerAction,
   actorMechanics: readonly TypedMechanic[],
   availableActions: readonly PlannerAction[] = [action],
+  reactToCircles = true,
 ): PlannerBattleState {
   const triggered: BattleEffect[] = [];
   const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics);
@@ -362,7 +415,8 @@ export function applyActionWithTriggers(
       triggered.push({ kind: 'grant-super-effective-up-next', target: { pairId: action.targetPairId } });
     }
   }
-  const state = applyAction(current, { ...action, gaugeCost, effects: [...action.effects, ...triggered] });
+  const actorMap = new Map([[action.actorPairId, actorMechanics]]);
+  const state = applyAction(withStatProtections(current, actorMap), { ...action, gaugeCost, effects: [...action.effects, ...triggered] });
   const actor = pairState(state, action.actorPairId);
   const moveKey = action.id.split('@')[0]!;
   const bound = (m: { moveId?: number }) => m.moveId === undefined || m.moveId === Number(moveKey);
@@ -411,6 +465,7 @@ export function applyActionWithTriggers(
     const maximum = restoration.action.maximumUses!;
     actor.remainingUses[id] = Math.min(maximum, (actor.remainingUses[id] ?? maximum) + restoration.amount);
   }
+  if (reactToCircles) applyAllyCircleNext(state, current.history.length, actorMap);
   return state;
 }
 
@@ -466,6 +521,16 @@ export function applyOpponentAction(
   if (action.kind === 'move' && action.damageCategory && circleActive && action.successful !== false) {
     for (const mechanic of mechanicsByPair.get(action.targetPairId ?? '') ?? [])
       if (mechanic.kind === 'incoming-damage-reduction') additiveReduction += mechanic.additive;
+  }
+  if (action.kind !== 'max' && action.damageCategory && action.successful !== false) {
+    for (const mechanics of mechanicsByPair.values()) for (const mechanic of mechanics) {
+      if (mechanic.kind !== 'team-scaled-incoming-damage-reduction') continue;
+      if (mechanic.scope !== 'move-and-sync' || !mechanic.theme.trim()
+        || [mechanic.base, mechanic.perAdditionalPair, mechanic.maximum].some(v => !Number.isFinite(v) || v < 0 || v > 1)
+        || mechanic.maximum < mechanic.base) throw new Error('Invalid team incoming reduction.');
+      const count = current.teamThemeCounts?.[mechanic.theme] ?? 0;
+      additiveReduction += Math.min(mechanic.maximum, mechanic.base + Math.max(0, count - 1) * mechanic.perAdditionalPair);
+    }
   }
   additiveReduction = Math.min(1, additiveReduction);
   const state: PlannerBattleState = { ...current, opponentBreaks: { ...current.opponentBreaks },
@@ -536,7 +601,8 @@ export function applyActionWithTeamTriggers(
       mechanic.kind === 'field-duration-extension' && mechanic.field === fieldId)
     .reduce((sum, mechanic) => sum + mechanic.seconds, 0);
   const extend = <T extends TimedField>(field: T): T => ({ ...field,
-    extensionSeconds: (field.extensionSeconds ?? 0) + extensionSeconds(field.id) });
+    extensionSeconds: (field.extensionSeconds ?? 0) + (field.kind === 'circle' && field.side !== 'allies' ? 0 : extensionSeconds(field.id)) });
+  const protectedState = withStatProtections(current, mechanicsByPair);
   const extendedAction: PlannerAction = {
     ...action,
     effects: action.effects.map((effect) => effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect),
@@ -544,7 +610,7 @@ export function applyActionWithTeamTriggers(
       effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect) } : {}),
     ...(action.syncField ? { syncField: extend(action.syncField) } : {}),
   };
-  const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? [], availableActions);
+  const state = applyActionWithTriggers(protectedState, extendedAction, mechanicsByPair.get(action.actorPairId) ?? [], availableActions, false);
   if (statusOnOpponent) for (const mechanic of statusEffects) {
     const owner = pairState(state, action.actorPairId);
     const key = JSON.stringify(mechanic);
@@ -682,5 +748,6 @@ export function applyActionWithTeamTriggers(
       if (applied && mechanic.special) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Special Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
     }
   }
+  applyAllyCircleNext(state, current.history.length, mechanicsByPair);
   return state;
 }

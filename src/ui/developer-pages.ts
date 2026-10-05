@@ -13,6 +13,10 @@ const escape = (value: unknown): string => String(value).replace(/[&<>"']/g, (ch
 const json = (value: unknown): string => escape(JSON.stringify(value, null, 2));
 
 const languageRows: Array<[string, string, string, string]> = [
+  ['stat-lowering-immunity', 'stat, target: self', 'Blocks reductions of the protected stat', '[{"kind":"stat-lowering-immunity","stat":"specialAttack","target":"self"}]'],
+  ['entry-type-move-multiplier', 'typeId, multiplier', 'Battle-long independent multiplier; matching ordinary moves only', '[{"kind":"entry-type-move-multiplier","typeId":15,"multiplier":1.5}]'],
+  ['team-scaled-incoming-damage-reduction', 'scope: move-and-sync, theme, base, perAdditionalPair, maximum', 'All allies; counted at entry; excludes max moves', '[{"kind":"team-scaled-incoming-damage-reduction","scope":"move-and-sync","theme":"Sinnoh","base":0.25,"perAdditionalPair":0.03,"maximum":0.31}]'],
+  ['ally-circle-next', 'next: special, ranks, target: self', 'Any allied circle application, including entry; grants owner only', '[{"kind":"ally-circle-next","next":"special","ranks":2,"target":"self"}]'],
   ['entry-self-stat', 'stat: criticalRate, ranks: integer 1–3', 'Entry; owner only; stacks up to the critical-rate rank cap of three', '[{"kind":"entry-self-stat","stat":"criticalRate","ranks":1}]'],
   ['damage-boost: target-rebuff-lowered', 'condition {kind: target-rebuff-lowered}; scope, additive, optional target', 'Any negative target Type Rebuff, regardless of attack type; fixed additive power, not rank scaling', '[{"kind":"damage-boost","scope":"move","additive":0.2,"target":"all-allies","condition":{"kind":"target-rebuff-lowered"}}]'],
   ['interference-cleanse', 'trigger, target, scope, usesPerBattle', 'Clears confusion, flinching and trapping on first self infliction; one shared use each battle', '[{"kind":"interference-cleanse","trigger":"interference-inflicted","target":"self","scope":"confused-flinching-trapped","usesPerBattle":1}]'],

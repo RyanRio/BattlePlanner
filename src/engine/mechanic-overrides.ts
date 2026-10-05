@@ -8,6 +8,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next',
   'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction',
   'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
   'first-sync-field',
@@ -34,6 +35,36 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (['stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next', 'entry-team-stat', 'team-scaled-damage-boost'].includes(mechanic.kind)) {
+      const m = mechanic as Record<string, unknown>;
+      const rank = (v: unknown, cap = 6) => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= cap;
+      const coefficient = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+      let valid = false;
+      let keys: string[] = [];
+      if (m.kind === 'stat-lowering-immunity') {
+        keys = ['kind', 'stat', 'target'];
+        valid = m.target === 'self' && ['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'accuracy', 'evasiveness', 'criticalRate'].includes(String(m.stat));
+      } else if (m.kind === 'entry-type-move-multiplier') {
+        keys = ['kind', 'typeId', 'multiplier'];
+        valid = rank(m.typeId, 18) && typeof m.multiplier === 'number' && Number.isFinite(m.multiplier) && m.multiplier > 0;
+      } else if (m.kind === 'team-scaled-incoming-damage-reduction' || m.kind === 'team-scaled-damage-boost') {
+        keys = ['kind', 'scope', 'theme', 'base', 'perAdditionalPair', 'maximum'];
+        const parameter = m.kind === 'team-scaled-incoming-damage-reduction' ? coefficient
+          : (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+        valid = (m.kind === 'team-scaled-incoming-damage-reduction' ? m.scope === 'move-and-sync'
+          : ['move', 'sync', 'max', 'all', 'move-and-sync'].includes(String(m.scope)))
+          && typeof m.theme === 'string' && !!m.theme.trim()
+          && parameter(m.base) && parameter(m.perAdditionalPair) && parameter(m.maximum) && Number(m.maximum) >= Number(m.base);
+      } else if (m.kind === 'ally-circle-next') {
+        keys = ['kind', 'next', 'ranks', 'target'];
+        valid = m.next === 'special' && m.target === 'self' && rank(m.ranks, 10);
+      } else {
+        keys = ['kind', 'stat', 'ranks'];
+        valid = ['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'criticalRate'].includes(String(m.stat))
+          && rank(m.ranks, m.stat === 'criticalRate' ? 3 : 6);
+      }
+      if (!valid || Object.keys(m).some(key => !keys.includes(key))) throw new Error('Invalid ' + m.kind + ' parameters.');
     }
     if (['first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction'].includes(mechanic.kind)) {
       const m = mechanic as Record<string, unknown>;
@@ -162,7 +193,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       const m = mechanic as Record<string, unknown>;
       const condition = m.condition as Record<string, unknown> | undefined;
       if (condition?.kind === 'terrain') {
-        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+        if (!['move', 'sync', 'max', 'all', 'move-and-sync'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
           || typeof condition.terrain !== 'string'
           || (condition.terrain !== 'any' && TERRAIN_TYPE_IDS[condition.terrain] === undefined)
@@ -172,7 +203,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         }
       }
       if (condition?.kind === 'zone') {
-        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+        if (!['move', 'sync', 'max', 'all', 'move-and-sync'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
           || (condition.zone !== 'any' && !POKEMON_TYPES.some(([, name]) => name === condition.zone))
           || Object.keys(condition).some(key => !['kind', 'zone'].includes(key))
@@ -188,7 +219,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         throw new Error(`Mechanic ${index + 1} has invalid user HP damage boost parameters.`);
       }
       if (m.target !== undefined || condition?.kind === 'user-hp-below-full' || condition?.kind === 'allied-circle-active' || condition?.kind === 'target-rebuff-lowered' || condition?.kind === 'target-status-any') {
-        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+        if (!['move', 'sync', 'max', 'all', 'move-and-sync'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
           || !condition || !['always', 'critical-hit', 'weather', 'terrain', 'zone', 'target-status',
             'user-hp-below-full', 'target-condition-any', 'target-status-any', 'stat-rank', 'team-theme-count', 'super-effective', 'allied-circle-active', 'target-rebuff-lowered'].includes(String(condition.kind))
@@ -204,7 +235,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         }
       }
       if (condition?.kind === 'target-condition-any') {
-        if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
+        if (!['move', 'sync', 'max', 'all', 'move-and-sync'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
           || !Array.isArray(condition.conditions) || !condition.conditions.length
           || new Set(condition.conditions).size !== condition.conditions.length

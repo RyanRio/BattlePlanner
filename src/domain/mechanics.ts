@@ -1,5 +1,5 @@
 export type CombatStat = 'hp' | 'attack' | 'defense' | 'specialAttack' | 'specialDefense' | 'speed';
-export type DamageScope = 'move' | 'sync' | 'max' | 'all';
+export type DamageScope = 'move' | 'sync' | 'max' | 'all' | 'move-and-sync';
 export type RankStat = Exclude<CombatStat, 'hp'> | 'accuracy' | 'evasiveness' | 'criticalRate';
 
 export type MechanicCondition =
@@ -20,6 +20,10 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'stat-lowering-immunity'; stat: RankStat; target: 'self' }
+  | { kind: 'entry-type-move-multiplier'; typeId: number; multiplier: number }
+  | { kind: 'team-scaled-incoming-damage-reduction'; scope: 'move-and-sync'; theme: string; base: number; perAdditionalPair: number; maximum: number }
+  | { kind: 'ally-circle-next'; next: 'special'; ranks: number; target: 'self' }
   | { kind: 'first-status-opponent-effects'; usesPerBattle: 1; moveId?: number; field: { kind: 'zone'; id: string }; break: { category: 'physical' | 'special'; multiplier: number; opponentMoves: number } }
   | { kind: 'move-success-field'; field: { kind: 'zone'; id: string }; moveId?: number }
   | { kind: 'sync-mp-power'; moveName: string; amount: number; additive: number }
@@ -56,7 +60,7 @@ export type TypedMechanic =
   | { kind: 'entry-next'; next: 'physical' | 'special' | 'sync'; ranks: number }
   | { kind: 'entry-type-rebuff'; typeId: number; ranks: number }
   | { kind: 'entry-self-stat'; stat: 'criticalRate'; ranks: number }
-  | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
+  | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'move-success-self-stat'; stat: 'criticalRate'; ranks: number; moveId?: number }

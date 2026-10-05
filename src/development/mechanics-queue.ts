@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 import { mechanicDamagePriority, damagePriorityOrder, type DamagePriority } from './mechanic-priority.js';
+import { damageScopeExclusion, type DamageScopeExclusion } from './damage-scope.js';
 
 export interface ChallengeSelection {
   id: string;
@@ -18,6 +19,7 @@ export interface MechanicsCatalog {
 export interface MechanicFamily {
   id: string;
   memberFamilies?: MechanicFamily[];
+  excludedPassives?: DamageScopeExclusion[];
   parentContexts?: Array<{ passiveId: number; referencedChildId: number; parent: PassiveRecord;
     siblings: PassiveRecord[]; pairId: string; pairName: string; source: string }>;
   pattern: string;
@@ -35,6 +37,7 @@ export interface MechanicsQueue {
   unmatchedPairs: ChallengeSelection['significantPairs'];
   missingPassiveIds: number[];
   families: MechanicFamily[];
+  excludedPassives?: DamageScopeExclusion[];
 }
 
 // Group rank variants, retaining full source descriptions for the worker to distinguish clauses.
@@ -77,6 +80,7 @@ export function buildMechanicsQueue(
   const matched = new Set<string>();
   const missing = new Set<number>();
   const families = new Map<string, MechanicFamily>();
+  const excluded = new Map<number, DamageScopeExclusion>();
   for (const pair of pairs) {
     const entries = selected.get(pair.trackerPairId);
     if (!entries) continue;
@@ -88,6 +92,8 @@ export function buildMechanicsQueue(
       if (ancestors.has(id)) return;
       const record = records.get(id);
       if (!record) { missing.add(id); return; }
+      const exclusion = damageScopeExclusion(record);
+      if (exclusion) { excluded.set(id, exclusion); return; }
       const branch = new Set(ancestors).add(id);
       if (record.childIds.length) {
         for (const child of record.childIds) visit(child, source, branch);
@@ -129,6 +135,7 @@ export function buildMechanicsQueue(
     }
   }
   return { schemaVersion: 1, challenge: { id: challenge.id, name: challenge.name },
+    excludedPassives: [...excluded.values()],
     selectedPairCount: selected.size, matchedPairCount: matched.size,
     unmatchedPairs: challenge.significantPairs.filter((entry) => !matched.has(entry.pairId)),
     missingPassiveIds: [...missing].sort((a, b) => a - b),

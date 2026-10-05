@@ -85,6 +85,15 @@ Failed/aborted turns may incur usage that is unavailable in the SDK completion e
 
 Optional flags:
 
+The user has intentionally excluded the healing-only skill “Heals” Move: Team
+Gradual Healing (`17070801`) from damage calculation work. The controller records
+this as an explicit scope exclusion and omits it from tasks and saved grouped
+retry/resume verification. Its imported mechanic remains unsupported, and the
+worker must not add a no-op or claim healing is simulated. Other group members
+can proceed. This exclusion requires the exact known healing-only description;
+changed, mixed or compound records remain in scope. Other healing effects are not
+automatically excluded, especially effects connected to damage, stats or resources.
+
 - In batch mode, `--retry-researched` revisits deferred research families even if
   reference evidence is unchanged, allowing interactive questions. Each family
   is attempted at most once per batch invocation. Failed work still requires

@@ -1,3 +1,5 @@
+import { damageScopeInstructions } from './damage-scope.js';
+
 export const boundedReadInstructions = `Keep repository context small. Use
 node .mechanics-agent/read-context.mjs search FILE LITERAL to locate relevant snippets,
 then node .mechanics-agent/read-context.mjs lines FILE START COUNT (COUNT <= 100).
@@ -24,5 +26,6 @@ Do not read credentials, access other repos, start servers, spawn agents, commit
 Unknown rules: needs-research with specifics. Access failures: blocked-environment promptly.
 Return the requested implementation JSON; implemented means ready for controller verification,
 not already verified. Cite supplied source IDs, URLs/hashes and limitations concisely.
+${damageScopeInstructions}
 ${boundedReadInstructions}`;
 }

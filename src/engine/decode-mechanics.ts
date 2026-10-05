@@ -298,6 +298,17 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // PoMaTools model 13081402: party Move PowerBoost, fixed 0.2 / opponent poison.
+  // The existing poisoned condition also matches badly poisoned targets.
+  if (passive.id === 13081402 || /^Opp Poisoned: Team Moves\b/i.test(passive.name)) {
+    if (passive.id === 13081402 && /^Opp Poisoned: Team Moves \u2191 2$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the moves of all allied sync pairs when attacking a target that is poisoned or badly poisoned\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'all-allies', additive: 0.2,
+        condition: { kind: 'target-status', status: 'poisoned' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified poison team move boost: ${passive.name}` }];
+  }
   // PoMaTools model 16010501: Sync PowerBoost / SingleStatScaling.
   // Dynamic zero placeholder resolves through the literal sync table, not a Speed buff.
   if (passive.id === 16010501 || /^Inertia$/i.test(passive.name)) {

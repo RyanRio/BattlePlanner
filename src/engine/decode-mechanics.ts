@@ -558,6 +558,17 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (/Turns the field of play[\u2019']s zone into a (Fairy|Normal) Zone/i.test(passive.description)) return [{
     kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
   }];
+  const dragonSyncExtensionRank = /^1st S-Move: Dragon Zone & Extension (\d+)$/i.exec(passive.name);
+  const dragonSyncExtension = /^Turns the field of play[\u2019']s zone into a Dragon Zone the first time the user[\u2019']s sync move is used each battle\. \(A Dragon Zone powers up Dragon-type attacks\.\) Extends the duration of the Dragon Zone when the zone turns into a Dragon Zone while the user is on the field\.$/i.test(passive.description);
+  if (dragonSyncExtension && dragonSyncExtensionRank && !passive.childIds.length) return [
+    { kind: 'first-sync-field', field: { kind: 'zone', id: 'Dragon Zone' }, usesPerBattle: 1 },
+    { kind: 'field-duration-extension', field: 'Dragon Zone', seconds: Number(dragonSyncExtensionRank[1]) * 10 },
+  ];
+  // Reject incomplete compound skills before a generic decoder can drop a clause.
+  if (/^1st S-Move: Dragon Zone/i.test(passive.name)
+    || /Turns the field of play[\u2019']s zone into a Dragon Zone.*sync move/i.test(passive.description)) return [{
+    kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
+  }];
   const firstSyncZone = /^Turns the field of play[\u2019']s zone into a (Rock|Poison) Zone the first time the user[\u2019']s sync move is used each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i.exec(passive.description);
   const maxMoveDarkZone = /^Turns the field of play[\u2019']s zone into a Dark Zone after using the user[\u2019']s max move\. \(A Dark Zone powers up Dark-type attacks\.\)$/i.test(passive.description.trim());
   if (maxMoveDarkZone && passive.childIds.length === 0) return [{

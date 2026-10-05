@@ -36,7 +36,7 @@ test(`first sync ${zoneId} validates zone, usage limit and extra parameters`, ()
   assert.deepEqual(parseMechanicList(JSON.stringify([field])), [field]);
   for (const value of [{ ...field, usesPerBattle: 2 }, { ...field, target: 'opponents' },
     { ...field, field: { kind: 'weather', id: zoneId } },
-    { ...field, field: { kind: 'zone', id: 'Dragon Zone' } },
+    { ...field, field: { kind: 'zone', id: 'Fire Zone' } },
     { ...field, field: { kind: 'zone', id: zoneId, ranks: 1 } }]) {
     assert.throws(() => parseMechanicList(JSON.stringify([value])), /invalid first sync field/);
   }

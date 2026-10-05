@@ -80,6 +80,15 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // Calculator model 13018703: personal Move PowerBoost, Flying Zone, 0.3.
+  if (passive.id === 13018703 || /^Aerial Power/i.test(passive.name)) {
+    if (passive.id === 13018703 && passive.name === 'Aerial Power 3' && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when the zone is a Flying Zone\.$/.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'self', additive: 0.3,
+        condition: { kind: 'zone', zone: 'Flying' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Aerial Power boost: ${passive.name}` }];
+  }
   // Calculator models 13084303/05: personal MoveAndSync PowerBoost, Zone, 0.3/0.5.
   const dragonZoneBoosts: Partial<Record<number, number>> = { 13084303: 0.3, 13084305: 0.5 };
   const dragonZoneBoost = dragonZoneBoosts[passive.id];

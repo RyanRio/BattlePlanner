@@ -2,6 +2,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeGridAbility, decodeKnownDamagePassive } from '../src/engine/decode-mechanics.js';
 
+test('Normal Zone debut decodes every clause and rejects partial descriptions', () => {
+  const passive = { id: 19053201, name: 'Debut: Normal Zone', childIds: [],
+    description: 'Turns the field of play\u2019s zone into a Normal Zone the first time the user enters a battle each battle. (A Normal Zone powers up Normal-type attacks.)' };
+  const expected = [{ kind: 'entry-field', field: { kind: 'zone', id: 'Normal Zone' }, extensionSeconds: 0 }];
+  assert.deepEqual(decodeKnownDamagePassive(passive), expected);
+  assert.deepEqual(decodeKnownDamagePassive({ ...passive, description: passive.description.replace('\u2019', "'") }), expected);
+  for (const description of [
+    passive.description.replace('Normal-type', 'Fairy-type'),
+    passive.description.replace('the first time the user enters', 'every time the user enters'),
+    `${passive.description} Raises the user\u2019s Attack by one stat rank.`,
+  ]) {
+    assert.equal(decodeKnownDamagePassive({ ...passive, description })[0]?.kind, 'unsupported');
+  }
+  assert.equal(decodeKnownDamagePassive({ ...passive, childIds: [123] })[0]?.kind, 'unsupported');
+});
+
 test('decodes numeric grid ability types without localized text', () => {
   assert.deepEqual(decodeGridAbility({ abilityId: '1200000020', type: 2, passiveId: 0, moveId: 0, value: 20 }),
     { kind: 'stat-add', stat: 'attack', value: 20 });

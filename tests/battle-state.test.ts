@@ -54,6 +54,27 @@ test('real elapsed time decrements and expires WTZ fields', () => {
   assert.throws(() => advanceBattleTime(state, -1), /Invalid elapsed time/);
 });
 
+test('Normal Zone debut applies at entry, replaces the zone and does not stack', () => {
+  const entry = { kind: 'entry-field', field: { kind: 'zone', id: 'Normal Zone' }, extensionSeconds: 0 } as const;
+  const initial = initialBattleState(['a', 'b']);
+  assert.equal(initial.fields.length, 0);
+  initial.fields.push({ kind: 'zone', id: 'Fairy Zone', side: 'allies', remainingActions: null });
+  const state = applyTeamEntryMechanics(initial, [
+    { pairId: 'a', themes: [], mechanics: [entry] },
+    { pairId: 'b', themes: [], mechanics: [entry] },
+  ]);
+  assert.deepEqual(state.fields, [{
+    kind: 'zone', id: 'Normal Zone', side: 'allies', remainingActions: null, extensionSeconds: 0,
+    variant: 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50, remainingDurationSeconds: 50,
+    appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0,
+    applications: 1, actionsSinceApplication: 0,
+  }]);
+  const after = applyActionWithTriggers(state, {
+    id: 'wait', label: 'Wait', actorPairId: 'a', kind: 'trainer-move', gaugeCost: 0, effects: [],
+  }, [entry]);
+  assert.equal(after.history.filter(item => item === 'entry:field:Normal Zone').length, 2);
+});
+
 test('entry countdown scales by team theme and same-name skills do not stack', () => {
   const rush = { kind: 'team-scaled-countdown-reduction', trigger: 'entry', theme: 'Paldea', base: 1,
     perAdditionalPair: 1, maximum: 3, stackingKey: 'Paldea Rush' } as const;

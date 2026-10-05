@@ -511,12 +511,12 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (refresh) return refresh;
   // Do not let another partial decoder discard clauses in a refresh skill.
   if (/charging .*move gauge/i.test(passive.description)) return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
-  const entryZone = passive.description.trim().match(/^Turns the field of play[\u2019']s zone into a (Fairy|Dragon) Zone the first time the user enters a battle each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i);
+  const entryZone = passive.description.trim().match(/^Turns the field of play[\u2019']s zone into a (Fairy|Dragon|Normal) Zone the first time the user enters a battle each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i);
   if (!passive.childIds.length && entryZone) return [{
-    kind: 'entry-field', field: { kind: 'zone', id: /^Dragon$/i.test(entryZone[1]!) ? 'Dragon Zone' : 'Fairy Zone' }, extensionSeconds: 0,
+    kind: 'entry-field', field: { kind: 'zone', id: /^Dragon$/i.test(entryZone[1]!) ? 'Dragon Zone' : /^Normal$/i.test(entryZone[1]!) ? 'Normal Zone' : 'Fairy Zone' }, extensionSeconds: 0,
   }];
   // A near match or compound must not fall through to a partial clause decoder.
-  if (/Turns the field of play[\u2019']s zone into a Fairy Zone/i.test(passive.description)) return [{
+  if (/Turns the field of play[\u2019']s zone into a (Fairy|Normal) Zone/i.test(passive.description)) return [{
     kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
   }];
   const firstSyncZone = /^Turns the field of play[\u2019']s zone into a (Rock|Poison) Zone the first time the user[\u2019']s sync move is used each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i.exec(passive.description);

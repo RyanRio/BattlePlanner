@@ -21,6 +21,25 @@ const builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection] = [
 const context: ActionDamageContext = { builds, mechanics, weaknessTypeId: 5, opponentCount: 3,
   enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigation: 0.5 } };
 
+test('Normal Zone boosts only matching attacks once and ignores expired zones', () => {
+  const action = actionsForBuilds(builds).find(candidate => candidate.label === 'Lush Ivy Cudgel')!;
+  const normalBuilds: typeof builds = [
+    { ...builds[0], pair: { ...builds[0].pair, moves: builds[0].pair.moves.map(move => ({ ...move, typeId: 1 })) } },
+    builds[1], builds[2],
+  ];
+  const normalContext = { ...context, builds: normalBuilds };
+  const initial = { ...initialBattleState(builds.map(entry => entry.pair.id)), enforceGauge: false };
+  const zone = { kind: 'zone' as const, id: 'Normal Zone', side: 'allies' as const, remainingActions: null };
+  const base = evaluateActionDamage(initial, action, normalContext)!;
+  const boosted = evaluateActionDamage({ ...initial, fields: [zone] }, action, normalContext)!;
+  assert.equal(boosted.damage.environmentMultiplier, base.damage.environmentMultiplier * 1.5);
+  assert.ok(boosted.scoreRolls.at(-1)!.damage > base.scoreRolls.at(-1)!.damage);
+  assert.deepEqual(evaluateActionDamage({ ...initial, fields: [zone, zone] }, action, normalContext), boosted);
+  assert.deepEqual(evaluateActionDamage({ ...initial, fields: [{ ...zone, remainingActions: 0 }] }, action, normalContext), base);
+  assert.deepEqual(evaluateActionDamage({ ...initial, fields: [{ ...zone, remainingDurationSeconds: 0 }] }, action, normalContext), base);
+  assert.deepEqual(evaluateActionDamage({ ...initial, fields: [zone] }, action, context), evaluateActionDamage(initial, action, context));
+});
+
 test('replay state feeds Florian buffs and Grassy Terrain into actual three-target damage', () => {
   const actions = actionsForBuilds(builds);
   const tm = actions.find((action) => action.label === 'Shine, Teal Mask!')!;

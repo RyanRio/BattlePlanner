@@ -387,6 +387,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   }
   // Model 16012801: personal Sync PowerBoost / SingleStatScaling; target Sp. Atk lowered.
   // Dynamic zero resolves through SINGLE_STAT_SYNC_MULTIPLIERS, not a stat buff.
+  // PoMaTools model 16011601: target Sp. Def SingleStatScaling, Sync PowerBoost.
+  // Dynamic boost.value zero indexes SINGLE_STAT_SYNC_MULTIPLIERS.
+  if (passive.id === 16011601 || /^Smarty-Pants\b/i.test(passive.name)) {
+    if (passive.id === 16011601 && /^Smarty-Pants$/i.test(passive.name) && !passive.childIds.length
+      && /^The more the target['\u2019]s Sp\. Def is lowered, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'total-stat-rank-scaled-damage-boost', scope: 'sync', subject: 'target', direction: 'lowered',
+        stats: ['specialDefense'], multipliers: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   if (passive.id === 16012801 || /^Devastation\b/i.test(passive.name)) {
     if (passive.id === 16012801 && /^Devastation$/i.test(passive.name) && !passive.childIds.length
       && /^The more the target['\u2019]s Sp\. Atk is lowered, the more it powers up the user['\u2019]s sync move\.$/i.test(passive.description.trim())) {

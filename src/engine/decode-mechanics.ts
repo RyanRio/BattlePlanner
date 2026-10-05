@@ -530,6 +530,13 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
   }];
   const firstSyncZone = /^Turns the field of play[\u2019']s zone into a (Rock|Poison) Zone the first time the user[\u2019']s sync move is used each battle\. \(A \1 Zone powers up \1-type attacks\.\)$/i.exec(passive.description);
+  const maxMoveDarkZone = /^Turns the field of play[\u2019']s zone into a Dark Zone after using the user[\u2019']s max move\. \(A Dark Zone powers up Dark-type attacks\.\)$/i.test(passive.description.trim());
+  if (maxMoveDarkZone && passive.childIds.length === 0) return [{
+    kind: 'max-move-field', field: { kind: 'zone', id: 'Dark Zone' },
+  }];
+  if (/^Max Move: Dark Zone$/i.test(passive.name) || /Dark Zone after using/i.test(passive.description)) return [{
+    kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
+  }];
   if (firstSyncZone && passive.childIds.length === 0) return [{
     kind: 'first-sync-field', field: { kind: 'zone', id: /^Poison$/i.test(firstSyncZone[1]!) ? 'Poison Zone' : 'Rock Zone' }, usesPerBattle: 1,
   }];

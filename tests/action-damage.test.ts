@@ -21,6 +21,32 @@ const builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection] = [
 const context: ActionDamageContext = { builds, mechanics, weaknessTypeId: 5, opponentCount: 3,
   enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigation: 0.5 } };
 
+test('max-move Dark Zone boosts subsequent matching attacks for owner and allies once', () => {
+  const darkBuilds: typeof builds = builds.map(build => ({ ...build,
+    pair: { ...build.pair, moves: build.pair.moves.map(move => ({ ...move, typeId: 16 })) },
+  })) as typeof builds;
+  const darkContext = { ...context, builds: darkBuilds };
+  const initial = { ...initialBattleState(builds.map(build => build.pair.id)), enforceGauge: false };
+  const owner = builds[0].pair.id;
+  const after = applyActionWithTeamTriggers(initial, {
+    id: 'explicit-max-use', label: 'Max move use', actorPairId: owner, kind: 'max', gaugeCost: 0, effects: [],
+  }, new Map([[owner, [{ kind: 'max-move-field', field: { kind: 'zone', id: 'Dark Zone' } } as const]]]), []);
+  for (const build of darkBuilds) {
+    const attack = actionsForBuilds([build]).find(action => action.kind === 'move' && action.damageCategory)!;
+    assert.ok(attack);
+    const base = evaluateActionDamage(initial, attack, darkContext)!;
+    const boosted = evaluateActionDamage(after, attack, darkContext)!;
+    assert.equal(boosted.damage.environmentMultiplier, base.damage.environmentMultiplier * 1.5);
+    assert.ok(boosted.scoreRolls.at(-1)!.damage > base.scoreRolls.at(-1)!.damage);
+    assert.deepEqual(evaluateActionDamage({ ...after, fields: [...after.fields, ...after.fields] }, attack, darkContext), boosted);
+    assert.deepEqual(evaluateActionDamage({ ...after, fields: after.fields.map(field => ({ ...field, remainingDurationSeconds: 0 })) }, attack, darkContext),
+      evaluateActionDamage({ ...after, fields: [] }, attack, darkContext),
+    );
+  }
+  const grassAttack = actionsForBuilds(builds).find(action => action.label === 'Lush Ivy Cudgel')!;
+  assert.deepEqual(evaluateActionDamage(after, grassAttack, context), evaluateActionDamage({ ...after, fields: [] }, grassAttack, context));
+});
+
 test('Normal Zone boosts only matching attacks once and ignores expired zones', () => {
   const action = actionsForBuilds(builds).find(candidate => candidate.label === 'Lush Ivy Cudgel')!;
   const normalBuilds: typeof builds = [

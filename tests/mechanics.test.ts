@@ -2,6 +2,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeGridAbility, decodeKnownDamagePassive } from '../src/engine/decode-mechanics.js';
 
+test('Max Move: Dark Zone decodes only the complete use-triggered description', () => {
+  const passive = { id: 19063601, name: 'Max Move: Dark Zone', childIds: [],
+    description: 'Turns the field of play\u2019s zone into a Dark Zone after using the user\u2019s max move. (A Dark Zone powers up Dark-type attacks.)' };
+  const expected = [{ kind: 'max-move-field', field: { kind: 'zone', id: 'Dark Zone' } }];
+  assert.deepEqual(decodeKnownDamagePassive(passive), expected);
+  assert.deepEqual(decodeKnownDamagePassive({ ...passive, description: passive.description.replaceAll('\u2019', "'") }), expected);
+  for (const description of [
+    passive.description.replace('Dark-type', 'Fairy-type'),
+    passive.description.replace('max move', 'sync move'),
+    passive.description.replace('after using', 'after successfully using'),
+    passive.description.replace('after using', 'the first time using'),
+    `${passive.description} Raises the user\u2019s Attack by one stat rank.`,
+  ]) assert.equal(decodeKnownDamagePassive({ ...passive, description })[0]?.kind, 'unsupported');
+  assert.equal(decodeKnownDamagePassive({ ...passive, childIds: [123] })[0]?.kind, 'unsupported');
+});
+
 test('Normal Zone debut decodes every clause and rejects partial descriptions', () => {
   const passive = { id: 19053201, name: 'Debut: Normal Zone', childIds: [],
     description: 'Turns the field of play\u2019s zone into a Normal Zone the first time the user enters a battle each battle. (A Normal Zone powers up Normal-type attacks.)' };

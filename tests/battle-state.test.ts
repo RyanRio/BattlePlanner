@@ -1,6 +1,57 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { advanceBattleTime, applyAction, applyActionWithTeamTriggers, applyActionWithTriggers, applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
+import type { TypedMechanic } from '../src/domain/mechanics.js';
+import type { PlannerAction } from '../src/domain/battle-state.js';
+
+test('max-move field activates after owner use, replaces zones and refreshes without stacking', () => {
+  const mechanic = { kind: 'max-move-field', field: { kind: 'zone', id: 'Dark Zone' } } as const;
+  const mechanics = new Map<string, readonly TypedMechanic[]>([['a', [mechanic, mechanic]], ['b', [mechanic]]]);
+  const action: PlannerAction = { id: 'max', label: 'Max move', actorPairId: 'a', kind: 'max', gaugeCost: 0,
+    effects: [{ kind: 'apply-field', field: { kind: 'zone', id: 'Fairy Zone', side: 'allies', remainingActions: null } }] };
+  const initial = initialBattleState(['a', 'b', 'c']);
+  const state = applyActionWithTeamTriggers(initial, action, mechanics, []);
+  assert.equal(initial.fields.length, 0);
+  assert.equal(state.fields.length, 1);
+  assert.equal(state.fields[0]?.id, 'Dark Zone');
+  assert.equal(state.fields[0]?.remainingDurationSeconds, 50);
+  assert.equal(state.fields[0]?.applications, 1);
+  assert.equal(state.history.filter(item => item.startsWith('max-move:field:')).length, 1);
+  const later = advanceBattleTime(state, 10);
+  const refreshed = applyActionWithTeamTriggers(later, { ...action, effects: [], successful: false }, mechanics, []);
+  assert.equal(refreshed.fields.length, 1);
+  assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 50);
+  assert.equal(refreshed.fields[0]?.applications, 1);
+  assert.equal(refreshed.history.filter(item => item.startsWith('max-move:field:')).length, 2);
+  for (const kind of ['move', 'trainer-move', 'sync'] as const) {
+    const ready = { ...initial, syncCountdown: 0 };
+    assert.equal(applyActionWithTeamTriggers(ready, { ...action, kind, effects: [] }, mechanics, []).fields.length, 0);
+  }
+  assert.equal(applyActionWithTeamTriggers(initial, { ...action, actorPairId: 'c', effects: [] }, mechanics, []).fields.length, 0);
+  assert.equal(applyActionWithTeamTriggers(initial, { ...action, effects: [] }, new Map(), []).fields.length, 0);
+  const ex = { ...initial, fields: [{ kind: 'zone' as const, id: 'Dark Zone', side: 'allies' as const,
+    remainingActions: null, variant: 'ex' as const, remainingDurationSeconds: 50, totalDurationSeconds: 50 }] };
+  const extendedEx = applyActionWithTeamTriggers(ex, { ...action, effects: [] }, mechanics, []);
+  assert.equal(extendedEx.fields.length, 1);
+  assert.equal(extendedEx.fields[0]?.remainingDurationSeconds, 80);
+  assert.equal(extendedEx.fields[0]?.applications, 2);
+});
+
+test('max-move field reuses duration extensions and validates its field parameters', () => {
+  const mechanic = { kind: 'max-move-field', field: { kind: 'zone', id: 'Dark Zone' } } as const;
+  const mechanics = new Map<string, readonly TypedMechanic[]>([
+    ['a', [mechanic]], ['b', [{ kind: 'field-duration-extension', field: 'Dark Zone', seconds: 10 }]],
+    ['c', [{ kind: 'field-duration-extension', field: 'Dark Zone', seconds: 20 }]],
+  ]);
+  const action: PlannerAction = { id: 'max', label: 'Max move', actorPairId: 'a', kind: 'max', gaugeCost: 0, effects: [] };
+  const initial = initialBattleState(['a', 'b', 'c']);
+  const state = applyActionWithTeamTriggers(initial, action, mechanics, []);
+  assert.equal(state.fields[0]?.extensionSeconds, 30);
+  assert.equal(state.fields[0]?.totalDurationSeconds, 80);
+  assert.equal(advanceBattleTime(state, 80).fields.length, 0);
+  const invalid = { ...mechanic, field: { kind: 'zone', id: 'Fairy Zone' } } as unknown as TypedMechanic;
+  assert.throws(() => applyActionWithTeamTriggers(initial, action, new Map([['a', [invalid]]]), []), /Invalid max-move field/);
+});
 
 test('countdown acceleration reaches sync earlier and sync grants a buff', () => {
   let state = initialBattleState();

@@ -406,6 +406,12 @@ export function applyActionWithTeamTriggers(
   attackTarget?: AttackTargetRebuffContext | readonly AttackTargetRebuffContext[],
 ): PlannerBattleState {
   const rebuffOwner = mechanicsByPair.get(action.actorPairId)?.some(m => m.kind === 'first-attack-target-rebuff');
+  for (const mechanics of mechanicsByPair.values()) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'max-move-field'
+      && (mechanic.field.kind !== 'zone' || mechanic.field.id !== 'Dark Zone')) {
+      throw new Error('Invalid max-move field: expected Dark Zone.');
+    }
+  }
   const activatesRebuff = rebuffOwner && !current.pairStates[action.actorPairId]?.firstAttackTargetRebuffUsed
     && action.kind === 'move' && !!action.damageCategory && action.successful !== false && !action.targetPairId;
   const targets: readonly AttackTargetRebuffContext[] = attackTarget
@@ -448,7 +454,17 @@ export function applyActionWithTeamTriggers(
     };
   }
   const firstSyncFieldsApplied = new Set<string>();
+  const maxMoveFieldsApplied = new Set<string>();
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'max-move-field' && action.kind === 'max' && ownerPairId === action.actorPairId) {
+      const key = `${ownerPairId}:${mechanic.field.kind}:${mechanic.field.id}`;
+      if (!maxMoveFieldsApplied.has(key)) {
+        maxMoveFieldsApplied.add(key);
+        applyEffect(state, { kind: 'apply-field', field: extend({ ...mechanic.field,
+          side: 'allies', remainingActions: null }) }, ownerPairId);
+        state.history.push(`max-move:field:${ownerPairId}:${mechanic.field.id}`);
+      }
+    }
     if (mechanic.kind === 'first-sync-field' && isFirstSync && ownerPairId === action.actorPairId) {
       const key = `${ownerPairId}:${mechanic.field.kind}:${mechanic.field.id}`;
       if (!firstSyncFieldsApplied.has(key)) {

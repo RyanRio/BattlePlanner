@@ -72,7 +72,7 @@ export interface PlannerAction {
   id: string;
   label: string;
   actorPairId: string;
-  kind: 'move' | 'trainer-move' | 'sync';
+  kind: 'move' | 'trainer-move' | 'sync' | 'max';
   gaugeCost: number;
   successful?: boolean;
   selectedOutcomeIds?: string[];

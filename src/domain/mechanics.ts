@@ -20,6 +20,7 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'max-move-field'; field: { kind: 'zone'; id: 'Dark Zone' } }
   | { kind: 'attack-move-gauge-cost-add'; amount: number }
   | { kind: 'move-power-multiplier'; multiplier: number }
   | { kind: 'first-sync-field'; field: { kind: 'zone'; id: 'Rock Zone' | 'Poison Zone' }; usesPerBattle: 1 }

@@ -64,6 +64,13 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Wounded Power semantics: ${passive.name}` }];
   }
+  // 17066701: fixed Fairy type, first successful attack only, once each battle.
+  if (passive.id === 17066701 || /^1st Hit: Fairy Rebuff\b/i.test(passive.name)) {
+    if (!passive.childIds.length && /^Lowers the target['\u2019]s Fairy Type Rebuff by one rank the first time the user['\u2019]s attack move is successful each battle\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'first-attack-target-rebuff', target: 'attack-target', type: 'fixed', typeId: 18, ranks: -1, usesPerBattle: 1 }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // 17063101: every clause is required; the type comes from the target, not the move.
   if (passive.id === 17063101 || /^Rebuff Reducing Hit\b/i.test(passive.name)) {
     if (!passive.childIds.length && /^Lowers the target['\u2019]s Type Rebuff of its weakness type by one rank the first time the user['\u2019]s attack move is successful each battle\.$/i.test(passive.description.trim())) {

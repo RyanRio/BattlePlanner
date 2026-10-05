@@ -70,8 +70,11 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     }
     if (mechanic.kind === 'first-attack-target-rebuff') {
       const m = mechanic as Record<string, unknown>;
-      if (m.target !== 'attack-target' || m.type !== 'target-weakness' || m.ranks !== -1 || m.usesPerBattle !== 1
-        || Object.keys(m).some(key => !['kind', 'target', 'type', 'ranks', 'usesPerBattle'].includes(key))) {
+      const fixed = m.type === 'fixed';
+      const validType = fixed ? Number.isInteger(m.typeId) && Number(m.typeId) >= 1 && Number(m.typeId) <= 18
+        : m.type === 'target-weakness';
+      if (m.target !== 'attack-target' || !validType || m.ranks !== -1 || m.usesPerBattle !== 1
+        || Object.keys(m).some(key => !['kind', 'target', 'type', 'ranks', 'usesPerBattle', ...(fixed ? ['typeId'] : [])].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid first attack target rebuff parameters.`);
       }
     }

@@ -64,6 +64,9 @@ export interface AttackState {
   circleDamageBoost?: number;
   /** Presence of any active allied circle, independent of its ordinary damage bonus. */
   alliedCircleActive?: boolean;
+  /** MP snapshot before damage, indexed by the resource move's name. */
+  moveUsesByName?: Record<string, number>;
+  targetMoveBreaks?: Partial<Record<'physical' | 'special', number>>;
   physicalDamageReduction?: boolean;
   specialDamageReduction?: boolean;
   movePowerMultiplier?: number;

@@ -31,9 +31,12 @@ export interface PlannerBattleState {
   history: string[];
   opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
   opponentStatRanks?: Record<string, Partial<Record<RankStat, number>>>;
+  opponentBreaks?: Record<string, Partial<Record<'physical' | 'special', { multiplier: number; remainingMoves: number }>>>;
 }
 
 export interface PairBattleState {
+  entryFieldsUsed?: string[];
+  firstStatusOpponentEffectsUsed?: string[];
   statusMoveCountdownUsed?: string[];
   mpExhaustionUsed?: string[];
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */
@@ -65,6 +68,17 @@ export interface PairBattleState {
 
 export type EffectTarget = 'self' | 'all-allies' | { pairId: string };
 
+/** Explicit opponent event; damage is supplied rather than guessed from enemy stats. */
+export interface OpponentAction {
+  actorTargetId: string;
+  kind: 'move' | 'sync' | 'max';
+  damageCategory?: 'physical' | 'special';
+  successful?: boolean;
+  targetPairId?: string;
+  baseDamage?: number;
+  otherAdditiveReduction?: number;
+}
+
 export type BattleEffect =
   | { kind: 'reduce-sync-countdown'; ranks: number }
   | { kind: 'grant-next'; next: 'physical' | 'special' | 'sync'; ranks: number; target: EffectTarget }
@@ -76,6 +90,7 @@ export type BattleEffect =
 export interface PlannerAction {
   moveName?: string;
   pokemonStatusMove?: boolean;
+  targetsOpponents?: boolean;
   effectTags?: string[];
   id: string;
   label: string;

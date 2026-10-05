@@ -60,6 +60,7 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
     id: targetPairId ? `${move.id}@${targetPairId}` : String(move.id), label: move.name, moveName: move.name, actorPairId,
     ...(targetPairId ? { targetPairId } : {}),
     kind: move.group === 'Sync' ? 'sync' : move.category === 'Status' && move.typeId === 0 ? 'trainer-move' : 'move',
+    targetsOpponents: move.target === 'OpponentSingle' || move.target === 'OpponentAll',
     ...(move.group !== 'Sync' && move.category === 'Status' && move.typeId !== 0 ? { pokemonStatusMove: true } : {}),
     // Imported effect-tag bit 25 is Berry (e.g. Lum Berry, move 18501).
     effectTags: String(move.tags) === 'Berry' || ((Number(move.tags) & 33554432) !== 0) ? ['Berry'] : [],

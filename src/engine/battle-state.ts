@@ -279,6 +279,10 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       continue;
     }
     if (mechanic.kind === 'entry-field') {
+      const owner = pairState(current, member.pairId);
+      const key = JSON.stringify(mechanic);
+      if (owner.entryFieldsUsed?.includes(key)) continue;
+      owner.entryFieldsUsed = [...(owner.entryFieldsUsed ?? []), key];
       applyEffect(current, { kind: 'apply-field', field: { ...mechanic.field, side: 'allies', remainingActions: null,
         extensionSeconds: mechanic.extensionSeconds } }, member.pairId);
       current.history.push(`entry:field:${mechanic.field.id}`);
@@ -417,12 +421,13 @@ function changeMoveUses(
   actions: PlannerAction[],
   delta: number,
 ): boolean {
-  const move = actions.find((candidate) => candidate.actorPairId === pairId && candidate.label === moveName && candidate.maximumUses);
+  const move = actions.find((candidate) => candidate.actorPairId === pairId && (candidate.moveName ?? candidate.label) === moveName && candidate.maximumUses);
   if (!move?.maximumUses) return false;
   const owner = pairState(state, pairId);
-  const current = owner.remainingUses[move.id] ?? move.maximumUses;
+  const key = move.id.split('@')[0]!;
+  const current = owner.remainingUses[key] ?? move.maximumUses;
   if (delta < 0 && current < -delta) return false;
-  owner.remainingUses[move.id] = Math.max(0, Math.min(move.maximumUses, current + delta));
+  owner.remainingUses[key] = Math.max(0, Math.min(move.maximumUses, current + delta));
   return true;
 }
 
@@ -439,6 +444,43 @@ export interface AttackTargetRebuffContext {
 
 export type AttackTargetResolver = (state: PlannerBattleState, action: PlannerAction) =>
   readonly AttackTargetRebuffContext[];
+
+/** Personal reductions add once per skill, independently of circle count.
+ * Other verified reductions (including the circle's own bonus) are explicit inputs.
+ * HP remains an explicit input, matching allied action execution.
+ */
+export function applyOpponentAction(
+  current: PlannerBattleState,
+  action: import('../domain/battle-state.js').OpponentAction,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+): { state: PlannerBattleState; damage: number | null; additiveReduction: number } {
+  if (!action.actorTargetId.trim()) throw new Error('Opponent action requires an explicit opponent ID.');
+  const other = action.otherAdditiveReduction ?? 0;
+  if (!Number.isFinite(other) || other < 0 || other > 1) throw new Error('Invalid other additive reduction.');
+  if (action.baseDamage !== undefined && (!Number.isFinite(action.baseDamage) || action.baseDamage < 0)) throw new Error('Invalid incoming damage.');
+  if (action.baseDamage !== undefined && (!action.targetPairId || !current.pairStates[action.targetPairId])) throw new Error('Incoming damage requires an allied target.');
+  const circleActive = current.fields.some(field => field.kind === 'circle' && field.side === 'allies'
+    && (field.remainingActions === null || field.remainingActions > 0)
+    && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
+  let additiveReduction = other;
+  if (action.kind === 'move' && action.damageCategory && circleActive && action.successful !== false) {
+    for (const mechanic of mechanicsByPair.get(action.targetPairId ?? '') ?? [])
+      if (mechanic.kind === 'incoming-damage-reduction') additiveReduction += mechanic.additive;
+  }
+  additiveReduction = Math.min(1, additiveReduction);
+  const state: PlannerBattleState = { ...current, opponentBreaks: { ...current.opponentBreaks },
+    actionIndex: current.actionIndex + 1, history: [...current.history, `opponent:${action.actorTargetId}:${action.kind}`] };
+  const effects = { ...current.opponentBreaks?.[action.actorTargetId] };
+  if (action.kind !== 'sync') for (const category of ['physical', 'special'] as const) {
+    const effect = effects[category];
+    if (!effect) continue;
+    if (effect.remainingMoves <= 1) delete effects[category];
+    else effects[category] = { ...effect, remainingMoves: effect.remainingMoves - 1 };
+  }
+  state.opponentBreaks![action.actorTargetId] = effects;
+  return { state, additiveReduction, damage: action.baseDamage === undefined ? null
+    : action.successful === false || !action.damageCategory ? 0 : Math.floor(action.baseDamage * (1 - additiveReduction)) };
+}
 
 export type ScoreTransition = ((before: PlannerBattleState, action: PlannerAction, after: PlannerBattleState, accumulated: number) => number)
   & { attackTargets?: AttackTargetResolver };
@@ -464,6 +506,12 @@ export function applyActionWithTeamTriggers(
   const targets: readonly AttackTargetRebuffContext[] = attackTarget
     ? (Array.isArray(attackTarget) ? attackTarget : [attackTarget as AttackTargetRebuffContext]) : [];
   const hitTargets = targets.filter(target => target.successful !== false);
+  const statusEffects = (mechanicsByPair.get(action.actorPairId) ?? []).filter(
+    (m): m is Extract<TypedMechanic, { kind: 'first-status-opponent-effects' }> => m.kind === 'first-status-opponent-effects'
+      && (m.moveId === undefined || m.moveId === Number(action.id.split('@')[0])));
+  const statusOnOpponent = action.kind === 'move' && action.pokemonStatusMove === true && action.targetsOpponents === true && !action.targetPairId;
+  if (statusOnOpponent && statusEffects.some(m => !current.pairStates[action.actorPairId]?.firstStatusOpponentEffectsUsed?.includes(JSON.stringify(m))) && !targets.length)
+    throw new Error('First opponent status effects require an explicit opponent target.');
   if (activatesRebuff && !targets.length) {
     throw new Error('First attack target rebuff requires an explicit opponent and known weakness type.');
   }
@@ -497,6 +545,19 @@ export function applyActionWithTeamTriggers(
     ...(action.syncField ? { syncField: extend(action.syncField) } : {}),
   };
   const state = applyActionWithTriggers(current, extendedAction, mechanicsByPair.get(action.actorPairId) ?? [], availableActions);
+  if (statusOnOpponent) for (const mechanic of statusEffects) {
+    const owner = pairState(state, action.actorPairId);
+    const key = JSON.stringify(mechanic);
+    if (owner.firstStatusOpponentEffectsUsed?.includes(key)) continue;
+    owner.firstStatusOpponentEffectsUsed = [...(owner.firstStatusOpponentEffectsUsed ?? []), key];
+    state.opponentBreaks = { ...state.opponentBreaks };
+    // Use, not success: both clauses apply even when the status move misses.
+    for (const target of targets) state.opponentBreaks[target.targetId] = {
+      ...state.opponentBreaks[target.targetId],
+      [mechanic.break.category]: { multiplier: mechanic.break.multiplier, remainingMoves: mechanic.break.opponentMoves },
+    };
+    applyEffect(state, { kind: 'apply-field', field: extend({ ...mechanic.field, side: 'allies', remainingActions: null }) }, action.actorPairId);
+  }
   const debuffs = (mechanicsByPair.get(action.actorPairId) ?? []).filter(
     (m): m is Extract<TypedMechanic, { kind: 'attack-success-target-stat' }> => m.kind === 'attack-success-target-stat'
       && (m.moveId === undefined || m.moveId === Number(action.id.split('@')[0])));
@@ -570,6 +631,14 @@ export function applyActionWithTeamTriggers(
     }
     if (mechanic.kind === 'move-success-team-stat' && action.actorPairId === ownerPairId && action.kind !== 'sync') {
       applyEffect(state, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: 'all-allies' }, ownerPairId);
+    }
+    if (mechanic.kind === 'move-success-field' && action.actorPairId === ownerPairId
+      && (action.kind === 'move' || action.kind === 'trainer-move') && action.successful !== false
+      && (mechanic.moveId === undefined || mechanic.moveId === Number(action.id.split('@')[0]))) {
+      applyEffect(state, { kind: 'apply-field', field: extend({ ...mechanic.field, side: 'allies', remainingActions: null }) }, ownerPairId);
+    }
+    if (mechanic.kind === 'sync-mp-power' && action.kind === 'sync' && action.actorPairId === ownerPairId) {
+      changeMoveUses(state, ownerPairId, mechanic.moveName, availableActions, -mechanic.amount);
     }
     if (mechanic.kind === 'move-success-self-stat' && action.actorPairId === ownerPairId
       && action.kind !== 'sync' && action.successful !== false

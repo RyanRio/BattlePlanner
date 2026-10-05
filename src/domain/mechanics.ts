@@ -20,6 +20,10 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'first-status-opponent-effects'; usesPerBattle: 1; moveId?: number; field: { kind: 'zone'; id: string }; break: { category: 'physical' | 'special'; multiplier: number; opponentMoves: number } }
+  | { kind: 'move-success-field'; field: { kind: 'zone'; id: string }; moveId?: number }
+  | { kind: 'sync-mp-power'; moveName: string; amount: number; additive: number }
+  | { kind: 'incoming-damage-reduction'; scope: 'move'; additive: number; condition: { kind: 'allied-circle-active' }; target: 'self' }
   | { kind: 'attack-success-target-stat'; stat: 'attack' | 'defense'; ranks: number; condition: { kind: 'always' } | { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }
   | { kind: 'first-status-move-countdown'; ranks: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'first-mp-exhaustion'; amount: number; selector: { kind: 'tag'; tag: 'Berry' } | { kind: 'move-name'; name: string }; usesPerBattle: 1; moveId?: number }
@@ -53,7 +57,7 @@ export type TypedMechanic =
   | { kind: 'entry-type-rebuff'; typeId: number; ranks: number }
   | { kind: 'entry-self-stat'; stat: 'criticalRate'; ranks: number }
   | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
-  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string }; extensionSeconds: number }
+  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'move-success-self-stat'; stat: 'criticalRate'; ranks: number; moveId?: number }
   | { kind: 'field-triggered-next'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }

@@ -8,6 +8,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction',
   'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
   'first-sync-field',
   'first-attack-field',
@@ -33,6 +34,38 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (['first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction'].includes(mechanic.kind)) {
+      const m = mechanic as Record<string, unknown>;
+      const finitePositive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+      const field = m.field as Record<string, unknown> | undefined;
+      const moveValid = m.moveId === undefined || (finitePositive(m.moveId) && Number.isInteger(m.moveId));
+      let valid = true;
+      let keys: string[];
+      if (m.kind === 'first-status-opponent-effects' || m.kind === 'move-success-field') {
+        valid = moveValid && !!field && field.kind === 'zone' && typeof field.id === 'string'
+          && POKEMON_TYPES.some(([, name]) => `${name} Zone` === field.id)
+          && Object.keys(field).every(key => ['kind', 'id'].includes(key));
+        keys = ['kind', 'field', 'moveId'];
+        if (m.kind === 'first-status-opponent-effects') {
+          const effect = m.break as Record<string, unknown> | undefined;
+          valid &&= m.usesPerBattle === 1 && !!effect && ['physical', 'special'].includes(String(effect.category))
+            && finitePositive(effect.multiplier) && Number(effect.multiplier) >= 1
+            && finitePositive(effect.opponentMoves) && Number.isInteger(effect.opponentMoves)
+            && Object.keys(effect).every(key => ['category', 'multiplier', 'opponentMoves'].includes(key));
+          keys.push('usesPerBattle', 'break');
+        }
+      } else if (m.kind === 'sync-mp-power') {
+        keys = ['kind', 'moveName', 'amount', 'additive'];
+        valid = typeof m.moveName === 'string' && !!m.moveName.trim() && finitePositive(m.amount)
+          && Number.isInteger(m.amount) && finitePositive(m.additive);
+      } else {
+        keys = ['kind', 'scope', 'additive', 'condition', 'target'];
+        const condition = m.condition as Record<string, unknown> | undefined;
+        valid = m.scope === 'move' && m.target === 'self' && finitePositive(m.additive) && Number(m.additive) <= 1
+          && !!condition && condition.kind === 'allied-circle-active' && Object.keys(condition).length === 1;
+      }
+      if (!valid || Object.keys(m).some(key => !keys.includes(key))) throw new Error(`Mechanic ${index + 1} has invalid ${m.kind} parameters.`);
     }
     if (['attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion'].includes(mechanic.kind)) {
       const m = mechanic as Record<string, unknown>;
@@ -89,7 +122,9 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         || typeof field.id !== 'string' || !field.id.trim()
         || typeof m.extensionSeconds !== 'number' || !Number.isFinite(m.extensionSeconds) || m.extensionSeconds < 0
         || Object.keys(m).some(key => !['kind', 'field', 'extensionSeconds'].includes(key))
-        || Object.keys(field).some(key => !['kind', 'id'].includes(key))) {
+        || (field.variant !== undefined && (field.variant !== 'ex' || field.kind !== 'zone'
+          || !POKEMON_TYPES.some(([, name]) => `${name} Zone` === field.id)))
+        || Object.keys(field).some(key => !['kind', 'id', 'variant'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid entry field parameters.`);
       }
     }

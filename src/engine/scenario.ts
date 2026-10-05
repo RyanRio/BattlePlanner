@@ -94,6 +94,10 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
   const effectiveRebuffs = { ...scenario.enemy.typeRebuffRanks };
   for (const effect of passiveMechanics) {
+    if (effect.kind === 'sync-mp-power' && isSync
+      && (scenario.state.moveUsesByName?.[effect.moveName] ?? 0) >= effect.amount) {
+      additivePowerBoosts.push({ label: `Sync MP (${effect.moveName})`, value: effect.additive });
+    }
     if (effect.kind !== 'type-rebuff-change' || effect.target !== 'opponents') continue;
     const typeId = typeNames.findIndex(name => name.toLowerCase() === effect.type.toLowerCase()) + 1;
     if (typeId > 0) effectiveRebuffs[typeId] = (effectiveRebuffs[typeId] ?? 0) + effect.ranks;
@@ -180,6 +184,11 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
   const totalRebuff = effectiveRebuffs[move.typeId] ?? 0;
   const environment = fieldMultiplier(move, scenario);
+  if (!isSync && (move.category === 'Physical' || move.category === 'Special') && !/max/i.test(move.group)) {
+    const category = move.category === 'Physical' ? 'physical' : 'special';
+    const multiplier = scenario.state.targetMoveBreaks?.[category];
+    if (multiplier !== undefined && multiplier > 1) environment.push({ label: `${category} Move Break`, value: multiplier });
+  }
   if (scenario.state.circleDamageBoost) environment.push({ label: 'Circle', value: 1 + scenario.state.circleDamageBoost });
   if (critical) environment.push({ label: 'Critical hit', value: 1.5 });
   if (scenario.state.superEffective) environment.push({ label: 'Super effective', value: scenario.state.superEffectiveUpNext ? 3 : 2 });

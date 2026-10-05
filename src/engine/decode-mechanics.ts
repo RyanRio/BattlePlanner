@@ -43,6 +43,8 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  const dragonGroup = decodeDragonResourcePassive(passive);
+  if (dragonGroup) return dragonGroup;
   const resourceOrDebuff = decodeAttackAndExhaustionPassive(passive);
   if (resourceOrDebuff) return resourceOrDebuff;
   // Do not fall through to a permissive damage rule after a partial match.
@@ -758,6 +760,42 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   }];
 
   return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not decoded: ${passive.name}` }];
+}
+
+/** Sourced coefficients: calculator 99046701 (+2 additive sync power),
+ * resolveEnvMultipliers (Break x1.5); user-confirmed two opponent moves,
+ * refresh, failed status activation, and Circle DR 2's additive 20%.
+ * Reference: https://pomatools.site/assets/index-C82dByet.js
+ * SHA-256 56164f197596213c524f64987b4ed220196bc7f802d60c22a9f14cb7d3b63c54.
+ */
+function decodeDragonResourcePassive(passive: ResolvedPassiveText): TypedMechanic[] | null {
+  const text = passive.description.trim();
+  const unsupported = (): TypedMechanic[] => [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified or compound field/resource passive: ${passive.name}` }];
+  if (passive.id === 19065401 || /Special Break & Dragon Zone/i.test(passive.name)) {
+    if (!passive.childIds.length && /^Applies the Special Move Break effect to the target the first time the user['\u2019]s Pok\u00e9mon uses a status move targeting the opponent each battle\. Turns the field of play['\u2019]s zone into a Dragon Zone the first time the user['\u2019]s Pok\u00e9mon uses a status move targeting the opponent each battle\. \(A Dragon Zone powers up Dragon-type attacks\.\)$/.test(text)) {
+      return [{ kind: 'first-status-opponent-effects', usesPerBattle: 1, field: { kind: 'zone', id: 'Dragon Zone' }, break: { category: 'special', multiplier: 1.5, opponentMoves: 2 } }];
+    }
+    return unsupported();
+  }
+  if (passive.id === 99046701 || /^Shared Positivity$/i.test(passive.name)) {
+    if (!passive.childIds.length && /^Reduces the MP for the user['\u2019]s Lum Berry by one and powers up its sync move when it uses its sync move\.$/.test(text))
+      return [{ kind: 'sync-mp-power', moveName: 'Lum Berry', amount: 1, additive: 2 }];
+    return unsupported();
+  }
+  if (passive.id === 13022402 || /^Circle: Attack Move DR\b/i.test(passive.name)) {
+    // Other ranks require their own coefficient evidence.
+    if (passive.id === 13022402 && passive.name === 'Circle: Attack Move DR 2' && !passive.childIds.length
+      && /^Reduces damage when the user is hit by an attack move while a circle applies to the allied field of play\.$/.test(text))
+      return [{ kind: 'incoming-damage-reduction', scope: 'move', additive: 0.2, condition: { kind: 'allied-circle-active' }, target: 'self' }];
+    return unsupported();
+  }
+  const debut = text.match(/^Turns the field of play['\u2019]s zone into an EX (Dragon) Zone the first time the user enters a battle each battle\. \(An EX \1 Zone powers up \1-type attacks\.\)$/);
+  if (debut && !passive.childIds.length) return [{ kind: 'entry-field', field: { kind: 'zone', id: `${debut[1]} Zone`, variant: 'ex' }, extensionSeconds: 0 }];
+  if (passive.id === 19070401 || /^Debut: EX Dragon Zone$/i.test(passive.name)) return unsupported();
+  const success = text.match(/^Turns the field of play['\u2019]s zone into a (Dragon) Zone when the user['\u2019]s move is successful\. \(A \1 Zone powers up \1-type attacks\.\)$/);
+  if (success && !passive.childIds.length) return [{ kind: 'move-success-field', field: { kind: 'zone', id: `${success[1]} Zone` } }];
+  if (passive.id === 19071901 || /^Move: Dragon Zone$/i.test(passive.name)) return unsupported();
+  return null;
 }
 
 /** Match every clause; names/ranks alone never establish chance or triggers. */

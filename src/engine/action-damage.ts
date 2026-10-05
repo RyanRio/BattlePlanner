@@ -108,6 +108,11 @@ export function evaluateActionDamage(
     enemy: { ...enemyWithBattleRanks(context.enemy, before, context.targetId), typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
       ?? context.enemy.typeRebuffRanks },
     state: {
+      moveUsesByName: Object.fromEntries(actionsForBuilds([focal]).filter(candidate => candidate.maximumUses)
+        .map(candidate => [candidate.moveName ?? candidate.label,
+          pairState?.remainingUses[candidate.id.split('@')[0]!] ?? candidate.maximumUses!])),
+      targetMoveBreaks: Object.fromEntries(Object.entries(before.opponentBreaks?.[context.targetId ?? 'enemy'] ?? {})
+        .filter(([, effect]) => effect && effect.remainingMoves > 0).map(([category, effect]) => [category, effect!.multiplier])),
       currentHPPercent: pairState?.currentHPPercent ?? 100,
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,

@@ -13,7 +13,7 @@ import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
 import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
-import { applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { applyOpponentAction, applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { enemyStatRanks, enemyWithBattleRanks } from '../engine/action-damage.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
 import { effectiveAttackGaugeCost } from '../engine/battle-state.js';
@@ -666,7 +666,14 @@ function stateCards(state: PlannerBattleState): string {
   const global = `<div class="state-card"><div class="eyebrow">Battle</div><strong>Countdown ${state.syncCountdown}</strong><span>${state.syncBuffRanks} sync buffs · Gauge ${state.moveGauge}${entryEffects.length ? ` · Entry: ${escape(entryEffects.join(', '))}` : ''}</span></div>`;
   const fields = `<div class="state-card"><div class="eyebrow">Fields</div><strong>${state.fields.length ? state.fields.map(fieldLabel).map(escape).join('<br>') : 'No active fields'}</strong></div>`;
   const enemy = session!.enemy;
-  const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>Grass rebuff ${enemy.typeRebuffRanks[5] ?? 0} · ${enemy.conditions.join(', ') || 'No conditions'}</span></div>`;
+  const breaks = Object.entries(state.opponentBreaks?.enemy ?? {}).map(([category, effect]) => `${category} Move Break: ${effect!.remainingMoves} enemy moves remaining`).join(' · ');
+  const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>Grass rebuff ${enemy.typeRebuffRanks[5] ?? 0} · ${enemy.conditions.join(', ') || 'No conditions'}</span><span>${escape(breaks)}</span>
+    <label>Enemy action<select id="opponent-kind"><option value="move">Move</option><option value="sync">Sync</option><option value="max">Max move</option></select></label>
+    <label>Damage category<select id="opponent-category"><option value="">Status / no damage</option><option value="physical">Physical</option><option value="special">Special</option></select></label>
+    <label>Target<select id="opponent-target">${session!.builds.map(build => `<option value="${escape(build.pair.id)}">${escape(build.pair.displayName)}</option>`).join('')}</select></label>
+    <label>Incoming damage before reductions (optional)<input id="opponent-damage" type="number" min="0"></label>
+    <label>Other additive reductions, including the circle's own reduction (%)<input id="opponent-reduction" type="number" min="0" max="100" value="0"></label>
+    <button id="record-opponent">Record enemy action</button><span id="opponent-result" role="status"></span></div>`;
   const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong><span>${escape((state.pairStates[build.pair.id]?.statusConditions ?? []).join(', ') || 'No status conditions')}</span><input data-status-input="${escape(build.pair.id)}" placeholder="Confirmed status condition" aria-label="Confirmed status condition"><button data-inflict-status="${escape(build.pair.id)}">Record status infliction</button>${(["confused", "trapped"] as const).map(condition => `<span>${state.pairStates[build.pair.id]?.[condition] ? condition : `Not ${condition}`}</span><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="inflicted">Record ${condition} infliction (confirmed)</button><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="end">Record ${condition} ending</button>`).join('')}<span>${state.pairStates[build.pair.id]?.flinching ? 'Flinching' : 'Not flinching'}</span><button data-flinch="${escape(build.pair.id)}" data-flinch-event="attempt">Record flinch attempt (roll confirmed)</button><button data-flinch="${escape(build.pair.id)}" data-flinch-event="end">Record flinch ending</button></div>`).join('');
   return global + fields + foe + allies;
 }
@@ -924,6 +931,29 @@ function bindSimulator(): void {
       selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
     persistReference(); renderSimulator();
   }));
+  app.querySelector<HTMLButtonElement>('#record-opponent')?.addEventListener('click', () => {
+    const s = session!;
+    if (s.pending) return;
+    const kind = app.querySelector<HTMLSelectElement>('#opponent-kind')!.value as 'move' | 'sync' | 'max';
+    const category = app.querySelector<HTMLSelectElement>('#opponent-category')!.value as '' | 'physical' | 'special';
+    const targetPairId = app.querySelector<HTMLSelectElement>('#opponent-target')!.value;
+    const damageText = app.querySelector<HTMLInputElement>('#opponent-damage')!.value;
+    const before = clone(s.battle);
+    try {
+      const result = applyOpponentAction(s.battle, { actorTargetId: 'enemy', kind, targetPairId,
+        ...(category ? { damageCategory: category } : {}), ...(damageText ? { baseDamage: Number(damageText) } : {}),
+        otherAdditiveReduction: Number(app.querySelector<HTMLInputElement>('#opponent-reduction')!.value) / 100 }, s.mechanicsByPair);
+      s.battle = result.state;
+      const note = result.damage === null ? 'Confirmed enemy action.' : `Incoming damage: ${result.damage} (${Math.round(result.additiveReduction * 100)}% total reduction). HP remains the recorded value.`;
+      s.history.push({ action: { id: `opponent-${kind}`, label: `Enemy ${kind}`, actorPairId: 'enemy', targetPairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+        before, enemyBefore: clone(s.enemy), after: clone(s.battle), enemyAfter: clone(s.enemy), calculatedDamage: 0,
+        observedDamage: null, durationSeconds: 0, note, selectedOutcomeIds: [], range: null, rolls: [],
+        outcomes: s.battle.history.slice(before.history.length) });
+      persistReference(); renderSimulator();
+    } catch (error) {
+      app.querySelector('#opponent-result')!.textContent = error instanceof Error ? error.message : String(error);
+    }
+  });
   app.querySelectorAll<HTMLButtonElement>('button[data-action]').forEach((button) => button.addEventListener('click', () => {
     const action = session!.actions.find((candidate) => candidate.id === button.dataset.action && candidate.actorPairId === button.dataset.actor);
     if (action) chooseAction(action);

@@ -5,6 +5,7 @@ export type RankStat = Exclude<CombatStat, 'hp'> | 'accuracy' | 'evasiveness' | 
 export type MechanicCondition =
   | { kind: 'allied-circle-active' }
   | { kind: 'always' }
+  | { kind: 'user-hp-below-full' }
   | { kind: 'critical-hit' }
   | { kind: 'weather'; weather: string }
   | { kind: 'terrain'; terrain: string }

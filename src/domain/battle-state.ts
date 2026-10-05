@@ -31,6 +31,8 @@ export interface PlannerBattleState {
 }
 
 export interface PairBattleState {
+  /** Explicit HP input, retained across actions; no damage/healing is inferred. */
+  currentHPPercent?: number;
   firstAttackFieldsUsed?: string[];
   firstAttackTargetRebuffUsed?: boolean;
   confused?: boolean;

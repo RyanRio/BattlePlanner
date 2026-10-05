@@ -26,6 +26,10 @@ function fieldMultiplier(move: StructuredMove, scenario: AttackScenario): Array<
 }
 
 export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLookup): AttackEvaluation {
+  const currentHPPercent = scenario.state.currentHPPercent ?? 100;
+  if (!Number.isFinite(currentHPPercent) || currentHPPercent < 0 || currentHPPercent > 100) {
+    throw new Error('User HP percentage must be finite and between 0 and 100.');
+  }
   const warnings: ScenarioWarning[] = [];
   const team = [scenario.focal.pair, ...scenario.partners.map((partner) => partner.pair)];
   const move = scenario.focal.pair.moves.find((candidate) => candidate.id === scenario.moveId)
@@ -97,6 +101,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     scope === 'all' || (isSync ? scope === 'sync' : scope === 'move');
   const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
     if (condition.kind === 'always') return true;
+    if (condition.kind === 'user-hp-below-full') return currentHPPercent < 100;
     if (condition.kind === 'target-rebuff-lowered') return Object.values(effectiveRebuffs)
       .some(rank => typeof rank === 'number' && Number.isFinite(rank) && rank < 0);
     if (condition.kind === 'allied-circle-active') return scenario.state.alliedCircleActive === true;

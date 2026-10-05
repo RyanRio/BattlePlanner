@@ -43,6 +43,16 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  // PoMaTools models 13018803/09: fixed Move boosts, HPDecreased (<100%).
+  if ([13018803, 13018809].includes(passive.id) || /^Wounded Power\b/i.test(passive.name)) {
+    const rank = passive.id === 13018803 ? 3 : passive.id === 13018809 ? 9 : null;
+    if (rank !== null && passive.name === `Wounded Power ${rank}` && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when its HP is reduced\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', target: 'self', additive: rank / 10,
+        condition: { kind: 'user-hp-below-full' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Wounded Power semantics: ${passive.name}` }];
+  }
   // 17063101: every clause is required; the type comes from the target, not the move.
   if (passive.id === 17063101 || /^Rebuff Reducing Hit\b/i.test(passive.name)) {
     if (!passive.childIds.length && /^Lowers the target['\u2019]s Type Rebuff of its weakness type by one rank the first time the user['\u2019]s attack move is successful each battle\.$/i.test(passive.description.trim())) {

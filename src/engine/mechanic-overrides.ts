@@ -120,11 +120,15 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       if ((m.target !== undefined && !['self', 'all-allies'].includes(String(m.target)))) {
         throw new Error(`Mechanic ${index + 1} has invalid damage boost target.`);
       }
-      if (m.target !== undefined || condition?.kind === 'allied-circle-active' || condition?.kind === 'target-rebuff-lowered' || condition?.kind === 'target-status-any') {
+      if (condition?.kind === 'user-hp-below-full'
+        && (m.target !== 'self' || m.scope !== 'move' || Object.keys(condition).some(key => key !== 'kind'))) {
+        throw new Error(`Mechanic ${index + 1} has invalid user HP damage boost parameters.`);
+      }
+      if (m.target !== undefined || condition?.kind === 'user-hp-below-full' || condition?.kind === 'allied-circle-active' || condition?.kind === 'target-rebuff-lowered' || condition?.kind === 'target-status-any') {
         if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
           || !condition || !['always', 'critical-hit', 'weather', 'terrain', 'zone', 'target-status',
-            'target-condition-any', 'target-status-any', 'stat-rank', 'team-theme-count', 'super-effective', 'allied-circle-active', 'target-rebuff-lowered'].includes(String(condition.kind))
+            'user-hp-below-full', 'target-condition-any', 'target-status-any', 'stat-rank', 'team-theme-count', 'super-effective', 'allied-circle-active', 'target-rebuff-lowered'].includes(String(condition.kind))
           || (['allied-circle-active', 'target-rebuff-lowered', 'target-status-any'].includes(String(condition.kind)) && Object.keys(condition).some(key => key !== 'kind'))
           || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition', 'target'].includes(key))) {
           throw new Error(`Mechanic ${index + 1} has invalid targeted or circle damage boost parameters.`);

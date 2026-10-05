@@ -40,6 +40,8 @@ export interface EnemyState {
 }
 
 export interface AttackState {
+  /** Explicit user HP percentage; omitted means full HP. */
+  currentHPPercent?: number;
   attackRank: number;
   specialAttackRank: number;
   speedRank?: number;

@@ -91,6 +91,7 @@ export function evaluateActionDamage(
     enemy: { ...context.enemy, typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
       ?? context.enemy.typeRebuffRanks },
     state: {
+      currentHPPercent: pairState?.currentHPPercent ?? 100,
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
       speedRank: pairState?.speedRank ?? 0,

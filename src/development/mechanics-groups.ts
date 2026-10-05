@@ -19,6 +19,7 @@ export function groupMechanicFamilies(families: MechanicFamily[], size: number):
     groups.push({
       id: `group-${createHash('sha256').update(JSON.stringify(ids)).digest('hex').slice(0, 16)}`,
       pattern: `${members.length} mechanic families`, memberFamilies: members,
+      parentContexts: members.flatMap((family) => family.parentContexts ?? []),
       passives: [...new Map(members.flatMap((family) => family.passives).map((passive) => [passive.id, passive])).values()],
       pairs: [...pairs.values()], sources: [...new Set(members.flatMap((family) => family.sources))],
       ...(members[0]!.damagePriority ? { damagePriority: members[0]!.damagePriority } : {}),

@@ -16,6 +16,44 @@ const unsupported = (id: number, description: string, childIds: number[] = []): 
   mechanics: [{ kind: 'unsupported', sourceId: String(id), reason: 'Unknown family' }],
 });
 
+test('unnamed shared children retain both named parents, siblings and pair attribution', () => {
+  const child = { ...unsupported(28030401, ''), name: 'Passive 28030401' };
+  const siblingA = unsupported(17097809, 'Raises Special Moves Up Next when an ally applies a circle.');
+  const siblingB = unsupported(19027905, 'Extends Sinnoh Circle duration.');
+  const parentA = { ...unsupported(28041401, 'Shared Sinnoh boost. Raises Special Moves Up Next.', [child.id, siblingA.id]), name: 'Sinnoh’s Shining Pearl' };
+  const parentB = { ...unsupported(28041501, 'Shared Sinnoh boost. Extends Sinnoh Circle.', [child.id, siblingB.id]), name: 'Sinnoh’s Unbreakable Brilliance' };
+  // A parent can already contain a partial typed decode while a child remains unknown.
+  parentA.mechanics = [{ kind: 'damage-boost', scope: 'all', additive: 0.2, condition: { kind: 'always' } }];
+  const pairs = [pair('001|0001', [parentA.id]), pair('002|0002', [parentB.id])];
+  const catalog = { passives: [child, parentA, parentB, siblingA, siblingB], gridAbilities: [] };
+  const queue = buildMechanicsQueue(selection, pairs, catalog);
+  const family = queue.families.find((family) => family.passives.some((record) => record.id === child.id))!;
+  assert.equal(family.parentContexts?.length, 2);
+  assert.deepEqual(family.parentContexts!.map((context) => context.parent.name), [parentA.name, parentB.name]);
+  assert.deepEqual(family.parentContexts!.map((context) => context.siblings.map((record) => record.id)), [[siblingA.id], [siblingB.id]]);
+  assert.deepEqual(family.parentContexts!.map((context) => context.pairId), ['001|0001', '002|0002']);
+  assert.equal(family.parentContexts![0]!.parent.description, parentA.description);
+  assert.equal(family.parentContexts![0]!.parent.mechanics[0]!.kind, 'damage-boost');
+  assert.equal(child.description, '');
+  child.mechanics = [{ kind: 'damage-boost', scope: 'all', additive: 0.2, condition: { kind: 'always' } }];
+  assert.equal(restoreAttemptFamily(selection, pairs, catalog, family.id)!.parentContexts?.length, 2);
+});
+
+test('nested children retain the correct branch and unrelated pairs supply no parent evidence', () => {
+  const root = unsupported(1, 'Visible parent', [2, 4]);
+  const nested = unsupported(2, 'Nested component', [3]);
+  const child = unsupported(3, 'Unknown child');
+  const sibling = unsupported(4, 'Other root effect');
+  const unrelated = unsupported(5, 'Unselected parent', [3]);
+  const queue = buildMechanicsQueue(selection, [pair('001|0001', [1]), pair('unselected', [5])], {
+    passives: [root, nested, child, sibling, unrelated], gridAbilities: [],
+  });
+  const contexts = queue.families.find((family) => family.passives.some((record) => record.id === 3))!.parentContexts!;
+  assert.deepEqual(contexts.map((context) => [context.parent.id, context.referencedChildId]), [[1, 2], [2, 3]]);
+  assert.deepEqual(contexts[0]!.siblings.map((record) => record.id), [4]);
+  assert.deepEqual(contexts[1]!.siblings, []);
+});
+
 test('GVG queue deduplicates shared rank families and excludes unselected pairs', () => {
   const catalog: MechanicsCatalog = { passives: [
     unsupported(1, 'Raises Defense by one stat rank.'),

@@ -130,6 +130,16 @@ Optional flags:
 The queue includes base passives, grid passive references, additional move effect passives,
 Superawakening passives, and compound children. All grid nodes and Superawakening levels
 are considered; these are possible builds, not assertions that everyone owns them.
+
+Compound child families include `parentContexts`: named parent records with full
+descriptions and decoded mechanics, sibling records, owning pairs and source paths.
+The worker compares parent descriptions and evidenced sibling effects before asking
+about an unnamed child. It may infer shared component behavior when the sources
+support attribution, but must identify the inference and preserve any ambiguity.
+It must test execution through the real parent builds, preserve sibling effects,
+avoid duplicate parent/child application, and report remaining unsupported clauses.
+Existing saved retry/resume tasks have this context refreshed from their checkout's
+catalog; standalone missing names/descriptions alone are not a research blocker.
 The worker's initial scope is unsupported passive families. Move-text decoding has no
 complete unsupported-clause inventory yet and is not claimed as covered by this queue.
 An already typed passive can also contain a previously dropped clause; this worker does

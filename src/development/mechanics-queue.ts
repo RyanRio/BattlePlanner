@@ -18,6 +18,8 @@ export interface MechanicsCatalog {
 export interface MechanicFamily {
   id: string;
   memberFamilies?: MechanicFamily[];
+  parentContexts?: Array<{ passiveId: number; referencedChildId: number; parent: PassiveRecord;
+    siblings: PassiveRecord[]; pairId: string; pairName: string; source: string }>;
   pattern: string;
   passives: PassiveRecord[];
   pairs: Array<{ id: string; trackerPairId: string; name: string; categories: string[]; leaders: string[] }>;
@@ -95,10 +97,23 @@ export function buildMechanicsQueue(
         || (record.childIds.length && record.mechanics.every((mechanic) => mechanic.kind === 'unsupported'))) return;
       const pattern = familyPattern(record.description, record.name);
       const familyId = createHash('sha256').update(pattern).digest('hex').slice(0, 16);
-      const family = families.get(familyId) ?? { id: familyId, pattern, passives: [], pairs: [], sources: [] };
+      const family: MechanicFamily = families.get(familyId) ?? { id: familyId, pattern, passives: [], pairs: [], sources: [] };
       if (!family.passives.some((passive) => passive.id === id)) family.passives.push(record);
       if (!family.pairs.some((usage) => usage.id === pair.id)) family.pairs.push(pairUsage);
       if (!family.sources.includes(source)) family.sources.push(source);
+      const path = [...ancestors];
+      for (const [index, parentId] of path.entries()) {
+        const parent = records.get(parentId)!;
+        const referencedChildId = path[index + 1] ?? id;
+        const contexts = family.parentContexts ??= [];
+        if (!contexts.some((context) => context.passiveId === id && context.parent.id === parentId
+          && context.pairId === pair.id && context.source === source)) {
+          contexts.push({ passiveId: id, referencedChildId, parent,
+            siblings: parent.childIds.filter((child) => child !== referencedChildId)
+              .flatMap((child) => records.get(child) ? [records.get(child)!] : []),
+            pairId: pair.id, pairName: pair.displayName, source });
+        }
+      }
       families.set(familyId, family);
     };
     pair.passiveSkillIds.forEach((id) => visit(id, 'base-passive'));

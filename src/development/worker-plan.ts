@@ -27,6 +27,19 @@ For needs-research, populate questions with short, concrete questions the user c
 answer directly, naming the skill and pair. Ask only for missing rules, coefficients,
 timing or stacking. Do not ask the user to interpret code, hashes or internal IDs.
 For other routes return questions: []. The controller asks the questions in the terminal.
+Inspect parentContexts before declaring an unnamed or empty-description child unknown.
+Each context contains the named parent, its full description and existing decoded
+mechanics, siblings, pair and source. Compare parents sharing the child and subtract
+only sibling effects established by evidence. Shared wording can establish the child's
+rules without a standalone name; cite the named parents and identify inferred attribution.
+Do not invent a standalone skill name or replace a child's description with its entire
+parent description. Conflicting or ambiguous attribution still requires research.
+Implement shared behavior once at the canonical execution layer. Inspect whether the
+engine executes parent mechanics, children, or both, so boosts are not applied twice.
+Add parent-build regressions proving the target clauses execute exactly once and sibling
+effects remain intact. Audit each full parent description; record remaining unsupported
+clauses explicitly rather than claiming the whole parent is supported by a partial match.
+Questions should name the visible parent skill and pair, not ask users to identify an ID.
 First read src/domain/mechanics.ts and targeted decoder rules/tests. Read focused execution
 snippets only when needed to establish whether existing kinds already execute every clause.
 Prefer decoder-only: map new descriptions to existing typed mechanics with regression tests.

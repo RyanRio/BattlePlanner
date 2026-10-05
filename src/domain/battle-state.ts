@@ -44,6 +44,7 @@ export interface PairBattleState {
   attackRank: number;
   specialAttackRank: number;
   speedRank: number;
+  evasivenessRank?: number;
   criticalRateRank: number;
   physicalMovesUpNext: number;
   specialMovesUpNext: number;

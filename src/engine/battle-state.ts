@@ -11,7 +11,7 @@ const blankPairState = (): PairBattleState => ({
   confused: false, trapped: false, interferenceCleanseUsed: false,
   flinching: false,
   statusConditions: [], statusCleanseUsed: false,
-  attackRank: 0, specialAttackRank: 0, speedRank: 0, criticalRateRank: 0,
+  attackRank: 0, specialAttackRank: 0, speedRank: 0, evasivenessRank: 0, criticalRateRank: 0,
   physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, superEffectiveUpNext: false,
   remainingUses: {}, actionUses: {}, actionsTaken: 0, transformed: false, typeRebuffRanks: {}, syncsUsed: 0,
 });

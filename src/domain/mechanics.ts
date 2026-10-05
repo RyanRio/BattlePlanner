@@ -15,6 +15,7 @@ export type MechanicCondition =
   | { kind: 'target-rebuff-lowered' }
   | { kind: 'target-condition-any'; conditions: Array<'flinching' | 'confused' | 'trapped'> }
   | { kind: 'stat-rank'; subject: 'user' | 'target'; stat: CombatStat; direction: 'raised' | 'lowered' }
+  | { kind: 'stat-rank'; subject: 'user'; stat: 'evasiveness'; direction: 'raised' | 'lowered' }
   | { kind: 'team-theme-count'; theme: string; minimum: number }
   | { kind: 'super-effective' };
 

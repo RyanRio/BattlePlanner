@@ -95,6 +95,7 @@ export function evaluateActionDamage(
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
       speedRank: pairState?.speedRank ?? 0,
+      evasivenessRank: pairState?.evasivenessRank ?? 0,
       // +3 guarantees ordinary moves, but not syncs. No proc odds are inferred.
       critical: action.guaranteedCritical === true
         || (focal.pair.syncMove?.id !== move.id && (pairState?.criticalRateRank ?? 0) >= 3),

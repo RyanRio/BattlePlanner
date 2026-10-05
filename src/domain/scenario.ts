@@ -45,6 +45,7 @@ export interface AttackState {
   attackRank: number;
   specialAttackRank: number;
   speedRank?: number;
+  evasivenessRank?: number;
   critical: boolean;
   syncBuffRanks: number;
   weather: 'none' | 'rain' | 'sun' | 'sandstorm' | 'hail';

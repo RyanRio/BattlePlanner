@@ -134,6 +134,12 @@ export function parseMechanicList(value: string): TypedMechanic[] {
           throw new Error(`Mechanic ${index + 1} has invalid targeted or circle damage boost parameters.`);
         }
       }
+      if (condition?.kind === 'stat-rank' && condition.stat === 'evasiveness') {
+        if (condition.subject !== 'user' || !['raised', 'lowered'].includes(String(condition.direction))
+          || Object.keys(condition).some(key => !['kind', 'subject', 'stat', 'direction'].includes(key))) {
+          throw new Error(`Mechanic ${index + 1} has invalid evasiveness rank condition.`);
+        }
+      }
       if (condition?.kind === 'target-condition-any') {
         if (!['move', 'sync', 'max', 'all'].includes(String(m.scope))
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0

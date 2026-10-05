@@ -157,6 +157,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  // PoMaTools model 16016103: fixed personal Sync PowerBoost 0.3 / StatChange.
+  if (passive.id === 16016103 || /^Evasive Sync-Up\b/i.test(passive.name)) {
+    if (passive.id === 16016103 && /^Evasive Sync-Up 3$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s sync move when its evasiveness is raised\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'sync', target: 'self', additive: 0.3,
+        condition: { kind: 'stat-rank', subject: 'user', stat: 'evasiveness', direction: 'raised' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
+  }
   // PoMaTools models 16014803/05: fixed personal Sync PowerBoost / StatChange.
   const brawnSyncBoosts: Partial<Record<number, number>> = { 16014803: 0.3, 16014805: 0.5 };
   const brawnSyncBoost = brawnSyncBoosts[passive.id];

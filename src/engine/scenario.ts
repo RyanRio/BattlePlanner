@@ -125,7 +125,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       .some(status => condition.conditions.some(expected => status.trim().toLowerCase() === expected));
     if (condition.kind === 'stat-rank') {
       const rank = condition.subject === 'user'
-        ? (condition.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank)
+        ? (condition.stat === 'evasiveness' ? (scenario.state.evasivenessRank ?? 0)
+          : condition.stat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank)
         : (condition.stat === 'defense' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank);
       return condition.direction === 'raised' ? rank > 0 : rank < 0;
     }

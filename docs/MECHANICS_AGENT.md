@@ -85,6 +85,20 @@ Failed/aborted turns may incur usage that is unavailable in the SDK completion e
 
 Optional flags:
 
+- In batch mode, `--retry-researched` revisits deferred research families even if
+  reference evidence is unchanged, allowing interactive questions. Each family
+  is attempted at most once per batch invocation. Failed work still requires
+  resume/verification first; verified unmerged work must be merged before batching.
+
+- Research questions are interactive by default in a terminal. The worker asks short
+  questions naming the skill and pair, saves your answers as user-confirmed evidence,
+  and continues planning/implementation in the same thread. Press Enter to defer
+  the whole task. Human answer time is excluded from the worker time limit; the
+  overall batch wall-clock limit still includes it. Normal token limits still apply.
+- `--no-input`: defer research without prompting, for unattended runs. Noninteractive
+  stdin/output also defers automatically and prints the questions. This works with
+  both `mechanics:agent` and `mechanics:batch`.
+
 - `--session PATH`: select an existing session for `--retry-family`, `--resume-family`
   or `--verify-family`. Omit pair and GVG selection flags when using this option.
   Without selection flags, these operations find the active saved session containing

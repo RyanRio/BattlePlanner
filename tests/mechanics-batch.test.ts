@@ -54,6 +54,8 @@ test('batch selection defers non-damage and unchanged research across fresh sess
   assert.equal(batchEligible({ ...family, damagePriority: 'other' }, undefined, evidence, false), false);
   assert.ok(batchEligible({ ...family, damagePriority: 'other' }, undefined, evidence, true));
   assert.equal(batchEligible(family, { status: 'needs-research', pomaToolsEvidence: evidence }, evidence, false), false);
+  assert.ok(batchEligible(family, { status: 'needs-research', pomaToolsEvidence: evidence }, evidence, false, true));
+  assert.equal(batchEligible(family, { status: 'failed' }, evidence, false, true), false);
   assert.ok(batchEligible(family, { status: 'needs-research' }, evidence, false));
   assert.equal(batchEligible(family, { status: 'failed' }, evidence, false), false);
   assert.equal(batchEligible(family, { status: 'verified' }, evidence, false), false);

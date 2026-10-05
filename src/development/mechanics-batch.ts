@@ -43,10 +43,10 @@ interface Ledger {
 }
 
 export function batchEligible(family: MechanicFamily, previous: Ledger['families'][string] | undefined,
-  currentEvidence: unknown, includeOther: boolean): boolean {
+  currentEvidence: unknown, includeOther: boolean, retryResearched = false): boolean {
   if (!includeOther && family.damagePriority === 'other') return false;
   if (!previous) return true;
-  return previous.status === 'needs-research' && hasNewReferenceEvidence(previous.pomaToolsEvidence, currentEvidence);
+  return previous.status === 'needs-research' && (retryResearched || hasNewReferenceEvidence(previous.pomaToolsEvidence, currentEvidence));
 }
 
 export function batchWorkspaceTasks(families: MechanicFamily[], maxFamilies: number, familiesPerPrompt: number): MechanicFamily[] {
@@ -100,6 +100,8 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
   const { values } = parseArgs({ args, options: {
     pair: { type: 'string', multiple: true },
     'families-per-prompt': { type: 'string', default: '1' },
+    'no-input': { type: 'boolean', default: false },
+    'retry-researched': { type: 'boolean', default: false },
     'max-families': { type: 'string', default: '5' }, 'max-tokens': { type: 'string', default: '1000000' },
     'max-total-tokens': { type: 'string', default: '3000000' }, 'max-minutes': { type: 'string', default: '15' },
     'max-batch-minutes': { type: 'string', default: '60' }, 'max-repairs': { type: 'string', default: '2' },
@@ -136,6 +138,7 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
     };
   }
   const reference = await loadPomaToolsReference(root);
+  const processedThisRun = new Set<string>();
   const queue = async () => {
     const [data, catalog] = await Promise.all([
       json<{ pairs: StructuredPair[] }>(join(root, 'data/normalized/structured-pairs.json')),
@@ -143,8 +146,8 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
     ]);
     const result = buildMechanicsQueue(selected.selection, data.pairs, catalog);
     if (result.unmatchedPairs.length || result.missingPassiveIds.length) throw new Error('Refresh data: selected pairs or passive records are missing.');
-    return result.families.filter((family) => batchEligible(family, ledger.families[family.id],
-      familyReference(reference, (ledger.families[family.id]?.pomaToolsEvidence as { passiveModels?: { id: number }[] } | undefined)?.passiveModels?.map((record) => record.id) ?? family.passives.map((passive) => passive.id)), values['include-other-effects']!));
+    return result.families.filter((family) => !processedThisRun.has(family.id) && batchEligible(family, ledger.families[family.id],
+      familyReference(reference, (ledger.families[family.id]?.pomaToolsEvidence as { passiveModels?: { id: number }[] } | undefined)?.passiveModels?.map((record) => record.id) ?? family.passives.map((passive) => passive.id)), values['include-other-effects']!, values['retry-researched']!));
   };
   const initial = await queue();
   console.log(`${selected.selection.name}: ${initial.length} eligible families. Fresh session per group of up to ${familiesPerPrompt} families; automatic local merge and checkout cleanup.`);
@@ -197,6 +200,7 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
               '--max-tokens', String(Math.min(perFamilyTokens, totalTokenLimit - spent)),
               '--max-minutes', String(Math.min(minutes, Math.max(1, Math.ceil(batchMinutes - (Date.now() - started) / 60_000)))),
               '--max-repairs', String(repairs), ...(values.model ? ['--model', values.model] : []),
+              ...(values['no-input'] ? ['--no-input'] : []),
               ...(values['env-file'] ? ['--env-file', resolve(values['env-file'])] : [])]);
             session = await json<BatchSession>(sessionFile);
             const attempt = session.attempts[family.id];
@@ -225,6 +229,7 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
         }
       }
       completed += members.length;
+      members.forEach((member) => processedThisRun.add(member.id));
       workspaces++;
     }
     console.log(`Batch finished: ${completed} families processed in ${workspaces} workspaces; ${spent} tokens this batch. Ledger: ${ledgerFile}. Nothing pushed.`);

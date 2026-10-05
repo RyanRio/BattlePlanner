@@ -5,6 +5,7 @@ export interface WorkerPlan {
   route: 'decoder-only' | 'engine-extension' | 'needs-research';
   mechanicKinds: string[];
   rationale: string;
+  questions?: string[];
 }
 
 export const planSchema = {
@@ -13,7 +14,8 @@ export const planSchema = {
     route: { type: 'string', enum: ['decoder-only', 'engine-extension', 'needs-research'] },
     mechanicKinds: { type: 'array', items: { type: 'string' } },
     rationale: { type: 'string' },
-  }, required: ['route', 'mechanicKinds', 'rationale'],
+    questions: { type: 'array', items: { type: 'string' } },
+  }, required: ['route', 'mechanicKinds', 'rationale', 'questions'],
 };
 
 export function planPrompt(source: unknown): string {
@@ -21,6 +23,10 @@ export function planPrompt(source: unknown): string {
 If memberFamilies is supplied, account for every member in one plan. Choose engine-extension
 if any member requires it; choose decoder-only only if all members can reuse existing execution.
 If any member lacks evidence, return needs-research and identify its family ID and missing rules.
+For needs-research, populate questions with short, concrete questions the user can
+answer directly, naming the skill and pair. Ask only for missing rules, coefficients,
+timing or stacking. Do not ask the user to interpret code, hashes or internal IDs.
+For other routes return questions: []. The controller asks the questions in the terminal.
 First read src/domain/mechanics.ts and targeted decoder rules/tests. Read focused execution
 snippets only when needed to establish whether existing kinds already execute every clause.
 Prefer decoder-only: map new descriptions to existing typed mechanics with regression tests.

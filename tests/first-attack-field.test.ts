@@ -13,6 +13,27 @@ import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from
 const description = 'Turns the field of play\u2019s zone into a Dragon Zone the first time the user\u2019s attack move is successful each battle. (A Dragon Zone powers up Dragon-type attacks.)';
 const passive = { id: 19058201, name: '1st Hit: Dragon Zone', description, childIds: [] };
 const field: TypedMechanic = { kind: 'first-attack-field', field: { kind: 'zone', id: 'Dragon Zone' }, usesPerBattle: 1 };
+const exDescription = 'Turns the field of play\u2019s zone into an EX Flying Zone the first time the user\u2019s attack move is successful each battle. (An EX Flying Zone powers up Flying-type attacks.)';
+const exPassive = { id: 19057201, name: '1st Hit: EX Flying Zone', description: exDescription, childIds: [] };
+const exField: TypedMechanic = { kind: 'first-attack-field', field: { kind: 'zone', id: 'Flying Zone', variant: 'ex' }, usesPerBattle: 1 };
+
+test('EX Flying decoder preserves every clause and validates the EX parameter', () => {
+  assert.deepEqual(decodeKnownDamagePassive(exPassive), [exField]);
+  assert.deepEqual(decodeKnownDamagePassive({ ...exPassive, description: exDescription.replaceAll('\u2019', "'") }), [exField]);
+  for (const text of [exDescription + ' Raises Speed by one rank.', exDescription.replace('attack move', 'move'),
+    exDescription.replace('first time', 'every time'), exDescription.replace('Flying-type', 'Dragon-type')]) {
+    assert.ok(decodeKnownDamagePassive({ ...exPassive, description: text }).some(m => m.kind === 'unsupported'));
+  }
+  assert.ok(decodeKnownDamagePassive({ ...exPassive, childIds: [1] }).some(m => m.kind === 'unsupported'));
+  assert.deepEqual(parseMechanicList(JSON.stringify([exField])), [exField]);
+  for (const value of [{ ...exField, usesPerBattle: 2 }, { ...exField, target: 'opponents' },
+    { ...exField, field: { kind: 'zone', id: 'Flying Zone' } },
+    { ...exField, field: { kind: 'zone', id: 'Flying Zone', variant: 'normal' } },
+    { ...exField, field: { kind: 'zone', id: 'Dragon Zone', variant: 'ex' } },
+    { ...exField, field: { kind: 'weather', id: 'Flying Zone', variant: 'ex' } }]) {
+    assert.throws(() => parseMechanicList(JSON.stringify([value])), /invalid first attack field/);
+  }
+});
 
 test('first hit decoder preserves the exact clause and rejects extra or altered rules', () => {
   assert.deepEqual(decodeKnownDamagePassive(passive), [field]);
@@ -36,6 +57,31 @@ const attack: PlannerAction = { id: 'attack', label: 'Attack', actorPairId: 'own
 const mechanics = new Map<string, readonly TypedMechanic[]>([['owner', [field]], ['ally', []]]);
 const apply = (state: ReturnType<typeof initialBattleState>, action: PlannerAction) =>
   applyActionWithTeamTriggers(state, action, mechanics, [action]);
+
+test('EX Flying activates once for its owner and duplicate sources do not stack', () => {
+  const effects: TypedMechanic[] = [exField, exField, { kind: 'field-duration-extension', field: 'Flying Zone', seconds: 20 }];
+  const trigger = (state: ReturnType<typeof initialBattleState>, action: PlannerAction) =>
+    applyActionWithTeamTriggers(state, action, new Map([['owner', effects], ['ally', []]]), [action]);
+  const initial = initialBattleState(['owner', 'ally']);
+  let state = initial;
+  const { damageCategory: omittedCategory, ...statusMove } = attack;
+  for (const action of [{ ...attack, successful: false }, { ...attack, actorPairId: 'ally' },
+    { ...attack, kind: 'trainer-move' as const }, statusMove]) {
+    state = trigger(state, action);
+    assert.equal(state.fields.length, 0);
+  }
+  state = trigger({ ...state, syncCountdown: 0 }, { ...attack, kind: 'sync' });
+  assert.equal(state.fields.length, 0);
+  state = trigger(state, attack);
+  assert.equal(state.fields[0]?.id, 'Flying Zone');
+  assert.equal(state.fields[0]?.variant, 'ex');
+  assert.equal(state.fields[0]?.remainingDurationSeconds, 70);
+  assert.equal(state.fields[0]?.applications, 1);
+  assert.equal(trigger(state, attack).fields[0]?.applications, 1);
+  assert.equal(initial.pairStates.owner?.firstAttackFieldsUsed, undefined);
+  assert.equal(trigger(advanceBattleTime(state, 71), attack).fields.length, 0);
+  assert.equal(trigger(initialBattleState(['owner']), attack).fields[0]?.variant, 'ex');
+});
 
 test('only first successful owner attack activates; usage is immutable and resets each battle', () => {
   const initial = initialBattleState(['owner', 'ally']);
@@ -100,4 +146,17 @@ test('relevant team replay applies Dragon Zone after the triggering attack, boos
     evaluateActionDamage(before, dragon, nonDragonContext)!.damage.environmentMultiplier);
   const expired = advanceBattleTime(after, 51);
   assert.equal(evaluateActionDamage(expired, dragon, context)!.damage.environmentMultiplier, base.damage.environmentMultiplier);
+  // Synthetic Flying control isolates the field's type and EX variant from pair identity.
+  const flyingBuild = (entry: PairBuildSelection): PairBuildSelection => ({ ...entry,
+    pair: { ...entry.pair, moves: entry.pair.moves.map(move =>
+      entry.pair.id === dragon.actorPairId && String(move.id) === dragon.id ? { ...move, typeId: 10 } : move) },
+  });
+  const flyingContext: ActionDamageContext = { ...context, builds: [
+    flyingBuild(builds[0]), flyingBuild(builds[1]), flyingBuild(builds[2]),
+  ] };
+  const exAfter = applyActionWithTeamTriggers(before, dragon, new Map([[dragon.actorPairId, [exField]]]), actions);
+  const flyingBase = evaluateActionDamage(before, dragon, flyingContext)!.damage.environmentMultiplier;
+  assert.equal(evaluateActionDamage(exAfter, dragon, flyingContext)!.damage.environmentMultiplier, flyingBase * 3);
+  assert.equal(evaluateActionDamage(exAfter, dragon, context)!.damage.environmentMultiplier, base.damage.environmentMultiplier);
+  assert.equal(evaluateActionDamage(advanceBattleTime(exAfter, 51), dragon, flyingContext)!.damage.environmentMultiplier, flyingBase);
 });

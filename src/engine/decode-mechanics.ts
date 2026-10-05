@@ -449,6 +449,13 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (firstSyncRockZone && passive.childIds.length === 0) return [{
     kind: 'first-sync-field', field: { kind: 'zone', id: 'Rock Zone' }, usesPerBattle: 1,
   }];
+  const firstAttackExFlyingZone = /^Turns the field of play[\u2019']s zone into an EX Flying Zone the first time the user[\u2019']s attack move is successful each battle\. \(An EX Flying Zone powers up Flying-type attacks\.\)$/i.test(passive.description);
+  if (firstAttackExFlyingZone && passive.childIds.length === 0) return [{
+    kind: 'first-attack-field', field: { kind: 'zone', id: 'Flying Zone', variant: 'ex' }, usesPerBattle: 1,
+  }];
+  if (/Turns the field of play[\u2019']s zone into an EX Flying Zone/i.test(passive.description)) return [{
+    kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
+  }];
   const firstAttackZone = passive.description.match(/^Turns the field of play[\u2019']s zone into a (Dragon Zone) the first time the user[\u2019']s attack move is successful each battle\. \(A Dragon Zone powers up Dragon-type attacks\.\)$/i);
   if (firstAttackZone && passive.childIds.length === 0) return [{
     kind: 'first-attack-field', field: { kind: 'zone', id: 'Dragon Zone' }, usesPerBattle: 1,

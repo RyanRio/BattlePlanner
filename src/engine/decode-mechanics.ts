@@ -217,6 +217,16 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified circle team sync boost: ${passive.name}` }];
   }
+  // PoMaTools model 13018505: self Move PowerBoost 0.5 / Grassy Terrain.
+  if (passive.id === 13018505 || /^Empowering Overgrowth\b/i.test(passive.name)) {
+    if (passive.id === 13018505 && /^Empowering Overgrowth 5$/i.test(passive.name)
+      && !passive.childIds.length
+      && /^Powers up the user['\u2019]s moves when the terrain is Grassy Terrain\.$/i.test(passive.description.trim())) {
+      return [{ kind: 'damage-boost', scope: 'move', additive: 0.5, target: 'self',
+        condition: { kind: 'terrain', terrain: 'Grassy Terrain' } }];
+    }
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Unverified Empowering Overgrowth: ${passive.name}` }];
+  }
   // PoMaTools model 13013701: self Move PowerBoost 0.1 / Electric Terrain.
   if (passive.id === 13013701 || /^Power Induction\b/i.test(passive.name)) {
     if (passive.id === 13013701 && /^Power Induction 1$/i.test(passive.name)

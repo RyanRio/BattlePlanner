@@ -11,6 +11,8 @@ import { buildMechanicsQueue, restoreAttemptFamily, type MechanicFamily, type Me
 import { readEnvFile } from './gvg-selection.js';
 import { loadMechanicsSelection } from './mechanics-selection.js';
 import { groupMechanicFamilies, mechanicTaskIds } from './mechanics-groups.js';
+import { userMechanicEvidence } from './user-mechanic-evidence.js';
+import { findMechanicsSession } from './mechanics-session-selection.js';
 import { workerCodexConfig, reportsAccessFailure } from './worker-access.js';
 import { VerificationFailure, withVerificationRepairs, repairPrompt } from './worker-repair.js';
 import { allowedForPlan, planPrompt, planSchema, type WorkerPlan } from './worker-plan.js';
@@ -45,6 +47,7 @@ interface Attempt {
 }
 interface Session {
   schemaVersion: 1; challengeId: string; worktree: string; branch: string;
+  selection?: Parameters<typeof buildMechanicsQueue>[0];
   attempts: Record<string, Attempt>; totalTokens: number;
 }
 const resultSchema = {
@@ -107,7 +110,11 @@ Do not weaken tests, redefine unsupported as supported, or add no-op mechanic ki
 Do not read credentials, access other repositories, start servers, spawn other agents,
 commit, merge, push, or deploy. This checkout is isolated; the controller validates it.
 Return the requested JSON with implemented passive IDs, evidence, and limitations.
+In the summary, identify skills by their supplied names and relevant pairs. Explain
+behavior and blockers in plain language; include numeric IDs only as secondary references.
+Keep code limitations separate from missing game-rule evidence; put hashes in evidence.
 Only list passive IDs in this family. A parser match alone is insufficient proof.
+${userMechanicEvidence}
 ${boundedReadInstructions}
 `;
 }
@@ -218,7 +225,8 @@ async function printSessionSummary(session: Session): Promise<void> {
   console.log('\nMechanics session results (verified commits listed in implementation order):');
   for (const [id, attempt] of Object.entries(session.attempts)) {
     const description = attempt.result?.summary ?? attempt.plan?.rationale ?? 'No result recorded';
-    console.log(`Family ${id} | ${attempt.status} | ${description}`);
+    const names = attempt.family?.passives.map((passive) => passive.name).join('; ');
+    console.log(`${names ?? 'Mechanic family'} [${id}] | ${attempt.status} | ${description}`);
     if (attempt.status === 'verified') {
       const commit = attempt.commit ?? history.find((line) => line.endsWith(` Support mechanic family ${id}`))?.split(' ')[0];
       if (commit) console.log(`  Review: git show ${commit}\n  Merge from main: git cherry-pick ${commit}`);
@@ -259,6 +267,7 @@ async function checkWindowsWorkerAccess(cwd: string, env: Record<string, string>
 export async function runMechanicsAgent(): Promise<void> {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     pair: { type: 'string', multiple: true },
+    session: { type: 'string' },
     'families-per-prompt': { type: 'string', default: '1' },
     snapshot: { type: 'string' }, 'gvg-root': { type: 'string' }, 'gym-id': { type: 'string' },
     'env-file': { type: 'string' }, model: { type: 'string' },
@@ -306,7 +315,15 @@ export async function runMechanicsAgent(): Promise<void> {
   const maxTokens = positive(values['max-tokens']!, 'max-tokens');
   const maxRepairs = Number(values['max-repairs']);
   if (!Number.isSafeInteger(maxRepairs) || maxRepairs < 0) throw new Error('max-repairs must be a nonnegative integer.');
-  const selected = await loadMechanicsSelection(root, resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
+  const savedFamilyId = values['retry-family'] ?? values['resume-family'] ?? values['verify-family'];
+  if (values.session && !savedFamilyId) throw new Error('--session requires retry-family, resume-family, or verify-family.');
+  if (values.session && (values.pair || values.snapshot || values['gym-id'] || values['gvg-root'])) {
+    throw new Error('--session already selects the saved scope; omit pair/snapshot/GVG selection flags.');
+  }
+  const savedScope = savedFamilyId && (values.session || !(values.pair || values.snapshot || values['gym-id'] || values['gvg-root']))
+    ? await findMechanicsSession(join(agentRoot, 'sessions'), savedFamilyId, values.session) : undefined;
+  const selected = savedScope ? { selection: savedScope.selection, source: `Saved session ${savedScope.sessionFile}`, fetchedAt: 'saved' }
+    : await loadMechanicsSelection(root, resolve(values['gvg-root'] ?? join(root, '../GVGPlanner')), {
     ...(values.pair ? { pairs: values.pair } : {}),
     ...(values.snapshot ? { snapshot: values.snapshot } : {}), ...(values['gym-id'] ? { gymId: values['gym-id'] } : {}),
   });
@@ -332,14 +349,14 @@ export async function runMechanicsAgent(): Promise<void> {
   if (!apiKey && !values['prepare-only'] && !values['verify-family'] && !values.status) throw new Error('Set OPENAI_API_KEY or pass --env-file containing OPENAI_API_KEY. Queue preparation requires no key.');
   const model = values.model ?? process.env.OPENAI_MODEL ?? keyEnv.OPENAI_MODEL ?? 'gpt-6.1-sol';
   const scopeHash = createHash('sha256').update(JSON.stringify([...new Set(selected.selection.significantPairs.map((pair) => pair.pairId))].sort())).digest('hex').slice(0, 12);
-  const sessionFile = join(agentRoot, 'sessions', `${queue.challenge.id}-${scopeHash}.json`);
+  const sessionFile = savedScope?.sessionFile ?? join(agentRoot, 'sessions', `${queue.challenge.id}-${scopeHash}.json`);
   let session: Session;
   let existingSession = false;
   try { session = await json<Session>(sessionFile); existingSession = true; }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    if (values.status) throw new Error('No session exists for the current GVG selection. No worker created.');
-    session = await createSession(queue); await save(sessionFile, session);
+    if (values.status || savedFamilyId) throw new Error('No session exists for this selection. Repeat the original --pair flags or supply --session PATH. No worker created.');
+    session = await createSession(queue); session.selection = selected.selection; await save(sessionFile, session);
   }
   if (values['clarification-file'] && !values['retry-family'] && !values['resume-family']) {
     throw new Error('clarification-file requires retry-family or resume-family so the evidence applies to one family.');
@@ -353,7 +370,7 @@ export async function runMechanicsAgent(): Promise<void> {
   if (values.status) { await printSessionSummary(session); return; }
   if (values['new-session'] && existingSession) {
     await save(join(agentRoot, 'sessions', `archive-${session.branch.replaceAll('/', '-')}.json`), session);
-    session = await createSession(queue); await save(sessionFile, session);
+    session = await createSession(queue); session.selection = selected.selection; await save(sessionFile, session);
   }
   if (values['resume-family'] && (values['retry-family'] || values['new-session'])) {
     throw new Error('resume-family cannot be combined with retry-family or new-session.');

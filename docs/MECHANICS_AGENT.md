@@ -73,6 +73,13 @@ Failed/aborted turns may incur usage that is unavailable in the SDK completion e
 
 Optional flags:
 
+- `--session PATH`: select an existing session for `--retry-family`, `--resume-family`
+  or `--verify-family`. Omit pair and GVG selection flags when using this option.
+  Without selection flags, these operations find the active saved session containing
+  the family ID automatically. If several sessions contain it, choose a path explicitly.
+  They never create a new session. Legacy sessions recover the recorded task's pairs;
+  new sessions save the complete original selection.
+
 - `--model MODEL`: override the API model.
 - `--prepare-only`: create/install/check the isolated checkout without any API calls or key.
 - `--env-file PATH`: read the key/model from a different file (environment values take precedence).

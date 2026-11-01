@@ -350,25 +350,37 @@ function activeDirectGridTiles(): Array<{ pair: string; cellId: number; energy: 
 
 let mechanicsAgentPoll: ReturnType<typeof setTimeout> | undefined;
 
-async function updateMechanicsAgent(start = false): Promise<void> {
+async function updateMechanicsAgent(start = false, resumeFamily?: string): Promise<void> {
   clearTimeout(mechanicsAgentPoll);
   const output = document.querySelector<HTMLElement>('#mechanics-agent-output');
   const button = document.querySelector<HTMLButtonElement>('#run-team-mechanics');
-  if (!output || !button) return;
+  const resume = document.querySelector<HTMLButtonElement>('#resume-team-mechanics');
+  const saved = document.querySelector<HTMLElement>('#saved-mechanics-attempt');
+  if (!output || !button || !resume || !saved) return;
   button.disabled = true;
+  resume.disabled = true;
   try {
-    const response = await fetch('/api/mechanics-agent', start ? {
+    const pairs = [...new Set(setup.slots.map((slot) => slot.pairId))];
+    const query = new URLSearchParams(); pairs.forEach((pair) => query.append('pair', pair));
+    const response = await fetch(`/api/mechanics-agent?${query}`, start ? {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pairs: [...new Set(setup.slots.map((slot) => slot.pairId))] }),
+      body: JSON.stringify({ pairs, action: resumeFamily ? 'resume' : 'batch', familyId: resumeFamily,
+        maxTokens: Number(document.querySelector<HTMLInputElement>('#mechanics-token-limit')!.value),
+        familiesPerPrompt: Number(document.querySelector<HTMLSelectElement>('#mechanics-group-size')!.value) }),
     } : {});
     if (!(response.headers.get('content-type') ?? '').includes('application/json')) {
       throw new Error('The mechanics agent is available locally. Start BattlePlanner with npm run dev.');
     }
-    const data = await response.json() as { error?: string; job?: {
+    const data = await response.json() as { error?: string; resumable?: Array<{ familyId: string; name: string; totalTokens: number }>; job?: {
       status: string; pairs: string[]; output: string;
     } | null };
     if (!response.ok) throw new Error(data.error ?? 'Could not contact the mechanics agent.');
     button.disabled = data.job?.status === 'running';
+    const attempt = data.resumable?.[0];
+    resume.hidden = !attempt;
+    resume.disabled = data.job?.status === 'running' || !attempt;
+    resume.dataset.family = attempt?.familyId ?? '';
+    saved.textContent = attempt ? `Saved attempt: ${attempt.name}. Tokens used so far: ${attempt.totalTokens.toLocaleString()}. Resume uses the same thread and partial work; the token limit is cumulative and must exceed this usage. After it merges, run the team batch for remaining families.` : '';
     output.textContent = data.job
       ? `${data.job.status.toUpperCase()} · ${data.job.pairs.map(pairName).join(', ')}\n${data.job.output}\n${data.job.status === 'completed' ? 'Run finished. Review the output for deferred research or limits. Reload the simulator to load verified mechanics; start a new battle to use them.' : ''}`
       : 'Ready to run for the selected team.';
@@ -376,6 +388,7 @@ async function updateMechanicsAgent(start = false): Promise<void> {
   } catch (error) {
     output.textContent = error instanceof Error ? error.message : String(error);
     button.disabled = !start;
+    resume.disabled = !start || !resume.dataset.family;
   }
 }
 
@@ -410,6 +423,11 @@ function renderMechanicsInspector(): void {
       <section class="mechanic-card"><h3>Decode team mechanics</h3>
         <p>Run the local agent for undecoded mechanics across this team's full kits, including all grid tiles and Superawakening. Uses your local API key and merges verified changes. Browser overrides are separate. Research questions are deferred; existing scope exclusions and batch time/token limits still apply.</p>
         <button id="run-team-mechanics" class="primary" disabled>Run agent for team</button>
+        <label>Families per prompt <select id="mechanics-group-size"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>Total token limit per workspace / resumed session <input id="mechanics-token-limit" type="number" min="100000" max="10000000" step="100000" value="2000000"></label>
+        <p>Grouping shares context across families. The batch limit remains 3,000,000 tokens. A running turn can exceed a limit.</p>
+        <p id="saved-mechanics-attempt"></p>
+        <button id="resume-team-mechanics" hidden disabled>Resume saved attempt and merge</button>
         <pre id="mechanics-agent-output" role="status" style="white-space:pre-wrap;max-height:20rem;overflow:auto">Checking local agent…</pre>
       </section>
       <details class="language-help"><summary>Mechanic language quick reference</summary><pre>${escape(`Always-on damage:
@@ -429,6 +447,8 @@ Multiple clauses belong in the same array. Values use decimals: 0.2 = 20%.` )}</
       <div class="mechanic-list">${cards || '<div class="empty">No active passives found.</div>'}</div>`;
     bindMechanicsInspector();
     document.querySelector('#run-team-mechanics')?.addEventListener('click', () => void updateMechanicsAgent(true));
+    document.querySelector<HTMLButtonElement>('#resume-team-mechanics')?.addEventListener('click', (event) =>
+      void updateMechanicsAgent(true, (event.currentTarget as HTMLButtonElement).dataset.family));
     void updateMechanicsAgent();
   } catch (error) { target.innerHTML = `<div class="error">${escape(error instanceof Error ? error.message : String(error))}</div>`; }
 }

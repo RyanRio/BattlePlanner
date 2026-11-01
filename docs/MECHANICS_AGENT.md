@@ -14,6 +14,19 @@ batch runner for those pairs and displays its output. You can close and reopen
 the inspector to reconnect to the current run. One run is allowed per server.
 This endpoint is unavailable on static hosting and production preview.
 
+The site defaults to **3 families per prompt** (adjustable from 1 to 5), sharing
+context within each workspace. Its default workspace token limit is 2,000,000;
+the batch-wide limit remains 3,000,000. Grouping can reduce repeated context,
+but uncertain mechanics can hold up an entire group.
+
+For failed attempts with a saved thread, the inspector shows **Resume saved
+attempt and merge**, the mechanic name, and cumulative token usage. Set the
+token limit above that usage and click Resume to continue the original thread
+and partial diff, then merge verified work. Resume operates on the saved task,
+regardless of the current group-size setting, and uses the cumulative session
+limit rather than the fresh batch-wide cap. After it completes, run the team
+batch again for the remaining families. Research-only attempts are not resumable.
+
 The selection covers each pair's full kit (all grid tiles and Superawakening),
 not just the equipped loadout or browser overrides. The queue only schedules
 undecoded passive families, includes other-effect families, and retains explicit

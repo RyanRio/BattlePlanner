@@ -5,6 +5,38 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { selectMechanicsPairs } from './mechanics-selection.js';
 
+interface SavedWebSession {
+  totalTokens: number;
+  worktreeRemovedAt?: string;
+  attempts: Record<string, { status: string; threadId?: string; family?: { passives: Array<{ name: string }> } }>;
+}
+
+export function webRunOptions(value: { action?: unknown; maxTokens?: unknown; familiesPerPrompt?: unknown }) {
+  const action = value.action ?? 'batch';
+  if (action !== 'batch' && action !== 'resume') throw new Error('Unknown agent action.');
+  const maxTokens = value.maxTokens ?? 2000000;
+  const familiesPerPrompt = value.familiesPerPrompt ?? 3;
+  if (!Number.isSafeInteger(maxTokens) || Number(maxTokens) < 100000 || Number(maxTokens) > 10000000)
+    throw new Error('Token limit must be an integer between 100000 and 10000000.');
+  if (!Number.isSafeInteger(familiesPerPrompt) || Number(familiesPerPrompt) < 1 || Number(familiesPerPrompt) > 5)
+    throw new Error('Families per prompt must be an integer from 1 to 5.');
+  return { action, maxTokens: Number(maxTokens), familiesPerPrompt: Number(familiesPerPrompt) };
+}
+
+export async function teamWebSession(root: string, queries: string[]) {
+  const catalog = JSON.parse(await readFile(join(root, 'data/normalized/structured-pairs.json'), 'utf8')) as { pairs: StructuredPair[] };
+  const selected = selectMechanicsPairs(queries, catalog.pairs);
+  const sessionFile = join(root, '.mechanics-agent/sessions', `${selected.id}-${selected.id.slice(6)}.json`);
+  let session: SavedWebSession | undefined;
+  try { session = JSON.parse(await readFile(sessionFile, 'utf8')) as SavedWebSession; }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  const resumable = session && !session.worktreeRemovedAt ? Object.entries(session.attempts)
+    .filter(([, attempt]) => attempt.status === 'failed' && attempt.threadId)
+    .map(([familyId, attempt]) => ({ familyId, name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
+      totalTokens: session!.totalTokens })) : [];
+  return { selected, sessionFile, resumable };
+}
+
 export function validateTeamRequest(value: unknown): string[] {
   const pairs = (value as { pairs?: unknown } | null)?.pairs;
   if (!Array.isArray(pairs) || !pairs.length || pairs.length > 3
@@ -18,7 +50,8 @@ export function validateTeamRequest(value: unknown): string[] {
 export function mechanicsWebMiddleware(root: string) {
   let job: { status: 'running' | 'completed' | 'failed'; pairs: string[]; output: string; startedAt: string } | null = null;
   return async (req: IncomingMessage, res: ServerResponse, next: () => void): Promise<void> => {
-    if (req.url !== '/api/mechanics-agent') { next(); return; }
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname !== '/api/mechanics-agent') { next(); return; }
     const reply = (status: number, value: unknown) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(value));
@@ -28,7 +61,14 @@ export function mechanicsWebMiddleware(root: string) {
       && req.headers.origin !== `https://${req.headers.host}`) {
       reply(403, { error: 'Use the simulator on this local server.' }); return;
     }
-    if (req.method === 'GET') { reply(200, { available: true, job }); return; }
+    if (req.method === 'GET') {
+      try {
+        const pairs = url.searchParams.getAll('pair');
+        const resumable = pairs.length ? (await teamWebSession(root, validateTeamRequest({ pairs }))).resumable : [];
+        reply(200, { available: true, job, resumable });
+      } catch (error) { reply(400, { error: error instanceof Error ? error.message : String(error) }); }
+      return;
+    }
     if (req.method !== 'POST') { reply(405, { error: 'Use GET or POST.' }); return; }
     if (req.headers['content-type'] !== 'application/json') { reply(415, { error: 'Expected application/json.' }); return; }
     if (job?.status === 'running') { reply(409, { error: 'A mechanics agent run is already active.', job }); return; }
@@ -41,21 +81,40 @@ export function mechanicsWebMiddleware(root: string) {
         body += String(chunk);
         if (body.length > 4096) throw new Error('Request too large.');
       }
-      const pairs = validateTeamRequest(JSON.parse(body));
-      const catalog = JSON.parse(await readFile(join(root, 'data/normalized/structured-pairs.json'), 'utf8')) as { pairs: StructuredPair[] };
-      const selected = selectMechanicsPairs(pairs, catalog.pairs);
+      const request = JSON.parse(body);
+      const pairs = validateTeamRequest(request);
+      const options = webRunOptions(request);
+      const { selected, sessionFile, resumable } = await teamWebSession(root, pairs);
+      const attempt = resumable.find((item) => item.familyId === request.familyId);
+      if (options.action === 'resume' && (!attempt || options.maxTokens <= attempt.totalTokens))
+        throw new Error('Choose a saved failed attempt and a total token limit higher than its usage.');
       const npmCli = process.env.npm_execpath;
       if (!npmCli) throw new Error('Start the simulator with npm run dev.');
       const current = job;
       current.pairs = selected.significantPairs.map((pair) => pair.pairId);
-      const child = spawn(process.execPath, [npmCli, 'run', 'mechanics:batch', '--',
-        ...current.pairs.flatMap((id) => ['--pair', id]), '--max-families', '10000',
-        '--include-other-effects', '--no-input'], { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
       const append = (chunk: unknown) => { current.output = (current.output + String(chunk)).slice(-60000); };
-      child.stdout.on('data', append);
-      child.stderr.on('data', append);
-      child.once('error', (error) => { append(error.message); current.status = 'failed'; });
-      child.once('close', (code) => { current.status = code === 0 ? 'completed' : 'failed'; });
+      const run = (script: string, args: string[]): Promise<void> => new Promise((accept, reject) => {
+        append(`\nStarting ${script}\n`);
+        const child = spawn(process.execPath, [npmCli, 'run', script, '--', ...args],
+          { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+        child.stdout.on('data', append); child.stderr.on('data', append);
+        child.once('error', reject);
+        child.once('close', (code) => code === 0 ? accept() : reject(new Error(`${script} stopped (${code}). Saved work preserved.`)));
+      });
+      const work = async () => {
+        if (options.action === 'resume') {
+          await run('mechanics:agent', ['--session', sessionFile, '--resume-family', attempt!.familyId,
+            '--max-tokens', String(options.maxTokens), '--no-input']);
+          await run('mechanics:merge', ['--session', sessionFile]);
+        } else {
+          await run('mechanics:batch', [...current.pairs.flatMap((id) => ['--pair', id]),
+            '--max-families', '10000', '--families-per-prompt', String(options.familiesPerPrompt),
+            '--max-tokens', String(options.maxTokens), '--include-other-effects', '--no-input']);
+        }
+      };
+      void work().then(() => { current.status = 'completed'; }, (error: unknown) => {
+        append(error instanceof Error ? error.message : String(error)); current.status = 'failed';
+      });
       reply(202, { available: true, job: current });
     } catch (error) {
       job = previous;

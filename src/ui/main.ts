@@ -812,8 +812,8 @@ function actionCard(action: PlannerAction): string {
   const remaining = action.maximumUses ? state.remainingUses[usesKey] ?? action.maximumUses : null;
   let gaugeLabel: string;
   try {
-    const cost = effectiveAttackGaugeCost(action, session!.mechanicsByPair.get(action.actorPairId) ?? []);
-    gaugeLabel = action.variableGauge ? `${action.variableGauge.minimum}–${action.variableGauge.maximum}` : String(cost);
+    const cost = effectiveAttackGaugeCost(action, session!.mechanicsByPair.get(action.actorPairId) ?? [], session!.battle);
+    gaugeLabel = action.variableGauge && !(action.kind === 'move' && state.freeMoveNext) ? `${action.variableGauge.minimum}–${action.variableGauge.maximum}` : String(cost);
   } catch {
     gaugeLabel = 'unresolved';
   }

@@ -68,6 +68,7 @@ export interface PairBattleState {
   specialMovesUpNext: number;
   syncMoveUpNext: number;
   superEffectiveUpNext: boolean;
+  freeMoveNext?: boolean;
   remainingUses: Record<string, number>;
   actionUses: Record<string, number>;
   actionsTaken: number;

@@ -196,7 +196,9 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
 }
 
 export function applyAction(current: PlannerBattleState, action: PlannerAction): PlannerBattleState {
-  if (current.enforceGauge && action.gaugeCost > current.moveGauge) throw new Error(`${action.label} needs ${action.gaugeCost} gauge; only ${current.moveGauge} is available.`);
+  const freeMove = action.kind === 'move' && current.pairStates[action.actorPairId]?.freeMoveNext === true;
+  const gaugeCost = effectiveAttackGaugeCost(action, [], current);
+  if (current.enforceGauge && gaugeCost > current.moveGauge) throw new Error(`${action.label} needs ${gaugeCost} gauge; only ${current.moveGauge} is available.`);
   if (action.kind === 'sync' && current.syncCountdown > 0) throw new Error(`${action.label} cannot sync with ${current.syncCountdown} countdown remaining.`);
   const state: PlannerBattleState = {
     ...current,
@@ -209,9 +211,10 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     }])),
     history: [...current.history, `${action.actorPairId}:${action.id}`],
     actionIndex: current.actionIndex + 1,
-    moveGauge: current.enforceGauge ? current.moveGauge - action.gaugeCost : current.moveGauge,
+    moveGauge: current.enforceGauge ? current.moveGauge - gaugeCost : current.moveGauge,
   };
   const actor = pairState(state, action.actorPairId);
+  if (freeMove) actor.freeMoveNext = false;
   const usageKey = action.id.split('@')[0]!;
   if ((action.requiresPriorActions ?? 0) > actor.actionsTaken) throw new Error(`${action.label} requires the user to act first.`);
   const requiredFieldPrefix = action.requiresFieldPrefix;
@@ -388,6 +391,7 @@ export function mpRefreshOutcomes(action: PlannerAction, mechanics: readonly Typ
 export function effectiveAttackGaugeCost(
   action: PlannerAction,
   actorMechanics: readonly TypedMechanic[],
+  current?: PlannerBattleState,
 ): number {
   let gaugeCost = action.gaugeCost;
   const costModifiers = actorMechanics.filter((mechanic) => mechanic.kind === 'attack-move-gauge-cost-add');
@@ -402,7 +406,7 @@ export function effectiveAttackGaugeCost(
     }
     gaugeCost += costModifiers.reduce((sum, mechanic) => sum + mechanic.amount, 0);
   }
-  return gaugeCost;
+  return action.kind === 'move' && current?.pairStates[action.actorPairId]?.freeMoveNext ? 0 : gaugeCost;
 }
 
 export function applyActionWithTriggers(
@@ -413,7 +417,7 @@ export function applyActionWithTriggers(
   reactToCircles = true,
 ): PlannerBattleState {
   const triggered: BattleEffect[] = [];
-  const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics);
+  const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics, current);
   for (const mechanic of actorMechanics) {
     if (mechanic.kind === 'field-triggered-next') {
       const applied = action.effects.some((effect) => effect.kind === 'apply-field' && effect.field.id === mechanic.field);
@@ -636,6 +640,15 @@ export function applyActionWithTeamTriggers(
     (m): m is Extract<TypedMechanic, { kind: 'attack-success-target-stat' }> => m.kind === 'attack-success-target-stat'
       && (m.moveId === undefined || m.moveId === Number(action.id.split('@')[0])));
   const attackHit = action.kind === 'move' && !!action.damageCategory && action.successful !== false && !action.targetPairId;
+  const freebies = (mechanicsByPair.get(action.actorPairId) ?? []).filter(
+    (m): m is Extract<TypedMechanic, { kind: 'attack-success-free-move-next' }> => m.kind === 'attack-success-free-move-next'
+      && (m.moveId === undefined || m.moveId === Number(action.id.split('@')[0])));
+  if (attackHit && freebies.length && !targets.length) throw new Error('Free Move Next requires an explicit opponent.');
+  if (attackHit && freebies.length && hitTargets.some(target =>
+    target.conditions?.some(status => status.trim().toLowerCase() === 'paralyzed'))) {
+    // One pending effect, even when multiple targets or sources qualify. Applied after consumption.
+    pairState(state, action.actorPairId).freeMoveNext = true;
+  }
   if (attackHit && debuffs.length && !targets.length) throw new Error('Attack target stat changes require an explicit opponent.');
   if (targets.length) {
     state.opponentStatRanks = { ...current.opponentStatRanks };

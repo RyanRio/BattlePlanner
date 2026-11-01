@@ -8,6 +8,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'attack-success-free-move-next',
   'stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next',
   'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction',
   'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
@@ -36,6 +37,16 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (!mechanic || typeof mechanic !== 'object' || !('kind' in mechanic)
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
+    }
+    if (mechanic.kind === 'attack-success-free-move-next') {
+      const m = mechanic as Record<string, unknown>;
+      const c = m.condition as Record<string, unknown> | undefined;
+      if (m.target !== 'self' || !c || c.kind !== 'target-status' || c.status !== 'paralyzed'
+        || Object.keys(c).some(key => !['kind', 'status'].includes(key))
+        || (m.moveId !== undefined && (typeof m.moveId !== 'number' || !Number.isInteger(m.moveId) || m.moveId <= 0))
+        || Object.keys(m).some(key => !['kind', 'target', 'condition', 'moveId'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid free move parameters.`);
+      }
     }
     if (['stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next', 'entry-team-stat', 'team-scaled-damage-boost'].includes(mechanic.kind)) {
       const m = mechanic as Record<string, unknown>;

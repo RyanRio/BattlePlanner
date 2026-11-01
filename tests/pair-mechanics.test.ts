@@ -63,6 +63,50 @@ test('selected Dawn, Lucas and Drayton grid builds execute MP restoration and ci
   }
 });
 
+test('Lucas team offense entry grid executes both boosts once and preserves other build effects', () => {
+  const pair = data.pairs.find(pair => pair.id === '10162900000')!;
+  assert.ok(pair);
+  const cells = pair.grid.filter(cell => {
+    const effect = mechanics.gridAbilities.get(cell.abilityId);
+    return effect?.kind === 'passive-reference' && effect.passiveSkillId === 18129802;
+  });
+  assert.ok(cells.length > 0, 'Lucas has the team offense entry grid reference');
+  const passives = new Map(mechanics.passives);
+  passives.set(18129802, decodeKnownDamagePassive({ id: 18129802,
+    name: 'Entry: Team Attack \u2191 & Sp. Atk \u2191 2', childIds: [],
+    description: 'Raises the Attack and Sp. Atk of all allied sync pairs by two stat ranks when the user enters a battle.' }));
+  const lookup = { ...mechanics, passives };
+  for (const cell of cells) {
+    const build = { pair, moveLevel: 5 as const, selectedGridCellIds: [cell.cellId], gear: { attack: 0, specialAttack: 0 } };
+    const selected = mechanicsForBuild(build, lookup);
+    const baseline = mechanicsForBuild({ ...build, selectedGridCellIds: [] }, lookup);
+    for (const sibling of baseline) assert.ok(selected.some(effect => JSON.stringify(effect) === JSON.stringify(sibling)));
+    for (const stat of ['attack', 'specialAttack'] as const) {
+      const count = (effects: typeof selected) => effects.filter(effect => effect.kind === 'entry-team-stat' && effect.stat === stat && effect.ranks === 2).length;
+      assert.equal(count(selected) - count(baseline), 1);
+    }
+    const members = (effects: typeof selected) => [
+      { pairId: pair.id, themes: [], mechanics: effects },
+      { pairId: 'ally', themes: [], mechanics: [] },
+    ];
+    const without = applyTeamEntryMechanics(initialBattleState([pair.id, 'ally']), members(baseline));
+    const entered = applyTeamEntryMechanics(initialBattleState([pair.id, 'ally']), members(selected));
+    const entryRanks = new Map([pair.id, 'ally'].map(id => [id, {
+      attackRank: entered.pairStates[id]!.attackRank,
+      specialAttackRank: entered.pairStates[id]!.specialAttackRank,
+    }]));
+    const repeated = applyTeamEntryMechanics(entered, members(selected));
+    for (const id of [pair.id, 'ally']) {
+      for (const rank of ['attackRank', 'specialAttackRank'] as const) {
+        assert.equal(entered.pairStates[id]![rank], Math.min(6, without.pairStates[id]![rank] + 2));
+        assert.equal(repeated.pairStates[id]![rank], entryRanks.get(id)![rank]);
+      }
+      assert.equal(entered.pairStates[id]!.speedRank, without.pairStates[id]!.speedRank);
+      assert.equal(entered.pairStates[id]!.specialMovesUpNext, without.pairStates[id]!.specialMovesUpNext);
+    }
+  }
+});
+
 test('Lucas Team Safe Start selected grid expands and executes once while other entry effects survive', () => {
   const lucas = data.pairs.find(pair => pair.id === '10162900000')!;
   assert.ok(lucas);

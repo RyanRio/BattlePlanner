@@ -710,6 +710,15 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
     return [{ kind: 'move-success-team-stat', stat: 'speed', ranks: Number(pepRally[1]) || values[pepRally[1]!.toLowerCase()] || 0 }];
   }
+  const teamOffenseEntry = passive.description.trim().match(/^Raises the Attack and Sp\. Atk of all allied sync pairs by (one|two|three|four|five|six|[1-6]) stat ranks? when the user enters a battle\.$/i);
+  if (teamOffenseEntry) {
+    const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+    const ranks = Number(teamOffenseEntry[1]) || values[teamOffenseEntry[1]!.toLowerCase()]!;
+    return [
+      { kind: 'entry-team-stat', stat: 'attack', ranks },
+      { kind: 'entry-team-stat', stat: 'specialAttack', ranks },
+    ];
+  }
   const teamSpeedyEntry = passive.description.match(/Raises the Speed of all allied sync pairs by (\w+) stat ranks? when the user enters a battle/i);
   if (teamSpeedyEntry) {
     const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };

@@ -6,6 +6,9 @@ export default defineConfig({
     server.middlewares.use(mechanicsWebMiddleware(server.config.root));
   } }],
   publicDir: 'data/normalized',
+  server: {
+    watch: { ignored: ['**/.mechanics-agent/**'] },
+  },
   optimizeDeps: { entries: ['index.html'] },
   build: { outDir: 'dist-web', emptyOutDir: true },
 });

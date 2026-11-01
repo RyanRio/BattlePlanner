@@ -304,6 +304,14 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
   }
   const reductions = new Map<string, number>();
   for (const member of team) for (const [mechanicIndex, mechanic] of member.mechanics.entries()) {
+    if (mechanic.kind === 'entry-enduring') {
+      const owner = pairState(current, member.pairId);
+      if (owner.entryEnduringUsed) continue;
+      owner.entryEnduringUsed = true;
+      for (const ally of team) pairState(current, ally.pairId).enduring = true;
+      current.history.push(`entry:enduring:${member.pairId}`);
+      continue;
+    }
     if (mechanic.kind === 'entry-next') {
       applyEffect(current, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
       continue;

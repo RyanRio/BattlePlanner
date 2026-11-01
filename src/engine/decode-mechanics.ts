@@ -44,6 +44,9 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
+  if (!passive.childIds.length && familyText === 'Applies the Enduring effect to all allied sync pairs the first time the user enters a battle each battle.') {
+    return [{ kind: 'entry-enduring', target: 'all-allies', usesPerBattle: 1 }];
+  }
   const sinnohShared = (): TypedMechanic[] => [
     { kind: 'team-scaled-damage-boost', scope: 'move-and-sync', theme: 'Sinnoh', base: 0.2, perAdditionalPair: 0.15, maximum: 0.5 },
     { kind: 'team-scaled-incoming-damage-reduction', scope: 'move-and-sync', theme: 'Sinnoh', base: 0.25, perAdditionalPair: 0.03, maximum: 0.31 },

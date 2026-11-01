@@ -36,6 +36,9 @@ export interface PlannerBattleState {
 }
 
 export interface PairBattleState {
+  /** Applied effect only; HP survival and consumption are not inferred. */
+  enduring?: boolean;
+  entryEnduringUsed?: boolean;
   entryFieldsUsed?: string[];
   entryStatsUsed?: string[];
   statLoweringImmunities?: RankStat[];

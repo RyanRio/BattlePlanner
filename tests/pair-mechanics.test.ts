@@ -8,9 +8,46 @@ import { mechanicsForBuild } from '../src/engine/pair-mechanics.js';
 import { mechanicsByTeam } from '../src/engine/pair-mechanics.js';
 import { applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
+import { decodeKnownDamagePassive } from '../src/engine/decode-mechanics.js';
 
 const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const mechanics = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
+
+test('Lucas Team Safe Start selected grid expands and executes once while other entry effects survive', () => {
+  const lucas = data.pairs.find(pair => pair.id === '10162900000')!;
+  assert.ok(lucas);
+  const cells = lucas.grid.filter(cell => {
+    const effect = mechanics.gridAbilities.get(cell.abilityId);
+    return effect?.kind === 'passive-reference' && effect.passiveSkillId === 17061101;
+  });
+  assert.ok(cells.length > 0, 'Lucas has a Team Safe Start grid reference');
+  const passives = new Map(mechanics.passives);
+  passives.set(17061101, decodeKnownDamagePassive({ id: 17061101, name: 'Team Safe Start', childIds: [],
+    description: 'Applies the Enduring effect to all allied sync pairs the first time the user enters a battle each battle.' }));
+  // A separate entry clause exercises the build pipeline alongside the new effect.
+  passives.set(-17061101, [{ kind: 'entry-team-stat', stat: 'speed', ranks: 2 }]);
+  const lookup = { ...mechanics, passives };
+  const build = { pair: { ...lucas, passiveSkillIds: [...lucas.passiveSkillIds, -17061101] },
+    moveLevel: 5 as const, selectedGridCellIds: cells.map(cell => cell.cellId), gear: { attack: 0, specialAttack: 0 } };
+  const effects = mechanicsForBuild(build, lookup);
+  assert.equal(effects.filter(effect => effect.kind === 'entry-enduring').length, cells.length);
+  const without = mechanicsForBuild({ ...build, selectedGridCellIds: [] }, lookup);
+  assert.equal(without.some(effect => effect.kind === 'entry-enduring'), false);
+  const team = [{ pairId: lucas.id, themes: [], mechanics: effects },
+    { pairId: 'ally', themes: [], mechanics: [] }];
+  const state = applyTeamEntryMechanics(initialBattleState([lucas.id, 'ally']), team);
+  const owner = state.pairStates[lucas.id];
+  assert.ok(owner);
+  assert.ok(state.pairStates.ally);
+  assert.equal(owner.enduring, true);
+  assert.equal(state.pairStates.ally.enduring, true);
+  assert.equal(state.pairStates.ally.speedRank, 2);
+  assert.equal(state.history.filter(item => item === `entry:enduring:${lucas.id}`).length, 1);
+  const repeated = applyTeamEntryMechanics(state, team);
+  assert.ok(repeated.pairStates.ally);
+  assert.equal(repeated.pairStates.ally.speedRank, 2);
+  assert.equal(repeated.history.filter(item => item === `entry:enduring:${lucas.id}`).length, 1);
+});
 
 test('mechanics import includes every referenced Superawakening passive and child', () => {
   const awakened = data.pairs.filter((pair) => pair.superawakening);

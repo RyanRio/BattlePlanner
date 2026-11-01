@@ -41,6 +41,9 @@ interface SlotInput {
   exRoleUnlocked: boolean;
   gridUrl: string;
   gear: { attack: number; specialAttack: number; moveDamagePercent: number; syncDamagePercent: number };
+  typeRebuffRanks?: Record<number, number>;
+  statusConditions?: string[];
+  superEffectiveUpNext?: boolean;
   ranks: { currentHPPercent?: number; attack: number; specialAttack: number; speed?: number; evasiveness?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
 }
 
@@ -52,6 +55,8 @@ interface SetupState {
   syncCountdown: number;
   syncBuffRanks: number;
   enforceGauge: boolean;
+  initialFields?: TimedField[];
+  moveGauge?: number;
   initialTerrain: 'none' | 'normal-grass' | 'ex-grass';
 }
 
@@ -243,12 +248,12 @@ const luckySkillOptions = (selected: number | null): string => `<option value=""
 const activeTeam = (): SavedTeam | undefined => teamLibrary.teams.find((team) => team.id === activeTeamId);
 const slotLoadout = (slot: SlotInput, id: string, name: string): SavedPairLoadout => ({ id, name, pairId: slot.pairId,
   level: slot.level, potential: slot.potential, moveLevel: slot.moveLevel, superawakeningLevel: slot.superawakeningLevel, isEx: slot.isEx,
-  luckySkillId: slot.luckySkillId, exRoleUnlocked: slot.exRoleUnlocked, gridUrl: slot.gridUrl, gear: clone(slot.gear), ranks: clone(slot.ranks) });
+  luckySkillId: slot.luckySkillId, exRoleUnlocked: slot.exRoleUnlocked, gridUrl: slot.gridUrl, gear: clone(slot.gear), ranks: clone(slot.ranks), typeRebuffRanks: clone(slot.typeRebuffRanks ?? {}), statusConditions: clone(slot.statusConditions ?? []), superEffectiveUpNext: slot.superEffectiveUpNext ?? false });
 const applyLoadout = (index: number, loadout: SavedPairLoadout): void => {
   setup.slots[index] = { pairId: loadout.pairId, level: loadout.level ?? 200,
     potential: loadout.isEx ? 20 : (loadout.potential ?? 0), moveLevel: loadout.moveLevel,
     superawakeningLevel: loadout.superawakeningLevel, luckySkillId: loadout.luckySkillId ?? null, isEx: loadout.isEx, exRoleUnlocked: loadout.exRoleUnlocked,
-    gridUrl: loadout.gridUrl, gear: clone(loadout.gear), ranks: clone(loadout.ranks) };
+    gridUrl: loadout.gridUrl, gear: clone(loadout.gear), ranks: clone(loadout.ranks), typeRebuffRanks: clone(loadout.typeRebuffRanks ?? {}), statusConditions: clone(loadout.statusConditions ?? []), superEffectiveUpNext: loadout.superEffectiveUpNext ?? false };
 };
 const persistTeams = (): void => localStorage.setItem(TEAM_LIBRARY_KEY, JSON.stringify(teamLibrary));
 
@@ -268,7 +273,7 @@ function snapshotTeam(id: string, name: string, existing?: SavedTeam): SavedTeam
   return { id, name, updatedAt: new Date().toISOString(), slots,
     battle: { enemy: clone(setup.enemy), weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount,
       syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, enforceGauge: setup.enforceGauge,
-      initialTerrain: setup.initialTerrain } };
+      initialTerrain: setup.initialTerrain, initialFields: clone(setup.initialFields ?? []), moveGauge: setup.moveGauge ?? 6 } };
 }
 
 function saveTeam(saveAs: boolean): void {
@@ -290,6 +295,7 @@ function loadTeam(id: string): void {
   setup.enemy = clone(team.battle.enemy); setup.weaknessTypeId = team.battle.weaknessTypeId;
   setup.opponentCount = team.battle.opponentCount; setup.syncCountdown = team.battle.syncCountdown;
   setup.syncBuffRanks = team.battle.syncBuffRanks; setup.enforceGauge = team.battle.enforceGauge;
+  setup.initialFields = clone(team.battle.initialFields ?? []); setup.moveGauge = team.battle.moveGauge ?? 6;
   setup.initialTerrain = team.battle.initialTerrain; activeTeamId = id; renderSetup();
 }
 
@@ -342,6 +348,37 @@ function activeDirectGridTiles(): Array<{ pair: string; cellId: number; energy: 
   return result;
 }
 
+let mechanicsAgentPoll: ReturnType<typeof setTimeout> | undefined;
+
+async function updateMechanicsAgent(start = false): Promise<void> {
+  clearTimeout(mechanicsAgentPoll);
+  const output = document.querySelector<HTMLElement>('#mechanics-agent-output');
+  const button = document.querySelector<HTMLButtonElement>('#run-team-mechanics');
+  if (!output || !button) return;
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/mechanics-agent', start ? {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pairs: [...new Set(setup.slots.map((slot) => slot.pairId))] }),
+    } : {});
+    if (!(response.headers.get('content-type') ?? '').includes('application/json')) {
+      throw new Error('The mechanics agent is available locally. Start BattlePlanner with npm run dev.');
+    }
+    const data = await response.json() as { error?: string; job?: {
+      status: string; pairs: string[]; output: string;
+    } | null };
+    if (!response.ok) throw new Error(data.error ?? 'Could not contact the mechanics agent.');
+    button.disabled = data.job?.status === 'running';
+    output.textContent = data.job
+      ? `${data.job.status.toUpperCase()} · ${data.job.pairs.map(pairName).join(', ')}\n${data.job.output}\n${data.job.status === 'completed' ? 'Run finished. Review the output for deferred research or limits. Reload the simulator to load verified mechanics; start a new battle to use them.' : ''}`
+      : 'Ready to run for the selected team.';
+    if (data.job?.status === 'running') mechanicsAgentPoll = setTimeout(() => void updateMechanicsAgent(), 2000);
+  } catch (error) {
+    output.textContent = error instanceof Error ? error.message : String(error);
+    button.disabled = !start;
+  }
+}
+
 function renderMechanicsInspector(): void {
   const target = document.querySelector<HTMLDivElement>('#mechanics-modal-content')!;
   try {
@@ -370,6 +407,11 @@ function renderMechanicsInspector(): void {
       <td>${tile.automatic ? 'Automatic' : `${tile.energy} energy`}</td><td><code>${escape(JSON.stringify(tile.mechanic))}</code></td></tr>`).join('');
     target.innerHTML = `<div class="mechanics-head"><div><div class="eyebrow">Developer mechanics inspector</div><h2>Active passive language</h2>
       <p>${grouped.size} active passive records · ${unsupportedCount} need decoding · ${directTiles.length} active direct grid tiles. Overrides are local to this browser and affect newly started battles.</p></div></div>
+      <section class="mechanic-card"><h3>Decode team mechanics</h3>
+        <p>Run the local agent for undecoded mechanics across this team's full kits, including all grid tiles and Superawakening. Uses your local API key and merges verified changes. Browser overrides are separate. Research questions are deferred; existing scope exclusions and batch time/token limits still apply.</p>
+        <button id="run-team-mechanics" class="primary" disabled>Run agent for team</button>
+        <pre id="mechanics-agent-output" role="status" style="white-space:pre-wrap;max-height:20rem;overflow:auto">Checking local agent…</pre>
+      </section>
       <details class="language-help"><summary>Mechanic language quick reference</summary><pre>${escape(`Always-on damage:
 [{"kind":"damage-boost","scope":"move","additive":0.2,"condition":{"kind":"always"}}]
 
@@ -386,6 +428,8 @@ Multiple clauses belong in the same array. Values use decimals: 0.2 = 20%.` )}</
           <tbody>${directCards || '<tr><td colspan="4">No direct tiles active.</td></tr>'}</tbody></table></div></details>
       <div class="mechanic-list">${cards || '<div class="empty">No active passives found.</div>'}</div>`;
     bindMechanicsInspector();
+    document.querySelector('#run-team-mechanics')?.addEventListener('click', () => void updateMechanicsAgent(true));
+    void updateMechanicsAgent();
   } catch (error) { target.innerHTML = `<div class="error">${escape(error instanceof Error ? error.message : String(error))}</div>`; }
 }
 
@@ -490,6 +534,9 @@ function renderSetup(): void {
       ${input('SpMUN', slot.ranks.specialNext, `slots.${index}.ranks.specialNext`, 0)}
       ${input('Sync ↑ Next', slot.ranks.syncNext, `slots.${index}.ranks.syncNext`, 0)}
     </div></details>
+    <label class="check"><input type="checkbox" data-super-effective="${index}" ${slot.superEffectiveUpNext ? 'checked' : ''}>Super Effective Up Next</label>
+    ${rebuffInputs(`slots.${index}.typeRebuffRanks`, slot.typeRebuffRanks ?? {})}
+    ${conditionInputs(`slots.${index}.statusConditions`, slot.statusConditions ?? [])}
     <label class="wide"><span>PoMaTools grid link</span><textarea data-grid-url="${index}" placeholder="Paste #/sync?data=…">${escape(slot.gridUrl)}</textarea></label>
     ${renderGridButton(slot, pair!, index)}
   </section>`;
@@ -508,11 +555,14 @@ function renderSetup(): void {
     ${input('Attack rank', setup.enemy.attackRank ?? 0, 'enemy.attackRank', -6, 6)}${input('Sp. Atk rank', setup.enemy.specialAttackRank ?? 0, 'enemy.specialAttackRank', -6, 6)}
     ${input('Speed rank', setup.enemy.speedRank ?? 0, 'enemy.speedRank', -6, 6)}${input('Accuracy rank', setup.enemy.accuracyRank ?? 0, 'enemy.accuracyRank', -6, 6)}
     ${input('Evasiveness rank', setup.enemy.evasivenessRank ?? 0, 'enemy.evasivenessRank', -6, 6)}${input('Critical rate rank', setup.enemy.criticalRateRank ?? 0, 'enemy.criticalRateRank', -3, 3)}
-    ${input('Grass rebuff', setup.enemy.typeRebuffRanks[5] ?? 0, 'enemy.grassRebuff', -3, 3)}${input('Sync countdown', setup.syncCountdown, 'syncCountdown', 0, 9)}
+    ${input('Starting gauge', setup.moveGauge ?? 6, 'moveGauge', 0, 6)}${input('Sync countdown', setup.syncCountdown, 'syncCountdown', 0, 9)}
     ${input('Sync buffs', setup.syncBuffRanks, 'syncBuffRanks', 0)}<label><span>Enemy weakness</span><select data-setting="weaknessTypeId">${typeOptions(setup.weaknessTypeId)}</select></label></div>
     <div class="inline controls"><label><span>Targets</span><select data-setting="opponentCount"><option value="1" ${setup.opponentCount === 1 ? 'selected' : ''}>1</option><option value="3" ${setup.opponentCount === 3 ? 'selected' : ''}>3</option></select></label>
-    <label><span>Initial terrain</span><select data-setting="initialTerrain"><option value="none">None</option><option value="normal-grass" ${setup.initialTerrain === 'normal-grass' ? 'selected' : ''}>Grassy Terrain</option><option value="ex-grass" ${setup.initialTerrain === 'ex-grass' ? 'selected' : ''}>EX Grassy Terrain</option></select></label>
+    ${fieldInputs()}
     <label class="check"><input type="checkbox" data-setting="enforceGauge" ${setup.enforceGauge ? 'checked' : ''}> Enforce gauge</label></div>
+    ${input('Stat-drop mitigation (0?1)', setup.enemy.statReductionMitigation ?? 0, 'enemy.statReductionMitigation', 0, 1)}
+    ${rebuffInputs('enemy.typeRebuffRanks', setup.enemy.typeRebuffRanks)}
+    ${conditionInputs('enemy.conditions', setup.enemy.conditions ?? [])}
     <div id="setup-error" class="error"></div><div class="inline"><button id="start" class="primary">Start battle</button>
       ${localStorage.getItem(AUTOSAVE_KEY) ? '<button id="restore">Resume autosaved battle</button>' : ''}</div>
   </section></main><dialog id="grid-modal"><button class="modal-close" data-close-grid aria-label="Close grid">×</button><div id="grid-modal-content"></div></dialog>
@@ -520,11 +570,28 @@ function renderSetup(): void {
   bindSetup();
 }
 
+const startingStatuses = ['Burned', 'Poisoned', 'Badly Poisoned', 'Paralyzed', 'Asleep', 'Frozen', 'Confused', 'Trapped', 'Flinching'];
+function rebuffInputs(path: string, ranks: Partial<Record<number, number>>): string {
+  return `<details><summary>Type rebuffs</summary><div class="grid three">${POKEMON_TYPES.map(([id, name]) => input(name, ranks[id] ?? 0, `${path}.${id}`, -3, 3)).join('')}</div></details>`;
+}
+function conditionInputs(path: string, conditions: string[]): string {
+  return `<details><summary>Starting status and interference</summary><div class="grid three">${startingStatuses.map(name => `<label class="check"><input type="checkbox" data-condition-path="${path}" value="${name}" ${conditions.includes(name) ? 'checked' : ''}>${name}</label>`).join('')}</div></details>`;
+}
+const startingFieldChoices = {
+  weather: ['Sun', 'Rain', 'Sandstorm', 'Hail'], terrain: ['Electric Terrain', 'Grassy Terrain'],
+  zone: ['Normal Zone', 'Poison Zone', 'Flying Zone', 'Rock Zone', 'Dragon Zone', 'Dark Zone', 'Fairy Zone'],
+} as const;
+function fieldInputs(): string {
+  return Object.entries(startingFieldChoices).map(([kind, choices]) => {
+    const field = setup.initialFields?.find(field => field.kind === kind) ?? (kind === 'terrain' && setup.initialTerrain !== 'none' ? { id: 'Grassy Terrain', variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal' } : undefined);
+    return `<label><span>Initial ${kind}</span><select data-initial-field="${kind}"><option value="">None</option>${choices.flatMap(id => ['normal', 'ex'].map(variant => `<option value="${id}|${variant}" ${field?.id === id && (field.variant ?? 'normal') === variant ? 'selected' : ''}>${variant === 'ex' ? 'EX ' : ''}${id}</option>`)).join('')}</select></label>`;
+  }).join('');
+}
+
 function setPath(path: string, value: number): void {
   const parts = path.split('.');
-  if (path === 'enemy.grassRebuff') { setup.enemy.typeRebuffRanks[5] = value; return; }
   let target: any = setup;
-  for (const part of parts.slice(0, -1)) target = /^\d+$/.test(part) ? target[Number(part)] : target[part];
+  for (const part of parts.slice(0, -1)) target = target[part] ??= {};
   target[parts.at(-1)!] = value;
 }
 
@@ -536,6 +603,31 @@ function bindSetup(): void {
   document.querySelector<HTMLDialogElement>('#mechanics-modal')?.addEventListener('click', (event) => {
     if (event.target === event.currentTarget) (event.currentTarget as HTMLDialogElement).close();
   });
+  app.querySelector<HTMLInputElement>('input[data-path="enemy.statReductionMitigation"]')?.setAttribute('step', '0.1');
+  app.querySelectorAll<HTMLInputElement>('input[data-super-effective]').forEach(element => element.addEventListener('change', () => {
+    setup.slots[Number(element.dataset.superEffective)]!.superEffectiveUpNext = element.checked;
+  }));
+  app.querySelectorAll<HTMLInputElement>('input[data-condition-path]').forEach(element => element.addEventListener('change', () => {
+    const parts = element.dataset.conditionPath!.split('.'); const key = parts.pop()!;
+    const target: any = parts.reduce((target: any, key) => target[key], setup); const conditions: string[] = target[key] ?? [];
+    const primary = startingStatuses.slice(0, 6);
+    const retained = element.checked && primary.includes(element.value) ? conditions.filter(value => !primary.includes(value)) : conditions;
+    target[key] = element.checked ? [...new Set([...retained, element.value])] : retained.filter(value => value !== element.value);
+    if (element.checked && primary.includes(element.value)) app.querySelectorAll<HTMLInputElement>('input[data-condition-path]').forEach(other => {
+      if (other.dataset.conditionPath === element.dataset.conditionPath && primary.includes(other.value)) other.checked = other === element;
+    });
+  }));
+  app.querySelectorAll<HTMLSelectElement>('select[data-initial-field]').forEach(element => element.addEventListener('change', () => {
+    const kind = element.dataset.initialField as TimedField['kind'];
+    if (kind === 'terrain') setup.initialTerrain = 'none';
+    setup.initialFields = (setup.initialFields ?? []).filter(field => field.kind !== kind);
+    if (element.value) {
+      const [id, variant] = element.value.split('|');
+      setup.initialFields.push({ kind, id: id!, variant: variant as 'normal' | 'ex', side: 'allies', remainingActions: null,
+        baseDurationSeconds: 50, totalDurationSeconds: 50, remainingDurationSeconds: 50,
+        appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
+    }
+  }));
   app.querySelectorAll<HTMLInputElement>('input[data-path]').forEach((element) => element.addEventListener('change', () => setPath(element.dataset.path!, Number(element.value))));
   app.querySelectorAll<HTMLSelectElement>('.pair-select').forEach((element) => element.addEventListener('change', () => {
     const slot = setup.slots[Number(element.dataset.slot)]!;
@@ -628,23 +720,34 @@ function buildForSlot(slot: SlotInput): PairBuildSelection {
 
 function startBattle(): void {
   try {
+    const invalid = [...app.querySelectorAll<HTMLInputElement>('input[data-path]')].find(element => !element.checkValidity() || !Number.isFinite(Number(element.value)) || element.value === '');
+    if (invalid) { invalid.reportValidity(); throw new Error('Enter a valid value for each starting condition.'); }
     const builds = setup.slots.map(buildForSlot) as [PairBuildSelection, PairBuildSelection, PairBuildSelection];
     if (new Set(builds.map((build) => build.pair.id)).size !== 3) throw new Error('Choose three different sync pairs.');
     const byPair = mechanicsByTeam(builds, mechanics);
     let battle = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
-      syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks };
+      syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6 };
     battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
       themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })));
     for (const [index, build] of builds.entries()) {
       const ranks = setup.slots[index]!.ranks;
       Object.assign(battle.pairStates[build.pair.id]!, { attackRank: ranks.attack, specialAttackRank: ranks.specialAttack,
         speedRank: ranks.speed ?? 0, evasivenessRank: ranks.evasiveness ?? 0, currentHPPercent: ranks.currentHPPercent ?? 100,
-        criticalRateRank: ranks.criticalRate, physicalMovesUpNext: ranks.physicalNext, specialMovesUpNext: ranks.specialNext, syncMoveUpNext: ranks.syncNext });
+        criticalRateRank: ranks.criticalRate, physicalMovesUpNext: ranks.physicalNext, specialMovesUpNext: ranks.specialNext, syncMoveUpNext: ranks.syncNext, superEffectiveUpNext: setup.slots[index]!.superEffectiveUpNext ?? false,
+        typeRebuffRanks: { ...battle.pairStates[build.pair.id]!.typeRebuffRanks, ...setup.slots[index]!.typeRebuffRanks },
+        statusConditions: (setup.slots[index]!.statusConditions ?? []).filter(condition => !['Confused', 'Trapped', 'Flinching'].includes(condition)),
+        confused: setup.slots[index]!.statusConditions?.includes('Confused') ?? false,
+        trapped: setup.slots[index]!.statusConditions?.includes('Trapped') ?? false,
+        flinching: setup.slots[index]!.statusConditions?.includes('Flinching') ?? false });
     }
     if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,
       variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50,
       remainingDurationSeconds: 50, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
-    const enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: [], attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 };
+    for (const field of setup.initialFields ?? []) {
+      battle.fields = battle.fields.filter(existing => existing.kind !== field.kind);
+      battle.fields.push(clone(field));
+    }
+    const enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: clone(setup.enemy.conditions ?? []), attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 };
     const actions = actionsForBuilds(builds);
     session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(battle), initialEnemy: clone(enemy),
       context: { builds, mechanics, enemy, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [], pending: null };
@@ -667,7 +770,7 @@ function stateCards(state: PlannerBattleState): string {
   const fields = `<div class="state-card"><div class="eyebrow">Fields</div><strong>${state.fields.length ? state.fields.map(fieldLabel).map(escape).join('<br>') : 'No active fields'}</strong></div>`;
   const enemy = session!.enemy;
   const breaks = Object.entries(state.opponentBreaks?.enemy ?? {}).map(([category, effect]) => `${category} Move Break: ${effect!.remainingMoves} enemy moves remaining`).join(' · ');
-  const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>Grass rebuff ${enemy.typeRebuffRanks[5] ?? 0} · ${enemy.conditions.join(', ') || 'No conditions'}</span><span>${escape(breaks)}</span>
+  const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>${Object.entries(enemy.typeRebuffRanks).filter(([, rank]) => rank).map(([id, rank]) => `${pokemonTypeName(Number(id))} rebuff ${rank}`).join(' ? ') || 'No rebuffs'} · ${enemy.conditions.join(', ') || 'No conditions'}</span><span>${escape(breaks)}</span>
     <label>Enemy action<select id="opponent-kind"><option value="move">Move</option><option value="sync">Sync</option><option value="max">Max move</option></select></label>
     <label>Damage category<select id="opponent-category"><option value="">Status / no damage</option><option value="physical">Physical</option><option value="special">Special</option></select></label>
     <label>Target<select id="opponent-target">${session!.builds.map(build => `<option value="${escape(build.pair.id)}">${escape(build.pair.displayName)}</option>`).join('')}</select></label>

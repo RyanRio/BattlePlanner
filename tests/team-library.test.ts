@@ -28,3 +28,23 @@ test('upsert replaces a team without duplicating it', () => {
 test('rejects incompatible library documents', () => {
   assert.throws(() => parseTeamLibrary('{"schemaVersion":2,"teams":[]}'), /Unsupported/);
 });
+
+
+test('starting conditions survive team export and import without changing older defaults', () => {
+  const configured = structuredClone(team);
+  configured.battle.enemy = { ...configured.battle.enemy, attackRank: -4, speedRank: -6,
+    conditions: ['Paralyzed', 'Trapped'], typeRebuffRanks: { 2: -3, 5: -1, 18: 2 } };
+  configured.battle.moveGauge = 2;
+  configured.battle.initialFields = [{ kind: 'weather', id: 'Rain', variant: 'ex', side: 'allies', remainingActions: null, remainingDurationSeconds: 50 }];
+  const loadout = configured.slots[0].loadouts[0]!;
+  loadout.typeRebuffRanks = { 2: 1, 18: -2 };
+  loadout.statusConditions = ['Burned', 'Confused'];
+  loadout.superEffectiveUpNext = true;
+  loadout.ranks.currentHPPercent = 35;
+  const restored = parseTeamLibrary(JSON.stringify(upsertTeam(emptyTeamLibrary(), configured))).teams[0]!;
+  assert.deepEqual(restored.battle, configured.battle);
+  assert.deepEqual(restored.slots[0].loadouts[0], loadout);
+  const legacy = parseTeamLibrary(JSON.stringify(upsertTeam(emptyTeamLibrary(), team))).teams[0]!;
+  assert.equal(legacy.battle.initialTerrain, 'none');
+  assert.equal(legacy.battle.initialFields, undefined);
+});

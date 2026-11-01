@@ -1,3 +1,5 @@
+import type { EnemyState } from './scenario.js';
+import type { TimedField } from './battle-state.js';
 export interface SavedPairLoadout {
   id: string;
   name: string;
@@ -11,7 +13,10 @@ export interface SavedPairLoadout {
   exRoleUnlocked: boolean;
   gridUrl: string;
   gear: { attack: number; specialAttack: number; moveDamagePercent: number; syncDamagePercent: number };
-  ranks: { attack: number; specialAttack: number; speed?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
+  typeRebuffRanks?: Record<number, number>;
+  statusConditions?: string[];
+  superEffectiveUpNext?: boolean;
+  ranks: { currentHPPercent?: number; evasiveness?: number; attack: number; specialAttack: number; speed?: number; criticalRate: number; physicalNext: number; specialNext: number; syncNext: number };
 }
 
 export interface SavedTeamSlot {
@@ -26,8 +31,9 @@ export interface SavedTeam {
   updatedAt: string;
   slots: [SavedTeamSlot, SavedTeamSlot, SavedTeamSlot];
   battle: {
-    enemy: { defense: number; specialDefense: number; defenseRank: number; specialDefenseRank: number;
-      typeRebuffRanks: Partial<Record<number, number>>; statReductionMitigation?: number };
+    enemy: EnemyState;
+    initialFields?: TimedField[];
+    moveGauge?: number;
     weaknessTypeId: number;
     opponentCount: 1 | 3;
     syncCountdown: number;

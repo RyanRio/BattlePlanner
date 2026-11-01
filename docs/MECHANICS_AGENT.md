@@ -1,5 +1,25 @@
 # Current GVG mechanics worker
 
+## Run from the simulator
+
+Start BattlePlanner with `npm.cmd run dev`, select or create a team, then open
+**Active mechanics → Run agent for team**. The local server starts the existing
+batch runner for those pairs and displays its output. You can close and reopen
+the inspector to reconnect to the current run. One run is allowed per server.
+This endpoint is unavailable on static hosting and production preview.
+
+The selection covers each pair's full kit (all grid tiles and Superawakening),
+not just the equipped loadout or browser overrides. The queue only schedules
+undecoded passive families, includes other-effect families, and retains explicit
+scope exclusions. Lucky Skills outside those kits are not part of the pair queue.
+The runner uses the local `.env` API key, automatically merges verified work,
+and defers research questions without interactive input. Existing failed work
+and merge checks can stop the run; details appear in the output. Batch defaults
+still cap the run at 60 minutes and 3,000,000 reported tokens, so a finished run
+does not guarantee every mechanic was decoded. Reload the simulator afterward
+to load regenerated data and start a new battle to use it.
+
+
 The local worker groups unsupported passive descriptions into reusable families and
 prioritizes those shared by the most selected pairs in the current GVG. Selection comes
 from GVGPlanner's current challenge: important attackers, rebuff pairs, and every shared

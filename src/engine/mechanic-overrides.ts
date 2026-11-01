@@ -81,13 +81,22 @@ export function parseMechanicList(value: string): TypedMechanic[] {
           && parameter(m.base) && parameter(m.perAdditionalPair) && parameter(m.maximum) && Number(m.maximum) >= Number(m.base);
       } else if (m.kind === 'ally-circle-next') {
         keys = ['kind', 'next', 'ranks', 'target'];
-        valid = m.next === 'special' && m.target === 'self' && rank(m.ranks, 10);
+        valid = ['physical', 'special'].includes(String(m.next)) && ['self', 'all-allies'].includes(String(m.target)) && rank(m.ranks, 10);
       } else {
         keys = ['kind', 'stat', 'ranks'];
         valid = ['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'criticalRate'].includes(String(m.stat))
           && rank(m.ranks, m.stat === 'criticalRate' ? 3 : 6);
       }
       if (!valid || Object.keys(m).some(key => !keys.includes(key))) throw new Error('Invalid ' + m.kind + ' parameters.');
+    }
+    if (mechanic.kind === 'field-triggered-next') {
+      const m = mechanic as Record<string, unknown>;
+      if (typeof m.field !== 'string' || !m.field.trim()
+        || !['physical', 'special', 'sync'].includes(String(m.next)) || m.target !== 'all-allies'
+        || typeof m.ranks !== 'number' || !Number.isInteger(m.ranks) || m.ranks < 1 || m.ranks > 10
+        || (m.trigger !== undefined && (m.trigger !== 'ally-wtz' || m.field !== 'weather-terrain-zone'))
+        || Object.keys(m).some(key => !['kind', 'field', 'next', 'ranks', 'target', 'trigger'].includes(key)))
+        throw new Error('Invalid field-triggered-next parameters.');
     }
     if (mechanic.kind === 'critical-immunity') {
       const m = mechanic as Record<string, unknown>;
@@ -137,7 +146,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       if (m.kind === 'attack-success-target-stat') {
         keys = ['kind', 'stat', 'ranks', 'condition', 'moveId'];
         const c = m.condition as Record<string, unknown> | undefined;
-        valid &&= ['attack', 'defense'].includes(String(m.stat)) && typeof m.ranks === 'number'
+        valid &&= ['attack', 'defense', 'specialDefense'].includes(String(m.stat)) && typeof m.ranks === 'number'
           && Number.isInteger(m.ranks) && m.ranks >= -6 && m.ranks <= -1 && !!c
           && ((c.kind === 'always' && Object.keys(c).length === 1)
             || (c.kind === 'target-status' && c.status === 'paralyzed' && Object.keys(c).length === 2));

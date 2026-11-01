@@ -183,6 +183,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     const existing = isWtz ? state.fields.find((field) => field.kind === incoming.kind && field.side === incoming.side) : undefined;
     if (isWtz && existing?.variant === 'ex') {
       if (existing.id === incoming.id) {
+        state.history.push('wtz-activated:' + actorPairId);
         existing.remainingDurationSeconds = (existing.remainingDurationSeconds ?? existing.totalDurationSeconds ?? 50) + 30;
         existing.totalDurationSeconds = (existing.totalDurationSeconds ?? 50) + 30;
         existing.applications = (existing.applications ?? 1) + 1;
@@ -196,6 +197,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
       && (exclusive || field.id === incoming.id)));
     if (isWtz) {
+      state.history.push('wtz-activated:' + actorPairId);
       const duration = (incoming.baseDurationSeconds ?? 50) + (incoming.extensionSeconds ?? 0);
       state.fields.push({ ...incoming, variant: incoming.variant ?? 'normal', baseDurationSeconds: incoming.baseDurationSeconds ?? 50,
         totalDurationSeconds: duration, remainingDurationSeconds: duration, appliedAtActionIndex: state.actionIndex,
@@ -293,13 +295,16 @@ function withStatProtections(current: PlannerBattleState,
     }])) };
 }
 
-function applyAllyCircleNext(state: PlannerBattleState, historyStart: number,
+function applyAlliedFieldNext(state: PlannerBattleState, historyStart: number,
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): void {
-  const applications = state.history.slice(historyStart).filter(entry => entry.startsWith('circle-applied:')).length;
-  if (!applications) return;
+  const events = state.history.slice(historyStart);
+  const applications = events.filter(entry => entry.startsWith('circle-applied:') && state.pairStates[entry.slice('circle-applied:'.length)]).length;
+  const wtzApplications = events.filter(entry => entry.startsWith('wtz-activated:') && state.pairStates[entry.slice('wtz-activated:'.length)]).length;
   for (const [ownerId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
-    if (mechanic.kind === 'ally-circle-next') applyEffect(state, { kind: 'grant-next', next: mechanic.next,
-      ranks: mechanic.ranks * applications, target: { pairId: ownerId } }, ownerId);
+    if (mechanic.kind === 'ally-circle-next' && applications) applyEffect(state, { kind: 'grant-next', next: mechanic.next,
+      ranks: mechanic.ranks * applications, target: mechanic.target === 'all-allies' ? 'all-allies' : { pairId: ownerId } }, ownerId);
+    if (mechanic.kind === 'field-triggered-next' && mechanic.trigger === 'ally-wtz' && wtzApplications)
+      applyEffect(state, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks * wtzApplications, target: 'all-allies' }, ownerId);
   }
 }
 
@@ -375,7 +380,7 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
     const reduction = Math.min(mechanic.maximum, mechanic.base + Math.max(0, count - 1) * mechanic.perAdditionalPair);
     reductions.set(mechanic.stackingKey, Math.max(reductions.get(mechanic.stackingKey) ?? 0, reduction));
   }
-  applyAllyCircleNext(current, entryHistoryStart, new Map(team.map(member => [member.pairId, member.mechanics])));
+  applyAlliedFieldNext(current, entryHistoryStart, new Map(team.map(member => [member.pairId, member.mechanics])));
   const total = [...reductions.values()].reduce((sum, value) => sum + value, 0);
   const trace = [...reductions.entries()].sort(([a], [b]) => a.localeCompare(b))
     .map(([key, reduction]) => `entry:countdown:${key.includes(':') ? key.slice(key.indexOf(':') + 1) : key}:${reduction}`);
@@ -434,7 +439,7 @@ export function applyActionWithTriggers(
   const triggered: BattleEffect[] = [];
   const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics, current);
   for (const mechanic of actorMechanics) {
-    if (mechanic.kind === 'field-triggered-next') {
+    if (mechanic.kind === 'field-triggered-next' && !mechanic.trigger) {
       const applied = action.effects.some((effect) => effect.kind === 'apply-field' && effect.field.id === mechanic.field);
       if (applied) triggered.push({ kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: 'all-allies' });
     }
@@ -507,7 +512,7 @@ export function applyActionWithTriggers(
     const maximum = restoration.action.maximumUses!;
     actor.remainingUses[id] = Math.min(maximum, (actor.remainingUses[id] ?? maximum) + restoration.amount);
   }
-  if (reactToCircles) applyAllyCircleNext(state, current.history.length, actorMap);
+  if (reactToCircles) applyAlliedFieldNext(state, current.history.length, actorMap);
   return state;
 }
 
@@ -818,6 +823,6 @@ export function applyActionWithTeamTriggers(
       if (applied && mechanic.special) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Special Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
     }
   }
-  applyAllyCircleNext(state, current.history.length, mechanicsByPair);
+  applyAlliedFieldNext(state, current.history.length, mechanicsByPair);
   return state;
 }

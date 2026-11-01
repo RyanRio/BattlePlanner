@@ -28,13 +28,13 @@ export type TypedMechanic =
   | { kind: 'stat-lowering-immunity'; stat: RankStat; target: 'self' }
   | { kind: 'entry-type-move-multiplier'; typeId: number; multiplier: number }
   | { kind: 'team-scaled-incoming-damage-reduction'; scope: 'move-and-sync'; theme: string; base: number; perAdditionalPair: number; maximum: number }
-  | { kind: 'ally-circle-next'; next: 'special'; ranks: number; target: 'self' }
+  | { kind: 'ally-circle-next'; next: 'physical' | 'special'; ranks: number; target: 'self' | 'all-allies' }
   | { kind: 'first-status-opponent-effects'; usesPerBattle: 1; moveId?: number; field: { kind: 'zone'; id: string }; break: { category: 'physical' | 'special'; multiplier: number; opponentMoves: number } }
   | { kind: 'move-success-field'; field: { kind: 'zone' | 'circle'; id: string }; moveId?: number }
   | { kind: 'critical-immunity'; target: 'all-allies'; condition: { kind: 'allied-circle-active' } }
   | { kind: 'sync-mp-power'; moveName: string; amount: number; additive: number }
   | { kind: 'incoming-damage-reduction'; scope: 'move'; additive: number; condition: { kind: 'allied-circle-active' }; target: 'self' }
-  | { kind: 'attack-success-target-stat'; stat: 'attack' | 'defense'; ranks: number; condition: { kind: 'always' } | { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }
+  | { kind: 'attack-success-target-stat'; stat: 'attack' | 'defense' | 'specialDefense'; ranks: number; condition: { kind: 'always' } | { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }
   | { kind: 'first-status-move-countdown'; ranks: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'first-mp-exhaustion'; amount: number; selector: { kind: 'tag'; tag: 'Berry' } | { kind: 'move-name'; name: string }; usesPerBattle: 1; moveId?: number }
   | { kind: 'max-move-field'; field: { kind: 'zone'; id: 'Dark Zone' } }
@@ -74,7 +74,7 @@ export type TypedMechanic =
   | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'move-success-self-stat'; stat: 'criticalRate'; ranks: number; moveId?: number }
-  | { kind: 'field-triggered-next'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }
+  | { kind: 'field-triggered-next'; trigger?: 'ally-wtz'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }
   | { kind: 'field-duration-extension'; field: string; seconds: number }
   | { kind: 'ally-targeted-super-effective-next'; chance: number }
   | { kind: 'ally-attack-next'; physical: number; special: number; sync: number }

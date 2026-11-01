@@ -52,6 +52,13 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     return [{ kind: 'first-move-mp-restore', amount, usesPerBattle: 1 }];
   }
   const statRanks = (word: string): number => Number(word) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[word.toLowerCase()] ?? 0);
+  const alliedFieldNext = familyText.match(/^Increases the Physical Moves\s*\u2191 Next effect and Special Moves\s*\u2191 Next effect of all allied sync pairs by (one|two|three|four|five|six|[1-6]) ranks? when an ally (applies a circle to the allied field of play|activates a weather, terrain, or zone effect)\.$/i);
+  if (alliedFieldNext && !passive.childIds.length) {
+    const ranks = statRanks(alliedFieldNext[1]!);
+    return (['physical', 'special'] as const).map<TypedMechanic>(next => /^applies/i.test(alliedFieldNext[2]!)
+      ? { kind: 'ally-circle-next', next, ranks, target: 'all-allies' }
+      : { kind: 'field-triggered-next', trigger: 'ally-wtz', field: 'weather-terrain-zone', next, ranks, target: 'all-allies' });
+  }
   const debutSpecial = familyText.match(/^Raises the user's Sp\. Atk by (one|two|three|four|five|six|[1-6]) stat ranks? the first time it enters a battle each battle\.$/i);
   if (debutSpecial && !passive.childIds.length)
     return [{ kind: 'entry-self-stat', stat: 'specialAttack', ranks: statRanks(debutSpecial[1]!) }];
@@ -135,7 +142,7 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (resourceOrDebuff) return resourceOrDebuff;
   // Do not fall through to a permissive damage rule after a partial match.
   const triggerDescription = passive.description.trim();
-  if ((/^Lowers the target['\u2019]s (Attack|Defense) by /i.test(triggerDescription) && /attack move/i.test(triggerDescription))
+  if ((/^Lowers the target['\u2019]s (Attack|Defense|Sp\. Def) by /i.test(triggerDescription) && /attack move/i.test(triggerDescription))
     || (/^Reduces the user['\u2019]s sync move countdown by /i.test(triggerDescription) && /Pok[\u00e9e]mon uses a status move/i.test(triggerDescription))
     || (/^Restores .+ MP of the user['\u2019]s /i.test(triggerDescription) && /Berry effect tag|Paldea Analysis|Sinnoh Solidarity/i.test(triggerDescription))) {
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: 'Attack/status-use/exhaustion description not fully matched' }];
@@ -905,8 +912,8 @@ export function decodeAttackAndExhaustionPassive(passive: ResolvedPassiveText): 
   const text = passive.description.trim();
   const numbers: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
   const count = (s: string) => numbers[s.toLowerCase()] ?? Number(s);
-  const lowered = text.match(/^Lowers the target['\u2019]s (Attack|Defense) by (one|two|three|four|five|six|[1-6]) stat ranks? when the user['\u2019]s attack move (?:against it is successful|is successful against a paralyzed opponent)\.$/i);
-  if (lowered) return [{ kind: 'attack-success-target-stat', stat: lowered[1]!.toLowerCase() as 'attack' | 'defense',
+  const lowered = text.match(/^Lowers the target['\u2019]s (Attack|Defense|Sp\. Def) by (one|two|three|four|five|six|[1-6]) stat ranks? when the user['\u2019]s attack move (?:against it is successful|is successful against a paralyzed opponent)\.$/i);
+  if (lowered) return [{ kind: 'attack-success-target-stat', stat: /^Sp\. Def$/i.test(lowered[1]!) ? 'specialDefense' : lowered[1]!.toLowerCase() as 'attack' | 'defense',
     ranks: -count(lowered[2]!), condition: /paralyzed opponent/i.test(text) ? { kind: 'target-status', status: 'paralyzed' } : { kind: 'always' } }];
   const countdown = text.match(/^Reduces the user['\u2019]s sync move countdown by (one|two|three|four|five|six|seven|eight|nine|[1-9]) the first time its Pok[\u00e9e]mon uses a status move each battle\.$/i);
   if (countdown) return [{ kind: 'first-status-move-countdown', ranks: count(countdown[1]!), usesPerBattle: 1 }];

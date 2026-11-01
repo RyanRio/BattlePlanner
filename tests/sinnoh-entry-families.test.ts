@@ -106,7 +106,10 @@ test('real Dawn and Lucas parent builds preserve every sibling without duplicate
   assert.equal(state.fields.find(f => f.id === 'Sinnoh Circle (Defensive)')!.extensionSeconds, 50);
   // Dawn's Total Control of Space and Lucas's Total Control of Time each set a circle.
   assert.equal(state.history.filter(item => item.startsWith('circle-applied:')).length, 2);
-  assert.equal(state.pairStates[realBuilds[0].pair.id]!.specialMovesUpNext, 4);
+  // Dawn's two +2 self reactions plus Lucas's newly supported team boosts:
+  // two allied circle applications and two allied zone activations.
+  assert.equal(state.pairStates[realBuilds[0].pair.id]!.specialMovesUpNext, 8);
+  assert.equal(state.pairStates[realBuilds[1].pair.id]!.specialMovesUpNext, 4);
 });
 
 test('real Lucas grid parent retains Head Start 3 and two defensive ranks, each exactly once', () => {
@@ -133,7 +136,8 @@ test('real Lucas grid parent retains Head Start 3 and two defensive ranks, each 
   const { state } = entry(builds);
   assert.equal(state.syncCountdown, 5); // Nine minus Lucas's three and Paldea Rush's one.
   for (const pair of Object.values(state.pairStates)) { assert.equal(pair.defenseRank, 6); assert.equal(pair.specialDefenseRank, 6); }
-  assert.equal(state.pairStates[builds[0].pair.id]!.specialMovesUpNext, 4);
+  assert.equal(state.pairStates[builds[0].pair.id]!.specialMovesUpNext, 8);
+  assert.equal(state.pairStates[builds[1].pair.id]!.specialMovesUpNext, 4);
 
   // Isolate this real Lucas build's contributions without other owners' entry skills.
   // Starting below zero prevents the six-rank cap from hiding duplicate stat boosts.
@@ -259,7 +263,7 @@ test('new mechanic validation rejects invalid coefficients, scopes, targeting an
     { ...decoded(28030401)[1], scope: 'max' },
     { ...decoded(18020301)[0], target: 'all-allies' },
     { ...decoded(18126702)[0], ranks: 7 },
-    { ...decoded(17097809)[0], target: 'all-allies' },
+    { ...decoded(17097809)[0], target: 'opponents' }, // Team recipients are now supported; opponents remain invalid.
   ]) assert.throws(() => parseMechanicList(JSON.stringify([m])));
 });
 

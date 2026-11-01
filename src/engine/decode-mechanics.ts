@@ -46,6 +46,16 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
   if (isHealingOnlyPassive(passive)) return [{ kind: 'ignored-healing', reason: 'Pure healing intentionally ignored by user policy; no simulated effect.' }];
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
+  const guaranteedGauge = familyText.match(/^Charges the user's move gauge by (one|two|three|four|five|six|[1-6]) when its move is successful\.$/i);
+  if (guaranteedGauge && !passive.childIds.length) {
+    const amount = Number(guaranteedGauge[1]) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[guaranteedGauge[1]!.toLowerCase()] ?? 0);
+    return [{ kind: 'move-gauge-refresh', trigger: 'move-success', target: 'self', chance: 1, amount }];
+  }
+  const successCircle = familyText.match(/^Applies (Sinnoh Circle \(Special\)) to the allied field of play when the user's move is successful\.$/);
+  if (successCircle && !passive.childIds.length)
+    return [{ kind: 'move-success-field', field: { kind: 'circle', id: successCircle[1]! } }];
+  if (!passive.childIds.length && familyText === 'Protects all allied sync pairs against critical hits when a circle applies to the allied field of play.')
+    return [{ kind: 'critical-immunity', target: 'all-allies', condition: { kind: 'allied-circle-active' } }];
   if (!passive.childIds.length && familyText === 'Applies the Free Move Next effect to the user when its attack move is successful against a paralyzed opponent.') {
     return [{ kind: 'attack-success-free-move-next', target: 'self', condition: { kind: 'target-status', status: 'paralyzed' } }];
   }

@@ -473,7 +473,7 @@ export function applyActionWithTriggers(
     }
   }
   for (const outcome of moveGaugeRefreshOutcomes(action, actorMechanics)) {
-    if (action.selectedOutcomeIds?.includes(outcome.id)) state.moveGauge = Math.min(6, state.moveGauge + outcome.amount);
+    if (outcome.chance === 1 || action.selectedOutcomeIds?.includes(outcome.id)) state.moveGauge = Math.min(6, state.moveGauge + outcome.amount);
   }
   for (const outcome of mpRefreshOutcomes(action, actorMechanics)) {
     if (!action.selectedOutcomeIds?.includes(outcome.id)) continue;
@@ -529,7 +529,7 @@ export function applyOpponentAction(
   current: PlannerBattleState,
   action: import('../domain/battle-state.js').OpponentAction,
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
-): { state: PlannerBattleState; damage: number | null; additiveReduction: number } {
+): { state: PlannerBattleState; damage: number | null; additiveReduction: number; critical: boolean } {
   if (!action.actorTargetId.trim()) throw new Error('Opponent action requires an explicit opponent ID.');
   const other = action.otherAdditiveReduction ?? 0;
   if (!Number.isFinite(other) || other < 0 || other > 1) throw new Error('Invalid other additive reduction.');
@@ -538,6 +538,17 @@ export function applyOpponentAction(
   const circleActive = current.fields.some(field => field.kind === 'circle' && field.side === 'allies'
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
+  if (action.critical !== undefined && typeof action.critical !== 'boolean') throw new Error('Invalid critical outcome.');
+  if (action.criticalDamage !== undefined && (!Number.isFinite(action.criticalDamage) || action.criticalDamage < 0)) throw new Error('Invalid critical damage.');
+  if (action.criticalDamage !== undefined && action.baseDamage === undefined)
+    throw new Error('Critical damage requires corresponding noncritical damage.');
+  if (action.critical && action.baseDamage !== undefined && action.criticalDamage === undefined)
+    throw new Error('Critical incoming damage requires explicit critical and noncritical damage.');
+  const immune = !!action.targetPairId && !!current.pairStates[action.targetPairId] && circleActive
+    && [...mechanicsByPair].some(([owner, mechanics]) => !!current.pairStates[owner]
+      && mechanics.some(mechanic => mechanic.kind === 'critical-immunity'));
+  const critical = action.critical === true && !immune && action.successful !== false && !!action.damageCategory;
+  const incomingDamage = critical ? action.criticalDamage : action.baseDamage;
   let additiveReduction = other;
   if (action.kind === 'move' && action.damageCategory && circleActive && action.successful !== false) {
     for (const mechanic of mechanicsByPair.get(action.targetPairId ?? '') ?? [])
@@ -564,8 +575,8 @@ export function applyOpponentAction(
     else effects[category] = { ...effect, remainingMoves: effect.remainingMoves - 1 };
   }
   state.opponentBreaks![action.actorTargetId] = effects;
-  return { state, additiveReduction, damage: action.baseDamage === undefined ? null
-    : action.successful === false || !action.damageCategory ? 0 : Math.floor(action.baseDamage * (1 - additiveReduction)) };
+  return { state, additiveReduction, critical, damage: incomingDamage === undefined ? null
+    : action.successful === false || !action.damageCategory ? 0 : Math.floor(incomingDamage * (1 - additiveReduction)) };
 }
 
 export type ScoreTransition = ((before: PlannerBattleState, action: PlannerAction, after: PlannerBattleState, accumulated: number) => number)

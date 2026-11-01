@@ -12,7 +12,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'ignored-passive',
   'attack-success-free-move-next',
   'stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next',
-  'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction',
+  'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction', 'critical-immunity',
   'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
   'first-sync-field',
   'first-attack-field',
@@ -89,6 +89,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       }
       if (!valid || Object.keys(m).some(key => !keys.includes(key))) throw new Error('Invalid ' + m.kind + ' parameters.');
     }
+    if (mechanic.kind === 'critical-immunity') {
+      const m = mechanic as Record<string, unknown>;
+      const c = m.condition as Record<string, unknown> | undefined;
+      if (m.target !== 'all-allies' || !c || c.kind !== 'allied-circle-active'
+        || Object.keys(c).length !== 1 || Object.keys(m).some(key => !['kind', 'target', 'condition'].includes(key)))
+        throw new Error('Invalid critical-immunity parameters.');
+    }
     if (['first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction'].includes(mechanic.kind)) {
       const m = mechanic as Record<string, unknown>;
       const finitePositive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -97,8 +104,9 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       let valid = true;
       let keys: string[];
       if (m.kind === 'first-status-opponent-effects' || m.kind === 'move-success-field') {
-        valid = moveValid && !!field && field.kind === 'zone' && typeof field.id === 'string'
-          && POKEMON_TYPES.some(([, name]) => `${name} Zone` === field.id)
+        valid = moveValid && !!field && typeof field.id === 'string'
+          && ((field.kind === 'zone' && POKEMON_TYPES.some(([, name]) => `${name} Zone` === field.id))
+            || (m.kind === 'move-success-field' && field.kind === 'circle' && field.id === 'Sinnoh Circle (Special)'))
           && Object.keys(field).every(key => ['kind', 'id'].includes(key));
         keys = ['kind', 'field', 'moveId'];
         if (m.kind === 'first-status-opponent-effects') {

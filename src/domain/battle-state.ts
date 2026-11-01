@@ -87,6 +87,9 @@ export interface OpponentAction {
   successful?: boolean;
   targetPairId?: string;
   baseDamage?: number;
+  /** Explicit critical outcome; baseDamage is the corresponding noncritical damage. */
+  critical?: boolean;
+  criticalDamage?: number;
   otherAdditiveReduction?: number;
 }
 

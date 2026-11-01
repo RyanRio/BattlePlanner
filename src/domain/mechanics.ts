@@ -30,7 +30,8 @@ export type TypedMechanic =
   | { kind: 'team-scaled-incoming-damage-reduction'; scope: 'move-and-sync'; theme: string; base: number; perAdditionalPair: number; maximum: number }
   | { kind: 'ally-circle-next'; next: 'special'; ranks: number; target: 'self' }
   | { kind: 'first-status-opponent-effects'; usesPerBattle: 1; moveId?: number; field: { kind: 'zone'; id: string }; break: { category: 'physical' | 'special'; multiplier: number; opponentMoves: number } }
-  | { kind: 'move-success-field'; field: { kind: 'zone'; id: string }; moveId?: number }
+  | { kind: 'move-success-field'; field: { kind: 'zone' | 'circle'; id: string }; moveId?: number }
+  | { kind: 'critical-immunity'; target: 'all-allies'; condition: { kind: 'allied-circle-active' } }
   | { kind: 'sync-mp-power'; moveName: string; amount: number; additive: number }
   | { kind: 'incoming-damage-reduction'; scope: 'move'; additive: number; condition: { kind: 'allied-circle-active' }; target: 'self' }
   | { kind: 'attack-success-target-stat'; stat: 'attack' | 'defense'; ranks: number; condition: { kind: 'always' } | { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }

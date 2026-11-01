@@ -182,6 +182,7 @@ function outcomesFor(action: PlannerAction, builds: readonly PairBuildSelection[
       apply(enemy) { if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition); } });
   }
   for (const outcome of moveGaugeRefreshOutcomes(action, session?.mechanicsByPair.get(action.actorPairId) ?? [])) {
+    if (outcome.chance === 1) continue; // Guaranteed restoration executes automatically.
     outcomes.push({ id: outcome.id, optional: true,
       label: `Proc (${Math.round(outcome.chance * 100)}%): gauge +${outcome.amount}`, apply() {} });
   }
@@ -878,6 +879,8 @@ function stateCards(state: PlannerBattleState): string {
     <label>Damage category<select id="opponent-category"><option value="">Status / no damage</option><option value="physical">Physical</option><option value="special">Special</option></select></label>
     <label>Target<select id="opponent-target">${session!.builds.map(build => `<option value="${escape(build.pair.id)}">${escape(build.pair.displayName)}</option>`).join('')}</select></label>
     <label>Incoming damage before reductions (optional)<input id="opponent-damage" type="number" min="0"></label>
+    <label><input id="opponent-critical" type="checkbox">Critical hit</label>
+    <label>Critical damage before reductions (optional; enter noncritical damage above)<input id="opponent-critical-damage" type="number" min="0"></label>
     <label>Other additive reductions, including the circle's own reduction (%)<input id="opponent-reduction" type="number" min="0" max="100" value="0"></label>
     <button id="record-opponent">Record enemy action</button><span id="opponent-result" role="status"></span></div>`;
   const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong><span>${escape((state.pairStates[build.pair.id]?.statusConditions ?? []).join(', ') || 'No status conditions')}</span><input data-status-input="${escape(build.pair.id)}" placeholder="Confirmed status condition" aria-label="Confirmed status condition"><button data-inflict-status="${escape(build.pair.id)}">Record status infliction</button>${(["confused", "trapped"] as const).map(condition => `<span>${state.pairStates[build.pair.id]?.[condition] ? condition : `Not ${condition}`}</span><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="inflicted">Record ${condition} infliction (confirmed)</button><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="end">Record ${condition} ending</button>`).join('')}<span>${state.pairStates[build.pair.id]?.flinching ? 'Flinching' : 'Not flinching'}</span><button data-flinch="${escape(build.pair.id)}" data-flinch-event="attempt">Record flinch attempt (roll confirmed)</button><button data-flinch="${escape(build.pair.id)}" data-flinch-event="end">Record flinch ending</button></div>`).join('');
@@ -1144,9 +1147,12 @@ function bindSimulator(): void {
     const category = app.querySelector<HTMLSelectElement>('#opponent-category')!.value as '' | 'physical' | 'special';
     const targetPairId = app.querySelector<HTMLSelectElement>('#opponent-target')!.value;
     const damageText = app.querySelector<HTMLInputElement>('#opponent-damage')!.value;
+    const critical = app.querySelector<HTMLInputElement>('#opponent-critical')!.checked;
+    const criticalDamageText = app.querySelector<HTMLInputElement>('#opponent-critical-damage')!.value;
     const before = clone(s.battle);
     try {
       const result = applyOpponentAction(s.battle, { actorTargetId: 'enemy', kind, targetPairId,
+        critical, ...(criticalDamageText ? { criticalDamage: Number(criticalDamageText) } : {}),
         ...(category ? { damageCategory: category } : {}), ...(damageText ? { baseDamage: Number(damageText) } : {}),
         otherAdditiveReduction: Number(app.querySelector<HTMLInputElement>('#opponent-reduction')!.value) / 100 }, s.mechanicsByPair);
       s.battle = result.state;

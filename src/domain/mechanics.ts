@@ -44,6 +44,8 @@ export type TypedMechanic =
   | { kind: 'first-attack-field'; field: { kind: 'zone'; id: string; variant?: 'ex' }; usesPerBattle: 1 }
   | { kind: 'interference-cleanse'; trigger: 'interference-inflicted'; target: 'self'; scope: 'confused-flinching-trapped'; usesPerBattle: 1 }
   | { kind: 'flinch-immunity'; target: 'self' }
+  | { kind: 'confusion-immunity'; target: 'self' }
+  | { kind: 'status-immunity'; target: 'self'; scope: 'poison-and-bad-poison' }
   | { kind: 'status-cleanse'; trigger: 'status-inflicted'; target: 'self'; scope: 'all-status-conditions'; usesPerBattle: 1 }
   | { kind: 'mp-refresh'; trigger: 'move-success'; target: 'self'; chance: number; amount: 1; moveId?: number }
   | { kind: 'move-gauge-refresh'; trigger: 'move-success'; target: 'self'; chance: number; amount: number; moveId?: number }

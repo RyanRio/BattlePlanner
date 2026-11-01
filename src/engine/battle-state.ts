@@ -40,6 +40,11 @@ export function applyStatusInfliction(
   if (!previous) throw new Error(`Unknown status target ${pairId}.`);
   const status = condition.trim();
   if (!status) throw new Error('A status condition is required.');
+  // Prevention happens before infliction and never spends a first-infliction cleanse.
+  if (['poisoned', 'badly poisoned'].includes(status.toLowerCase())
+    && (mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'status-immunity' && m.scope === 'poison-and-bad-poison')) {
+    return { ...current, history: [...current.history, `status-blocked:${pairId}:${status}`] };
+  }
   if ((previous.statusConditions ?? []).includes(status)) return current;
   const cleanse = !previous.statusCleanseUsed && (mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'status-cleanse');
   return { ...current,
@@ -98,6 +103,10 @@ export function applyInterferenceEvent(
   if (condition === 'flinching') return applyFlinchEvent(current, pairId, event === 'end' ? 'end' : 'attempt', mechanicsByPair);
   const previous = current.pairStates[pairId];
   if (!previous) throw new Error(`Unknown interference target ${pairId}.`);
+  if (condition === 'confused' && event === 'inflicted'
+    && (mechanicsByPair.get(pairId) ?? []).some(m => m.kind === 'confusion-immunity')) {
+    return { ...current, history: [...current.history, `confused-blocked:${pairId}`] };
+  }
   if (event === 'inflicted' && previous[condition]) return current;
   const result = { ...current,
     pairStates: { ...current.pairStates, [pairId]: { ...previous, [condition]: event === 'inflicted' } },

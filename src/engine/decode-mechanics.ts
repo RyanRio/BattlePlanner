@@ -593,6 +593,12 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     }
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
   }
+  if (!passive.childIds.length && /^Prevents the user from becoming confused\.$/i.test(passive.description.trim())) {
+    return [{ kind: 'confusion-immunity', target: 'self' }];
+  }
+  if (!passive.childIds.length && /^Prevents the user from getting poisoned or badly poisoned\.$/i.test(passive.description.trim())) {
+    return [{ kind: 'status-immunity', target: 'self', scope: 'poison-and-bad-poison' }];
+  }
   if (/flinch/i.test(passive.description)) {
     if (!passive.childIds.length && /^Prevents the user from flinching\.$/i.test(passive.description.trim())) {
       return [{ kind: 'flinch-immunity', target: 'self' }];

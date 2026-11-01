@@ -19,6 +19,8 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'first-attack-target-rebuff',
   'interference-cleanse',
   'flinch-immunity',
+  'confusion-immunity',
+  'status-immunity',
   'status-cleanse',
   'mp-refresh', 'move-gauge-refresh', 'stat-add', 'move-power-add', 'move-accuracy-add', 'learn-move', 'passive-reference', 'additional-move-effect',
   'damage-boost', 'stat-rank-scaled-damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
@@ -297,10 +299,17 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         throw new Error(`Mechanic ${index + 1} has invalid interference cleanse parameters.`);
       }
     }
-    if (mechanic.kind === 'flinch-immunity') {
+    if (mechanic.kind === 'flinch-immunity' || mechanic.kind === 'confusion-immunity') {
       const m = mechanic as Record<string, unknown>;
       if (m.target !== 'self' || Object.keys(m).some(key => !['kind', 'target'].includes(key))) {
-        throw new Error(`Mechanic ${index + 1} has invalid flinch immunity parameters.`);
+        throw new Error(`Mechanic ${index + 1} has invalid ${mechanic.kind} parameters.`);
+      }
+    }
+    if (mechanic.kind === 'status-immunity') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.target !== 'self' || m.scope !== 'poison-and-bad-poison'
+        || Object.keys(m).some(key => !['kind', 'target', 'scope'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid status immunity parameters.`);
       }
     }
     if (mechanic.kind === 'status-cleanse') {

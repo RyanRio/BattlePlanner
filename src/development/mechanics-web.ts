@@ -5,13 +5,14 @@ import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { selectMechanicsPairs } from './mechanics-selection.js';
+import { isHealingOnlyPassive } from '../domain/healing-scope.js';
 
 interface SavedWebSession {
   totalTokens: number;
   worktreeRemovedAt?: string;
   attempts: Record<string, { status: string; threadId?: string;
     result?: { questions?: string[] }; plan?: { questions?: string[] };
-    family?: { id: string; memberFamilies?: Array<{ id: string }>; passives: Array<{ name: string }> } }>;
+    family?: { id: string; memberFamilies?: Array<{ id: string }>; passives: Array<{ name: string; description?: string; childIds?: number[] }> } }>;
 }
 
 export function webRunOptions(value: { action?: unknown; maxTokens?: unknown; familiesPerPrompt?: unknown }) {
@@ -38,6 +39,8 @@ export async function teamWebSession(root: string, queries: string[]) {
     .map(([familyId, attempt]) => ({ familyId, name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
       totalTokens: session!.totalTokens })) : [];
   const research = Object.entries(session?.attempts ?? {}).filter(([, attempt]) => attempt.status === 'needs-research')
+    .filter(([, attempt]) => !attempt.family?.passives.some((passive) => passive.description !== undefined
+      && isHealingOnlyPassive({ description: passive.description, childIds: passive.childIds ?? [] })))
     .map(([familyId, attempt]) => ({ familyId,
       name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
       questions: attempt.result?.questions?.length ? attempt.result.questions : attempt.plan?.questions ?? [],

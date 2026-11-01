@@ -132,14 +132,15 @@ Failed/aborted turns may incur usage that is unavailable in the SDK completion e
 
 Optional flags:
 
-The user has intentionally excluded the healing-only skill “Heals” Move: Team
-Gradual Healing (`17070801`) from damage calculation work. The controller records
-this as an explicit scope exclusion and omits it from tasks and saved grouped
-retry/resume verification. Its imported mechanic remains unsupported, and the
-worker must not add a no-op or claim healing is simulated. Other group members
-can proceed. This exclusion requires the exact known healing-only description;
-changed, mixed or compound records remain in scope. Other healing effects are not
-automatically excluded, especially effects connected to damage, stats or resources.
+Pure healing passives intentionally do nothing under the user's simulation policy.
+Recognized full leaf descriptions decode to `ignored-healing`, are labeled as
+intentionally ignored, and never consume agent tokens researching HP amounts,
+thresholds, timing or rounding. This includes First Aid and gradual healing.
+Unknown or compound descriptions remain in scope for agent judgment. Mixed skills
+that also affect damage, SMUN, stats, resources or other effects must retain those
+effects, with research questions where needed. Never claim ignored healing is simulated.
+Groups previously deferred because of now-ignored healing can retry their remaining
+non-healing members without requiring new external reference evidence.
 
 - In batch mode, `--retry-researched` revisits deferred research families even if
   reference evidence is unchanged, allowing interactive questions. Each family

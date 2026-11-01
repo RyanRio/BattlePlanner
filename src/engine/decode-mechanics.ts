@@ -1,4 +1,5 @@
 import type { CombatStat, ResolvedPassiveText, TypedMechanic } from '../domain/mechanics.js';
+import { isHealingOnlyPassive } from '../domain/healing-scope.js';
 
 const STAT_BY_ABILITY_TYPE: Partial<Record<number, CombatStat>> = {
   1: 'hp', 2: 'attack', 3: 'defense', 4: 'specialAttack', 5: 'specialDefense', 6: 'speed',
@@ -43,6 +44,7 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  if (isHealingOnlyPassive(passive)) return [{ kind: 'ignored-healing', reason: 'Pure healing intentionally ignored by user policy; no simulated effect.' }];
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
   if (!passive.childIds.length && familyText === 'Applies the Free Move Next effect to the user when its attack move is successful against a paralyzed opponent.') {
     return [{ kind: 'attack-success-free-move-next', target: 'self', condition: { kind: 'target-status', status: 'paralyzed' } }];

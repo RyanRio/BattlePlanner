@@ -119,7 +119,8 @@ If commands are denied or workspace access is unavailable, return blocked-enviro
 immediately. Access failures are infrastructure errors, not missing game-rule evidence.
 Only edit src/engine/**, src/domain/**, src/ui/**, tests/**, and docs/**.
 Do not change dependencies, importers, the agent runner, or generated/raw data.
-Do not weaken tests, redefine unsupported as supported, or add no-op mechanic kinds.
+Do not weaken tests, redefine unsupported as supported, or add no-op mechanic kinds except
+the user-authorized ignored-healing marker for verified pure healing under the scope policy below.
 Do not read credentials, access other repositories, start servers, spawn other agents,
 commit, merge, push, or deploy. This checkout is isolated; the controller validates it.
 Return the requested JSON with implemented passive IDs, evidence, and limitations.
@@ -469,7 +470,7 @@ export async function runMechanicsAgent(): Promise<void> {
   const resumedFamily = values['resume-family']
     ? await savedAttemptFamily(values['resume-family'], resumeAttempt, selected.selection, session.worktree) : undefined;
   if ((retryTask && !retryTask.passives.length) || (resumedFamily && !resumedFamily.passives.length)) {
-    throw new Error('This saved task contains only intentionally excluded healing. There are no in-scope effects to implement. The catalog remains unsupported for healing.');
+    throw new Error('This saved task contains only intentionally ignored healing. There are no in-scope effects to implement.');
   }
   const represented = new Map<string, Attempt>();
   for (const [id, attempt] of Object.entries(session.attempts)) {

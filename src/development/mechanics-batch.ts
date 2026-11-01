@@ -10,6 +10,7 @@ import { loadMechanicsSelection } from './mechanics-selection.js';
 import { familyReference, hasNewReferenceEvidence, loadPomaToolsReference } from './pomatools-reference.js';
 import { assertMergeReady, sessionMergePlan, type MergeSession } from './merge-mechanics-session.js';
 import { groupMechanicFamilies, mechanicTaskIds } from './mechanics-groups.js';
+import { applyDamageScope } from './damage-scope.js';
 
 const execute = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -130,8 +131,21 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
   const ledgerFile = join(agentRoot, 'batches', `${selected.selection.id}-${scope}.json`);
   const ledger = await optionalJson<Ledger>(ledgerFile) ?? { schemaVersion: 1, families: {}, runs: [] };
   const existing = await optionalJson<BatchSession>(sessionFile);
+  // A group deferred on now-excluded healing must not keep its other members
+  // deferred forever merely because external reference evidence is unchanged.
+  for (const attempt of Object.values(existing?.attempts ?? {})) {
+    if (attempt.status !== 'needs-research' || !attempt.family?.memberFamilies) continue;
+    const scoped = applyDamageScope(attempt.family);
+    if (scoped.passives.length === attempt.family.passives.length) continue;
+    for (const member of scoped.memberFamilies ?? []) {
+      if (ledger.families[member.id]?.status === 'needs-research') delete ledger.families[member.id];
+    }
+  }
   for (const [id, attempt] of Object.entries(existing?.attempts ?? {})) {
-    for (const member of attempt.family?.memberFamilies ?? (attempt.family ? [attempt.family] : [])) {
+    const family = attempt.family ? applyDamageScope(attempt.family) : undefined;
+    const scopeChanged = family && family.passives.length !== attempt.family!.passives.length;
+    for (const member of family?.memberFamilies ?? (family ? [family] : [])) {
+      if (scopeChanged) continue;
       if (!ledger.families[member.id] && attempt.status === 'needs-research') ledger.families[member.id] = {
         status: attempt.status, ...(attempt.pomaToolsEvidence ? { pomaToolsEvidence: attempt.pomaToolsEvidence } : {}),
       };

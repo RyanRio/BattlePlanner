@@ -8,6 +8,7 @@ export interface MechanicOverrideDocument {
 }
 
 const KINDS = new Set<TypedMechanic['kind']>([
+  'ignored-healing',
   'attack-success-free-move-next',
   'stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next',
   'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction',
@@ -38,6 +39,8 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       || typeof mechanic.kind !== 'string' || !KINDS.has(mechanic.kind as TypedMechanic['kind'])) {
       throw new Error(`Mechanic ${index + 1} has an unknown or missing kind.`);
     }
+    if (mechanic.kind === 'ignored-healing' && (typeof (mechanic as Record<string, unknown>).reason !== 'string'
+      || Object.keys(mechanic).some((key) => !['kind', 'reason'].includes(key)))) throw new Error('Invalid ignored healing marker.');
     if (mechanic.kind === 'attack-success-free-move-next') {
       const m = mechanic as Record<string, unknown>;
       const c = m.condition as Record<string, unknown> | undefined;

@@ -13,9 +13,9 @@ test('Team Safe Start decodes the full application rule without a name or pair e
   for (const description of [
     passive.description.replace('all allied sync pairs', 'the user'),
     passive.description.replace('the first time', 'every time'),
-    passive.description.replace('Enduring', 'Gradual Healing'),
     `${passive.description} Raises the user's Attack by one stat rank.`,
   ]) assert.equal(decodeKnownDamagePassive({ ...passive, description })[0]?.kind, 'unsupported');
+  assert.equal(decodeKnownDamagePassive({ ...passive, description: passive.description.replace('Enduring', 'Gradual Healing') })[0]?.kind, 'ignored-healing');
   assert.equal(decodeKnownDamagePassive({ ...passive, childIds: [123] })[0]?.kind, 'unsupported');
 });
 

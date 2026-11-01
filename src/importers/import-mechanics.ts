@@ -64,6 +64,7 @@ const report = {
   generatedAt: new Date().toISOString(),
   referencedPassiveCount: passives.length,
   decodedPassiveCount: decodedPassives,
+  ignoredHealingPassiveCount: passives.filter((passive) => passive.mechanics.some((mechanic) => mechanic.kind === 'ignored-healing')).length,
   unsupportedPassiveCount: passives.length - decodedPassives,
   gridAbilityCount: gridAbilities.length,
   unsupportedGridAbilityCount: gridAbilities.filter((ability) => ability.mechanic.kind === 'unsupported').length,

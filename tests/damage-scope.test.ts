@@ -31,9 +31,9 @@ test('legacy grouped tasks preserve identity and real work while recording heali
   assert.equal(original.passives.length, 2);
 });
 
-test('mixed clauses, compound children, other IDs and unknown records remain in scope', () => {
+test('mixed clauses, compound children and unknown records remain in scope', () => {
   for (const record of [{ ...healing, description: `${healing.description} Powers up attacks.` },
-    { ...healing, childIds: [1] }, { ...healing, id: 123 }, { ...healing, description: '' }]) {
+    { ...healing, childIds: [1] }, { ...healing, description: '' }]) {
     assert.equal(damageScopeExclusion(record), undefined);
     assert.equal(applyDamageScope(family('test', [record])).passives.length, 1);
   }

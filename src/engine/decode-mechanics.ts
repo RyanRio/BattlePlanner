@@ -46,6 +46,15 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
   if (isHealingOnlyPassive(passive)) return [{ kind: 'ignored-healing', reason: 'Pure healing intentionally ignored by user policy; no simulated effect.' }];
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
+  if (familyText === "Reduces the user's sync move countdown by three the first time it enters a battle each battle. Increases the user's Sync Move ↑ Next effect by five ranks the first time it enters a battle each battle.") {
+    return [
+      { kind: 'countdown-reduction', trigger: 'entry', ranks: 3, sourceName: passive.name },
+      { kind: 'entry-next', next: 'sync', ranks: 5 },
+    ];
+  }
+  // Do not let the generic entry-next matcher silently discard a countdown clause.
+  if (passive.id === 99052301 || (/sync move countdown/i.test(familyText) && /Sync Move\s*↑ Next/.test(familyText)))
+    return [{ kind: 'unsupported', sourceId: String(passive.id), reason: 'Compound entry countdown and Sync Move Next description needs a complete decode.' }];
   const firstMpRestore = familyText.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user's move the first time that move is successful each battle\.$/i);
   if (firstMpRestore && !passive.childIds.length) {
     const amount = Number(firstMpRestore[1]) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[firstMpRestore[1]!.toLowerCase()] ?? 0);

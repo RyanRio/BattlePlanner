@@ -332,6 +332,10 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       continue;
     }
     if (mechanic.kind === 'entry-next') {
+      const owner = pairState(current, member.pairId);
+      const key = 'next:' + mechanicIndex + ':' + JSON.stringify(mechanic);
+      if (owner.entryStatsUsed?.includes(key)) continue;
+      owner.entryStatsUsed = [...(owner.entryStatsUsed ?? []), key];
       applyEffect(current, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
       continue;
     }

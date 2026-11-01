@@ -25,7 +25,15 @@ token limit above that usage and click Resume to continue the original thread
 and partial diff, then merge verified work. Resume operates on the saved task,
 regardless of the current group-size setting, and uses the cumulative session
 limit rather than the fresh batch-wide cap. After it completes, run the team
-batch again for the remaining families. Research-only attempts are not resumable.
+batch again for the remaining families.
+
+Research-only results appear as **Research answers needed** in Active mechanics.
+Answer every saved question, then click **Submit answers and continue**. Answers
+are retained under `.mechanics-agent/answers` as user-provided game-rule evidence.
+The controller starts a fresh batch scoped to that group's original source
+families, retries deferred research with those answers, and merges verified work.
+This also works after the research-only checkout has been removed. It does not
+require guessing rules or silently treating unanswered questions as resolved.
 
 The selection covers each pair's full kit (all grid tiles and Superawakening),
 not just the equipped loadout or browser overrides. The queue only schedules

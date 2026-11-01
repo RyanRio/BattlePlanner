@@ -99,6 +99,8 @@ async function npm(script: string, args: string[] = []): Promise<void> {
 export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<void> {
   const { values } = parseArgs({ args, options: {
     pair: { type: 'string', multiple: true },
+    'only-family': { type: 'string', multiple: true },
+    'clarification-file': { type: 'string' },
     'families-per-prompt': { type: 'string', default: '1' },
     'no-input': { type: 'boolean', default: false },
     'retry-researched': { type: 'boolean', default: false },
@@ -115,6 +117,7 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
     return number;
   };
   const maxFamilies = integer('max-families'), perFamilyTokens = integer('max-tokens');
+  if (values['clarification-file'] && !values['only-family']?.length) throw new Error('Batch clarification requires only-family scope.');
   const familiesPerPrompt = integer('families-per-prompt');
   const totalTokenLimit = integer('max-total-tokens'), minutes = integer('max-minutes');
   const batchMinutes = integer('max-batch-minutes'), repairs = integer('max-repairs', 0);
@@ -146,7 +149,7 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
     ]);
     const result = buildMechanicsQueue(selected.selection, data.pairs, catalog);
     if (result.unmatchedPairs.length || result.missingPassiveIds.length) throw new Error('Refresh data: selected pairs or passive records are missing.');
-    return result.families.filter((family) => !processedThisRun.has(family.id) && batchEligible(family, ledger.families[family.id],
+    return result.families.filter((family) => (!values['only-family'] || values['only-family'].includes(family.id)) && !processedThisRun.has(family.id) && batchEligible(family, ledger.families[family.id],
       familyReference(reference, (ledger.families[family.id]?.pomaToolsEvidence as { passiveModels?: { id: number }[] } | undefined)?.passiveModels?.map((record) => record.id) ?? family.passives.map((passive) => passive.id)), values['include-other-effects']!, values['retry-researched']!));
   };
   const initial = await queue();
@@ -202,6 +205,7 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
               '--max-tokens', String(Math.min(perFamilyTokens, totalTokenLimit - spent)),
               '--max-minutes', String(Math.min(minutes, Math.max(1, Math.ceil(batchMinutes - (Date.now() - started) / 60_000)))),
               '--max-repairs', String(repairs), ...(values.model ? ['--model', values.model] : []),
+              ...(values['clarification-file'] ? ['--clarification-file', resolve(values['clarification-file'])] : []),
               ...(values['no-input'] ? ['--no-input'] : []),
               ...(values['env-file'] ? ['--env-file', resolve(values['env-file'])] : [])]);
             session = await json<BatchSession>(sessionFile);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createServer } from 'node:http';
-import { mechanicsWebMiddleware, validateTeamRequest, webRunOptions, teamWebSession } from '../src/development/mechanics-web.js';
+import { mechanicsWebMiddleware, validateTeamRequest, webRunOptions, teamWebSession, researchEvidence } from '../src/development/mechanics-web.js';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -33,7 +33,20 @@ test('saved resume discovery is scoped to team identifiers and requires a failed
       [{ familyId: 'saved', name: 'Freebie', totalTokens: 1184390 }]);
     await writeFile(file, JSON.stringify({ ...session, worktreeRemovedAt: 'removed' }));
     assert.deepEqual((await teamWebSession(root, ['pair'])).resumable, []);
+    await writeFile(file, JSON.stringify({ totalTokens: 10, worktreeRemovedAt: 'removed', attempts: {
+      group: { status: 'needs-research', family: { id: 'group', passives: [{ name: 'First Aid' }], memberFamilies: [{ id: 'healing' }, { id: 'immunity' }] },
+        result: { questions: ['What threshold?'] } },
+    } }));
+    assert.deepEqual((await teamWebSession(root, ['pair'])).research, [{ familyId: 'group', name: 'First Aid',
+      questions: ['What threshold?'], memberIds: ['healing', 'immunity'] }]);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('research evidence requires complete bounded answers to saved questions', () => {
+  assert.equal(researchEvidence(['Threshold?', 'Rounding?'], [' half ', 'floor']),
+    'Question: Threshold?\nUser answer: half\n\nQuestion: Rounding?\nUser answer: floor');
+  for (const answers of [undefined, [], [''], ['yes', 'extra'], [1], ['x'.repeat(24001)]])
+    assert.throws(() => researchEvidence(['Question'], answers));
 });
 
 test('web runner accepts a bounded team and deduplicates identifiers', () => {
@@ -50,10 +63,10 @@ test('local endpoint reports status and rejects cross-site and malformed launche
   try {
     const address = server.address() as { port: number };
     const url = `http://127.0.0.1:${address.port}/api/mechanics-agent`;
-    assert.deepEqual(await (await fetch(url)).json(), { available: true, job: null, resumable: [] });
+    assert.deepEqual(await (await fetch(url)).json(), { available: true, job: null, resumable: [], research: [] });
     assert.equal((await fetch(url, { method: 'POST', headers: { Origin: 'https://elsewhere.example', 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
     assert.equal((await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"pairs":[]}' })).status, 400);
-    assert.deepEqual(await (await fetch(url)).json(), { available: true, job: null, resumable: [] });
+    assert.deepEqual(await (await fetch(url)).json(), { available: true, job: null, resumable: [], research: [] });
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
   }

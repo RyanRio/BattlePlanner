@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { StructuredPair } from '../domain/structured-pair.js';
@@ -8,12 +9,14 @@ import { selectMechanicsPairs } from './mechanics-selection.js';
 interface SavedWebSession {
   totalTokens: number;
   worktreeRemovedAt?: string;
-  attempts: Record<string, { status: string; threadId?: string; family?: { passives: Array<{ name: string }> } }>;
+  attempts: Record<string, { status: string; threadId?: string;
+    result?: { questions?: string[] }; plan?: { questions?: string[] };
+    family?: { id: string; memberFamilies?: Array<{ id: string }>; passives: Array<{ name: string }> } }>;
 }
 
 export function webRunOptions(value: { action?: unknown; maxTokens?: unknown; familiesPerPrompt?: unknown }) {
   const action = value.action ?? 'batch';
-  if (action !== 'batch' && action !== 'resume') throw new Error('Unknown agent action.');
+  if (action !== 'batch' && action !== 'resume' && action !== 'research') throw new Error('Unknown agent action.');
   const maxTokens = value.maxTokens ?? 2000000;
   const familiesPerPrompt = value.familiesPerPrompt ?? 3;
   if (!Number.isSafeInteger(maxTokens) || Number(maxTokens) < 100000 || Number(maxTokens) > 10000000)
@@ -34,7 +37,21 @@ export async function teamWebSession(root: string, queries: string[]) {
     .filter(([, attempt]) => attempt.status === 'failed' && attempt.threadId)
     .map(([familyId, attempt]) => ({ familyId, name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
       totalTokens: session!.totalTokens })) : [];
-  return { selected, sessionFile, resumable };
+  const research = Object.entries(session?.attempts ?? {}).filter(([, attempt]) => attempt.status === 'needs-research')
+    .map(([familyId, attempt]) => ({ familyId,
+      name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
+      questions: attempt.result?.questions?.length ? attempt.result.questions : attempt.plan?.questions ?? [],
+      memberIds: attempt.family?.memberFamilies?.map((member) => member.id) ?? [familyId] }));
+  return { selected, sessionFile, resumable, research };
+}
+
+export function researchEvidence(questions: string[], answers: unknown): string {
+  if (!questions.length || !Array.isArray(answers) || answers.length !== questions.length
+    || answers.some((answer) => typeof answer !== 'string' || !answer.trim()))
+    throw new Error('Answer each saved research question before continuing.');
+  const text = questions.map((question, index) => `Question: ${question}\nUser answer: ${answers[index].trim()}`).join('\n\n');
+  if (text.length > 24000) throw new Error('Research answers exceed 24000 characters.');
+  return text;
 }
 
 export function validateTeamRequest(value: unknown): string[] {
@@ -64,8 +81,8 @@ export function mechanicsWebMiddleware(root: string) {
     if (req.method === 'GET') {
       try {
         const pairs = url.searchParams.getAll('pair');
-        const resumable = pairs.length ? (await teamWebSession(root, validateTeamRequest({ pairs }))).resumable : [];
-        reply(200, { available: true, job, resumable });
+        const state = pairs.length ? await teamWebSession(root, validateTeamRequest({ pairs })) : undefined;
+        reply(200, { available: true, job, resumable: state?.resumable ?? [], research: state?.research ?? [] });
       } catch (error) { reply(400, { error: error instanceof Error ? error.message : String(error) }); }
       return;
     }
@@ -79,12 +96,22 @@ export function mechanicsWebMiddleware(root: string) {
       let body = '';
       for await (const chunk of req) {
         body += String(chunk);
-        if (body.length > 4096) throw new Error('Request too large.');
+        if (body.length > 100000) throw new Error('Request too large.');
       }
       const request = JSON.parse(body);
       const pairs = validateTeamRequest(request);
       const options = webRunOptions(request);
-      const { selected, sessionFile, resumable } = await teamWebSession(root, pairs);
+      const { selected, sessionFile, resumable, research } = await teamWebSession(root, pairs);
+      const questionTask = research.find((item) => item.familyId === request.familyId);
+      let evidenceFile: string | undefined;
+      if (options.action === 'research') {
+        if (!questionTask) throw new Error('This team has no saved research task with that ID.');
+        const evidence = researchEvidence(questionTask.questions, request.answers);
+        const directory = join(root, '.mechanics-agent/answers');
+        await mkdir(directory, { recursive: true });
+        evidenceFile = join(directory, `${randomUUID()}.txt`);
+        await writeFile(evidenceFile, evidence);
+      }
       const attempt = resumable.find((item) => item.familyId === request.familyId);
       if (options.action === 'resume' && (!attempt || options.maxTokens <= attempt.totalTokens))
         throw new Error('Choose a saved failed attempt and a total token limit higher than its usage.');
@@ -108,6 +135,8 @@ export function mechanicsWebMiddleware(root: string) {
           await run('mechanics:merge', ['--session', sessionFile]);
         } else {
           await run('mechanics:batch', [...current.pairs.flatMap((id) => ['--pair', id]),
+            ...(questionTask && options.action === 'research' ? [...questionTask.memberIds.flatMap((id) => ['--only-family', id]),
+              '--retry-researched', '--clarification-file', evidenceFile!] : []),
             '--max-families', '10000', '--families-per-prompt', String(options.familiesPerPrompt),
             '--max-tokens', String(options.maxTokens), '--include-other-effects', '--no-input']);
         }

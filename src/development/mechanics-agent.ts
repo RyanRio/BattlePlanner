@@ -403,7 +403,7 @@ export async function runMechanicsAgent(): Promise<void> {
     if (values.status || savedFamilyId) throw new Error('No session exists for this selection. Repeat the original --pair flags or supply --session PATH. No worker created.');
     session = await createSession(queue); session.selection = selected.selection; await save(sessionFile, session);
   }
-  if (values['clarification-file'] && !values['retry-family'] && !values['resume-family']) {
+  if (values['clarification-file'] && !values['retry-family'] && !values['resume-family'] && !values['task-family']) {
     throw new Error('clarification-file requires retry-family or resume-family so the evidence applies to one family.');
   }
   const clarification = values['clarification-file'] ? {

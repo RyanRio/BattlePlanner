@@ -37,6 +37,7 @@ const languageRows: Array<[string, string, string, string]> = [
   ['move-success-team-stat', 'stat, ranks', 'Owner move succeeds', '[{"kind":"move-success-team-stat","stat":"speed","ranks":2}]'],
   ['field-triggered-next', 'field, next, ranks, target', 'Owner applies matching field', '[{"kind":"field-triggered-next","field":"Paldea Circle (Special)","next":"special","ranks":1,"target":"all-allies"}]'],
   ['field-duration-extension', 'field, seconds', 'Matching field application', '[{"kind":"field-duration-extension","field":"Grassy Terrain","seconds":50}]'],
+  ['first-move-mp-restore', 'amount (1–6), usesPerBattle: 1, optional moveId', 'First successful use of each limited-MP move; self', '[{"kind":"first-move-mp-restore","amount":1,"usesPerBattle":1}]'],
   ['ally-targeted-super-effective-next', 'chance', 'Owner targets ally', '[{"kind":"ally-targeted-super-effective-next","chance":1}]'],
   ['ally-attack-next', 'physical, special, sync', 'Another ally attacks', '[{"kind":"ally-attack-next","physical":1,"special":0,"sync":2}]'],
   ['team-sync-follow-up', 'move names, countdown, optional field, self/team Next ranks', 'Any team sync', '[{"kind":"team-sync-follow-up","restoreMoveName":"Buddy Move","countdown":3,"selfPhysicalNext":0,"selfSpecialNext":0,"selfSyncNext":0,"teamPhysicalNext":0,"teamSpecialNext":0,"teamSyncNext":0}]'],

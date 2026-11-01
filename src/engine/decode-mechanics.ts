@@ -46,6 +46,15 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
   if (isHealingOnlyPassive(passive)) return [{ kind: 'ignored-healing', reason: 'Pure healing intentionally ignored by user policy; no simulated effect.' }];
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
+  const firstMpRestore = familyText.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user's move the first time that move is successful each battle\.$/i);
+  if (firstMpRestore && !passive.childIds.length) {
+    const amount = Number(firstMpRestore[1]) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[firstMpRestore[1]!.toLowerCase()] ?? 0);
+    return [{ kind: 'first-move-mp-restore', amount, usesPerBattle: 1 }];
+  }
+  const circleDuration = familyText.match(/^Extends the duration of (\w+ Circle \((?:Special|Physical|Defensive)\)) when \1 is applied to the allied field of play\.$/);
+  const circleDurationRank = / Extension (\d+)$/.exec(passive.name);
+  if (circleDuration && circleDurationRank && Number(circleDurationRank[1]) > 0 && !passive.childIds.length)
+    return [{ kind: 'field-duration-extension', field: circleDuration[1]!, seconds: Number(circleDurationRank[1]) * 10 }];
   const guaranteedGauge = familyText.match(/^Charges the user's move gauge by (one|two|three|four|five|six|[1-6]) when its move is successful\.$/i);
   if (guaranteedGauge && !passive.childIds.length) {
     const amount = Number(guaranteedGauge[1]) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[guaranteedGauge[1]!.toLowerCase()] ?? 0);

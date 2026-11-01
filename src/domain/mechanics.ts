@@ -50,6 +50,7 @@ export type TypedMechanic =
   | { kind: 'status-immunity'; target: 'self'; scope: 'poison-and-bad-poison' }
   | { kind: 'status-cleanse'; trigger: 'status-inflicted'; target: 'self'; scope: 'all-status-conditions'; usesPerBattle: 1 }
   | { kind: 'mp-refresh'; trigger: 'move-success'; target: 'self'; chance: number; amount: 1; moveId?: number }
+  | { kind: 'first-move-mp-restore'; amount: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'move-gauge-refresh'; trigger: 'move-success'; target: 'self'; chance: number; amount: number; moveId?: number }
   | { kind: 'stat-add'; stat: CombatStat; value: number }
   | { kind: 'move-power-add'; moveId: number; value: number }

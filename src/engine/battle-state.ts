@@ -216,6 +216,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
       ...value,
       ...(value.statusMoveCountdownUsed ? { statusMoveCountdownUsed: [...value.statusMoveCountdownUsed] } : {}),
       ...(value.mpExhaustionUsed ? { mpExhaustionUsed: [...value.mpExhaustionUsed] } : {}),
+      ...(value.firstMoveMpRestoreUsed ? { firstMoveMpRestoreUsed: [...value.firstMoveMpRestoreUsed] } : {}),
       remainingUses: { ...value.remainingUses }, actionUses: { ...value.actionUses }, typeRebuffRanks: { ...value.typeRebuffRanks },
     }])),
     history: [...current.history, `${action.actorPairId}:${action.id}`],
@@ -453,6 +454,15 @@ export function applyActionWithTriggers(
   // the same last-MP use, even if a selected refresh also restores MP.
   const exhausted = action.maximumUses && actor.remainingUses[moveKey] === 0;
   const restorations: Array<{ action: PlannerAction; amount: number }> = [];
+  if ((action.kind === 'move' || action.kind === 'trainer-move') && action.successful !== false && action.maximumUses) {
+    for (const mechanic of actorMechanics) {
+      if (mechanic.kind !== 'first-move-mp-restore' || !bound(mechanic)) continue;
+      const key = JSON.stringify([mechanic, moveKey]);
+      if (actor.firstMoveMpRestoreUsed?.includes(key)) continue;
+      actor.firstMoveMpRestoreUsed = [...(actor.firstMoveMpRestoreUsed ?? []), key];
+      restorations.push({ action, amount: mechanic.amount });
+    }
+  }
   if (exhausted && action.kind !== 'sync') for (const mechanic of actorMechanics) {
     if (mechanic.kind !== 'first-mp-exhaustion' || !bound(mechanic)) continue;
     const matches = (candidate: PlannerAction) => candidate.actorPairId === action.actorPairId

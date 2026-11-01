@@ -13,7 +13,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'attack-success-free-move-next',
   'stat-lowering-immunity', 'entry-type-move-multiplier', 'team-scaled-incoming-damage-reduction', 'ally-circle-next',
   'first-status-opponent-effects', 'move-success-field', 'sync-mp-power', 'incoming-damage-reduction', 'critical-immunity',
-  'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
+  'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion', 'first-move-mp-restore',
   'first-sync-field',
   'first-attack-field',
   'first-move-next',
@@ -129,7 +129,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
       }
       if (!valid || Object.keys(m).some(key => !keys.includes(key))) throw new Error(`Mechanic ${index + 1} has invalid ${m.kind} parameters.`);
     }
-    if (['attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion'].includes(mechanic.kind)) {
+    if (['attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion', 'first-move-mp-restore'].includes(mechanic.kind)) {
       const m = mechanic as Record<string, unknown>;
       const moveValid = m.moveId === undefined || (typeof m.moveId === 'number' && Number.isInteger(m.moveId) && m.moveId > 0);
       let valid = moveValid;
@@ -141,6 +141,9 @@ export function parseMechanicList(value: string): TypedMechanic[] {
           && Number.isInteger(m.ranks) && m.ranks >= -6 && m.ranks <= -1 && !!c
           && ((c.kind === 'always' && Object.keys(c).length === 1)
             || (c.kind === 'target-status' && c.status === 'paralyzed' && Object.keys(c).length === 2));
+      } else if (m.kind === 'first-move-mp-restore') {
+        keys = ['kind', 'amount', 'usesPerBattle', 'moveId'];
+        valid &&= m.usesPerBattle === 1 && typeof m.amount === 'number' && Number.isInteger(m.amount) && m.amount >= 1 && m.amount <= 6;
       } else if (m.kind === 'first-status-move-countdown') {
         keys = ['kind', 'ranks', 'usesPerBattle', 'moveId'];
         valid &&= m.usesPerBattle === 1 && typeof m.ranks === 'number' && Number.isInteger(m.ranks) && m.ranks >= 1 && m.ranks <= 9;

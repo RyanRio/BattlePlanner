@@ -162,8 +162,6 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
   if (existing && Object.values(existing.attempts).some((attempt) => attempt.status === 'failed' || attempt.status === 'running')) {
     throw new Error('The current session has failed/running work. Resume or resolve it before starting a batch; nothing discarded.');
   }
-  if (existing && (await sessionMergePlan(root, existing)).pending.length) throw new Error('Merge the existing verified session with mechanics:merge first.');
-  if (!initial.length) { console.log('No eligible work.'); return; }
   if (!process.env.npm_execpath) throw new Error('Launch through npm.cmd run mechanics:batch.');
   await mkdir(agentRoot, { recursive: true });
   const owner = randomUUID(), lockFile = join(agentRoot, 'batch.lock');
@@ -176,6 +174,10 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
   try {
     await lock.writeFile(JSON.stringify({ owner, pid: process.pid, startedAt: new Date().toISOString() }));
     await lock.close();
+    if (existing && (await sessionMergePlan(root, existing)).pending.length) {
+      console.log('Merging the existing verified session before continuing the batch.');
+      await npm('mechanics:merge', ['--session', sessionFile]);
+    }
     const snapshot = join(agentRoot, 'batches', `selection-${owner}.json`);
     await save(snapshot, { currentChallenge: selected.selection, generatedAt: selected.fetchedAt });
     await npm('import:mechanics');

@@ -42,6 +42,13 @@ test('session merge preserves commit order, excludes unverified work, and skips 
     assert.deepEqual(await sessionMergePlan(cwd, session), { pending: [second], skipped: [first] });
     await git('cherry-pick', second);
     assert.deepEqual(await sessionMergePlan(cwd, session), { pending: [], skipped: [first, second] });
+    // A resolved conflict produces a different patch, but -x provenance still
+    // identifies the verified worker commit as applied.
+    await writeFile(join(cwd, 'second.txt'), 'resolved with newer simulator changes');
+    await git('add', 'second.txt');
+    await git('commit', '--amend', '-m', `Support mechanic family second\n\n(cherry picked from commit ${second})`);
+    assert.ok((await git('cherry', 'HEAD', session.branch)).includes(`+ ${second}`));
+    assert.deepEqual(await sessionMergePlan(cwd, session), { pending: [], skipped: [first, second] });
     await assert.rejects(sessionMergePlan(cwd, { ...session, attempts: { first: { status: 'verified', commit: second } } }), /resolve verified commit/);
     await writeFile(join(cwd, 'dirty.txt'), 'local work');
     await assert.rejects(assertMergeReady(cwd), /Commit or stash/);

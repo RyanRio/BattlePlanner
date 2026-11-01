@@ -2,6 +2,12 @@
 
 ## Run from the simulator
 
+Batch startup automatically merges any pending verified commits for the same
+selection under the batch lock before rebuilding the queue. Failed or running
+attempts still require resolution. Merge conflicts stop the run and preserve the
+Git state for resolution; resolved cherry-picks retain provenance so subsequent
+runs do not try to apply them again.
+
 Start BattlePlanner with `npm.cmd run dev`, select or create a team, then open
 **Active mechanics → Run agent for team**. The local server starts the existing
 batch runner for those pairs and displays its output. You can close and reopen

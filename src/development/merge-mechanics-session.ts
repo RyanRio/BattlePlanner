@@ -38,10 +38,14 @@ export async function sessionMergePlan(cwd: string, session: MergeSession): Prom
     .map((line) => [line.slice(2), line[0]]));
   const pending: string[] = [];
   const skipped: string[] = [];
+  // A conflict resolution changes patch identity. Preserve cherry-pick provenance
+  // so a previously merged worker commit is not scheduled again on the next run.
+  const appliedHistory = await git(cwd, 'log', '--format=%B', 'HEAD');
+  const applied = new Set([...appliedHistory.matchAll(/\(cherry picked from commit ([a-f0-9]{40})\)/g)].map((match) => match[1]));
   for (const line of history) {
     const commit = line.split(' ')[0]!;
     if (!verified.has(commit)) continue;
-    (unmerged.get(commit) === '+' ? pending : skipped).push(commit);
+    (unmerged.get(commit) === '+' && !applied.has(commit) ? pending : skipped).push(commit);
   }
   return { pending, skipped };
 }
@@ -81,7 +85,7 @@ export async function mergeMechanicsSession(): Promise<void> {
   if (!plan.pending.length) { console.log('Nothing to cherry-pick.'); return; }
   await assertMergeReady(root);
   try {
-    const result = await execute('git', ['cherry-pick', ...plan.pending], { cwd: root, maxBuffer: 8 * 1024 * 1024 });
+    const result = await execute('git', ['cherry-pick', '-x', ...plan.pending], { cwd: root, maxBuffer: 8 * 1024 * 1024 });
     console.log(result.stdout.trim());
   } catch (error) {
     const failure = error as Error & { stdout?: string; stderr?: string };

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { selectMechanicsPairs } from './mechanics-selection.js';
-import { isHealingOnlyPassive } from '../domain/healing-scope.js';
+import { ignoredPassiveCategory } from '../domain/passive-scope.js';
 import { buildMechanicsQueue, type MechanicsCatalog } from './mechanics-queue.js';
 
 interface SavedWebSession {
@@ -68,7 +68,7 @@ export async function teamWebSession(root: string, queries: string[]) {
   }
   const research = [...tasks]
     .filter(([, attempt]) => !attempt.family?.passives.every((passive) => passive.description !== undefined
-      && isHealingOnlyPassive({ description: passive.description, childIds: passive.childIds ?? [] })))
+      && ignoredPassiveCategory({ description: passive.description, childIds: passive.childIds ?? [] })))
     .map(([familyId, attempt]) => ({ familyId,
       name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
       ...((attempt.result?.summary || attempt.plan?.rationale) ? { notes: attempt.result?.summary ?? attempt.plan?.rationale } : {}),

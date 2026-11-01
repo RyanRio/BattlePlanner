@@ -141,6 +141,13 @@ Failed/aborted turns may incur usage that is unavailable in the SDK completion e
 Optional flags:
 
 Pure healing passives intentionally do nothing under the user's simulation policy.
+Standalone move-gauge and status-condition passives (including Clearheaded and
+Antitoxin) likewise use a persistent `ignored-passive` marker and are skipped
+locally, without model calls. Existing decoder/engine primitives remain available
+for mixed damage effects and explicit overrides. Mixed damage, SMUN, or stat
+clauses stay in scope even if the same skill also heals or mentions gauge/status.
+Exclusion audit records remain local and are stripped from worker task payloads.
+The local filter may report an omission count; that message is not model activity.
 Recognized full leaf descriptions decode to `ignored-healing`, are labeled as
 intentionally ignored, and never consume agent tokens researching HP amounts,
 thresholds, timing or rounding. This includes First Aid and gradual healing.

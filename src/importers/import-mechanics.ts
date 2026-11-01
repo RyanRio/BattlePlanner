@@ -5,6 +5,7 @@ import type { ResolvedPassiveText } from '../domain/mechanics.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { decodeGridAbility, decodeKnownDamagePassive, type RawAbility } from '../engine/decode-mechanics.js';
 import { localStructuredFilename } from './brybry-sources.js';
+import { ignoredPassiveMechanics } from '../domain/passive-scope.js';
 import { resolvePassiveDescription, resolvePassiveName, type TextResources } from './resolve-text.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -51,7 +52,7 @@ const passives = [...passiveIds].sort((a, b) => a - b).map((id) => {
   const text: ResolvedPassiveText = {
     id, name: resolvePassiveName(id, resources), description: resolvePassiveDescription(id, resources), childIds: children.get(id) ?? [],
   };
-  const mechanics = decodeKnownDamagePassive(text);
+  const mechanics = ignoredPassiveMechanics(text) ?? decodeKnownDamagePassive(text);
   return { ...text, mechanics };
 });
 const usedAbilityIds = new Set(pairData.pairs.flatMap((pair) => pair.grid.map((cell) => cell.abilityId)));
@@ -65,6 +66,7 @@ const report = {
   referencedPassiveCount: passives.length,
   decodedPassiveCount: decodedPassives,
   ignoredHealingPassiveCount: passives.filter((passive) => passive.mechanics.some((mechanic) => mechanic.kind === 'ignored-healing')).length,
+  ignoredGaugeOrStatusPassiveCount: passives.filter((passive) => passive.mechanics.some((mechanic) => mechanic.kind === 'ignored-passive')).length,
   unsupportedPassiveCount: passives.length - decodedPassives,
   gridAbilityCount: gridAbilities.length,
   unsupportedGridAbilityCount: gridAbilities.filter((ability) => ability.mechanic.kind === 'unsupported').length,

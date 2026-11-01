@@ -471,6 +471,7 @@ function renderMechanicsInspector(): void {
           <small>${escape([...usage.pair].join(' · '))}</small></div><span class="mechanic-status">${overridden ? 'Local override' : unsupported ? 'Needs decoding' : 'Typed'}</span></div>
         <p>${escape(record?.description ?? 'No resolved source description.')}</p>
         ${decoded.some((entry) => entry.kind === 'ignored-healing') ? '<p>Healing intentionally ignored · no simulated effect.</p>' : ''}
+        ${decoded.some((entry) => entry.kind === 'ignored-passive') ? '<p>Standalone gauge/status effect intentionally ignored · no simulated effect.</p>' : ''}
         <label><span>Typed mechanic JSON</span><textarea class="mechanic-json" data-mechanic-json="${id}">${escape(JSON.stringify(decoded, null, 2))}</textarea></label>
         <div class="inline"><button class="primary" data-save-mechanic="${id}">Validate and apply</button>
           ${overridden ? `<button data-reset-mechanic="${id}">Reset to imported decoder</button>` : ''}<span class="mechanic-message" data-mechanic-message="${id}"></span></div>
@@ -492,7 +493,7 @@ function renderMechanicsInspector(): void {
         <label>Families per prompt <select id="mechanics-group-size"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
         <label>Total token limit per workspace / resumed session <input id="mechanics-token-limit" type="number" min="100000" max="10000000" step="100000" value="2000000"></label>
         <p>Grouping shares context across families. The batch limit remains 3,000,000 tokens. A running turn can exceed a limit.</p>
-        <p>Pure healing passives are intentionally ignored. Mixed healing and damage, SMUN, stat or resource effects remain in scope.</p>
+        <p>Pure healing, move-gauge and status-only passives are permanently omitted by local policy before model calls. Mixed damage, SMUN and stat effects remain in scope.</p>
         <p id="saved-mechanics-attempt"></p>
         <button id="resume-team-mechanics" hidden disabled>Resume saved attempt and merge</button>
         <label>Saved research task <select id="mechanics-research-task"></select></label>

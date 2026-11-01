@@ -1,13 +1,15 @@
 import type { MechanicFamily, PassiveRecord } from './mechanics-queue.js';
-import { isHealingOnlyPassive } from '../domain/healing-scope.js';
+import { ignoredPassiveCategory } from '../domain/passive-scope.js';
 
 export interface DamageScopeExclusion { passiveId: number; name: string; reason: string }
 
 /** User-authorized omission of pure healing, including older saved unsupported records. */
 export function damageScopeExclusion(record: PassiveRecord): DamageScopeExclusion | undefined {
-  if (!isHealingOnlyPassive(record)) return undefined;
+  const category = ignoredPassiveCategory(record);
+  if (!category) return undefined;
   return { passiveId: record.id, name: record.name,
-    reason: 'User intentionally excludes this healing-only effect from damage calculations. Healing is not simulated or claimed supported.' };
+    reason: category === 'healing' ? 'User intentionally excludes this healing-only effect from damage calculations. Healing is not simulated or claimed supported.'
+      : `User intentionally excludes this ${category}-only effect from damage calculations. It is not simulated.` };
 }
 
 export function applyDamageScope(family: MechanicFamily): MechanicFamily {
@@ -26,13 +28,25 @@ export function applyDamageScope(family: MechanicFamily): MechanicFamily {
   };
 }
 
-export const damageScopeInstructions = `User policy: pure healing passives intentionally do
-nothing in this simulator. Do not research healing amounts, thresholds, timing or rounding
-for healing-only passives. Use the explicit ignored-healing marker for additional verified
-pure healing descriptions; the controller already filters recognized pure healing.
-For mixed passives (healing plus damage, SMUN, stats, resources, or any other effect),
-preserve all non-healing effects. Decide from the full description whether it is pure
-healing; ambiguous or mixed mechanics stay in scope and may require user clarification.
-Do not discard HP-dependent damage or interactions where healing determines a non-healing
-effect. Never claim ignored healing is simulated. An ignored healing family must not block
-implementation of other families in its group.`;
+export const damageScopeInstructions = `User policy: pure healing, move-gauge and
+status-condition passives intentionally do nothing in this damage simulator.
+Standalone status prevention, immunity, cleansing and infliction are out of scope.
+Known exclusions are filtered locally before model calls; never research their amounts,
+thresholds, timing, rounding or stacking. Preserve ignored-healing and ignored-passive
+markers across imports; extend the shared deterministic scope classifier if a new
+description is verified to be standalone healing/gauge/status. Do not invent game rules.
+Mixed skills that also affect damage, SMUN, stats, or other damage-relevant behavior
+remain in scope: preserve those clauses and ask for specific evidence where needed.
+Status/gauge words in a damage condition do not make the damage skill ignorable.
+Do not discard HP-dependent damage or interactions needed for a mixed damage effect.
+Never claim ignored behavior is simulated. Excluded members cannot block other members.`;
+
+/** Exclusions remain local audit data, never standalone work or model input. */
+export function workerScopedFamily(family: MechanicFamily): MechanicFamily {
+  const { excludedPassives: _excluded, ...scoped } = applyDamageScope(family);
+  return { ...scoped,
+    ...(scoped.memberFamilies ? { memberFamilies: scoped.memberFamilies.map(workerScopedFamily) } : {}),
+    ...(scoped.parentContexts ? { parentContexts: scoped.parentContexts.map((context) => ({ ...context,
+      siblings: context.siblings.filter((record) => !damageScopeExclusion(record)) })) } : {}),
+  };
+}

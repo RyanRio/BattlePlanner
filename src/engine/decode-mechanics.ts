@@ -44,6 +44,9 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
+  if (!passive.childIds.length && familyText === "Increases the Special Moves \u2191 Next effect of all allied sync pairs by one rank the first time the user's move is used each battle.") {
+    return [{ kind: 'first-move-next', next: 'special', ranks: 1, target: 'all-allies', usesPerBattle: 1 }];
+  }
   if (!passive.childIds.length && familyText === 'Applies the Enduring effect to all allied sync pairs the first time the user enters a battle each battle.') {
     return [{ kind: 'entry-enduring', target: 'all-allies', usesPerBattle: 1 }];
   }

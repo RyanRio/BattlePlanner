@@ -662,6 +662,14 @@ export function applyActionWithTeamTriggers(
   const firstSyncFieldsApplied = new Set<string>();
   const maxMoveFieldsApplied = new Set<string>();
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
+    if (mechanic.kind === 'first-move-next' && ownerPairId === action.actorPairId
+      && (action.kind === 'move' || action.kind === 'trainer-move')) {
+      const owner = pairState(state, ownerPairId);
+      if (!owner.firstMoveNextUsed) {
+        owner.firstMoveNextUsed = true;
+        applyEffect(state, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: mechanic.target }, ownerPairId);
+      }
+    }
     if (mechanic.kind === 'max-move-field' && action.kind === 'max' && ownerPairId === action.actorPairId) {
       const key = `${ownerPairId}:${mechanic.field.kind}:${mechanic.field.id}`;
       if (!maxMoveFieldsApplied.has(key)) {

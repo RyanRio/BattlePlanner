@@ -51,6 +51,7 @@ export interface PairBattleState {
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */
   currentHPPercent?: number;
   firstAttackFieldsUsed?: string[];
+  firstMoveNextUsed?: boolean;
   firstAttackTargetRebuffUsed?: boolean;
   confused?: boolean;
   trapped?: boolean;

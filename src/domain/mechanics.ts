@@ -20,6 +20,7 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
+  | { kind: 'first-move-next'; next: 'special'; ranks: 1; target: 'all-allies'; usesPerBattle: 1 }
   | { kind: 'entry-enduring'; target: 'all-allies'; usesPerBattle: 1 }
   | { kind: 'stat-lowering-immunity'; stat: RankStat; target: 'self' }
   | { kind: 'entry-type-move-multiplier'; typeId: number; multiplier: number }

@@ -13,6 +13,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'attack-success-target-stat', 'first-status-move-countdown', 'first-mp-exhaustion',
   'first-sync-field',
   'first-attack-field',
+  'first-move-next',
   'first-attack-target-rebuff',
   'interference-cleanse',
   'flinch-immunity',
@@ -187,6 +188,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         || Object.keys(m).some(key => !['kind', 'field', 'usesPerBattle'].includes(key))
         || Object.keys(field).some(key => !['kind', 'id', 'variant'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid first attack field parameters.`);
+      }
+    }
+    if (mechanic.kind === 'first-move-next') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.next !== 'special' || m.ranks !== 1 || m.target !== 'all-allies' || m.usesPerBattle !== 1
+        || Object.keys(m).some(key => !['kind', 'next', 'ranks', 'target', 'usesPerBattle'].includes(key))) {
+        throw new Error(`Mechanic ${index + 1} has invalid first move next parameters.`);
       }
     }
     if (mechanic.kind === 'damage-boost') {

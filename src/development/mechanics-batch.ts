@@ -156,17 +156,20 @@ export async function runMechanicsBatch(args = process.argv.slice(2)): Promise<v
   }
   const reference = await loadPomaToolsReference(root);
   const processedThisRun = new Set<string>();
+  let deferredCount = 0;
   const queue = async () => {
     const [data, catalog] = await Promise.all([
       json<{ pairs: StructuredPair[] }>(join(root, 'data/normalized/structured-pairs.json')),
       json<MechanicsCatalog>(join(root, 'data/normalized/mechanics-catalog.json')),
     ]);
     const result = buildMechanicsQueue(selected.selection, data.pairs, catalog);
+    deferredCount = result.families.filter((family) => ledger.families[family.id]?.status === 'needs-research').length;
     if (result.unmatchedPairs.length || result.missingPassiveIds.length) throw new Error('Refresh data: selected pairs or passive records are missing.');
     return result.families.filter((family) => (!values['only-family'] || values['only-family'].includes(family.id)) && !processedThisRun.has(family.id) && batchEligible(family, ledger.families[family.id],
       familyReference(reference, (ledger.families[family.id]?.pomaToolsEvidence as { passiveModels?: { id: number }[] } | undefined)?.passiveModels?.map((record) => record.id) ?? family.passives.map((passive) => passive.id)), values['include-other-effects']!, values['retry-researched']!));
   };
   const initial = await queue();
+  if (!initial.length && deferredCount) console.log(`No eligible new work. ${deferredCount} currently undecoded families are deferred for research. Answer their saved questions or explicitly use --retry-researched to revisit them; zero processed does not mean all mechanics are decoded.`);
   console.log(`${selected.selection.name}: ${initial.length} eligible families. Fresh session per group of up to ${familiesPerPrompt} families; automatic local merge and checkout cleanup.`);
   console.log(`Limits: ${maxFamilies} families, ${perFamilyTokens} tokens/workspace, ${totalTokenLimit} tokens/batch, ${batchMinutes} minutes/batch. Token limits are checked between model turns; a turn can exceed them.`);
   if (values['dry-run']) {

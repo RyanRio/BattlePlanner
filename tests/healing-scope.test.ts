@@ -8,6 +8,7 @@ import { damageScopeExclusion } from '../src/development/damage-scope.js';
 const firstAid = 'Restores the user’s HP by approximately 40% of its maximum HP the first time it is in a pinch each battle.';
 test('pure HP recovery and healing enhancements are intentional no-ops without rule research', () => {
   for (const description of [firstAid,
+    'Restores the user’s HP whenever its Pokémon takes an action when a circle applies to the allied field of play.',
     'Has a chance (50%) of restoring the user’s HP when its move is successful.',
     'Restores the HP of all allied sync pairs when the user is hit by an attack move.',
     'Increases the amount of HP restored by the user’s healing moves.',

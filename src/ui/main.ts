@@ -363,7 +363,7 @@ async function refreshImportedMechanics(): Promise<void> {
     gridAbilities: new Map(raw.gridAbilities.map((entry) => [entry.abilityId, entry.mechanic])) };
 }
 
-async function updateMechanicsAgent(start = false, resumeFamily?: string, researchFamily?: string): Promise<void> {
+async function updateMechanicsAgent(start = false, resumeFamily?: string, researchFamily?: string, retryResearch = false): Promise<void> {
   clearTimeout(mechanicsAgentPoll);
   const output = document.querySelector<HTMLElement>('#mechanics-agent-output');
   const button = document.querySelector<HTMLButtonElement>('#run-team-mechanics');
@@ -374,12 +374,14 @@ async function updateMechanicsAgent(start = false, resumeFamily?: string, resear
   resume.disabled = true;
   const researchSubmit = document.querySelector<HTMLButtonElement>('#answer-mechanics-research');
   if (researchSubmit) researchSubmit.disabled = true;
+  const retryButton = document.querySelector<HTMLButtonElement>('#retry-deferred-mechanics');
+  if (retryButton) retryButton.disabled = true;
   try {
     const pairs = [...new Set(setup.slots.map((slot) => slot.pairId))];
     const query = new URLSearchParams(); pairs.forEach((pair) => query.append('pair', pair));
     const response = await fetch(`/api/mechanics-agent?${query}`, start ? {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pairs, action: researchFamily ? 'research' : resumeFamily ? 'resume' : 'batch', familyId: researchFamily ?? resumeFamily,
+      body: JSON.stringify({ pairs, action: retryResearch ? 'retry-research' : researchFamily ? 'research' : resumeFamily ? 'resume' : 'batch', familyId: researchFamily ?? resumeFamily,
         answers: researchFamily ? [...document.querySelectorAll<HTMLTextAreaElement>('#mechanics-research textarea')].map((input) => input.value) : undefined,
         maxTokens: Number(document.querySelector<HTMLInputElement>('#mechanics-token-limit')!.value),
         familiesPerPrompt: Number(document.querySelector<HTMLSelectElement>('#mechanics-group-size')!.value) }),
@@ -388,7 +390,7 @@ async function updateMechanicsAgent(start = false, resumeFamily?: string, resear
       throw new Error('The mechanics agent is available locally. Start BattlePlanner with npm run dev.');
     }
     const data = await response.json() as { error?: string;
-      research?: Array<{ familyId: string; name: string; questions: string[] }>;
+      research?: Array<{ familyId: string; name: string; questions: string[]; notes?: string }>;
       resumable?: Array<{ familyId: string; name: string; totalTokens: number }>; job?: {
       status: string; pairs: string[]; output: string; startedAt: string;
     } | null };
@@ -406,12 +408,24 @@ async function updateMechanicsAgent(start = false, resumeFamily?: string, resear
     resume.dataset.family = attempt?.familyId ?? '';
     saved.textContent = attempt ? `Saved attempt: ${attempt.name}. Tokens used so far: ${attempt.totalTokens.toLocaleString()}. Resume uses the same thread and partial work; the token limit is cumulative and must exceed this usage. After it merges, run the team batch for remaining families.` : '';
     const research = document.querySelector<HTMLElement>('#mechanics-research')!;
-    const task = data.research?.find((item) => item.questions.length);
+    const picker = document.querySelector<HTMLSelectElement>('#mechanics-research-task');
+    const selectedResearch = picker?.value;
+    if (data.research && picker) {
+      const options = data.research.filter((item) => item.questions.length);
+      const signature = JSON.stringify(options.map((item) => [item.familyId, item.name]));
+      if (picker.dataset.options !== signature) {
+        picker.dataset.options = signature;
+        picker.innerHTML = options.map((item) => `<option value="${escape(item.familyId)}">${escape(item.name)}</option>`).join('');
+        if (options.some((item) => item.familyId === selectedResearch)) picker.value = selectedResearch!;
+      }
+    }
+    const task = data.research?.find((item) => item.familyId === picker?.value) ?? data.research?.find((item) => item.questions.length);
     const questionSignature = task ? JSON.stringify([task.familyId, task.questions]) : '';
     if (data.research && research.dataset.questions !== questionSignature) {
       research.dataset.questions = questionSignature;
       research.dataset.task = task?.familyId ?? '';
       research.innerHTML = task ? `<h3>Research answers needed</h3><p>${escape(task.name)}</p>
+        ${task.notes ? `<details><summary>Saved research notes</summary><p>Historical notes may mention healing. Pure healing is ignored under the current policy.</p><p style="white-space:pre-wrap">${escape(task.notes)}</p></details>` : ''}
         ${task.questions.map((question) => `<label>${escape(question)}<textarea rows="3" required></textarea></label>`).join('')}
         <p>Your answers are saved as game-rule evidence for this task. Continuing creates a fresh scoped batch and merges verified work.</p>
         <button id="answer-mechanics-research" class="primary">Submit answers and continue</button>` : '';
@@ -427,12 +441,15 @@ async function updateMechanicsAgent(start = false, resumeFamily?: string, resear
       ? `${data.job.status.toUpperCase()} · ${data.job.pairs.map(pairName).join(', ')}\n${data.job.output}\n${data.job.status === 'completed' ? 'Run finished. Review the output for deferred research or limits. Verified mechanics refreshed; start a new battle to use them.' : ''}`
       : 'Ready to run for the selected team.';
     if (task && data.job?.status !== 'running') output.textContent += '\nWaiting for research answers. Complete the questions above to continue.';
+    const retry = document.querySelector<HTMLButtonElement>('#retry-deferred-mechanics');
+    if (retry) retry.disabled = data.job?.status === 'running';
     if (data.job?.status === 'running') mechanicsAgentPoll = setTimeout(() => void updateMechanicsAgent(), 2000);
   } catch (error) {
     output.textContent = error instanceof Error ? error.message : String(error);
     button.disabled = !start;
     resume.disabled = !start || !resume.dataset.family;
     if (researchSubmit) researchSubmit.disabled = !start;
+    if (retryButton) retryButton.disabled = !start;
   }
 }
 
@@ -478,7 +495,10 @@ function renderMechanicsInspector(): void {
         <p>Pure healing passives are intentionally ignored. Mixed healing and damage, SMUN, stat or resource effects remain in scope.</p>
         <p id="saved-mechanics-attempt"></p>
         <button id="resume-team-mechanics" hidden disabled>Resume saved attempt and merge</button>
+        <label>Saved research task <select id="mechanics-research-task"></select></label>
         <div id="mechanics-research" data-task=""></div>
+        <p>Normal runs skip previously deferred research. Answer a saved task above, or explicitly revisit deferred mechanics with the current rules. A retry uses API tokens and may ask for evidence again.</p>
+        <button id="retry-deferred-mechanics">Retry deferred mechanics</button>
         <pre id="mechanics-agent-output" role="status" style="white-space:pre-wrap;max-height:20rem;overflow:auto">Checking local agent…</pre>
       </section>
       <details class="language-help"><summary>Mechanic language quick reference</summary><pre>${escape(`Always-on damage:
@@ -504,6 +524,8 @@ Multiple clauses belong in the same array. Values use decimals: 0.2 = 20%.` )}</
     document.querySelector('#run-team-mechanics')?.addEventListener('click', () => void updateMechanicsAgent(true));
     document.querySelector<HTMLButtonElement>('#resume-team-mechanics')?.addEventListener('click', (event) =>
       void updateMechanicsAgent(true, (event.currentTarget as HTMLButtonElement).dataset.family));
+    document.querySelector('#retry-deferred-mechanics')?.addEventListener('click', () => void updateMechanicsAgent(true, undefined, undefined, true));
+    document.querySelector('#mechanics-research-task')?.addEventListener('change', () => void updateMechanicsAgent());
     void updateMechanicsAgent();
   } catch (error) { target.innerHTML = `<div class="error">${escape(error instanceof Error ? error.message : String(error))}</div>`; }
 }

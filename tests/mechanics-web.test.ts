@@ -39,6 +39,24 @@ test('saved resume discovery is scoped to team identifiers and requires a failed
     } }));
     assert.deepEqual((await teamWebSession(root, ['pair'])).research, [{ familyId: 'group', name: 'First Aid',
       questions: ['What threshold?'], memberIds: ['healing', 'immunity'] }]);
+    // A subsequent batch replaces the live session; research must remain visible
+    // through the selected team's ledger and archived worker sessions.
+    await writeFile(join(root, '.mechanics-agent/sessions/archive-worker.json'), JSON.stringify({
+      branch: 'mechanics-agent/old', totalTokens: 20, attempts: {
+        old: { status: 'needs-research', family: { id: 'old', passives: [{ name: 'Circle boost' }] },
+          plan: { questions: ['How does this stack?'] } },
+      },
+    }));
+    await mkdir(join(root, '.mechanics-agent/batches'), { recursive: true });
+    await writeFile(join(root, '.mechanics-agent/batches', `${selected.id}-${selected.id.slice(6)}.json`), JSON.stringify({
+      families: { old: { status: 'needs-research' } }, runs: [{ branch: 'mechanics-agent/old' }],
+    }));
+    assert.deepEqual((await teamWebSession(root, ['pair'])).research, [{ familyId: 'old', name: 'Circle boost',
+      questions: ['How does this stack?'], memberIds: ['old'] }]);
+    await writeFile(join(root, '.mechanics-agent/batches', `${selected.id}-${selected.id.slice(6)}.json`), JSON.stringify({
+      families: { old: { status: 'verified' } }, runs: [{ branch: 'mechanics-agent/old' }],
+    }));
+    assert.deepEqual((await teamWebSession(root, ['pair'])).research, []);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 

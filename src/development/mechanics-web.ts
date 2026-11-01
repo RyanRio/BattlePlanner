@@ -1,23 +1,25 @@
 import { spawn } from 'node:child_process';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { selectMechanicsPairs } from './mechanics-selection.js';
 import { isHealingOnlyPassive } from '../domain/healing-scope.js';
+import { buildMechanicsQueue, type MechanicsCatalog } from './mechanics-queue.js';
 
 interface SavedWebSession {
+  branch?: string;
   totalTokens: number;
   worktreeRemovedAt?: string;
   attempts: Record<string, { status: string; threadId?: string;
-    result?: { questions?: string[] }; plan?: { questions?: string[] };
+    result?: { questions?: string[]; summary?: string }; plan?: { questions?: string[]; rationale?: string };
     family?: { id: string; memberFamilies?: Array<{ id: string }>; passives: Array<{ name: string; description?: string; childIds?: number[] }> } }>;
 }
 
 export function webRunOptions(value: { action?: unknown; maxTokens?: unknown; familiesPerPrompt?: unknown }) {
   const action = value.action ?? 'batch';
-  if (action !== 'batch' && action !== 'resume' && action !== 'research') throw new Error('Unknown agent action.');
+  if (action !== 'batch' && action !== 'resume' && action !== 'research' && action !== 'retry-research') throw new Error('Unknown agent action.');
   const maxTokens = value.maxTokens ?? 2000000;
   const familiesPerPrompt = value.familiesPerPrompt ?? 3;
   if (!Number.isSafeInteger(maxTokens) || Number(maxTokens) < 100000 || Number(maxTokens) > 10000000)
@@ -30,6 +32,11 @@ export function webRunOptions(value: { action?: unknown; maxTokens?: unknown; fa
 export async function teamWebSession(root: string, queries: string[]) {
   const catalog = JSON.parse(await readFile(join(root, 'data/normalized/structured-pairs.json'), 'utf8')) as { pairs: StructuredPair[] };
   const selected = selectMechanicsPairs(queries, catalog.pairs);
+  let activeFamilies: Set<string> | undefined;
+  try {
+    const mechanics = JSON.parse(await readFile(join(root, 'data/normalized/mechanics-catalog.json'), 'utf8')) as MechanicsCatalog;
+    activeFamilies = new Set(buildMechanicsQueue(selected, catalog.pairs, mechanics).families.map((family) => family.id));
+  } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   const sessionFile = join(root, '.mechanics-agent/sessions', `${selected.id}-${selected.id.slice(6)}.json`);
   let session: SavedWebSession | undefined;
   try { session = JSON.parse(await readFile(sessionFile, 'utf8')) as SavedWebSession; }
@@ -38,12 +45,35 @@ export async function teamWebSession(root: string, queries: string[]) {
     .filter(([, attempt]) => attempt.status === 'failed' && attempt.threadId)
     .map(([familyId, attempt]) => ({ familyId, name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
       totalTokens: session!.totalTokens })) : [];
-  const research = Object.entries(session?.attempts ?? {}).filter(([, attempt]) => attempt.status === 'needs-research')
-    .filter(([, attempt]) => !attempt.family?.passives.some((passive) => passive.description !== undefined
+  const ledgerFile = join(root, '.mechanics-agent/batches', `${selected.id}-${selected.id.slice(6)}.json`);
+  let ledger: { families: Record<string, { status: string }>; runs: Array<{ branch: string }> } | undefined;
+  try { ledger = JSON.parse(await readFile(ledgerFile, 'utf8')); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  const sessions = session ? [session] : [];
+  if (ledger) {
+    const branches = new Set(ledger.runs.map((run) => run.branch));
+    const directory = join(root, '.mechanics-agent/sessions');
+    for (const file of await readdir(directory)) {
+      if (!file.endsWith('.json')) continue;
+      const saved = JSON.parse(await readFile(join(directory, file), 'utf8')) as SavedWebSession;
+      if (saved.branch && branches.has(saved.branch) && saved.attempts) sessions.push(saved);
+    }
+  }
+  const tasks = new Map<string, SavedWebSession['attempts'][string]>();
+  for (const saved of sessions) for (const [id, attempt] of Object.entries(saved.attempts)) {
+    const members = attempt.family?.memberFamilies?.map((member) => member.id) ?? [id];
+    if (attempt.status === 'needs-research' && members.some((member) => (!activeFamilies || activeFamilies.has(member))
+      && (!ledger || ledger.families[member]?.status === 'needs-research')))
+      tasks.set(id, attempt);
+  }
+  const research = [...tasks]
+    .filter(([, attempt]) => !attempt.family?.passives.every((passive) => passive.description !== undefined
       && isHealingOnlyPassive({ description: passive.description, childIds: passive.childIds ?? [] })))
     .map(([familyId, attempt]) => ({ familyId,
       name: attempt.family?.passives.map((passive) => passive.name).join(', ') ?? familyId,
-      questions: attempt.result?.questions?.length ? attempt.result.questions : attempt.plan?.questions ?? [],
+      ...((attempt.result?.summary || attempt.plan?.rationale) ? { notes: attempt.result?.summary ?? attempt.plan?.rationale } : {}),
+      questions: attempt.result?.questions?.length ? attempt.result.questions : attempt.plan?.questions?.length ? attempt.plan.questions
+        : ['Provide game-rule evidence for the missing rules described in the saved notes. These older results have no saved question list; use Retry deferred mechanics if you need the agent to ask specific questions.'],
       memberIds: attempt.family?.memberFamilies?.map((member) => member.id) ?? [familyId] }));
   return { selected, sessionFile, resumable, research };
 }
@@ -138,6 +168,7 @@ export function mechanicsWebMiddleware(root: string) {
           await run('mechanics:merge', ['--session', sessionFile]);
         } else {
           await run('mechanics:batch', [...current.pairs.flatMap((id) => ['--pair', id]),
+            ...(options.action === 'retry-research' ? ['--retry-researched'] : []),
             ...(questionTask && options.action === 'research' ? [...questionTask.memberIds.flatMap((id) => ['--only-family', id]),
               '--retry-researched', '--clarification-file', evidenceFile!] : []),
             '--max-families', '10000', '--families-per-prompt', String(options.familiesPerPrompt),

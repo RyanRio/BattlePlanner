@@ -28,6 +28,11 @@ limit rather than the fresh batch-wide cap. After it completes, run the team
 batch again for the remaining families.
 
 Research-only results appear as **Research answers needed** in Active mechanics.
+The saved-task selector includes historical questions from archived sessions
+referenced by the team's ledger, not just the latest workspace. Normal runs skip
+unchanged deferred research. **Retry deferred mechanics** explicitly revisits
+those families using the current scope policy; it consumes API tokens and may
+defer them again. A zero-work batch is not a claim that every mechanic is decoded.
 Answer every saved question, then click **Submit answers and continue**. Answers
 are retained under `.mechanics-agent/answers` as user-provided game-rule evidence.
 The controller starts a fresh batch scoped to that group's original source

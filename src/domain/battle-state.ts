@@ -47,6 +47,7 @@ export interface PairBattleState {
   specialDefenseRank?: number;
   firstStatusOpponentEffectsUsed?: string[];
   statusMoveCountdownUsed?: string[];
+  statusMoveStatsUsed?: string[];
   mpExhaustionUsed?: string[];
   firstMoveMpRestoreUsed?: string[];
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */

@@ -51,6 +51,22 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
     const amount = Number(firstMpRestore[1]) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[firstMpRestore[1]!.toLowerCase()] ?? 0);
     return [{ kind: 'first-move-mp-restore', amount, usesPerBattle: 1 }];
   }
+  const statRanks = (word: string): number => Number(word) || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[word.toLowerCase()] ?? 0);
+  const debutSpecial = familyText.match(/^Raises the user's Sp\. Atk by (one|two|three|four|five|six|[1-6]) stat ranks? the first time it enters a battle each battle\.$/i);
+  if (debutSpecial && !passive.childIds.length)
+    return [{ kind: 'entry-self-stat', stat: 'specialAttack', ranks: statRanks(debutSpecial[1]!) }];
+  const statusSpecial = familyText.match(/^Raises the user's Sp\. Atk by (one|two|three|four|five|six|[1-6]) stat ranks? the first time its Pok\u00e9mon uses a status move each battle\.$/i);
+  if (statusSpecial && !passive.childIds.length)
+    return [{ kind: 'first-status-self-stat', stat: 'specialAttack', ranks: statRanks(statusSpecial[1]!), usesPerBattle: 1 }];
+  if (!passive.childIds.length && familyText === "Applies Sinnoh Circle (Special) to the allied field of play the first time the user's attack move is successful each battle.")
+    return [{ kind: 'first-attack-field', field: { kind: 'circle', id: 'Sinnoh Circle (Special)' }, usesPerBattle: 1 }];
+  if (familyText === "Grants all of the following effects the first time the user enters a battle each battle: Turns the field of play's zone into a Dragon Zone. (A Dragon Zone powers up Dragon-type attacks.) Applies Sinnoh Circle (Special) to the allied field of play. Raises the user's Sp. Atk by six stat ranks."
+    && passive.childIds.length === 3 && [19023301, 19060101, 18120506].every(id => passive.childIds.includes(id)))
+    return [
+      { kind: 'entry-field', field: { kind: 'zone', id: 'Dragon Zone' }, extensionSeconds: 0 },
+      { kind: 'entry-field', field: { kind: 'circle', id: 'Sinnoh Circle (Special)' }, extensionSeconds: 0 },
+      { kind: 'entry-self-stat', stat: 'specialAttack', ranks: 6 },
+    ];
   const circleDuration = familyText.match(/^Extends the duration of (\w+ Circle \((?:Special|Physical|Defensive)\)) when \1 is applied to the allied field of play\.$/);
   const circleDurationRank = / Extension (\d+)$/.exec(passive.name);
   if (circleDuration && circleDurationRank && Number(circleDurationRank[1]) > 0 && !passive.childIds.length)

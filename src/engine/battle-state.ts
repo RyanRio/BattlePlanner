@@ -214,6 +214,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     fields: current.fields.map((field) => ({ ...field })),
     pairStates: Object.fromEntries(Object.entries(current.pairStates).map(([id, value]) => [id, {
       ...value,
+      ...(value.statusMoveStatsUsed ? { statusMoveStatsUsed: [...value.statusMoveStatsUsed] } : {}),
       ...(value.statusMoveCountdownUsed ? { statusMoveCountdownUsed: [...value.statusMoveCountdownUsed] } : {}),
       ...(value.mpExhaustionUsed ? { mpExhaustionUsed: [...value.mpExhaustionUsed] } : {}),
       ...(value.firstMoveMpRestoreUsed ? { firstMoveMpRestoreUsed: [...value.firstMoveMpRestoreUsed] } : {}),
@@ -334,6 +335,10 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       continue;
     }
     if (mechanic.kind === 'entry-self-stat') {
+      const owner = pairState(current, member.pairId);
+      const key = 'self:' + mechanicIndex + ':' + JSON.stringify(mechanic);
+      if (owner.entryStatsUsed?.includes(key)) continue;
+      owner.entryStatsUsed = [...(owner.entryStatsUsed ?? []), key];
       applyEffect(current, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
       continue;
     }
@@ -443,6 +448,12 @@ export function applyActionWithTriggers(
   const moveKey = action.id.split('@')[0]!;
   const bound = (m: { moveId?: number }) => m.moveId === undefined || m.moveId === Number(moveKey);
   if (action.kind === 'move' && action.pokemonStatusMove) {
+    for (const mechanic of actorMechanics) if (mechanic.kind === 'first-status-self-stat' && bound(mechanic)) {
+      const key = JSON.stringify(mechanic);
+      if (actor.statusMoveStatsUsed?.includes(key)) continue;
+      actor.statusMoveStatsUsed = [...(actor.statusMoveStatsUsed ?? []), key];
+      applyEffect(state, { kind: 'raise-stat', stat: mechanic.stat, ranks: mechanic.ranks, target: { pairId: action.actorPairId } }, action.actorPairId);
+    }
     for (const mechanic of actorMechanics) if (mechanic.kind === 'first-status-move-countdown' && bound(mechanic)) {
       const key = JSON.stringify(mechanic);
       if (actor.statusMoveCountdownUsed?.includes(key)) continue;

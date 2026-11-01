@@ -1,0 +1,11 @@
+# First-use special setup mechanics
+
+Dawn (Champion) & Palkia's **Debut: Sp. Atk ↑ 6** raises only its own Special Attack by six ranks on the first entry each battle. **Total Control of Space** is decoded as all three explicit entry clauses: Dragon Zone, allied Sinnoh Circle (Special), and the self Special Attack increase. No clauses of this parent remain unsupported. Build resolution reads parent mechanics directly and does not recursively expand child IDs; the child remains independently decodable.
+
+Drayton & Archaludon's **1st Use Status P-Move: Sp. Atk ↑ 2** raises its own Special Attack by two ranks on its first Pokemon status-move use. Use, rather than success, is the trigger. Trainer moves, attacks and syncs do not activate it. Optional move binding is retained for additional-move-effect grid references. Usage state is separate from existing first-status countdown state and resets with a new battle.
+
+Dawn's **1st Hit: Sinnoh C (Spec) on Field** applies allied Sinnoh Circle (Special) on the first successful attack move. It reuses first-attack-field execution, including allied extension accumulation and once-per-battle tracking. Parent entry application and grid first-hit application are separate activations. Circle fields retain the existing simulator representation; this patch does not infer a new base duration. The user-confirmed extension coefficient is rank times ten seconds, and the existing field-duration-extension mechanic supplies the resulting seconds.
+
+Evidence is the supplied full descriptions and parent/child context. Supplied PoMaTools observations for passive IDs 18120506, 18121902 and 19072001 are null, so no calculator coefficient or special handler is inferred from them. Reference: https://pomatools.site/data/generated_passive_models.json, SHA-256 `d1504b3622a5fcd2079a216268ac44b96cf0e4ad26f5e6644e8c0e4846bfe756`. No upstream code was copied.
+
+`tests/first-special-setup.test.ts` covers the three standalone decoders, rank variants, invalid/compound descriptions, validation, owner-only state changes, caps, activation exclusions, resets, immutable usage state, real Dawn parent build resolution and sibling preservation, real selected grid references, and move binding. Test execution and catalog regeneration are left to the controller.

@@ -43,7 +43,7 @@ export type TypedMechanic =
   | { kind: 'first-sync-field'; field: { kind: 'zone'; id: 'Rock Zone' | 'Poison Zone' | 'Dragon Zone' }; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'target-weakness'; ranks: -1; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'fixed'; typeId: number; ranks: -1; usesPerBattle: 1 }
-  | { kind: 'first-attack-field'; field: { kind: 'zone'; id: string; variant?: 'ex' }; usesPerBattle: 1 }
+  | { kind: 'first-attack-field'; field: { kind: 'zone'; id: string; variant?: 'ex' } | { kind: 'circle'; id: 'Sinnoh Circle (Special)' }; usesPerBattle: 1 }
   | { kind: 'interference-cleanse'; trigger: 'interference-inflicted'; target: 'self'; scope: 'confused-flinching-trapped'; usesPerBattle: 1 }
   | { kind: 'flinch-immunity'; target: 'self' }
   | { kind: 'confusion-immunity'; target: 'self' }
@@ -68,7 +68,8 @@ export type TypedMechanic =
   | { kind: 'countdown-reduction'; trigger: 'entry' | 'first-sync'; ranks: number; sourceName: string }
   | { kind: 'entry-next'; next: 'physical' | 'special' | 'sync'; ranks: number }
   | { kind: 'entry-type-rebuff'; typeId: number; ranks: number }
-  | { kind: 'entry-self-stat'; stat: 'criticalRate'; ranks: number }
+  | { kind: 'entry-self-stat'; stat: 'criticalRate' | 'specialAttack'; ranks: number }
+  | { kind: 'first-status-self-stat'; stat: 'specialAttack'; ranks: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }

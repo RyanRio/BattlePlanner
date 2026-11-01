@@ -27,7 +27,7 @@ const KINDS = new Set<TypedMechanic['kind']>([
   'damage-boost', 'stat-rank-scaled-damage-boost', 'team-scaled-damage-boost', 'type-rebuff-change', 'guaranteed-critical',
   'total-stat-rank-scaled-damage-boost',
   'team-scaled-countdown-reduction', 'countdown-reduction', 'entry-next', 'entry-type-rebuff', 'entry-team-stat',
-  'entry-field', 'entry-self-stat', 'move-success-team-stat', 'move-success-self-stat', 'field-triggered-next', 'field-duration-extension',
+  'first-status-self-stat', 'entry-field', 'entry-self-stat', 'move-success-team-stat', 'move-success-self-stat', 'field-triggered-next', 'field-duration-extension',
   'ally-targeted-super-effective-next', 'ally-attack-next', 'team-sync-follow-up',
   'circle-applies-damage-reduction', 'unsupported',
 ]);
@@ -163,10 +163,17 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         throw new Error(`Mechanic ${index + 1} has invalid guaranteed critical parameters.`);
       }
     }
+    if (mechanic.kind === 'first-status-self-stat') {
+      const m = mechanic as Record<string, unknown>;
+      if (m.stat !== 'specialAttack' || !Number.isInteger(m.ranks) || Number(m.ranks) < 1 || Number(m.ranks) > 6
+        || m.usesPerBattle !== 1 || (m.moveId !== undefined && (!Number.isInteger(m.moveId) || Number(m.moveId) <= 0))
+        || Object.keys(m).some(key => !['kind', 'stat', 'ranks', 'usesPerBattle', 'moveId'].includes(key)))
+        throw new Error(`Mechanic ${index + 1} has invalid first status self stat parameters.`);
+    }
     if (mechanic.kind === 'entry-self-stat') {
       const m = mechanic as Record<string, unknown>;
-      if (m.stat !== 'criticalRate' || typeof m.ranks !== 'number' || !Number.isInteger(m.ranks)
-        || m.ranks < 1 || m.ranks > 3
+      if (!['criticalRate', 'specialAttack'].includes(String(m.stat)) || typeof m.ranks !== 'number' || !Number.isInteger(m.ranks)
+        || m.ranks < 1 || m.ranks > (m.stat === 'criticalRate' ? 3 : 6)
         || Object.keys(m).some(key => !['kind', 'stat', 'ranks'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid entry self stat parameters.`);
       }
@@ -215,9 +222,10 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'first-attack-field') {
       const m = mechanic as Record<string, unknown>;
       const field = m.field as Record<string, unknown> | undefined;
-      if (m.usesPerBattle !== 1 || !field || field.kind !== 'zone'
-        || !((field.id === 'Dragon Zone' && field.variant === undefined)
-          || (field.id === 'Flying Zone' && (field.variant === undefined || field.variant === 'ex')))
+      if (m.usesPerBattle !== 1 || !field
+        || !((field.kind === 'circle' && field.id === 'Sinnoh Circle (Special)' && field.variant === undefined)
+          || (field.kind === 'zone' && ((field.id === 'Dragon Zone' && field.variant === undefined)
+          || (field.id === 'Flying Zone' && (field.variant === undefined || field.variant === 'ex')))))
         || Object.keys(m).some(key => !['kind', 'field', 'usesPerBattle'].includes(key))
         || Object.keys(field).some(key => !['kind', 'id', 'variant'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid first attack field parameters.`);

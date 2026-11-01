@@ -16,6 +16,7 @@ import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from
 import { applyOpponentAction, applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { enemyStatRanks, enemyWithBattleRanks } from '../engine/action-damage.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
+import { resolvePassiveMechanics } from '../engine/resolve-passives.js';
 import { effectiveAttackGaugeCost } from '../engine/battle-state.js';
 import { validateGridSelection } from '../engine/grid.js';
 import { activeGridCells } from '../engine/grid.js';
@@ -26,7 +27,7 @@ import { developerNav, renderDeveloperGuide, renderMechanicsCatalog } from './de
 import { importPomaToolsGrid } from '../importers/pomatools-link.js';
 
 interface MechanicsJson {
-  passives: Array<{ id: number; name: string; description: string; mechanics: TypedMechanic[] }>;
+  passives: Array<{ id: number; name: string; description: string; childIds?: number[]; mechanics: TypedMechanic[] }>;
   gridAbilities: Array<{ abilityId: string; mechanic: TypedMechanic }>;
 }
 
@@ -349,6 +350,18 @@ function activeDirectGridTiles(): Array<{ pair: string; cellId: number; energy: 
 }
 
 let mechanicsAgentPoll: ReturnType<typeof setTimeout> | undefined;
+let refreshedAgentRun = '';
+
+async function refreshImportedMechanics(): Promise<void> {
+  const response = await fetch('/mechanics-catalog.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Could not refresh generated mechanics.');
+  const raw = await response.json() as MechanicsJson;
+  passiveNames = new Map(raw.passives.map((entry) => [entry.id, entry.name]));
+  passiveRecords = new Map(raw.passives.map((entry) => [entry.id, entry]));
+  importedPassiveMechanics = resolvePassiveMechanics(raw.passives);
+  mechanics = { passives: applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides),
+    gridAbilities: new Map(raw.gridAbilities.map((entry) => [entry.abilityId, entry.mechanic])) };
+}
 
 async function updateMechanicsAgent(start = false, resumeFamily?: string, researchFamily?: string): Promise<void> {
   clearTimeout(mechanicsAgentPoll);
@@ -377,9 +390,15 @@ async function updateMechanicsAgent(start = false, resumeFamily?: string, resear
     const data = await response.json() as { error?: string;
       research?: Array<{ familyId: string; name: string; questions: string[] }>;
       resumable?: Array<{ familyId: string; name: string; totalTokens: number }>; job?: {
-      status: string; pairs: string[]; output: string;
+      status: string; pairs: string[]; output: string; startedAt: string;
     } | null };
     if (!response.ok) throw new Error(data.error ?? 'Could not contact the mechanics agent.');
+    if (data.job?.status === 'completed' && data.job.startedAt !== refreshedAgentRun) {
+      await refreshImportedMechanics();
+      refreshedAgentRun = data.job.startedAt;
+      renderMechanicsInspector();
+      return;
+    }
     button.disabled = data.job?.status === 'running';
     const attempt = data.resumable?.[0];
     resume.hidden = !attempt;
@@ -405,7 +424,7 @@ async function updateMechanicsAgent(start = false, resumeFamily?: string, resear
     const answerButton = research.querySelector<HTMLButtonElement>('button');
     if (answerButton) answerButton.disabled = data.job?.status === 'running';
     output.textContent = data.job
-      ? `${data.job.status.toUpperCase()} · ${data.job.pairs.map(pairName).join(', ')}\n${data.job.output}\n${data.job.status === 'completed' ? 'Run finished. Review the output for deferred research or limits. Reload the simulator to load verified mechanics; start a new battle to use them.' : ''}`
+      ? `${data.job.status.toUpperCase()} · ${data.job.pairs.map(pairName).join(', ')}\n${data.job.output}\n${data.job.status === 'completed' ? 'Run finished. Review the output for deferred research or limits. Verified mechanics refreshed; start a new battle to use them.' : ''}`
       : 'Ready to run for the selected team.';
     if (task && data.job?.status !== 'running') output.textContent += '\nWaiting for research answers. Complete the questions above to continue.';
     if (data.job?.status === 'running') mechanicsAgentPoll = setTimeout(() => void updateMechanicsAgent(), 2000);
@@ -440,12 +459,16 @@ function renderMechanicsInspector(): void {
           ${overridden ? `<button data-reset-mechanic="${id}">Reset to imported decoder</button>` : ''}<span class="mechanic-message" data-mechanic-message="${id}"></span></div>
       </article>`;
     }).join('');
-    const unsupportedCount = [...grouped.keys()].filter((id) => (mechanics.passives.get(id) ?? []).some((entry) => entry.kind === 'unsupported')).length;
+    const unresolved = [...grouped.keys()].filter((id) => !mechanics.passives.has(id)
+      || mechanics.passives.get(id)!.some((entry) => entry.kind === 'unsupported'));
+    const unsupportedCount = unresolved.length;
     const directTiles = activeDirectGridTiles();
     const directCards = directTiles.map((tile) => `<tr><td>${escape(tile.pair)}</td><td>${tile.cellId}</td>
       <td>${tile.automatic ? 'Automatic' : `${tile.energy} energy`}</td><td><code>${escape(JSON.stringify(tile.mechanic))}</code></td></tr>`).join('');
     target.innerHTML = `<div class="mechanics-head"><div><div class="eyebrow">Developer mechanics inspector</div><h2>Active passive language</h2>
       <p>${grouped.size} active passive records · ${unsupportedCount} need decoding · ${directTiles.length} active direct grid tiles. Overrides are local to this browser and affect newly started battles.</p></div></div>
+      <p>Needs decoding in this loadout: ${unresolved.length ? escape(unresolved.map((id) => passiveRecords.get(id)?.name ?? String(id)).join('; ')) : 'None'}.</p>
+      <button id="refresh-imported-mechanics">Refresh decoded mechanics</button><span id="refresh-mechanics-message" role="status"></span>
       <section class="mechanic-card"><h3>Decode team mechanics</h3>
         <p>Run the local agent for undecoded mechanics across this team's full kits, including all grid tiles and Superawakening. Uses your local API key and merges verified changes. Browser overrides are separate. Research questions are deferred; existing scope exclusions and batch time/token limits still apply.</p>
         <button id="run-team-mechanics" class="primary" disabled>Run agent for team</button>
@@ -474,6 +497,10 @@ Multiple clauses belong in the same array. Values use decimals: 0.2 = 20%.` )}</
           <tbody>${directCards || '<tr><td colspan="4">No direct tiles active.</td></tr>'}</tbody></table></div></details>
       <div class="mechanic-list">${cards || '<div class="empty">No active passives found.</div>'}</div>`;
     bindMechanicsInspector();
+    document.querySelector('#refresh-imported-mechanics')?.addEventListener('click', async () => {
+      try { await refreshImportedMechanics(); renderMechanicsInspector(); }
+      catch (error) { document.querySelector('#refresh-mechanics-message')!.textContent = String(error); }
+    });
     document.querySelector('#run-team-mechanics')?.addEventListener('click', () => void updateMechanicsAgent(true));
     document.querySelector<HTMLButtonElement>('#resume-team-mechanics')?.addEventListener('click', (event) =>
       void updateMechanicsAgent(true, (event.currentTarget as HTMLButtonElement).dataset.family));
@@ -646,8 +673,10 @@ function setPath(path: string, value: number): void {
 }
 
 function bindSetup(): void {
-  document.querySelector('#open-mechanics')?.addEventListener('click', () => {
+  document.querySelector('#open-mechanics')?.addEventListener('click', async () => {
     renderMechanicsInspector(); document.querySelector<HTMLDialogElement>('#mechanics-modal')!.showModal();
+    try { await refreshImportedMechanics(); renderMechanicsInspector(); }
+    catch (error) { const message = document.querySelector('#refresh-mechanics-message'); if (message) message.textContent = String(error); }
   });
   document.querySelector('[data-close-mechanics]')?.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#mechanics-modal')?.close());
   document.querySelector<HTMLDialogElement>('#mechanics-modal')?.addEventListener('click', (event) => {
@@ -1149,7 +1178,7 @@ async function boot(): Promise<void> {
     const raw = await mechanicResponse.json() as MechanicsJson;
     passiveNames = new Map(raw.passives.map((entry) => [entry.id, entry.name]));
     passiveRecords = new Map(raw.passives.map((entry) => [entry.id, entry]));
-    importedPassiveMechanics = new Map(raw.passives.map((entry) => [entry.id, entry.mechanics]));
+    importedPassiveMechanics = resolvePassiveMechanics(raw.passives);
     const savedOverrides = localStorage.getItem(MECHANIC_OVERRIDES_KEY);
     if (savedOverrides) try { mechanicOverrides = parseMechanicOverrides(savedOverrides); } catch { mechanicOverrides = emptyMechanicOverrides(); }
     mechanics = { passives: applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides),

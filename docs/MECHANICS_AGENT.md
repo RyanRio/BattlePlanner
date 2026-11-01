@@ -43,8 +43,11 @@ The runner uses the local `.env` API key, automatically merges verified work,
 and defers research questions without interactive input. Existing failed work
 and merge checks can stop the run; details appear in the output. Batch defaults
 still cap the run at 60 minutes and 3,000,000 reported tokens, so a finished run
-does not guarantee every mechanic was decoded. Reload the simulator afterward
-to load regenerated data and start a new battle to use it.
+does not guarantee every mechanic was decoded. The inspector refreshes generated
+mechanics when opened and after a completed run; **Refresh decoded mechanics**
+also reloads them without resetting the team. The summary lists unresolved active
+passive names. This count covers the equipped loadout, while the batch queue
+covers full kits. Start a new battle to use refreshed mechanics in simulation.
 
 
 The local worker groups unsupported passive descriptions into reusable families and

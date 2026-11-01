@@ -137,7 +137,7 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   const triggerDescription = passive.description.trim();
   if ((/^Lowers the target['\u2019]s (Attack|Defense) by /i.test(triggerDescription) && /attack move/i.test(triggerDescription))
     || (/^Reduces the user['\u2019]s sync move countdown by /i.test(triggerDescription) && /Pok[\u00e9e]mon uses a status move/i.test(triggerDescription))
-    || (/^Restores .+ MP of the user['\u2019]s /i.test(triggerDescription) && /Berry effect tag|Paldea Analysis/i.test(triggerDescription))) {
+    || (/^Restores .+ MP of the user['\u2019]s /i.test(triggerDescription) && /Berry effect tag|Paldea Analysis|Sinnoh Solidarity/i.test(triggerDescription))) {
     return [{ kind: 'unsupported', sourceId: String(passive.id), reason: 'Attack/status-use/exhaustion description not fully matched' }];
   }
   // PoMaTools 13014505/09: GaugeCost is multiplicative, not an additive boost.
@@ -912,7 +912,7 @@ export function decodeAttackAndExhaustionPassive(passive: ResolvedPassiveText): 
   if (countdown) return [{ kind: 'first-status-move-countdown', ranks: count(countdown[1]!), usesPerBattle: 1 }];
   const berry = text.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user['\u2019]s moves that have the Berry effect tag the first time the remaining MP for its moves that have the Berry effect tag is zero each battle\.$/i);
   if (berry) return [{ kind: 'first-mp-exhaustion', amount: count(berry[1]!), selector: { kind: 'tag', tag: 'Berry' }, usesPerBattle: 1 }];
-  const named = text.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user['\u2019]s (Paldea Analysis) the first time the remaining MP for that move is zero each battle\.$/i);
+  const named = text.match(/^Restores (one|two|three|four|five|six|[1-6]) MP of the user['\u2019]s (Paldea Analysis|Sinnoh Solidarity) the first time the remaining MP for that move is zero each battle\.$/i);
   if (named) return [{ kind: 'first-mp-exhaustion', amount: count(named[1]!), selector: { kind: 'move-name', name: named[2]! }, usesPerBattle: 1 }];
   return null;
 }

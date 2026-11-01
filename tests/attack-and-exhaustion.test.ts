@@ -18,6 +18,7 @@ const passives: ResolvedPassiveText[] = [
   { id: 18040709, name: 'Defense Crush 9', description: 'Lowers the target\u2019s Defense by one stat rank when the user\u2019s attack move against it is successful.', childIds: [] },
   { id: 13062101, name: '1st Berry MP 0: Restore Berry MP 1', description: 'Restores one MP of the user\u2019s moves that have the Berry effect tag the first time the remaining MP for its moves that have the Berry effect tag is zero each battle.', childIds: [] },
   { id: 13063401, name: '1st Paldea Analysis MP 0: Restore MP 1', description: 'Restores one MP of the user\u2019s Paldea Analysis the first time the remaining MP for that move is zero each battle.', childIds: [] },
+  { id: 13063601, name: '1st \u201cSinnoh Solidarity\u201d MP 0: Restore MP 1', description: 'Restores one MP of the user\u2019s Sinnoh Solidarity the first time the remaining MP for that move is zero each battle.', childIds: [] },
 ];
 const decoded = passives.map(p => decodeKnownDamagePassive(p));
 const attack: PlannerAction = { id: '10', label: 'Attack', actorPairId: 'user', kind: 'move', damageCategory: 'physical', gaugeCost: 0, effects: [] };
@@ -33,13 +34,14 @@ const target = { targetId: 'enemy', typeRebuffRanks: {}, statRanks: { attack: 0,
 const run = (state: PlannerBattleState, action: PlannerAction, mechanics: readonly TypedMechanic[], actions: PlannerAction[] = [action]) =>
   applyActionWithTeamTriggers(state, action, new Map([['user', mechanics]]), actions, target);
 
-test('all five full descriptions decode with independent expected parameters and validate', () => {
+test('all six full descriptions decode with independent expected parameters and validate', () => {
   const expected: TypedMechanic[][] = [
     [{ kind: 'attack-success-target-stat', stat: 'attack', ranks: -2, condition: { kind: 'target-status', status: 'paralyzed' } }],
     [{ kind: 'first-status-move-countdown', ranks: 1, usesPerBattle: 1 }],
     [{ kind: 'attack-success-target-stat', stat: 'defense', ranks: -1, condition: { kind: 'always' } }],
     [{ kind: 'first-mp-exhaustion', amount: 1, selector: { kind: 'tag', tag: 'Berry' }, usesPerBattle: 1 }],
     [{ kind: 'first-mp-exhaustion', amount: 1, selector: { kind: 'move-name', name: 'Paldea Analysis' }, usesPerBattle: 1 }],
+    [{ kind: 'first-mp-exhaustion', amount: 1, selector: { kind: 'move-name', name: 'Sinnoh Solidarity' }, usesPerBattle: 1 }],
   ];
   assert.deepEqual(decoded, expected);
   for (const [i, passive] of passives.entries()) {
@@ -144,6 +146,31 @@ test('Paldea Analysis first exhaustion restores only that named move and honors 
   assert.equal(run(initial(), { ...analysis, maximumUses: 1, moveName: 'Different move' }, decoded[4]!).pairStates.user!.remainingUses['20'], 0);
 });
 
+test('Sinnoh Solidarity restores once at zero MP, without leaking or duplicating restoration', () => {
+  const solidarity: PlannerAction = { ...analysis, id: '30', label: 'Sinnoh Solidarity', moveName: 'Sinnoh Solidarity' };
+  const mechanics = decoded[5]!;
+  const actions = [solidarity, analysis, { ...solidarity, actorPairId: 'ally' }];
+  const first = run(initial(), solidarity, mechanics, actions);
+  assert.equal(first.pairStates.user!.remainingUses['30'], 1);
+  assert.equal(first.pairStates.user!.mpExhaustionUsed?.length ?? 0, 0);
+  const restored = run(first, solidarity, [...mechanics, ...mechanics], actions);
+  assert.equal(restored.pairStates.user!.remainingUses['30'], 1);
+  assert.equal(restored.pairStates.user!.mpExhaustionUsed?.length, 1);
+  assert.equal(restored.pairStates.user!.remainingUses['20'], undefined);
+  assert.equal(restored.pairStates.ally!.remainingUses['30'], undefined);
+  assert.equal(run(restored, solidarity, mechanics, actions).pairStates.user!.remainingUses['30'], 0);
+  assert.equal(run(initial(), { ...analysis, maximumUses: 1 }, mechanics, actions).pairStates.user!.remainingUses['20'], 0);
+  assert.equal(run(initial(), { ...solidarity, maximumUses: 1 }, mechanics.map(m => ({ ...m, moveId: 31 })), actions)
+    .pairStates.user!.remainingUses['30'], 0);
+  const other = { ...solidarity, maximumUses: 1, moveName: 'Different move' };
+  assert.equal(run(initial(), other, mechanics, actions).pairStates.user!.remainingUses['30'], 0);
+  for (const description of [
+    passives[5]!.description.replace('the first time', 'every time'),
+    passives[5]!.description.replace('is zero', 'is one'),
+    passives[5]!.description + ' Powers up sync moves by 20%.',
+  ]) assert.equal(decodeKnownDamagePassive({ ...passives[5]!, description })[0]!.kind, 'unsupported');
+});
+
 test('new mechanic validation rejects missing conditions, invalid ranks, selectors and lifecycle', () => {
   for (const [i, mechanics] of decoded.entries()) {
     const mechanic = mechanics[0]!;
@@ -177,7 +204,7 @@ test('selected real pairs preserve grid bindings, move tags and subsequent damag
   const gridAbilities = new Map<string, TypedMechanic>(catalog.gridAbilities.map((entry: { abilityId: string; mechanic: TypedMechanic }) => [entry.abilityId, entry.mechanic]));
   const lookup = { gridAbilities, passives: new Map(passives.map((p, i) => [p.id, decoded[i]!])) };
   for (const [i, p] of passives.entries()) {
-    const build = builds[i === 2 ? 1 : i === 3 ? 2 : 0];
+    const build = builds[i === 2 || i === 5 ? 1 : i === 3 ? 2 : 0];
     const cells = build.pair.grid.filter(cell => {
       const m = gridAbilities.get(cell.abilityId);
       return (m?.kind === 'passive-reference' || m?.kind === 'additional-move-effect') && m.passiveSkillId === p.id;
@@ -186,6 +213,45 @@ test('selected real pairs preserve grid bindings, move tags and subsequent damag
     for (const cell of cells) assert.ok(mechanicsForBuild({ ...build, selectedGridCellIds: [cell.cellId] }, lookup)
       .some(m => m.kind === decoded[i]![0]!.kind));
   }
+  const lucas = builds[1];
+  const solidarityCells = lucas.pair.grid.filter(cell => {
+    const mechanic = gridAbilities.get(cell.abilityId);
+    return (mechanic?.kind === 'passive-reference' || mechanic?.kind === 'additional-move-effect')
+      && mechanic.passiveSkillId === 13063601;
+  });
+  const parentLookup = { gridAbilities, passives: new Map<number, TypedMechanic[]>(
+    catalog.passives.map((p: ResolvedPassiveText) => [p.id, decodeKnownDamagePassive(p)])) };
+  // This zero-energy tile is automatic from move level 4, even without selection.
+  assert.equal(mechanicsForBuild(lucas, parentLookup).filter(m => m.kind === 'first-mp-exhaustion').length, 1);
+  assert.equal(mechanicsForBuild({ ...lucas, moveLevel: 3 }, parentLookup)
+    .filter(m => m.kind === 'first-mp-exhaustion').length, 0);
+  const controlPassives = new Map(parentLookup.passives);
+  controlPassives.delete(13063601);
+  const baseMechanics = mechanicsForBuild(lucas, { ...parentLookup, passives: controlPassives });
+  const enabled = { ...lucas, selectedGridCellIds: solidarityCells.map(cell => cell.cellId) };
+  const enabledMechanics = mechanicsForBuild(enabled, parentLookup);
+  assert.equal(enabledMechanics.filter(m => m.kind === 'first-mp-exhaustion').length, 1);
+  for (const mechanic of baseMechanics) assert.ok(enabledMechanics.some(m => JSON.stringify(m) === JSON.stringify(mechanic)));
+  const solidarityActions = actionsForBuilds([enabled]);
+  const solidarity = solidarityActions.find(a => a.moveName === 'Sinnoh Solidarity')!;
+  assert.ok(solidarity);
+  const moveKey = solidarity.id.split('@')[0]!;
+  const start = { ...initialBattleState([lucas.pair.id]), enforceGauge: false };
+  start.pairStates[lucas.pair.id]!.remainingUses[moveKey] = 1;
+  const apply = (state: PlannerBattleState, mechanics: TypedMechanic[]) => applyActionWithTeamTriggers(
+    state, solidarity, new Map([[lucas.pair.id, mechanics]]), solidarityActions);
+  const restored = apply(start, enabledMechanics);
+  const baseline = apply(start, baseMechanics);
+  assert.equal(restored.pairStates[lucas.pair.id]!.remainingUses[moveKey], 1);
+  assert.equal(baseline.pairStates[lucas.pair.id]!.remainingUses[moveKey], 0);
+  assert.equal(apply(restored, enabledMechanics).pairStates[lucas.pair.id]!.remainingUses[moveKey], 0);
+  // Every other state change, including Circle effects, matches the control lookup.
+  const normalize = (state: PlannerBattleState) => ({ ...state, pairStates: Object.fromEntries(
+    Object.entries(state.pairStates).map(([id, pair]) => {
+      const { remainingUses, mpExhaustionUsed, ...rest } = pair;
+      return [id, rest];
+    })) });
+  assert.deepEqual(normalize(restored), normalize(baseline));
   const lum = actions.find(a => a.moveName === 'Lum Berry')!;
   assert.ok(lum.effectTags?.includes('Berry'));
   assert.equal(lum.maximumUses, 3);

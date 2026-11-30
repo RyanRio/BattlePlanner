@@ -1,8 +1,10 @@
 {
-  "generatedAt": "2026-08-30T23:55:47.508Z",
-  "referencedPassiveCount": 2897,
-  "decodedPassiveCount": 235,
-  "unsupportedPassiveCount": 2662,
-  "gridAbilityCount": 6490,
+  "generatedAt": "2026-11-01T08:05:40.426Z",
+  "referencedPassiveCount": 3198,
+  "decodedPassiveCount": 661,
+  "ignoredHealingPassiveCount": 115,
+  "ignoredGaugeOrStatusPassiveCount": 84,
+  "unsupportedPassiveCount": 2537,
+  "gridAbilityCount": 6655,
   "unsupportedGridAbilityCount": 0
 }

@@ -151,10 +151,10 @@ test('real Lucas base and grid builds retain siblings and apply each team clause
   assert.equal(after.pairStates[lucas.pair.id]!.specialMovesUpNext, 1);
   assert.equal(after.pairStates[builds[0]!.pair.id]!.specialMovesUpNext, 3); // Dawn's parent keeps its +2 self reaction.
   const entry = applyTeamEntryMechanics(state, builds.map(b => ({ pairId: b.pair.id, themes: b.pair.teamSkills.map(t => t.theme), mechanics: [...byPair.get(b.pair.id)!] })));
-  // Dawn and Lucas each apply a zone and a circle: four team boosts.
-  assert.equal(entry.pairStates[lucas.pair.id]!.physicalMovesUpNext, 4);
-  assert.equal(entry.pairStates[lucas.pair.id]!.specialMovesUpNext, 4);
-  assert.equal(entry.pairStates[builds[0]!.pair.id]!.specialMovesUpNext, 8); // Plus Dawn's two +2 self reactions.
+  // Three entry Circles and two Zones: five team boosts, plus Drayton's special boost.
+  assert.equal(entry.pairStates[lucas.pair.id]!.physicalMovesUpNext, 5);
+  assert.equal(entry.pairStates[lucas.pair.id]!.specialMovesUpNext, 6);
+  assert.equal(entry.pairStates[builds[0]!.pair.id]!.specialMovesUpNext, 10); // Plus Dawn's three +2 self reactions, capped at ten.
   assert.equal(entry.pairStates[lucas.pair.id]!.defenseRank, 6); // +4 innate and +2 ML5 grid parent.
   assert.ok(entry.fields.some(f => f.id === 'Dragon Zone' && f.variant === 'ex'));
   assert.ok(entry.fields.some(f => f.id === 'Sinnoh Circle (Defensive)'));

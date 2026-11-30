@@ -66,6 +66,7 @@ export type TypedMechanic =
   | { kind: 'guaranteed-critical'; scope: 'move-and-sync' | 'sync' }
   | { kind: 'team-scaled-countdown-reduction'; trigger: 'entry'; theme: string; base: number; perAdditionalPair: number; maximum: number; stackingKey: string }
   | { kind: 'countdown-reduction'; trigger: 'entry' | 'first-sync'; ranks: number; sourceName: string }
+  | { kind: 'entry-super-effective-next' }
   | { kind: 'entry-next'; next: 'physical' | 'special' | 'sync'; ranks: number }
   | { kind: 'entry-type-rebuff'; typeId: number; ranks: number }
   | { kind: 'entry-self-stat'; stat: 'criticalRate' | 'specialAttack'; ranks: number }

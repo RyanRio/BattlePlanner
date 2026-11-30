@@ -25,3 +25,19 @@
 }
 .file-button input { display: none; }
 @media (max-width: 800px) { .team-library { align-items: stretch; flex-direction: column; } }
+
+.builder-link { display: inline-flex; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); text-decoration: none; background: white; }
+.builder-toolbar { display: flex; justify-content: space-between; gap: 16px; padding: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+.library-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 16px; }
+.library-card { padding: 22px; }
+.library-card h2 { margin: 8px 0 12px; }
+.library-card p, .library-card li { line-height: 1.6; }
+.library-card li { margin-bottom: 12px; }
+.library-card .inline { flex-wrap: wrap; }
+.library-card select { width: auto; }
+.builder-editor { padding: 24px; margin-bottom: 24px; max-width: 100%; }
+.builder-editor > label { max-width: 520px; margin: 12px 0; }
+.builder-editor .pair-setup { margin: 20px 0; max-width: 800px; }
+.builder-editor .error { margin: 14px 0; }
+#library-search { min-width: 230px; }
+@media(max-width: 700px) { .builder-toolbar .inline { flex-wrap: wrap; } .builder-editor { padding: 14px; } }

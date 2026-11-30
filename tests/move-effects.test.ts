@@ -7,6 +7,33 @@ import { applyAction, initialBattleState, resolveVariableGaugeAction } from '../
 
 const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 
+test('Brilliant Diamond Roar of Time reduces countdown by nine once and grants four team Next ranks', () => {
+  const lucas = data.pairs.find(pair => pair.id === '10162900000')!;
+  const move = lucas.moves.find(move => move.name === 'Brilliant Diamond Roar of Time')!;
+  const action = decodeMoveBattleEffects(move, lucas.id);
+  assert.deepEqual(action.firstUseEffects, [{ kind: 'reduce-sync-countdown', ranks: 9 }]);
+  assert.deepEqual(action.effects, [
+    { kind: 'grant-next', next: 'physical', ranks: 4, target: 'all-allies' },
+    { kind: 'grant-next', next: 'special', ranks: 4, target: 'all-allies' },
+  ]);
+  const initial = initialBattleState([lucas.id, 'dawn', 'drayton']);
+  initial.pairStates[lucas.id]!.syncsUsed = 1;
+  initial.pairStates[lucas.id]!.actionsTaken = 1;
+  const after = applyAction(initial, action);
+  assert.equal(after.syncCountdown, 0);
+  assert.equal(initial.syncCountdown, 9);
+  for (const pair of Object.values(after.pairStates)) {
+    assert.equal(pair.physicalMovesUpNext, 4);
+    assert.equal(pair.specialMovesUpNext, 4);
+  }
+  const restored = structuredClone(after);
+  restored.syncCountdown = 9;
+  restored.pairStates[lucas.id]!.remainingUses[action.id] = 1;
+  const second = applyAction(restored, action);
+  assert.equal(second.syncCountdown, 8, 'a later use only receives the normal action countdown tick');
+  assert.equal(second.pairStates.dawn!.specialMovesUpNext, 8);
+});
+
 test('decodes Meteor Quick Attack countdown and team Next effects from structured parameters', () => {
   const gloria = data.pairs.find((pair) => pair.displayName.includes('Anniversary 2025') && pair.pokemonName === 'Cinderace')!;
   const action = decodeMoveBattleEffects(gloria.moves.find((move) => move.name === 'Meteor Quick Attack')!, gloria.id);

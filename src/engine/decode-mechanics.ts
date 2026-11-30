@@ -44,6 +44,10 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
 }
 
 export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+  if (!passive.childIds.length && passive.name === 'Supreme Entry'
+    && /^Applies the Supereffective \u2191 Next effect to the user when it enters a battle\.$/i.test(passive.description.trim())) {
+    return [{ kind: 'entry-super-effective-next' }];
+  }
   if (isHealingOnlyPassive(passive)) return [{ kind: 'ignored-healing', reason: 'Pure healing intentionally ignored by user policy; no simulated effect.' }];
   const familyText = passive.description.trim().replace(/\u2019/g, "'");
   if (familyText === "Reduces the user's sync move countdown by three the first time it enters a battle each battle. Increases the user's Sync Move ↑ Next effect by five ranks the first time it enters a battle each battle.") {

@@ -3,11 +3,13 @@ import type { PairBuildSelection } from '../domain/scenario.js';
 import type { MechanicsLookup } from './scenario.js';
 import { superawakeningBonuses } from './superawakening.js';
 import { activeGridCells } from './grid.js';
+import { syncTeraEntryMechanics } from './sync-tera.js';
 
 export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLookup): TypedMechanic[] {
   const mechanics = [...build.pair.passiveSkillIds, ...(build.luckySkillId ? [build.luckySkillId] : [])]
     .flatMap((id) => lookup.passives.get(id) ?? []);
   mechanics.push(...superawakeningBonuses(build).passiveSkillIds.flatMap((id) => lookup.passives.get(id) ?? []));
+  mechanics.push(...syncTeraEntryMechanics(build));
   for (const cell of activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)) {
     const grid = lookup.gridAbilities.get(cell.abilityId);
     if (!grid) continue;

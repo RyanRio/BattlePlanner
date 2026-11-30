@@ -10,12 +10,13 @@ import type { EnemyState, PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
 import { POKEMON_TYPES, pokemonTypeName } from '../domain/pokemon-types.js';
 import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
-import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam,
+import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam, upsertBuild, resolveTeamBuilds, deleteBuild, mergeTeamLibraries,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
 import { applyOpponentAction, applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { enemyStatRanks, enemyWithBattleRanks } from '../engine/action-damage.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
+import { recalculateStartingSyncBuffs } from '../engine/recalculate-sync-buffs.js';
 import { resolvePassiveMechanics } from '../engine/resolve-passives.js';
 import { effectiveAttackGaugeCost } from '../engine/battle-state.js';
 import { validateGridSelection } from '../engine/grid.js';
@@ -118,7 +119,8 @@ interface Session {
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const AUTOSAVE_KEY = 'battleplanner.simulator.reference.v1';
-const TEAM_LIBRARY_KEY = 'battleplanner.team-library.v1';
+const TEAM_LIBRARY_KEY = 'battleplanner.team-library.v2';
+const LEGACY_TEAM_LIBRARY_KEY = 'battleplanner.team-library.v1';
 const MECHANIC_OVERRIDES_KEY = 'battleplanner.mechanic-overrides.v1';
 const numberWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const count = (value: string) => Number(value) || numberWords[value.toLowerCase()] || 0;
@@ -138,6 +140,15 @@ let setup: SetupState;
 let session: Session | null = null;
 let teamLibrary: TeamLibrary = emptyTeamLibrary();
 let activeTeamId: string | null = null;
+let slotBuildIds: [string | null, string | null, string | null] = [null, null, null];
+let builderTab: 'builds' | 'teams' = 'builds';
+let builderSearch = '';
+let editingBuildId: string | null = null;
+let buildDraft: SlotInput | null = null;
+let buildDraftName = '';
+let editingTeamId: string | null = null;
+let teamDraft: { name: string; ids: string[]; battle?: SavedTeam['battle'] } | null = null;
+
 
 const blankSlot = (pairId: string): SlotInput => ({ pairId, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: 0, luckySkillId: null, isEx: true, exRoleUnlocked: true, gridUrl: '',
   gear: { attack: 0, specialAttack: 0, moveDamagePercent: 0, syncDamagePercent: 0 },
@@ -246,6 +257,8 @@ const typeOptions = (selected: number): string => POKEMON_TYPES.map(([id, name])
   `<option value="${id}" ${id === selected ? 'selected' : ''}>${name}</option>`).join('');
 const luckySkillOptions = (selected: number | null): string => `<option value="">None</option>${LUCKY_SKILLS.map((skill) =>
   `<option value="${skill.id}" ${skill.id === selected ? 'selected' : ''}>${skill.name}</option>`).join('')}`;
+const ticketOptions = (buffs: number): string => `${[0, 2, 5].includes(buffs) ? '' : `<option value="${buffs}" selected>Custom · ${buffs} starting sync buffs</option>`}${[0, 2, 5].map((value, index) =>
+  `<option value="${value}" ${buffs === value ? 'selected' : ''}>${index + 1} ticket${index ? 's' : ''} · ${value} starting sync buffs</option>`).join('')}`;
 
 const activeTeam = (): SavedTeam | undefined => teamLibrary.teams.find((team) => team.id === activeTeamId);
 const slotLoadout = (slot: SlotInput, id: string, name: string): SavedPairLoadout => ({ id, name, pairId: slot.pairId,
@@ -259,18 +272,14 @@ const applyLoadout = (index: number, loadout: SavedPairLoadout): void => {
 };
 const persistTeams = (): void => localStorage.setItem(TEAM_LIBRARY_KEY, JSON.stringify(teamLibrary));
 
-function snapshotTeam(id: string, name: string, existing?: SavedTeam): SavedTeam {
+function snapshotTeam(id: string, name: string): SavedTeam {
   const slots = setup.slots.map((slot, index) => {
-    const previous = existing?.slots[index];
-    const loadouts = previous?.pairId === slot.pairId ? clone(previous.loadouts) : [];
-    let activeLoadoutId = previous?.pairId === slot.pairId ? previous.activeLoadoutId : '';
-    const activeIndex = loadouts.findIndex((loadout) => loadout.id === activeLoadoutId);
-    if (activeIndex >= 0) loadouts[activeIndex] = slotLoadout(slot, activeLoadoutId, loadouts[activeIndex]!.name);
-    else {
-      activeLoadoutId = createLibraryId('loadout');
-      loadouts.push(slotLoadout(slot, activeLoadoutId, 'Default'));
-    }
-    return { pairId: slot.pairId, activeLoadoutId, loadouts };
+    const linked = teamLibrary.builds.find(b => b.id === slotBuildIds[index] && b.pairId === slot.pairId);
+    if (linked) return { pairId: slot.pairId, activeLoadoutId: linked.id };
+    const build = slotLoadout(slot, createLibraryId('loadout'), `${name} / ${pairName(slot.pairId)}`);
+    teamLibrary = upsertBuild(teamLibrary, build);
+    slotBuildIds[index] = build.id;
+    return { pairId: slot.pairId, activeLoadoutId: build.id };
   }) as SavedTeam['slots'];
   return { id, name, updatedAt: new Date().toISOString(), slots,
     battle: { enemy: clone(setup.enemy), weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount,
@@ -283,17 +292,15 @@ function saveTeam(saveAs: boolean): void {
   const name = existing?.name ?? prompt('Team name', `Team ${teamLibrary.teams.length + 1}`)?.trim();
   if (!name) return;
   const id = existing?.id ?? createLibraryId('team');
-  teamLibrary = upsertTeam(teamLibrary, snapshotTeam(id, name, existing));
+  const snapshot = snapshotTeam(id, name);
+  teamLibrary = upsertTeam(teamLibrary, snapshot);
   activeTeamId = id; persistTeams(); renderSetup();
 }
 
 function loadTeam(id: string): void {
   const team = teamLibrary.teams.find((candidate) => candidate.id === id);
   if (!team) return;
-  team.slots.forEach((slot, index) => {
-    const loadout = slot.loadouts.find((candidate) => candidate.id === slot.activeLoadoutId) ?? slot.loadouts[0];
-    if (loadout) applyLoadout(index, loadout);
-  });
+  resolveTeamBuilds(teamLibrary, team).forEach((build, index) => { applyLoadout(index, build); slotBuildIds[index] = build.id; });
   setup.enemy = clone(team.battle.enemy); setup.weaknessTypeId = team.battle.weaknessTypeId;
   setup.opponentCount = team.battle.opponentCount; setup.syncCountdown = team.battle.syncCountdown;
   setup.syncBuffRanks = team.battle.syncBuffRanks; setup.enforceGauge = team.battle.enforceGauge;
@@ -301,15 +308,18 @@ function loadTeam(id: string): void {
   setup.initialTerrain = team.battle.initialTerrain; activeTeamId = id; renderSetup();
 }
 
-function saveLoadout(index: number): void {
-  if (!activeTeam()) { saveTeam(false); if (!activeTeam()) return; }
-  const team = activeTeam()!; const slot = setup.slots[index]!;
-  const name = prompt(`Loadout name for ${pairName(slot.pairId)}`, 'Damage build')?.trim();
+function saveLoadout(index: number, duplicate = false): void {
+  const slot = setup.slots[index]!;
+  const previous = duplicate ? undefined : teamLibrary.builds.find(b => b.id === slotBuildIds[index] && b.pairId === slot.pairId);
+  const name = prompt(`Build name for ${pairName(slot.pairId)}`, previous?.name ?? 'Damage build')?.trim();
   if (!name) return;
-  const savedSlot = team.slots[index]!;
-  if (savedSlot.pairId !== slot.pairId) { savedSlot.pairId = slot.pairId; savedSlot.loadouts = []; }
-  const id = createLibraryId('loadout'); savedSlot.loadouts.push(slotLoadout(slot, id, name)); savedSlot.activeLoadoutId = id;
-  team.updatedAt = new Date().toISOString(); persistTeams(); renderSetup();
+  try {
+    buildForSlot(slot);
+    const build = slotLoadout(slot, previous?.id ?? createLibraryId('loadout'), name);
+    teamLibrary = upsertBuild(teamLibrary, build); slotBuildIds[index] = build.id;
+    slotBuildIds.forEach((id, i) => { if (id === build.id) applyLoadout(i, build); });
+    persistTeams(); renderSetup();
+  } catch (error) { alert(error instanceof Error ? error.message : String(error)); }
 }
 
 function downloadTeamLibrary(): void {
@@ -592,25 +602,129 @@ function renderMechanicsCatalogPage(): void {
   });
 }
 
+function openBuildEditor(build?: SavedPairLoadout): void {
+  editingBuildId = build?.id ?? null;
+  buildDraftName = build?.name ?? '';
+  buildDraft = build ? { ...blankSlot(build.pairId), ...clone(build), luckySkillId: build.luckySkillId ?? null } : blankSlot(catalog[0]!.id);
+  renderTeambuilder();
+}
+
+function renderTeambuilder(): void {
+  const query = builderSearch.toLowerCase();
+  const filtered = teamLibrary.builds.filter(b => `${b.name} ${pairName(b.pairId)}`.toLowerCase().includes(query));
+  const options = (selected: string) => `<option value="">Choose a saved build</option>${teamLibrary.builds.map(b => `<option value="${escape(b.id)}" ${b.id === selected ? 'selected' : ''}>${escape(pairName(b.pairId))} / ${escape(b.name)}</option>`).join('')}`;
+  const usage = (id: string) => teamLibrary.teams.filter(t => t.slots.some(s => s.activeLoadoutId === id));
+  const buildCards = filtered.map(b => `<article class="panel library-card"><div class="eyebrow">${escape(pairName(b.pairId))}</div><h2>${escape(b.name)}</h2>
+    <p>${b.moveLevel}/5 moves · ${escape(LUCKY_SKILLS.find(s => s.id === b.luckySkillId)?.name ?? 'No lucky skill')} · ${b.gridUrl ? 'Custom grid' : 'Default grid'}</p>
+    <p class="muted">${usage(b.id).length} team${usage(b.id).length === 1 ? '' : 's'}${usage(b.id).length ? `: ${escape(usage(b.id).map(t => t.name).join(', '))}` : ''}</p>
+    <div class="inline"><button data-edit-build="${escape(b.id)}">Edit</button><button data-copy-build="${escape(b.id)}">Duplicate</button>
+    <select aria-label="Simulator slot" data-use-slot="${escape(b.id)}"><option value="0">Slot 1</option><option value="1">Slot 2</option><option value="2">Slot 3</option></select><button data-use-build="${escape(b.id)}">Use in simulator</button>
+    <button class="danger" data-remove-build="${escape(b.id)}" ${usage(b.id).length ? 'disabled title="Replace this build in its teams first"' : ''}>Delete</button></div></article>`).join('');
+  const teamCards = teamLibrary.teams.filter(t => `${t.name} ${resolveTeamBuilds(teamLibrary, t).map(b => `${pairName(b.pairId)} ${b.name}`).join(' ')}`.toLowerCase().includes(query)).map(t => `<article class="panel library-card"><h2>${escape(t.name)}</h2>
+    <ol>${resolveTeamBuilds(teamLibrary, t).map(b => `<li><strong>${escape(pairName(b.pairId))}</strong><br><span class="muted">${escape(b.name)}</span></li>`).join('')}</ol>
+    <div class="inline"><button class="primary" data-use-team="${escape(t.id)}">Use in simulator</button><button data-edit-team="${escape(t.id)}">Edit</button><button data-copy-team="${escape(t.id)}">Duplicate</button><button class="danger" data-remove-team="${escape(t.id)}">Delete</button></div></article>`).join('');
+  const usedIn = editingBuildId ? usage(editingBuildId) : [];
+  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Teambuilder</h1></div><a class="builder-link" href="#/simulator">Simulator</a></header>
+    <main><section class="hero"><div><div class="eyebrow">Your collection</div><h2>Build once. Use across teams.</h2><p>Save sync pair variations, assemble teams, and send them to the simulator. Updating a shared build updates every team that uses it.</p><p class="muted">Saved in this browser. Export your library to back it up or move it to another device.</p></div></section>
+    <section class="panel builder-toolbar"><div class="inline"><button data-builder-tab="builds" class="${builderTab === 'builds' ? 'primary' : ''}">Sync pair builds (${teamLibrary.builds.length})</button><button data-builder-tab="teams" class="${builderTab === 'teams' ? 'primary' : ''}">Teams (${teamLibrary.teams.length})</button></div>
+      <div class="inline"><input id="library-search" aria-label="Search library" placeholder="Search names or sync pairs" value="${escape(builderSearch)}"><button id="new-library-item" class="primary">${builderTab === 'builds' ? 'New build' : 'New team'}</button><button id="export-teams">Export library</button><label class="file-button">Import library<input id="import-teams" type="file" accept="application/json,.json"></label></div></section>
+    ${buildDraft ? `<section class="panel builder-editor"><div class="inline"><h2>${editingBuildId ? 'Edit build' : 'New build'}</h2><button id="close-build-editor">Close</button></div><label><span>Build name</span><input id="build-name" value="${escape(buildDraftName)}" placeholder="e.g. Sync damage / Head Start"></label>
+      <p>${usedIn.length ? `Saving updates ${usedIn.length} team${usedIn.length === 1 ? '' : 's'}: ${escape(usedIn.map(t => t.name).join(', '))}.` : 'Save this build to reuse it in any team.'}</p>
+      ${renderPairEditor(buildDraft, 0, true)}<div id="builder-error" class="error" role="alert"></div><button id="save-build-editor" class="primary">${editingBuildId ? 'Save shared build' : 'Save build'}</button></section>` : ''}
+    ${teamDraft ? `<section class="panel builder-editor"><div class="inline"><h2>${editingTeamId ? 'Edit team' : 'New team'}</h2><button id="close-team-editor">Close</button></div><label><span>Team name</span><input id="team-name" value="${escape(teamDraft.name)}"></label><div class="grid three">${[0, 1, 2].map(i => `<label><span>Slot ${i + 1}</span><select data-team-build="${i}">${options(teamDraft!.ids[i] ?? '')}</select></label>`).join('')}</div><p class="muted">Each slot follows its shared build. Duplicate a build for an independent variation.</p><div id="team-builder-error" class="error" role="alert"></div><button id="save-team-editor" class="primary">Save team</button></section>` : ''}
+    <div class="library-grid">${builderTab === 'builds' ? buildCards || '<div class="panel library-card"><h2>No builds yet</h2><p>Create a sync pair build or save one from simulator setup.</p></div>' : teamCards || '<div class="panel library-card"><h2>No teams yet</h2><p>Save sync pair builds, then choose three to make a team.</p></div>'}</div></main>
+    <dialog id="grid-modal"><button data-close-grid>Close</button><div id="grid-modal-content"></div></dialog>`;
+  if (buildDraft) {
+    const editorState: SetupState = { ...setup, slots: [buildDraft, setup.slots[1], setup.slots[2]] };
+    bindSetup(editorState, () => { buildDraft = editorState.slots[0]; renderTeambuilder(); });
+    app.querySelector<HTMLInputElement>('#build-name')!.addEventListener('input', e => { buildDraftName = (e.target as HTMLInputElement).value; });
+    if (usedIn.length) app.querySelector<HTMLSelectElement>('.pair-select')!.disabled = true;
+  } else {
+    // Bind library import/export without a pair editor.
+    bindSetup(setup, renderTeambuilder);
+  }
+  const fail = (error: unknown, target = '#builder-error') => { app.querySelector(target)!.textContent = error instanceof Error ? error.message : String(error); };
+  app.querySelectorAll<HTMLButtonElement>('[data-builder-tab]').forEach(b => b.addEventListener('click', () => { builderTab = b.dataset.builderTab as typeof builderTab; builderSearch = ''; renderTeambuilder(); }));
+  app.querySelector<HTMLInputElement>('#library-search')!.addEventListener('input', e => {
+    const input = e.target as HTMLInputElement; const position = input.selectionStart; builderSearch = input.value; renderTeambuilder();
+    const next = app.querySelector<HTMLInputElement>('#library-search')!; next.focus(); next.setSelectionRange(position, position);
+  });
+  app.querySelector('#new-library-item')!.addEventListener('click', () => {
+    if (builderTab === 'builds') openBuildEditor();
+    else { editingTeamId = null; teamDraft = { name: '', ids: ['', '', ''] }; renderTeambuilder(); }
+  });
+  app.querySelector('#close-build-editor')?.addEventListener('click', () => { buildDraft = null; renderTeambuilder(); });
+  app.querySelector('#close-team-editor')?.addEventListener('click', () => { teamDraft = null; renderTeambuilder(); });
+  app.querySelector('#save-build-editor')?.addEventListener('click', () => {
+    try {
+      if (!buildDraftName.trim()) throw new Error('Give this build a name.');
+      const invalid = [...app.querySelectorAll<HTMLInputElement>('input[data-path]')].find(input => !input.checkValidity() || input.value === '');
+      if (invalid) { invalid.reportValidity(); throw new Error('Enter valid values for the build settings.'); }
+      buildForSlot(buildDraft!);
+      const build = slotLoadout(buildDraft!, editingBuildId ?? createLibraryId('loadout'), buildDraftName.trim());
+      teamLibrary = upsertBuild(teamLibrary, build);
+      slotBuildIds.forEach((id, i) => { if (id === build.id) applyLoadout(i, build); });
+      persistTeams(); buildDraft = null; renderTeambuilder();
+    } catch (error) { fail(error); }
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-edit-build], [data-copy-build]').forEach(b => b.addEventListener('click', () => {
+    const build = teamLibrary.builds.find(v => v.id === (b.dataset.editBuild ?? b.dataset.copyBuild))!;
+    openBuildEditor(build);
+    if (b.dataset.copyBuild) { editingBuildId = null; buildDraftName = `${build.name} (copy)`; renderTeambuilder(); }
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-use-build]').forEach(b => b.addEventListener('click', () => {
+    const build = teamLibrary.builds.find(v => v.id === b.dataset.useBuild)!;
+    const select = [...app.querySelectorAll<HTMLSelectElement>('[data-use-slot]')].find(s => s.dataset.useSlot === build.id)!;
+    const index = Number(select.value); applyLoadout(index, build); slotBuildIds[index] = build.id; activeTeamId = null;
+    session = null; location.hash = '#/simulator';
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-remove-build]').forEach(b => b.addEventListener('click', () => {
+    teamLibrary = deleteBuild(teamLibrary, b.dataset.removeBuild!); persistTeams(); renderTeambuilder();
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-edit-team], [data-copy-team]').forEach(b => b.addEventListener('click', () => {
+    const team = teamLibrary.teams.find(t => t.id === (b.dataset.editTeam ?? b.dataset.copyTeam))!;
+    editingTeamId = b.dataset.copyTeam ? null : team.id;
+    teamDraft = { name: `${team.name}${b.dataset.copyTeam ? ' (copy)' : ''}`, ids: team.slots.map(s => s.activeLoadoutId), battle: clone(team.battle) }; renderTeambuilder();
+  }));
+  app.querySelector<HTMLInputElement>('#team-name')?.addEventListener('input', e => { teamDraft!.name = (e.target as HTMLInputElement).value; });
+  app.querySelectorAll<HTMLSelectElement>('[data-team-build]').forEach(select => select.addEventListener('change', () => { teamDraft!.ids[Number(select.dataset.teamBuild)] = select.value; }));
+  app.querySelector('#save-team-editor')?.addEventListener('click', () => {
+    try {
+      if (!teamDraft!.name.trim()) throw new Error('Give this team a name.');
+      const builds = teamDraft!.ids.map(id => teamLibrary.builds.find(b => b.id === id));
+      if (builds.some(b => !b)) throw new Error('Choose a build for all three slots.');
+      if (new Set(builds.map(b => b!.pairId)).size !== 3) throw new Error('Choose three different sync pairs.');
+      const previous = teamLibrary.teams.find(t => t.id === editingTeamId);
+      const { slots: ignoredSlots, ...defaults } = defaultSetup();
+      const team: SavedTeam = { id: previous?.id ?? createLibraryId('team'), name: teamDraft!.name.trim(), updatedAt: new Date().toISOString(),
+        slots: builds.map(b => ({ pairId: b!.pairId, activeLoadoutId: b!.id })) as SavedTeam['slots'], battle: clone(previous?.battle ?? teamDraft!.battle ?? defaults) };
+      teamLibrary = upsertTeam(teamLibrary, team); persistTeams(); teamDraft = null; renderTeambuilder();
+    } catch (error) { fail(error, '#team-builder-error'); }
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-use-team]').forEach(b => b.addEventListener('click', () => { session = null; loadTeam(b.dataset.useTeam!); location.hash = '#/simulator'; }));
+  app.querySelectorAll<HTMLButtonElement>('[data-remove-team]').forEach(b => b.addEventListener('click', () => {
+    teamLibrary = { ...teamLibrary, teams: teamLibrary.teams.filter(t => t.id !== b.dataset.removeTeam) };
+    if (activeTeamId === b.dataset.removeTeam) activeTeamId = null;
+    persistTeams(); renderTeambuilder();
+  }));
+}
+
 function renderRoute(): void {
+  if (location.hash.startsWith('#/teambuilder')) { renderTeambuilder(); return; }
   if (location.hash.startsWith('#/developer-guide')) { app.innerHTML = renderDeveloperGuide(); return; }
   if (location.hash.startsWith('#/mechanics-catalog')) { renderMechanicsCatalogPage(); return; }
   if (session) renderSimulator(); else renderSetup();
 }
 
-function renderSetup(): void {
-  const selectedTeam = activeTeam();
-  const teamOptions = teamLibrary.teams.map((team) => `<option value="${escape(team.id)}" ${team.id === activeTeamId ? 'selected' : ''}>${escape(team.name)}</option>`).join('');
-  const slots = setup.slots.map((slot, index) => {
+function renderPairEditor(slot: SlotInput, index: number, standalone = false): string {
     const pair = catalog.find((candidate) => candidate.id === slot.pairId);
-    const savedSlot = selectedTeam?.slots[index];
-    const loadouts = savedSlot?.pairId === slot.pairId ? savedSlot.loadouts : [];
-    const loadoutOptions = loadouts.map((loadout) => `<option value="${escape(loadout.id)}" ${loadout.id === savedSlot?.activeLoadoutId ? 'selected' : ''}>${escape(loadout.name)}</option>`).join('');
+    const loadouts = teamLibrary.builds.filter(build => build.pairId === slot.pairId);
+    const loadoutOptions = loadouts.map((loadout) => `<option value="${escape(loadout.id)}" ${loadout.id === slotBuildIds[index] ? 'selected' : ''}>${escape(loadout.name)}</option>`).join('');
     return `<section class="pair-setup panel">
-    <div class="eyebrow">Team slot ${index + 1}</div>
+    <div class="eyebrow">${standalone ? 'Sync pair build' : `Team slot ${index + 1}`}</div>
     <select class="pair-select" data-slot="${index}">${pairOptions(slot.pairId)}</select>
-    <div class="loadout-bar"><select data-loadout="${index}" ${loadouts.length ? '' : 'disabled'}><option value="">${loadouts.length ? 'Choose loadout' : 'No saved loadouts'}</option>${loadoutOptions}</select>
-      <button data-save-loadout="${index}">Save loadout</button>${loadouts.length > 1 ? `<button data-delete-loadout="${index}" class="danger">Delete</button>` : ''}</div>
+    ${standalone ? '' : `<div class="loadout-bar"><select data-loadout="${index}" ${loadouts.length ? '' : 'disabled'}><option value="">${loadouts.length ? 'Choose build' : 'No saved builds'}</option>${loadoutOptions}</select>
+      <button data-save-loadout="${index}">${slotBuildIds[index] ? 'Update shared build' : 'Save build'}</button><button data-duplicate-loadout="${index}">Save as new</button></div>`}
     <div class="inline checks"><label><input type="checkbox" data-slot-check="${index}:isEx" ${slot.isEx ? 'checked' : ''}> EX</label>
       <label><input type="checkbox" data-slot-check="${index}:exRoleUnlocked" ${slot.exRoleUnlocked ? 'checked' : ''}> EX Role</label></div>
     <div class="grid two">${input('Level', slot.level, `slots.${index}.level`, 1, 200)}
@@ -639,12 +753,18 @@ function renderSetup(): void {
     ${rebuffInputs(`slots.${index}.typeRebuffRanks`, slot.typeRebuffRanks ?? {})}
     ${conditionInputs(`slots.${index}.statusConditions`, slot.statusConditions ?? [])}
     <label class="wide"><span>PoMaTools grid link</span><textarea data-grid-url="${index}" placeholder="Paste #/sync?data=…">${escape(slot.gridUrl)}</textarea></label>
-    ${renderGridButton(slot, pair!, index)}
+    ${pair ? renderGridButton(slot, pair, index) : '<p class="error">This sync pair is not in the current catalog.</p>'}
   </section>`;
-  }).join('');
-  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="open-mechanics">Active mechanics</button>${developerNav('simulator')}</div></header>
+
+}
+
+function renderSetup(): void {
+  const selectedTeam = activeTeam();
+  const teamOptions = teamLibrary.teams.map((team) => `<option value="${escape(team.id)}" ${team.id === activeTeamId ? 'selected' : ''}>${escape(team.name)}</option>`).join('');
+  const slots = setup.slots.map((slot, index) => renderPairEditor(slot, index)).join('');
+  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="open-mechanics">Active mechanics</button><a class="builder-link" href="#/teambuilder">Teambuilder</a>${developerNav('simulator')}</div></header>
   <main><section class="hero"><div><div class="eyebrow">Battle setup</div><h2>Choose the team and initial state once.</h2><p>Each committed action carries buffs, fields, MP, countdown, enemy debuffs, and damage into the next turn.</p></div></section>
-  <section class="panel team-library"><div><div class="eyebrow">Team library</div><h2>${escape(selectedTeam?.name ?? 'Unsaved team')}</h2></div>
+  <section class="panel team-library"><div><div class="eyebrow">Team library</div><h2>${escape(selectedTeam?.name ?? 'Unsaved team')}</h2><p class="muted">Save build changes with Update shared build before saving a team. Teams follow their selected builds.</p></div>
     <div class="team-library-actions"><select id="saved-team"><option value="">Choose a saved team</option>${teamOptions}</select>
       <button id="save-team" class="primary">${selectedTeam ? 'Update team' : 'Save team'}</button><button id="save-team-as">Save as</button>
       <button id="delete-team" ${selectedTeam ? '' : 'disabled'}>Delete</button><button id="export-teams">Export</button>
@@ -657,7 +777,7 @@ function renderSetup(): void {
     ${input('Speed rank', setup.enemy.speedRank ?? 0, 'enemy.speedRank', -6, 6)}${input('Accuracy rank', setup.enemy.accuracyRank ?? 0, 'enemy.accuracyRank', -6, 6)}
     ${input('Evasiveness rank', setup.enemy.evasivenessRank ?? 0, 'enemy.evasivenessRank', -6, 6)}${input('Critical rate rank', setup.enemy.criticalRateRank ?? 0, 'enemy.criticalRateRank', -3, 3)}
     ${input('Starting gauge', setup.moveGauge ?? 6, 'moveGauge', 0, 6)}${input('Sync countdown', setup.syncCountdown, 'syncCountdown', 0, 9)}
-    ${input('Sync buffs', setup.syncBuffRanks, 'syncBuffRanks', 0)}<label><span>Enemy weakness</span><select data-setting="weaknessTypeId">${typeOptions(setup.weaknessTypeId)}</select></label></div>
+    ${input('Starting sync buffs', setup.syncBuffRanks, 'syncBuffRanks', 0)}<label><span>GVG tickets</span><select data-setting="startingTickets">${ticketOptions(setup.syncBuffRanks)}</select></label><label><span>Enemy weakness</span><select data-setting="weaknessTypeId">${typeOptions(setup.weaknessTypeId)}</select></label></div>
     <div class="inline controls"><label><span>Targets</span><select data-setting="opponentCount"><option value="1" ${setup.opponentCount === 1 ? 'selected' : ''}>1</option><option value="3" ${setup.opponentCount === 3 ? 'selected' : ''}>3</option></select></label>
     ${fieldInputs()}
     <label class="check"><input type="checkbox" data-setting="enforceGauge" ${setup.enforceGauge ? 'checked' : ''}> Enforce gauge</label></div>
@@ -689,14 +809,14 @@ function fieldInputs(): string {
   }).join('');
 }
 
-function setPath(path: string, value: number): void {
+function setPath(path: string, value: number, root: SetupState = setup): void {
   const parts = path.split('.');
-  let target: any = setup;
+  let target: any = root;
   for (const part of parts.slice(0, -1)) target = target[part] ??= {};
   target[parts.at(-1)!] = value;
 }
 
-function bindSetup(): void {
+function bindSetup(state: SetupState = setup, rerender: () => void = renderSetup): void {
   document.querySelector('#open-mechanics')?.addEventListener('click', async () => {
     renderMechanicsInspector(); document.querySelector<HTMLDialogElement>('#mechanics-modal')!.showModal();
     try { await refreshImportedMechanics(); renderMechanicsInspector(); }
@@ -708,11 +828,11 @@ function bindSetup(): void {
   });
   app.querySelector<HTMLInputElement>('input[data-path="enemy.statReductionMitigation"]')?.setAttribute('step', '0.1');
   app.querySelectorAll<HTMLInputElement>('input[data-super-effective]').forEach(element => element.addEventListener('change', () => {
-    setup.slots[Number(element.dataset.superEffective)]!.superEffectiveUpNext = element.checked;
+    state.slots[Number(element.dataset.superEffective)]!.superEffectiveUpNext = element.checked;
   }));
   app.querySelectorAll<HTMLInputElement>('input[data-condition-path]').forEach(element => element.addEventListener('change', () => {
     const parts = element.dataset.conditionPath!.split('.'); const key = parts.pop()!;
-    const target: any = parts.reduce((target: any, key) => target[key], setup); const conditions: string[] = target[key] ?? [];
+    const target: any = parts.reduce((target: any, key) => target[key], state); const conditions: string[] = target[key] ?? [];
     const primary = startingStatuses.slice(0, 6);
     const retained = element.checked && primary.includes(element.value) ? conditions.filter(value => !primary.includes(value)) : conditions;
     target[key] = element.checked ? [...new Set([...retained, element.value])] : retained.filter(value => value !== element.value);
@@ -722,29 +842,32 @@ function bindSetup(): void {
   }));
   app.querySelectorAll<HTMLSelectElement>('select[data-initial-field]').forEach(element => element.addEventListener('change', () => {
     const kind = element.dataset.initialField as TimedField['kind'];
-    if (kind === 'terrain') setup.initialTerrain = 'none';
-    setup.initialFields = (setup.initialFields ?? []).filter(field => field.kind !== kind);
+    if (kind === 'terrain') state.initialTerrain = 'none';
+    state.initialFields = (state.initialFields ?? []).filter(field => field.kind !== kind);
     if (element.value) {
       const [id, variant] = element.value.split('|');
-      setup.initialFields.push({ kind, id: id!, variant: variant as 'normal' | 'ex', side: 'allies', remainingActions: null,
+      state.initialFields.push({ kind, id: id!, variant: variant as 'normal' | 'ex', side: 'allies', remainingActions: null,
         baseDurationSeconds: 50, totalDurationSeconds: 50, remainingDurationSeconds: 50,
         appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
     }
   }));
-  app.querySelectorAll<HTMLInputElement>('input[data-path]').forEach((element) => element.addEventListener('change', () => setPath(element.dataset.path!, Number(element.value))));
+  app.querySelectorAll<HTMLInputElement>('input[data-path]').forEach((element) => element.addEventListener('change', () => {
+    setPath(element.dataset.path!, Number(element.value), state);
+    if (element.dataset.path === 'syncBuffRanks') rerender();
+  }));
   app.querySelectorAll<HTMLSelectElement>('.pair-select').forEach((element) => element.addEventListener('change', () => {
-    const slot = setup.slots[Number(element.dataset.slot)]!;
-    slot.pairId = element.value;
-    if (!catalog.find((pair) => pair.id === element.value)?.superawakening) slot.superawakeningLevel = 0;
-    renderSetup();
+    state.slots[Number(element.dataset.slot)] = blankSlot(element.value);
+    if (state === setup) slotBuildIds[Number(element.dataset.slot)] = null;
+    rerender();
   }));
   app.querySelectorAll<HTMLSelectElement>('select[data-loadout]').forEach((element) => element.addEventListener('change', () => {
-    const index = Number(element.dataset.loadout); const savedSlot = activeTeam()?.slots[index];
-    const loadout = savedSlot?.loadouts.find((candidate) => candidate.id === element.value);
-    if (loadout) { savedSlot!.activeLoadoutId = loadout.id; applyLoadout(index, loadout); persistTeams(); renderSetup(); }
+    const index = Number(element.dataset.loadout);
+    const loadout = teamLibrary.builds.find(build => build.id === element.value);
+    if (loadout) { slotBuildIds[index] = loadout.id; applyLoadout(index, loadout); rerender(); }
+
   }));
   app.querySelectorAll<HTMLButtonElement>('button[data-view-grid]').forEach((button) => button.addEventListener('click', () => {
-    const index = Number(button.dataset.viewGrid); const slot = setup.slots[index]!;
+    const index = Number(button.dataset.viewGrid); const slot = state.slots[index]!;
     const pair = catalog.find((candidate) => candidate.id === slot.pairId); if (!pair) return;
     const modal = document.querySelector<HTMLDialogElement>('#grid-modal')!;
     document.querySelector<HTMLDivElement>('#grid-modal-content')!.innerHTML = gridMapContents(slot, pair);
@@ -755,35 +878,32 @@ function bindSetup(): void {
     if (event.target === event.currentTarget) (event.currentTarget as HTMLDialogElement).close();
   });
   app.querySelectorAll<HTMLButtonElement>('button[data-save-loadout]').forEach((button) => button.addEventListener('click', () => saveLoadout(Number(button.dataset.saveLoadout))));
-  app.querySelectorAll<HTMLButtonElement>('button[data-delete-loadout]').forEach((button) => button.addEventListener('click', () => {
-    const index = Number(button.dataset.deleteLoadout); const slot = activeTeam()?.slots[index]; if (!slot) return;
-    slot.loadouts = slot.loadouts.filter((loadout) => loadout.id !== slot.activeLoadoutId);
-    slot.activeLoadoutId = slot.loadouts[0]!.id; applyLoadout(index, slot.loadouts[0]!); persistTeams(); renderSetup();
-  }));
+  app.querySelectorAll<HTMLButtonElement>('button[data-duplicate-loadout]').forEach(button => button.addEventListener('click', () => saveLoadout(Number(button.dataset.duplicateLoadout), true)));
   app.querySelectorAll<HTMLInputElement>('input[data-slot-check]').forEach((element) => element.addEventListener('change', () => {
     const [index, key] = element.dataset.slotCheck!.split(':') as [string, 'isEx' | 'exRoleUnlocked'];
-    const slot = setup.slots[Number(index)]!; slot[key] = element.checked;
-    if (key === 'isEx' && element.checked) { slot.potential = 20; renderSetup(); }
+    const slot = state.slots[Number(index)]!; slot[key] = element.checked;
+    if (key === 'isEx' && element.checked) { slot.potential = 20; rerender(); }
   }));
   app.querySelectorAll<HTMLSelectElement>('select[data-lucky-skill]').forEach((element) => element.addEventListener('change', () => {
-    setup.slots[Number(element.dataset.luckySkill)]!.luckySkillId = element.value ? Number(element.value) : null;
+    state.slots[Number(element.dataset.luckySkill)]!.luckySkillId = element.value ? Number(element.value) : null;
   }));
   app.querySelectorAll<HTMLTextAreaElement>('textarea[data-grid-url]').forEach((element) => element.addEventListener('change', () => {
-    const slot = setup.slots[Number(element.dataset.gridUrl)]!; slot.gridUrl = element.value.trim();
+    const slot = state.slots[Number(element.dataset.gridUrl)]!; slot.gridUrl = element.value.trim();
     if (slot.gridUrl) try { const imported = importPomaToolsGrid(slot.gridUrl, catalog).find((entry) => entry.pairId === slot.pairId);
       if (imported) { slot.level = imported.level; slot.potential = imported.rarity === 6 ? 20 : imported.potential;
         slot.isEx = imported.rarity === 6; slot.moveLevel = imported.moveLevel as 1 | 2 | 3 | 4 | 5;
         slot.superawakeningLevel = imported.superawakeningLevel as 0 | 1 | 2 | 3 | 4 | 5;
         slot.exRoleUnlocked = imported.exRoleEnabled; }
     } catch { /* Start battle displays the detailed import error. */ }
-    renderSetup();
+    rerender();
   }));
   app.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach((element) => element.addEventListener('change', () => {
-    if (element.dataset.setting === 'opponentCount') setup.opponentCount = Number(element.value) as 1 | 3;
-    if (element.dataset.setting === 'initialTerrain') setup.initialTerrain = element.value as SetupState['initialTerrain'];
-    if (element.dataset.setting === 'weaknessTypeId') setup.weaknessTypeId = Number(element.value);
+    if (element.dataset.setting === 'startingTickets') { state.syncBuffRanks = Number(element.value); rerender(); }
+    if (element.dataset.setting === 'opponentCount') state.opponentCount = Number(element.value) as 1 | 3;
+    if (element.dataset.setting === 'initialTerrain') state.initialTerrain = element.value as SetupState['initialTerrain'];
+    if (element.dataset.setting === 'weaknessTypeId') state.weaknessTypeId = Number(element.value);
   }));
-  app.querySelector<HTMLInputElement>('input[data-setting="enforceGauge"]')?.addEventListener('change', (event) => { setup.enforceGauge = (event.target as HTMLInputElement).checked; });
+  app.querySelector<HTMLInputElement>('input[data-setting="enforceGauge"]')?.addEventListener('change', (event) => { state.enforceGauge = (event.target as HTMLInputElement).checked; });
   document.querySelector('#start')?.addEventListener('click', startBattle);
   document.querySelector('#restore')?.addEventListener('click', restoreAutosave);
   document.querySelector<HTMLSelectElement>('#saved-team')?.addEventListener('change', (event) => loadTeam((event.target as HTMLSelectElement).value));
@@ -791,14 +911,14 @@ function bindSetup(): void {
   document.querySelector('#save-team-as')?.addEventListener('click', () => saveTeam(true));
   document.querySelector('#delete-team')?.addEventListener('click', () => {
     const team = activeTeam(); if (!team || !confirm(`Delete team “${team.name}”?`)) return;
-    teamLibrary.teams = teamLibrary.teams.filter((candidate) => candidate.id !== team.id); activeTeamId = null; persistTeams(); renderSetup();
+    teamLibrary.teams = teamLibrary.teams.filter((candidate) => candidate.id !== team.id); activeTeamId = null; persistTeams(); rerender();
   });
   document.querySelector('#export-teams')?.addEventListener('click', downloadTeamLibrary);
   document.querySelector<HTMLInputElement>('#import-teams')?.addEventListener('change', async (event) => {
     try { const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;
       const imported = parseTeamLibrary(await file.text());
-      for (const team of imported.teams) teamLibrary = upsertTeam(teamLibrary, team);
-      persistTeams(); renderSetup();
+      teamLibrary = mergeTeamLibraries(teamLibrary, imported);
+      persistTeams(); rerender();
     } catch (error) { alert(error instanceof Error ? error.message : String(error)); }
   });
 }
@@ -870,7 +990,9 @@ function stateCards(state: PlannerBattleState): string {
   const entryEffects = state.history.flatMap((entry) => {
     const match = entry.match(/^entry:countdown:(.+):(\d+)$/); return match ? [`${match[1]} −${match[2]}`] : [];
   });
-  const global = `<div class="state-card"><div class="eyebrow">Battle</div><strong>Countdown ${state.syncCountdown}</strong><span>${state.syncBuffRanks} sync buffs · Gauge ${state.moveGauge}${entryEffects.length ? ` · Entry: ${escape(entryEffects.join(', '))}` : ''}</span></div>`;
+  const global = `<div class="state-card"><div class="eyebrow">Battle</div><strong>Countdown ${state.syncCountdown}</strong><span>${state.syncBuffRanks} sync buffs · Gauge ${state.moveGauge}${entryEffects.length ? ` · Entry: ${escape(entryEffects.join(', '))}` : ''}</span>
+    <label>GVG tickets<select id="starting-sync-buffs">${ticketOptions(session!.initialBattle.syncBuffRanks)}</select></label>
+    <span>Changing tickets recalculates the recorded sequence and damage previews.</span><span id="sync-buff-error" role="alert"></span></div>`;
   const fields = `<div class="state-card"><div class="eyebrow">Fields</div><strong>${state.fields.length ? state.fields.map(fieldLabel).map(escape).join('<br>') : 'No active fields'}</strong></div>`;
   const enemy = session!.enemy;
   const breaks = Object.entries(state.opponentBreaks?.enemy ?? {}).map(([category, effect]) => `${category} Move Break: ${effect!.remainingMoves} enemy moves remaining`).join(' · ');
@@ -943,8 +1065,8 @@ function pendingPanel(): string {
 function timeline(): string {
   let cumulative = 0;
   return session!.history.map((entry, index) => {
-    const scored = entry.observedDamage ?? entry.calculatedDamage; cumulative += scored;
-    return `<article class="history-row"><span class="turn">${index + 1}</span><div><b>${escape(entry.action.label)}</b><small>${escape(pairName(entry.action.actorPairId))}${entry.outcomes.length ? ` · ${escape(entry.outcomes.join(', '))}` : ''}${entry.durationSeconds ? ` · ${entry.durationSeconds}s` : ''}</small>${entry.note ? `<small class="note">${escape(entry.note)}</small>` : ''}</div><strong>+${scored.toLocaleString()}<small>${entry.observedDamage === null ? 'calculated' : 'observed'} · ${cumulative.toLocaleString()} total</small></strong></article>`;
+    const scored = entry.calculatedDamage; cumulative += scored;
+    return `<article class="history-row"><span class="turn">${index + 1}</span><div><b>${escape(entry.action.label)}</b><small>${escape(pairName(entry.action.actorPairId))}${entry.outcomes.length ? ` · ${escape(entry.outcomes.join(', '))}` : ''}${entry.durationSeconds ? ` · ${entry.durationSeconds}s` : ''}</small>${entry.note ? `<small class="note">${escape(entry.note)}</small>` : ''}</div><strong>+${scored.toLocaleString()}<small>calculated · ${cumulative.toLocaleString()} total</small>${entry.observedDamage === null ? '' : `<small>${entry.observedDamage.toLocaleString()} observed</small>`}</strong></article>`;
   }).join('') || '<div class="empty">No committed actions yet.</div>';
 }
 
@@ -952,11 +1074,12 @@ function renderSimulator(): void {
   const s = session!;
   const columns = s.builds.map((build) => `<section class="action-column panel"><div class="pair-head"><div class="eyebrow">${escape(build.pair.trainerName)}</div><h2>${escape(build.pair.pokemonName)}</h2>
     <span>Lv. ${build.level ?? 200} · ${build.potential ?? 0}/20 · ${build.isEx ? '6★ EX' : '5★'} · Move Lv. ${build.moveLevel} · SA ${build.superawakeningLevel ?? 0}</span>
-    <span>Atk ${s.battle.pairStates[build.pair.id]!.attackRank} · SpA ${s.battle.pairStates[build.pair.id]!.specialAttackRank} · Def ${s.battle.pairStates[build.pair.id]!.defenseRank ?? 0} · SpD ${s.battle.pairStates[build.pair.id]!.specialDefenseRank ?? 0} · Speed ${s.battle.pairStates[build.pair.id]!.speedRank ?? 0} · Crit ${s.battle.pairStates[build.pair.id]!.criticalRateRank}</span></div>
+    <span>Atk ${s.battle.pairStates[build.pair.id]!.attackRank} · SpA ${s.battle.pairStates[build.pair.id]!.specialAttackRank} · Def ${s.battle.pairStates[build.pair.id]!.defenseRank ?? 0} · SpD ${s.battle.pairStates[build.pair.id]!.specialDefenseRank ?? 0} · Speed ${s.battle.pairStates[build.pair.id]!.speedRank ?? 0} · Crit ${s.battle.pairStates[build.pair.id]!.criticalRateRank}</span>
+    <span class="next-stacks"><abbr title="Physical Moves Up Next">PMUN</abbr> ${s.battle.pairStates[build.pair.id]!.physicalMovesUpNext ?? 0} · <abbr title="Special Moves Up Next">SMUN</abbr> ${s.battle.pairStates[build.pair.id]!.specialMovesUpNext ?? 0} · <abbr title="Sync Move Up Next">SYMUN</abbr> ${s.battle.pairStates[build.pair.id]!.syncMoveUpNext ?? 0}</span></div>
     <div class="moves">${s.actions.filter((action) => action.actorPairId === build.pair.id).map(actionCard).join('')}</div></section>`).join('');
-  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="export" ${s.history.length ? '' : 'disabled'}>Export reference</button><button id="new-battle">Setup</button><button id="undo" ${s.history.length ? '' : 'disabled'}>Undo</button>${developerNav('simulator')}</div></header>
+  app.innerHTML = `<header class="topbar"><div><div class="brand">BattlePlanner</div><h1>Stateful Battle Simulator</h1></div><div class="inline"><button id="export" ${s.history.length ? '' : 'disabled'}>Export reference</button><button id="new-battle">Setup</button><button id="undo" ${s.history.length ? '' : 'disabled'}>Undo</button><a class="builder-link" href="#/teambuilder">Teambuilder</a>${developerNav('simulator')}</div></header>
   <main><section class="live-state">${stateCards(s.battle)}</section><div class="sim-grid"><div class="team-actions">${columns}</div><aside class="panel preview">${pendingPanel()}</aside></div>
-  <section class="panel history"><div class="section-head"><div><div class="eyebrow">Battle log</div><h2>Committed turns</h2></div><strong>${s.history.reduce((sum, entry) => sum + (entry.observedDamage ?? entry.calculatedDamage), 0).toLocaleString()} damage · ${s.battle.elapsedSeconds.toFixed(1)}s</strong></div>${timeline()}</section></main>`;
+  <section class="panel history"><div class="section-head"><div><div class="eyebrow">Battle log</div><h2>Committed turns</h2></div><strong>${s.history.reduce((sum, entry) => sum + entry.calculatedDamage, 0).toLocaleString()} calculated damage · ${s.battle.elapsedSeconds.toFixed(1)}s</strong></div>${timeline()}</section></main>`;
   bindSimulator();
 }
 
@@ -1094,7 +1217,24 @@ function restoreAutosave(): void {
   }
 }
 
+function changeStartingSyncBuffs(startingBuffs: number): void {
+  const s = session!;
+  try {
+    const revised = recalculateStartingSyncBuffs(s.initialBattle, s.battle, s.history, startingBuffs, s.context);
+    const pending = s.pending ? { ...s.pending, damage: evaluateActionDamage(revised.current, s.pending.action, { ...s.context, enemy: s.enemy }) } : null;
+    s.initialBattle = revised.initial; s.battle = revised.current; s.history = revised.history; s.pending = pending;
+    setup.syncBuffRanks = startingBuffs;
+    persistReference(); renderSimulator();
+  } catch (error) {
+    const target = app.querySelector('#sync-buff-error');
+    if (target) target.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
 function bindSimulator(): void {
+  app.querySelector<HTMLSelectElement>('#starting-sync-buffs')?.addEventListener('change', event => {
+    changeStartingSyncBuffs(Number((event.target as HTMLSelectElement).value));
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-interference]').forEach(button => button.addEventListener('click', () => {
     const s = session!;
     if (s.pending) return;
@@ -1212,8 +1352,8 @@ async function boot(): Promise<void> {
     if (savedOverrides) try { mechanicOverrides = parseMechanicOverrides(savedOverrides); } catch { mechanicOverrides = emptyMechanicOverrides(); }
     mechanics = { passives: applyMechanicOverrides(importedPassiveMechanics, mechanicOverrides),
       gridAbilities: new Map(raw.gridAbilities.map((entry) => [entry.abilityId, entry.mechanic])) };
-    const savedLibrary = localStorage.getItem(TEAM_LIBRARY_KEY);
-    if (savedLibrary) try { teamLibrary = parseTeamLibrary(savedLibrary); } catch { teamLibrary = emptyTeamLibrary(); }
+    const savedLibrary = localStorage.getItem(TEAM_LIBRARY_KEY) ?? localStorage.getItem(LEGACY_TEAM_LIBRARY_KEY);
+    if (savedLibrary) try { teamLibrary = parseTeamLibrary(savedLibrary); persistTeams(); } catch { teamLibrary = emptyTeamLibrary(); }
     setup = defaultSetup(); catalogPairId = catalog[0]?.id ?? ''; window.addEventListener('hashchange', renderRoute); renderRoute();
   } catch (error) { app.innerHTML = `<div class="loading error">${escape(error instanceof Error ? error.message : error)}</div>`; }
 }

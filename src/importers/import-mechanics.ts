@@ -6,6 +6,7 @@ import type { StructuredPair } from '../domain/structured-pair.js';
 import { decodeGridAbility, decodeKnownDamagePassive, type RawAbility } from '../engine/decode-mechanics.js';
 import { localStructuredFilename } from './brybry-sources.js';
 import { ignoredPassiveMechanics } from '../domain/passive-scope.js';
+import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
 import { resolvePassiveDescription, resolvePassiveName, type TextResources } from './resolve-text.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,6 +37,7 @@ const passiveIds = new Set<number>(pairData.pairs.flatMap((pair) => [
   ...pair.passiveSkillIds,
   ...(pair.superawakening ? [pair.superawakening.passiveId, ...pair.superawakening.passiveSkillIds] : []),
 ]));
+for (const skill of LUCKY_SKILLS) passiveIds.add(skill.id);
 for (const pair of pairData.pairs) {
   for (const cell of pair.grid) {
     const ability = abilities.find((candidate) => candidate.abilityId === cell.abilityId);

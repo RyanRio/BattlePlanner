@@ -146,7 +146,11 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
   if (effect.kind === 'grant-next') {
     const key = effect.next === 'physical' ? 'physicalMovesUpNext'
       : effect.next === 'special' ? 'specialMovesUpNext' : 'syncMoveUpNext';
-    for (const id of targets(state, actorPairId, effect.target)) pairState(state, id)[key] += effect.ranks;
+    for (const id of targets(state, actorPairId, effect.target)) {
+      const pair = pairState(state, id);
+      const ranks = pair[key] + effect.ranks;
+      pair[key] = effect.next === 'sync' ? ranks : Math.max(0, Math.min(10, ranks));
+    }
   }
   if (effect.kind === 'grant-super-effective-up-next') {
     for (const id of targets(state, actorPairId, effect.target)) pairState(state, id).superEffectiveUpNext = true;
@@ -170,11 +174,14 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
   }
   if (effect.kind === 'apply-field') {
     const incoming = effect.field;
-    if (incoming.kind === 'circle' && incoming.side === 'allies') state.history.push('circle-applied:' + actorPairId);
+    if (incoming.kind === 'circle' && incoming.side === 'allies') {
+      state.history.push('circle-applied:' + actorPairId);
+      state.history.push('circle-source:' + JSON.stringify({ pairId: actorPairId, fieldId: incoming.id }));
+    }
     // Explicit timed circles reuse the clock; untimed circles retain caller control.
     if (incoming.kind === 'circle' && incoming.baseDurationSeconds !== undefined) {
       const duration = incoming.baseDurationSeconds + (incoming.extensionSeconds ?? 0);
-      state.fields = state.fields.filter(field => field.kind !== 'circle' || field.side !== incoming.side);
+      state.fields = state.fields.filter(field => field.kind !== 'circle' || field.side !== incoming.side || field.id !== incoming.id);
       state.fields.push({ ...incoming, totalDurationSeconds: duration, remainingDurationSeconds: duration,
         appliedAtElapsedSeconds: state.elapsedSeconds, appliedAtActionIndex: state.actionIndex });
       return;
@@ -193,7 +200,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       }
       if ((incoming.variant ?? 'normal') === 'normal') return;
     }
-    const exclusive = incoming.kind !== 'effect';
+    const exclusive = incoming.kind !== 'effect' && incoming.kind !== 'circle';
     state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
       && (exclusive || field.id === incoming.id)));
     if (isWtz) {
@@ -300,11 +307,19 @@ function applyAlliedFieldNext(state: PlannerBattleState, historyStart: number,
   const events = state.history.slice(historyStart);
   const applications = events.filter(entry => entry.startsWith('circle-applied:') && state.pairStates[entry.slice('circle-applied:'.length)]).length;
   const wtzApplications = events.filter(entry => entry.startsWith('wtz-activated:') && state.pairStates[entry.slice('wtz-activated:'.length)]).length;
+  const circleSources = events.filter(entry => entry.startsWith('circle-source:'))
+    .map(entry => JSON.parse(entry.slice('circle-source:'.length)) as { pairId: string; fieldId: string });
   for (const [ownerId, mechanics] of mechanicsByPair) for (const mechanic of mechanics) {
     if (mechanic.kind === 'ally-circle-next' && applications) applyEffect(state, { kind: 'grant-next', next: mechanic.next,
       ranks: mechanic.ranks * applications, target: mechanic.target === 'all-allies' ? 'all-allies' : { pairId: ownerId } }, ownerId);
     if (mechanic.kind === 'field-triggered-next' && mechanic.trigger === 'ally-wtz' && wtzApplications)
       applyEffect(state, { kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks * wtzApplications, target: 'all-allies' }, ownerId);
+    if (mechanic.kind === 'field-triggered-next' && !mechanic.trigger) {
+      const ownApplications = circleSources.filter(source => source.pairId === ownerId
+        && (mechanic.field === 'a circle' || source.fieldId === mechanic.field)).length;
+      if (ownApplications) applyEffect(state, { kind: 'grant-next', next: mechanic.next,
+        ranks: mechanic.ranks * ownApplications, target: mechanic.target }, ownerId);
+    }
   }
 }
 
@@ -329,6 +344,14 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       owner.entryEnduringUsed = true;
       for (const ally of team) pairState(current, ally.pairId).enduring = true;
       current.history.push(`entry:enduring:${member.pairId}`);
+      continue;
+    }
+    if (mechanic.kind === 'entry-super-effective-next') {
+      const owner = pairState(current, member.pairId);
+      const key = 'super-effective-next:' + mechanicIndex;
+      if (owner.entryStatsUsed?.includes(key)) continue;
+      owner.entryStatsUsed = [...(owner.entryStatsUsed ?? []), key];
+      applyEffect(current, { kind: 'grant-super-effective-up-next', target: { pairId: member.pairId } }, member.pairId);
       continue;
     }
     if (mechanic.kind === 'entry-next') {
@@ -443,10 +466,6 @@ export function applyActionWithTriggers(
   const triggered: BattleEffect[] = [];
   const gaugeCost = effectiveAttackGaugeCost(action, actorMechanics, current);
   for (const mechanic of actorMechanics) {
-    if (mechanic.kind === 'field-triggered-next' && !mechanic.trigger) {
-      const applied = action.effects.some((effect) => effect.kind === 'apply-field' && effect.field.id === mechanic.field);
-      if (applied) triggered.push({ kind: 'grant-next', next: mechanic.next, ranks: mechanic.ranks, target: 'all-allies' });
-    }
     if (mechanic.kind === 'ally-targeted-super-effective-next' && action.targetPairId && mechanic.chance === 1) {
       triggered.push({ kind: 'grant-super-effective-up-next', target: { pairId: action.targetPairId } });
     }

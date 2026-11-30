@@ -21,19 +21,23 @@ Open the local URL printed by Vite, normally `http://localhost:5173`.
 
 Each action preview also accepts optional observed damage, measured duration in seconds, and a free-form note. Duration advances the battle clock and decrements active WTZ timers. The browser autosaves every committed turn and offers **Resume autosaved battle** on the setup screen.
 
+Choose **GVG tickets** in setup or in the live **Battle** card: 1 ticket starts with 0 sync buffs, 2 tickets with 2, and 3 tickets with 5. Changing this during a battle recalculates every recorded damage roll, the calculated total, and the pending preview. Sync buffs earned by using sync moves remain in addition to the selected starting amount. Actions, proc choices, recorded events, duration, and observed damage stay intact; Undo uses the recalculated snapshots. The selected starting amount and updated results are included in autosaves and exported references. Setup also accepts custom starting sync buffs.
+
+The battle log displays calculated damage as its main value and shows any observed damage separately, so measured results do not hide ticket comparisons.
+
 Use **Export reference** to download a versioned JSON fixture. It contains stable pair/action IDs, builds and grids, selected proc outcomes, predicted and observed damage, duration, notes, and complete before/after snapshots. This is the preferred format for sharing a real battle back for optimizer calibration.
 
-## Team library and loadouts
+## Teambuilder and shared sync pair builds
 
-The setup screen stores named teams in browser-local storage. Saving a team records its three pairs and the enemy/field preconditions. Each team slot has its own named loadouts; a loadout records move and Superawakening levels, EX settings, gear stats and damage boosts, the PoMaTools grid link, and starting pair ranks.
+Open **Teambuilder** from the simulator header (or `#/teambuilder`). The **Sync pair builds** tab saves named variations of individual sync pairs, including level, potential, move level, Superawakening, lucky skill, EX settings, gear, PoMaTools grid, and starting pair state. Search by build name or sync pair; edit or duplicate a build to create variations.
 
-- **Save team** updates the selected team and its active loadouts.
-- **Save as** creates a separate team.
-- **Save loadout** adds another named configuration to that slot.
-- The loadout selector applies a saved configuration immediately.
-- **Export** and **Import** transfer or back up the complete team library as versioned JSON.
+The **Teams** tab assembles three different sync pairs using those saved builds. Teams store references, so **Save shared build** updates every team that uses it. The editor lists the affected teams. Duplicated builds are independent; duplicated teams continue to share their selected builds until you select alternatives. Builds used by saved teams cannot be deleted until replaced in those teams.
 
-Team data remains local to the browser until exported. Import merges teams by their stable saved IDs; an imported team with the same ID replaces the local copy.
+Use **Use in simulator** on a team to load all three builds and its saved battle conditions into setup. On an individual build, choose a simulator slot and use the same action. Existing battles retain their state; loading a team or build opens a fresh setup.
+
+In simulator setup, choose a saved build for each pair. **Update shared build** saves changes to that build across all teams. **Save as new** creates an independent variation. **Save team** saves the selected build references and enemy/field conditions; save build edits first. Unsaved slots receive new builds when the team is saved.
+
+Libraries stay in this browser. **Export library** backs up all builds, teams, and references as versioned JSON. **Import library** adds the incoming library; colliding IDs are remapped so existing builds and teams are preserved. Older team libraries migrate automatically, retaining all slot variations and battle conditions. The original browser storage key is retained as a migration backup.
 
 Damage previews show all eleven discrete rolls from 90% through 100%. Entering observed damage highlights an exact matching roll in green, or the nearest calculated roll in gold. The complete roll table is retained in exported fixtures.
 

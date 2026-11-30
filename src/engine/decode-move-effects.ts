@@ -2,7 +2,7 @@ import type { BattleEffect, PlannerAction } from '../domain/battle-state.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 
 const numeric = (move: StructuredMove, index: number): number => Number(move.parameters[index] ?? 0);
-const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
 const count = (value: string): number => Number(value) || NUMBER_WORDS[value.toLowerCase()] || 0;
 
 export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: string, targetPairId?: string): PlannerAction {
@@ -16,8 +16,9 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
   }
   const allyCountdown = description.match(/Reduces the sync move countdown of an ally by (\w+)/i);
   if (allyCountdown) effects.push({ kind: 'reduce-sync-countdown', ranks: count(allyCountdown[1]!) });
-  if (/Increases the Physical Moves[^N]*Next effect and Special Moves[^N]*Next effect/i.test(description)) {
-    const ranks = numeric(move, 1);
+  const teamNext = description.match(/Increases the Physical Moves[^N]*Next effect and Special Moves[^N]*Next effect of all allied sync pairs by\s+(\w+)/i);
+  if (teamNext) {
+    const ranks = count(teamNext[1]!);
     effects.push({ kind: 'grant-next', next: 'physical', ranks, target: 'all-allies' });
     effects.push({ kind: 'grant-next', next: 'special', ranks, target: 'all-allies' });
   }

@@ -16,7 +16,7 @@ The repository now imports 660 structured sync pairs, joins SyncPairsTracker ros
 
 Grass reports read editable build and gear preconditions from `config/grass-3v3.json`. See `docs/CONFIGURATION.md`; pair overrides can also import selected sync-grid cells directly from PoMaTools share links.
 
-Run `npm.cmd run dev` for the local stateful battle simulator. It supports a persistent named team/loadout library, PoMaTools grid links, action-by-action damage previews, explicit chance-proc choices, persistent battle state, a cumulative timeline, and undo. See `docs/SIMULATOR.md`.
+Run `npm.cmd run dev` for the local stateful battle simulator. It supports a Teambuilder with reusable sync pair builds and teams that follow shared build updates, PoMaTools grid links, action-by-action damage previews, explicit chance-proc choices, persistent battle state, a cumulative timeline, and undo. See `docs/SIMULATOR.md`.
 
 Refresh pair data, enrich Superawakening metadata, regenerate the supported mechanics catalog, and run compilation plus tests from PowerShell:
 

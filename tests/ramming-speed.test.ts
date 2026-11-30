@@ -9,7 +9,7 @@ import { parseMechanicList } from '../src/engine/mechanic-overrides.js';
 import { actionsForBuilds, evaluateActionDamage } from '../src/engine/action-damage.js';
 import { initialBattleState } from '../src/engine/battle-state.js';
 import { evaluateAttack, type MechanicsLookup } from '../src/engine/scenario.js';
-import { emptyTeamLibrary, parseTeamLibrary, upsertTeam, type SavedTeam } from '../src/domain/team-library.js';
+import { emptyTeamLibrary, parseTeamLibrary, upsertTeam, upsertBuild, type SavedTeam } from '../src/domain/team-library.js';
 
 const source = { id: 13012301, name: 'Ramming Speed', description:
   'The more the user\u2019s Speed is raised, the more it powers up the user\u2019s moves.', childIds: [] as number[] };
@@ -104,11 +104,11 @@ test('saved loadouts preserve Speed and accept older loadouts without Speed', ()
     isEx: false, exRoleUnlocked: false, gridUrl: '', gear: { attack: 0, specialAttack: 0, moveDamagePercent: 0, syncDamagePercent: 0 },
     ranks: { attack: 0, specialAttack: 0, speed: 5, criticalRate: 0, physicalNext: 0, specialNext: 0, syncNext: 0 } };
   const team: SavedTeam = { id: 'fixture', name: 'Speed', updatedAt: '',
-    slots: [0, 1, 2].map(() => ({ pairId: loadout.pairId, activeLoadoutId: loadout.id, loadouts: [loadout] })) as SavedTeam['slots'],
+    slots: [0, 1, 2].map(() => ({ pairId: loadout.pairId, activeLoadoutId: loadout.id })) as SavedTeam['slots'],
     battle: { enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} },
       weaknessTypeId: 5, opponentCount: 1, syncCountdown: 0, syncBuffRanks: 0, enforceGauge: false, initialTerrain: 'none' } };
-  const restored = parseTeamLibrary(JSON.stringify(upsertTeam(emptyTeamLibrary(), team)));
-  assert.equal(restored.teams[0]!.slots[0].loadouts[0]!.ranks.speed, 5);
-  delete restored.teams[0]!.slots[0].loadouts[0]!.ranks.speed;
-  assert.equal(parseTeamLibrary(JSON.stringify(restored)).teams[0]!.slots[0].loadouts[0]!.ranks.speed, undefined);
+  const restored = parseTeamLibrary(JSON.stringify(upsertTeam(upsertBuild(emptyTeamLibrary(), loadout), team)));
+  assert.equal(restored.builds[0]!.ranks.speed, 5);
+  delete restored.builds[0]!.ranks.speed;
+  assert.equal(parseTeamLibrary(JSON.stringify(restored)).builds[0]!.ranks.speed, undefined);
 });

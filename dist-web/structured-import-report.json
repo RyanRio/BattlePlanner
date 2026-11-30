@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-08-29T23:47:39.802Z",
-  "sourceVersion": "2.72.0",
-  "pairCount": 660,
-  "moveCount": 2616,
-  "syncMoveCount": 660,
-  "missingMoveNames": 13,
+  "generatedAt": "2026-11-01T03:52:05.903Z",
+  "sourceVersion": "2.74.0",
+  "pairCount": 678,
+  "moveCount": 2682,
+  "syncMoveCount": 678,
+  "missingMoveNames": 0,
   "missingPokemonNames": 0
 }

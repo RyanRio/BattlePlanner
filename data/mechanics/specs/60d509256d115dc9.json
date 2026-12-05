@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "60d509256d115dc9",
+  "passives": [
+    {
+      "id": 18045902,
+      "name": "Fierce Entry 2",
+      "text": "Raises the user’s Attack by two stat ranks when it enters a battle."
+    },
+    {
+      "id": 18045901,
+      "name": "Fierce Entry 1",
+      "text": "Raises the user’s Attack by one stat rank when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by two stat ranks when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6b7b5c41-d6ff-431b-b448-3ceb4d9fcbc9",
+    "createdAt": "2026-12-05",
+    "note": "clauses merged by Opus after the plural-normalization fix"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a0071613ec592048",
+  "passives": [
+    {
+      "id": 12020206,
+      "name": "Rejuvenate 6",
+      "text": "Charges the user’s move gauge by six after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user’s move gauge by six after using its sync move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move-gauge charge; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3feb9a7e-09b4-45ce-ab4d-c370b94518a1",
+    "createdAt": "2026-12-05"
+  }
+}

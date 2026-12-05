@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "578dc9a33683f546",
+  "passives": [
+    {
+      "id": 18046206,
+      "name": "Fleet Feet 6",
+      "text": "Raises the user’s Speed by six stat ranks when its move is successful."
+    },
+    {
+      "id": 18046202,
+      "name": "Fleet Feet 2",
+      "text": "Raises the user’s Speed by two stat ranks when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Speed by six stat ranks when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "57ed9b38-46f4-4ce1-8756-0424eccd7663",
+    "createdAt": "2026-12-05"
+  }
+}

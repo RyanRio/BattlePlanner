@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7bd48f5e8e1b0edd",
+  "passives": [
+    {
+      "id": 13011803,
+      "name": "Confusion Synergy 3",
+      "text": "Powers up the user’s moves when the target is confused."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is confused.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011803 boost Move 0.3",
+            "perPassive": {
+              "13011803": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "be60b237-4b4b-408f-9f30-abf2c5651a7d",
+    "createdAt": "2026-12-03"
+  }
+}

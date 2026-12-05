@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "84910ad26622f3db",
+  "passives": [
+    {
+      "id": 15010609,
+      "name": "Propulsion 9",
+      "text": "Reduces the user’s sync move countdown by one when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1914379a-e346-4581-b235-33a93800cf21",
+    "createdAt": "2026-12-05"
+  }
+}

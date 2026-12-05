@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "05b3266a484ce5f6",
+  "passives": [
+    {
+      "id": 17012301,
+      "name": "Team Solar Immunity",
+      "text": "When the weather is sunny, status conditions cannot be inflicted on any allied sync pairs and prevents all allies from flinching, becoming confused, or becoming trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the weather is sunny, status conditions cannot be inflicted on any allied sync pairs and prevents all allies from flinching, becoming confused, or becoming trapped.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from status conditions and interference; does not affect damage dealt (user policy ignores standalone status clauses)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "524a0e2c-b2e3-4d37-a440-2c5fb714543f",
+    "createdAt": "2026-12-05"
+  }
+}

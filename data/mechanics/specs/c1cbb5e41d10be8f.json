@@ -1,0 +1,60 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c1cbb5e41d10be8f",
+  "passives": [
+    {
+      "id": 99013701,
+      "name": "Survey Corps Teachings",
+      "text": "Grants all of the following effects the first time the user enters a battle each battle: Reduces the user’s sync move countdown by one. Raises the user’s Attack by four stat ranks. Raises the user’s critical-hit rate by three stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects the first time the user enters a battle each battle: Reduces the user’s sync move countdown by one. Raises the user’s Attack by four stat ranks. Raises the user’s critical-hit rate by three stat ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "aa29ea31-d398-46d2-90e0-67686ac8f17c",
+    "createdAt": "2026-12-05"
+  }
+}

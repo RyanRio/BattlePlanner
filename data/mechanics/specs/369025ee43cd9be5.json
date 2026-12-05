@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "369025ee43cd9be5",
+  "passives": [
+    {
+      "id": 19055801,
+      "name": "Max Move: EX Bug Zone",
+      "text": "Turns the field of play’s zone into an EX Bug Zone after using the user’s max move. (An EX Bug Zone powers up Bug-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into an EX Bug Zone after using the user’s max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Bug Zone",
+            "variant": "ex"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9ea7c8c4-edcb-4b28-be17-27b0e218bbff",
+    "createdAt": "2026-12-03"
+  }
+}

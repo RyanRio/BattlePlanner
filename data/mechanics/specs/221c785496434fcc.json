@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "221c785496434fcc",
+  "passives": [
+    {
+      "id": 13013705,
+      "name": "Power Induction 5",
+      "text": "Powers up the user’s moves when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the terrain is Electric Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Electric"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13013705 boost Move 0.5",
+            "perPassive": {
+              "13013705": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "199db402-6ec0-4954-b619-5b67e414cab9",
+    "createdAt": "2026-12-03"
+  }
+}

@@ -26,7 +26,7 @@ npm.cmd run update:data
 
 The command stops if any step fails and does not start the dev server. New mechanic families still require decoder/engine support; review `data/normalized/structured-import-report.json` and `data/normalized/mechanics-import-report.json` after refreshing. Run `npm.cmd run dev` separately when ready to use the simulator.
 
-Use `npm.cmd run mechanics:queue` to inventory unsupported passive families for the current GVG's curated pairs. `npm.cmd run mechanics:agent` processes one family in an isolated checkout using the API key in your local `.env`. See [docs/MECHANICS_AGENT.md](docs/MECHANICS_AGENT.md) for setup, limits, offline selection, and reviewing the worker branch.
+Use `npm.cmd run mechanics:queue` to inventory unsupported passive families for the current GVG's curated pairs. `npm.cmd run mechanics:spec` writes mechanic specs for them with Claude sessions on your Claude plan; see [docs/MECHANIC-SPEC.md](docs/MECHANIC-SPEC.md). The older Codex worker (`mechanics:agent`, [docs/MECHANICS_AGENT.md](docs/MECHANICS_AGENT.md)) is frozen.
 
 Run the older research snapshot refresh from PowerShell:
 

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c9c1cba921efd2e8",
+  "passives": [
+    {
+      "id": 13012603,
+      "name": "Good Night-mare 3",
+      "text": "Powers up the user’s moves when the target is asleep."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is asleep.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "asleep"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13012603 boost Move 0.3",
+            "perPassive": {
+              "13012603": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2a0c54be-a66b-45d7-870b-c8207e8f2f8c",
+    "createdAt": "2026-12-05"
+  }
+}

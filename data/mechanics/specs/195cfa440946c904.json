@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "195cfa440946c904",
+  "passives": [
+    {
+      "id": 19058001,
+      "name": "Entry: Johto C (Phys) & Team Physical Boost 1",
+      "text": "Applies Johto Circle (Physical) to the allied field of play when the user enters a battle. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Johto Circle (Physical) to the allied field of play when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Johto Circle (Physical)"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "943aeeed-3a58-4d6c-81bb-a98c76620a7e",
+    "createdAt": "2026-12-05"
+  }
+}

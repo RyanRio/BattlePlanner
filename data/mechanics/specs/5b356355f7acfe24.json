@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5b356355f7acfe24",
+  "passives": [
+    {
+      "id": 19020803,
+      "name": "Drought Alert 3",
+      "text": "Extends the duration of sunny weather when the weather turns sunny while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of sunny weather when the weather turns sunny while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "sun",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3a87273f-ad98-4b83-bf12-6f8e68f2d5a0",
+    "createdAt": "2026-12-05"
+  }
+}

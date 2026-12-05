@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1988d81297da30ab",
+  "passives": [
+    {
+      "id": 18043902,
+      "name": "Critical Squad 2",
+      "text": "Raises the critical-hit rate of all allied sync pairs by two stat ranks when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the critical-hit rate of all allied sync pairs by two stat ranks when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e339458e-a8d6-4d76-8bcb-76cc4b5b41b4",
+    "createdAt": "2026-12-03"
+  }
+}

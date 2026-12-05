@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "41d874ec0c203eea",
+  "passives": [
+    {
+      "id": 17045609,
+      "name": "Mighty Command 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its Trainer uses a move."
+    },
+    {
+      "id": 17091609,
+      "name": "T-Move: Physical Boost ↑2 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by one rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3a87273f-ad98-4b83-bf12-6f8e68f2d5a0",
+    "createdAt": "2026-12-05"
+  }
+}

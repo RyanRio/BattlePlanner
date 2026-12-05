@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .mechanics-agent/
+.spec-agent/
 .env
 .env.*
 .vite/

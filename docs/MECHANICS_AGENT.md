@@ -1,4 +1,8 @@
-# Current GVG mechanics worker
+# Codex mechanics worker (frozen)
+
+New passive families are handled as mechanic specs written by Claude sessions
+(`npm.cmd run mechanics:spec`); see [MECHANIC-SPEC.md](MECHANIC-SPEC.md). This Codex SDK worker still
+runs as described below but is not being extended; the follow-up for it is in `AGENTS.md`.
 
 ## Run from the simulator
 
@@ -58,7 +62,16 @@ covers full kits. Start a new battle to use refreshed mechanics in simulation.
 The local worker groups unsupported passive descriptions into reusable families and
 prioritizes those shared by the most selected pairs in the current GVG. Selection comes
 from GVGPlanner's current challenge: important attackers, rebuff pairs, and every shared
-setup category, including off-type picks. It reads Supabase without changing GVG data.
+setup category (breaks, support & debuff, off-type, cheer). BattlePlanner reads it from
+GVGPlanner's challenge export file, `../GVGPlanner/exports/gvg-challenge.json`, and never
+connects to GVGPlanner's database. Refresh that file from GVGPlanner before a run:
+
+```powershell
+# in GVGPlanner; drop --remote to export the local Supabase challenge instead
+npm.cmd run agent -- challenge-export --remote
+```
+
+`--snapshot PATH` reads a different export file.
 Stable SyncPairsTracker IDs join selections to BattlePlanner's imported pair catalog.
 
 To process specific pairs independently of the current GVG, repeat `--pair`. Names
@@ -75,7 +88,7 @@ npm.cmd run mechanics:agent -- --pair "Neo Champion Dawn" --pair "Neo Champion L
 The same flags work with `mechanics:batch` (including `--dry-run`) and
 `mechanics:merge`. Pair selections have their own resumable sessions; repeat the
 same selection when checking status or resuming. Do not combine `--pair` with
-`--snapshot` or `--gym-id`. Damage and setup families keep their normal priority;
+`--snapshot`. Damage and setup families keep their normal priority;
 known non-damage effects remain deferred. The queue covers unsupported families,
 so this is not a new audit of already supported passives. The single-worker command
 leaves verified changes in its isolated checkout for `mechanics:merge`; batch mode
@@ -181,8 +194,7 @@ non-healing members without requiring new external reference evidence.
 - `--model MODEL`: override the API model.
 - `--prepare-only`: create/install/check the isolated checkout without any API calls or key.
 - `--env-file PATH`: read the key/model from a different file (environment values take precedence).
-- `--gvg-root PATH`: location of GVGPlanner (default `../GVGPlanner`).
-- `--gym-id UUID`: select a gym when multiple current challenges exist.
+- `--gvg-root PATH`: location of GVGPlanner (default `../GVGPlanner`); its `exports/gvg-challenge.json` is read.
 - `--new-session`: start from the main checkout's latest code/data, archiving an existing
   session record and preserving its branch and checkout.
 - `--retry-family ID`: retry a failed/research family after resolving its unfinished diff;
@@ -319,7 +331,7 @@ verification repairs. Override group size with `--families-per-prompt`, and limi
 `--max-tokens`, `--max-total-tokens`, `--max-minutes`, `--max-batch-minutes`, `--max-repairs`.
 Token budgets are soft between model turns; batch time is checked between families, while
 the worker limits its model time. Setup and local checks add time outside the model limit.
-The command supports `--model`, `--env-file`, `--snapshot`, `--gvg-root` and `--gym-id`.
+The command supports `--model`, `--env-file`, `--snapshot` and `--gvg-root`.
 
 Commit or stash local changes before running. Existing failed/running work or verified
 commits awaiting merge must be resolved first. Failures retain the checkout and stop the

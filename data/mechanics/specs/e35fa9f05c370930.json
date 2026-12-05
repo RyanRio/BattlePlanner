@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e35fa9f05c370930",
+  "passives": [
+    {
+      "id": 19022401,
+      "name": "Earthen Opening Sync",
+      "text": "Turns the field of play’s zone into a Ground Zone the first time the user’s sync move is used each battle. (A Ground Zone powers up Ground-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Ground Zone the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ground Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2a0c54be-a66b-45d7-870b-c8207e8f2f8c",
+    "createdAt": "2026-12-05"
+  }
+}

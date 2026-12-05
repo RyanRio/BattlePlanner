@@ -1,0 +1,65 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "12bd6c9eeae1e18d",
+  "passives": [
+    {
+      "id": 17097503,
+      "name": "1st Move: Sync CD ↓3 & Team Supereffective ↑ Next",
+      "text": "Reduces the user’s sync move countdown by three the first time its move is successful each battle. Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user’s move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by three the first time its move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user’s move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "cadb3198-3055-4c64-ba03-c2f24cec47c4",
+    "createdAt": "2026-12-05"
+  }
+}

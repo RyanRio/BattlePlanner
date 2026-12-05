@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7b5b0d1fbad61c72",
+  "passives": [
+    {
+      "id": 19058601,
+      "name": "1st T-Move: EX Ghost Zone",
+      "text": "Turns the field of play’s zone into an EX Ghost Zone the first time the user’s Trainer uses a move each battle. (An EX Ghost Zone powers up Ghost-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into an EX Ghost Zone the first time the user’s Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ghost Zone",
+            "variant": "ex"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "be60b237-4b4b-408f-9f30-abf2c5651a7d",
+    "createdAt": "2026-12-03"
+  }
+}

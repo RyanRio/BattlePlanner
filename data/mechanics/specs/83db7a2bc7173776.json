@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "83db7a2bc7173776",
+  "passives": [
+    {
+      "id": 18116209,
+      "name": "Hit: Attack ↓ & Sp. Atk ↓ 9",
+      "text": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1914379a-e346-4581-b235-33a93800cf21",
+    "createdAt": "2026-12-05"
+  }
+}

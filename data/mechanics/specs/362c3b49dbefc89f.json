@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "362c3b49dbefc89f",
+  "passives": [
+    {
+      "id": 16031403,
+      "name": "Opp Rebuff ↓: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when attacking a target with a lowered Type Rebuff."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when attacking a target with a lowered Type Rebuff.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-rebuff-lowered"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16031403 boost Sync 0.3",
+            "perPassive": {
+              "16031403": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9ea7c8c4-edcb-4b28-be17-27b0e218bbff",
+    "createdAt": "2026-12-03"
+  }
+}

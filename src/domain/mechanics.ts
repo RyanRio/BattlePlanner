@@ -20,7 +20,7 @@ export type MechanicCondition =
   | { kind: 'super-effective' };
 
 export type TypedMechanic =
-  | { kind: 'ignored-passive'; category: 'move-gauge' | 'status'; reason: string }
+  | { kind: 'ignored-passive'; category: 'move-gauge' | 'status' | 'incoming-damage'; reason: string }
   | { kind: 'ignored-healing'; reason: string }
   | { kind: 'attack-success-free-move-next'; target: 'self'; condition: { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }
   | { kind: 'first-move-next'; next: 'special'; ranks: 1; target: 'all-allies'; usesPerBattle: 1 }
@@ -83,6 +83,8 @@ export type TypedMechanic =
       field?: { kind: 'terrain' | 'circle'; id: string }; selfPhysicalNext: number; selfSpecialNext: number;
       selfSyncNext: number; teamPhysicalNext: number; teamSpecialNext: number; teamSyncNext: number }
   | { kind: 'circle-applies-damage-reduction'; circle: string; physical: boolean; special: boolean }
+  /** A rule compiled from a mechanic spec (data/mechanics/specs); see docs/MECHANIC-SPEC.md. */
+  | { kind: 'spec-rule'; family: string; rule: import('./mechanic-spec.js').ResolvedSpecRule }
   | { kind: 'unsupported'; sourceId: string; reason: string };
 
 export interface ResolvedPassiveText {

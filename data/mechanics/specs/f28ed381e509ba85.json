@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f28ed381e509ba85",
+  "passives": [
+    {
+      "id": 13018103,
+      "name": "Insect Power 3",
+      "text": "Powers up the user’s moves when the zone is a Bug Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the zone is a Bug Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Bug"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13018103 boost Move 0.3",
+            "perPassive": {
+              "13018103": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e30c7c25-ccd6-48de-a9ae-492593f937cd",
+    "createdAt": "2026-12-05"
+  }
+}

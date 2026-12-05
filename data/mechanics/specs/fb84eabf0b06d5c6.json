@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fb84eabf0b06d5c6",
+  "passives": [
+    {
+      "id": 17082509,
+      "name": "Ally Sets Bug Zone: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Bug Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Bug Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "other-ally",
+          "field": "zone",
+          "id": "Bug Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f381eecf-e1cc-4eab-8d1c-0a458e270c37",
+    "createdAt": "2026-12-05"
+  }
+}

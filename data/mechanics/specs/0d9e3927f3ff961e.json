@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0d9e3927f3ff961e",
+  "passives": [
+    {
+      "id": 18123309,
+      "name": "Fighting Zone & Hit: Sp. Def ↓ 9",
+      "text": "Lowers the target’s Sp. Def by one stat rank when the user’s attack move is successful while the zone is a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Sp. Def by one stat rank when the user’s attack move is successful while the zone is a Fighting Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4dc273f4-436a-481b-b02e-18005a5b0fed",
+    "createdAt": "2026-12-05"
+  }
+}

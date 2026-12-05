@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "65a05ad32f042e16",
+  "passives": [
+    {
+      "id": 19067201,
+      "name": "1st S-Move: Fighting Z ｜ Fighting Z: Team Crit Immun.",
+      "text": "Turns the field of play’s zone into a Fighting Zone the first time the user’s sync move is used each battle. (A Fighting Zone powers up Fighting-type attacks.) Protects all allied sync pairs against critical hits when the zone is a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fighting Zone the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "Protects all allied sync pairs against critical hits when the zone is a Fighting Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Critical-hit immunity for allies only protects our side (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

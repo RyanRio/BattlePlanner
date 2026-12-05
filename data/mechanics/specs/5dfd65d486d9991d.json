@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5dfd65d486d9991d",
+  "passives": [
+    {
+      "id": 16016709,
+      "name": "Opp Rebuff ↓: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the target’s Type Rebuff is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target’s Type Rebuff is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-rebuff-lowered"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16016709 boost Sync 0.9",
+            "perPassive": {
+              "16016709": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b295325e-c379-4c8f-a9be-aadc0ca8b030",
+    "createdAt": "2026-12-03"
+  }
+}

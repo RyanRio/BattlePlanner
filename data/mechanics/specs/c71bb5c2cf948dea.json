@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c71bb5c2cf948dea",
+  "passives": [
+    {
+      "id": 19051401,
+      "name": "1st P-Move: Fighting Zone",
+      "text": "Turns the field of play’s zone into a Fighting Zone the first time the user’s Pokémon uses a move each battle. (A Fighting Zone powers up Fighting-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fighting Zone the first time the user’s Pokémon uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f36c1834-dc7d-45a6-beb9-1f843bebaae0",
+    "createdAt": "2026-12-05"
+  }
+}

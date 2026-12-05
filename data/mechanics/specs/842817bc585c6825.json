@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "842817bc585c6825",
+  "passives": [
+    {
+      "id": 16016602,
+      "name": "Team S-Moves Power ↑ 2",
+      "text": "Powers up the sync moves of all allied sync pairs."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16016602 boost Sync 0.2",
+            "perPassive": {
+              "16016602": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "df8fb925-1f61-4f15-8591-6663a5ff846c",
+    "createdAt": "2026-12-03"
+  }
+}

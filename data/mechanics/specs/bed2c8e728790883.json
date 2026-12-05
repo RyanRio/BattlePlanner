@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bed2c8e728790883",
+  "passives": [
+    {
+      "id": 13018902,
+      "name": "Team Power Induction 2",
+      "text": "Powers up the moves of all allied sync pairs when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when the terrain is Electric Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Electric"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13018902 boost Move 0.2",
+            "perPassive": {
+              "13018902": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "270f0cec-5817-4ce4-8c53-a2bedd74c097",
+    "createdAt": "2026-12-03"
+  }
+}

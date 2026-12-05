@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "349f8b4de7dde608",
+  "passives": [
+    {
+      "id": 13081102,
+      "name": "Ally Speed ↑: Moves ↑ 2",
+      "text": "Powers up an ally’s moves when its Speed is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up an ally’s moves when its Speed is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "attacker-stat-rank",
+            "stat": "speed",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13081102 boost Move 0.2",
+            "perPassive": {
+              "13081102": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

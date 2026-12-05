@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0cc7a24be9175e18",
+  "passives": [
+    {
+      "id": 16018303,
+      "name": "Opp Trapped: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when attacking a target that is trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when attacking a target that is trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16018303 boost Sync 0.3",
+            "perPassive": {
+              "16018303": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "be7c303f-0ce3-4751-93cf-9dd503559b27",
+    "createdAt": "2026-12-03"
+  }
+}

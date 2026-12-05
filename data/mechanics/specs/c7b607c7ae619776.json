@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c7b607c7ae619776",
+  "passives": [
+    {
+      "id": 13024103,
+      "name": "Take SE Hit: P-Move DR & S-Move DR 3",
+      "text": "Reduces damage taken by the user from super effective moves and super effective sync moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage taken by the user from super effective moves and super effective sync moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f36c1834-dc7d-45a6-beb9-1f843bebaae0",
+    "createdAt": "2026-12-05"
+  }
+}

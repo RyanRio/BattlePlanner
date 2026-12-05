@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6fd79ac610ead55a",
+  "passives": [
+    {
+      "id": 17011001,
+      "name": "Solar Shield",
+      "text": "Status conditions cannot be inflicted on the user when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user when the weather is sunny.",
+      "ignored": {
+        "category": "status",
+        "reason": "A standalone status-immunity clause for the user in sun; it doesn't change damage dealt (user policy: ignore standalone status clauses)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "57ed9b38-46f4-4ce1-8756-0424eccd7663",
+    "createdAt": "2026-12-05"
+  }
+}

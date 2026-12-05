@@ -1,5 +1,7 @@
 import type { BattleEffect, EffectTarget, PairBattleState, PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
+import type { ResolvedSpecRule, SpecEffect, SpecTarget, TriggerCondition } from '../domain/mechanic-spec.js';
+import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 
 export interface CombatantMechanics {
   pairId: string;
@@ -174,6 +176,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
   }
   if (effect.kind === 'apply-field') {
     const incoming = effect.field;
+    state.fieldApplications = [...(state.fieldApplications ?? []), { pairId: actorPairId, kind: incoming.kind, id: incoming.id }];
     if (incoming.kind === 'circle' && incoming.side === 'allies') {
       state.history.push('circle-applied:' + actorPairId);
       state.history.push('circle-source:' + JSON.stringify({ pairId: actorPairId, fieldId: incoming.id }));
@@ -200,7 +203,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       }
       if ((incoming.variant ?? 'normal') === 'normal') return;
     }
-    const exclusive = incoming.kind !== 'effect' && incoming.kind !== 'circle';
+    // Damage fields of different types coexist; re-applying one replaces it.
+    const exclusive = incoming.kind !== 'effect' && incoming.kind !== 'circle' && incoming.kind !== 'damage-field';
     state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
       && (exclusive || field.id === incoming.id)));
     if (isWtz) {
@@ -323,8 +327,11 @@ function applyAlliedFieldNext(state: PlannerBattleState, historyStart: number,
   }
 }
 
-export function applyTeamEntryMechanics(current: PlannerBattleState, team: CombatantMechanics[]): PlannerBattleState {
+/** `opponents` are the battle's opponents, required only when an entry spec trigger affects them. */
+export function applyTeamEntryMechanics(current: PlannerBattleState, team: CombatantMechanics[],
+  opponents: readonly AttackTargetRebuffContext[] = []): PlannerBattleState {
   const entryHistoryStart = current.history.length;
+  const entryApplicationsStart = current.fieldApplications?.length ?? 0;
   const themeCounts = new Map<string, number>();
   for (const member of team) for (const theme of new Set(member.themes)) themeCounts.set(theme, (themeCounts.get(theme) ?? 0) + 1);
   current.teamThemeCounts = Object.fromEntries(themeCounts);
@@ -389,7 +396,7 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       owner.entryFieldsUsed = [...(owner.entryFieldsUsed ?? []), key];
       applyEffect(current, { kind: 'apply-field', field: { ...mechanic.field, side: 'allies', remainingActions: null,
         extensionSeconds: mechanic.extensionSeconds + team.flatMap(member => member.mechanics)
-          .reduce((sum, m) => sum + (m.kind === 'field-duration-extension' && m.field === mechanic.field.id ? m.seconds : 0), 0) } }, member.pairId);
+          .reduce((sum, m) => sum + (m.kind === 'field-duration-extension' && sameFieldId(m.field, mechanic.field.id) ? m.seconds : 0), 0) } }, member.pairId);
       current.history.push(`entry:field:${mechanic.field.id}`);
       continue;
     }
@@ -407,6 +414,10 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
     const reduction = Math.min(mechanic.maximum, mechanic.base + Math.max(0, count - 1) * mechanic.perAdditionalPair);
     reductions.set(mechanic.stackingKey, Math.max(reductions.get(mechanic.stackingKey) ?? 0, reduction));
   }
+  const teamMechanics = new Map(team.map(member => [member.pairId, member.mechanics as readonly TypedMechanic[]]));
+  const entryExtend = <T extends TimedField>(field: T) => withFieldExtension(field, teamMechanics);
+  runSpecTriggers(current, { kind: 'entry' }, teamMechanics, { hit: [], all: opponents }, entryExtend);
+  runFieldAppliedTriggers(current, entryApplicationsStart, teamMechanics, { hit: [], all: opponents }, entryExtend);
   applyAlliedFieldNext(current, entryHistoryStart, new Map(team.map(member => [member.pairId, member.mechanics])));
   const total = [...reductions.values()].reduce((sum, value) => sum + value, 0);
   const trace = [...reductions.entries()].sort(([a], [b]) => a.localeCompare(b))
@@ -679,7 +690,7 @@ export function applyActionWithTeamTriggers(
   const isFirstSync = action.kind === 'sync' && (current.pairStates[action.actorPairId]?.syncsUsed ?? 0) === 0;
   const extensionSeconds = (fieldId: string): number => [...mechanicsByPair.values()].flat()
     .filter((mechanic): mechanic is Extract<TypedMechanic, { kind: 'field-duration-extension' }> =>
-      mechanic.kind === 'field-duration-extension' && mechanic.field === fieldId)
+      mechanic.kind === 'field-duration-extension' && sameFieldId(mechanic.field, fieldId))
     .reduce((sum, mechanic) => sum + mechanic.seconds, 0);
   const extend = <T extends TimedField>(field: T): T => ({ ...field,
     extensionSeconds: (field.extensionSeconds ?? 0) + (field.kind === 'circle' && field.side !== 'allies' ? 0 : extensionSeconds(field.id)) });
@@ -846,6 +857,146 @@ export function applyActionWithTeamTriggers(
       if (applied && mechanic.special) applyEffect(state, { kind: 'apply-field', field: { kind: 'effect', id: 'Special Damage Reduction', side: 'allies', remainingActions: null } }, ownerPairId);
     }
   }
+  runSpecTriggers(state, { kind: 'action', action }, mechanicsByPair, { hit: hitTargets, all: targets }, extend);
+  runFieldAppliedTriggers(state, current.fieldApplications?.length ?? 0, mechanicsByPair, { hit: hitTargets, all: targets }, extend);
   applyAlliedFieldNext(state, current.history.length, mechanicsByPair);
   return state;
+}
+
+/* ---------- mechanic spec triggers (docs/MECHANIC-SPEC.md) ---------- */
+
+type SpecTriggerRule = Extract<ResolvedSpecRule, { kind: 'trigger' }>;
+/** Opponent contexts of the action: those hit, and every one supplied. */
+type SpecOpponents = { hit: readonly AttackTargetRebuffContext[]; all: readonly AttackTargetRebuffContext[] };
+type SpecEvent = { kind: 'entry' } | { kind: 'action'; action: PlannerAction }
+  | { kind: 'field-applied'; pairId: string; field: TimedField['kind']; id: string };
+
+const WEATHER_ALIASES: Record<string, string> = { sunny: 'sun', sunlight: 'sun', 'harsh sunlight': 'sun', rainy: 'rain', hailstorm: 'hail' };
+/** Field ids compare case-insensitively, with weather aliases ("Sunny" = "sun"). */
+export function sameFieldId(a: string, b: string): boolean {
+  const key = (id: string) => { const lower = id.trim().toLowerCase(); return WEATHER_ALIASES[lower] ?? lower; };
+  return key(a) === key(b);
+}
+
+function withFieldExtension<T extends TimedField>(field: T, mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): T {
+  const seconds = [...mechanicsByPair.values()].flat().reduce((sum, m) =>
+    sum + (m.kind === 'field-duration-extension' && sameFieldId(m.field, field.id) ? m.seconds : 0), 0);
+  return { ...field, extensionSeconds: (field.extensionSeconds ?? 0) + seconds };
+}
+
+function specEventMatches(rule: SpecTriggerRule, event: SpecEvent, ownerPairId: string): boolean {
+  const on = rule.on;
+  if (on.kind === 'entry' || event.kind === 'entry') return on.kind === 'entry' && event.kind === 'entry';
+  const actorOk = (actorPairId: string) => on.by === 'any-ally' || (on.by === 'self') === (actorPairId === ownerPairId);
+  if (on.kind === 'field-applied' || event.kind === 'field-applied') {
+    return on.kind === 'field-applied' && event.kind === 'field-applied' && actorOk(event.pairId)
+      && on.field === event.field && (on.id === 'any' || sameFieldId(on.id, event.id));
+  }
+  const { action } = event;
+  if (!actorOk(action.actorPairId)) return false;
+  if (on.kind === 'sync-used') return action.kind === 'sync';
+  if (on.kind === 'max-used') return action.kind === 'max';
+  if (on.kind === 'trainer-move-used') return action.kind === 'trainer-move';
+  if (action.kind !== 'move') return false;
+  if (on.requiresSuccess && action.successful === false) return false;
+  if (on.moveId !== undefined && Number(action.id.split('@')[0]) !== on.moveId) return false;
+  if (on.category === 'attack') return !!action.damageCategory;
+  if (on.category === 'status') return action.pokemonStatusMove === true;
+  if (on.category) return action.damageCategory === on.category;
+  return true;
+}
+
+function specFieldActive(state: PlannerBattleState, condition: TriggerCondition): boolean {
+  return state.fields.some((field) => field.kind === condition.field
+    && (condition.field !== 'circle' || field.side === 'allies')
+    && (condition.id === 'any' || field.id.toLowerCase() === condition.id.toLowerCase()));
+}
+
+const typeIdByName = (name: string): number => {
+  const id = POKEMON_TYPES.find(([, typeName]) => typeName === name)?.[0];
+  if (id === undefined) throw new Error(`Unknown type ${name} in mechanic spec.`);
+  return id;
+};
+
+function specEffectTarget(target: SpecTarget, ownerPairId: string, event: SpecEvent): EffectTarget {
+  if (target === 'all-allies') return 'all-allies';
+  if (target === 'acting-ally') {
+    if (event.kind === 'field-applied') return { pairId: event.pairId };
+    if (event.kind !== 'action') throw new Error('acting-ally needs an action event.');
+    return { pairId: event.action.actorPairId };
+  }
+  return { pairId: ownerPairId };
+}
+
+function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, ownerPairId: string, event: SpecEvent,
+  opponents: SpecOpponents, extendField: <T extends TimedField>(field: T) => T): void {
+  switch (effect.kind) {
+    case 'raise-stat':
+      return applyEffect(state, { kind: 'raise-stat', stat: effect.stat, ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
+    case 'grant-next':
+      return applyEffect(state, { kind: 'grant-next', next: effect.next, ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
+    case 'grant-super-effective-next':
+      return applyEffect(state, { kind: 'grant-super-effective-up-next', target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
+    case 'reduce-sync-countdown':
+      return applyEffect(state, { kind: 'reduce-sync-countdown', ranks: effect.ranks }, ownerPairId);
+    case 'raise-type-rebuff':
+      return applyEffect(state, { kind: 'raise-type-rebuff', typeId: typeIdByName(effect.type), ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
+    case 'apply-field':
+      return applyEffect(state, { kind: 'apply-field', field: extendField({ kind: effect.field, id: effect.id, side: 'allies', remainingActions: null,
+        ...(effect.variant ? { variant: effect.variant } : {}) }) }, ownerPairId);
+    case 'lower-opponent-rebuff':
+    case 'lower-opponent-stat': {
+      if (!opponents.all.length) throw new Error('Opponent effects from mechanic specs require an explicit opponent target.');
+      for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit) {
+        if (effect.kind === 'lower-opponent-rebuff') {
+          const typeId = effect.type === 'target-weakness' ? target.weaknessTypeId : typeIdByName(effect.type);
+          if (typeId === undefined) throw new Error('Lowering the target-weakness rebuff requires a known weakness type.');
+          state.opponentRebuffRanks = { ...state.opponentRebuffRanks };
+          const ranks = state.opponentRebuffRanks[target.targetId] = { ...(state.opponentRebuffRanks[target.targetId] ?? target.typeRebuffRanks) };
+          ranks[typeId] = Math.max(-3, (ranks[typeId] ?? 0) - effect.ranks);
+        } else {
+          state.opponentStatRanks = { ...state.opponentStatRanks };
+          const ranks = state.opponentStatRanks[target.targetId] = { ...(state.opponentStatRanks[target.targetId] ?? target.statRanks) };
+          ranks[effect.stat] = Math.max(-6, (ranks[effect.stat] ?? 0) - effect.ranks);
+        }
+      }
+      return;
+    }
+  }
+}
+
+/** Fire every spec trigger matching the event, in team then mechanic order. Mutates state. */
+export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>, opponents: SpecOpponents,
+  extendField: <T extends TimedField>(field: T) => T): void {
+  for (const [ownerPairId, mechanics] of mechanicsByPair) for (const [index, mechanic] of mechanics.entries()) {
+    if (mechanic.kind !== 'spec-rule' || mechanic.rule.kind !== 'trigger') continue;
+    const rule = mechanic.rule;
+    if (!specEventMatches(rule, event, ownerPairId) || !rule.when.every((c) => specFieldActive(state, c))) continue;
+    const owner = pairState(state, ownerPairId);
+    const key = `${mechanic.family}#${index}`;
+    const used = owner.specTriggerUses?.[key] ?? 0;
+    if (rule.limit && used >= rule.limit.perBattle) continue;
+    owner.specTriggerUses = { ...owner.specTriggerUses, [key]: used + 1 };
+    for (const effect of rule.effects) applySpecEffect(state, effect, ownerPairId, event, opponents, extendField);
+    state.history.push(`spec:${mechanic.family}:${ownerPairId}`);
+  }
+}
+
+/**
+ * Fire field-applied spec triggers for every field application recorded since `from`, including ones those
+ * triggers cause (e.g. a circle that sets a zone), in order. Mutates state.
+ */
+export function runFieldAppliedTriggers(state: PlannerBattleState, from: number,
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>, opponents: SpecOpponents,
+  extendField: <T extends TimedField>(field: T) => T): void {
+  const hasRules = [...mechanicsByPair.values()].some((ms) => ms.some((m) => m.kind === 'spec-rule'
+    && m.rule.kind === 'trigger' && m.rule.on.kind === 'field-applied'));
+  if (!hasRules) return;
+  for (let index = from; index < (state.fieldApplications?.length ?? 0); index += 1) {
+    if (index - from > 50) throw new Error('Field-applied spec triggers did not settle (more than 50 applications).');
+    const applied = state.fieldApplications![index]!;
+    runSpecTriggers(state, { kind: 'field-applied', pairId: applied.pairId, field: applied.kind, id: applied.id },
+      mechanicsByPair, opponents, extendField);
+  }
 }

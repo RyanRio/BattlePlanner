@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "947f09566eeb0195",
+  "passives": [
+    {
+      "id": 13080702,
+      "name": "Hail: Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13080702 boost Move 0.2",
+            "perPassive": {
+              "13080702": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "75c4690d-b48a-4bb0-8588-26d131617884",
+    "createdAt": "2026-12-03"
+  }
+}

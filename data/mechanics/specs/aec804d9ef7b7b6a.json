@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aec804d9ef7b7b6a",
+  "passives": [
+    {
+      "id": 17068709,
+      "name": "T-Move: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3feb9a7e-09b4-45ce-ab4d-c370b94518a1",
+    "createdAt": "2026-12-05"
+  }
+}

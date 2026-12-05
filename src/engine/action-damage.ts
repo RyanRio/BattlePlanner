@@ -1,10 +1,14 @@
-import type { PlannerAction, PlannerBattleState } from '../domain/battle-state.js';
+import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
+import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain/scenario.js';
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
 import { createSyncAction } from './ex-roles.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
 import type { AttackTargetResolver, ScoreTransition } from './battle-state.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
+
+const fieldLive = (field: TimedField): boolean => (field.remainingActions === null || field.remainingActions > 0)
+  && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0);
 
 export function enemyStatRanks(enemy: EnemyState) {
   return { attack: enemy.attackRank ?? 0, defense: enemy.defenseRank,
@@ -92,7 +96,7 @@ export function evaluateActionDamage(
     && TERRAIN_TYPE_IDS[field.id] !== undefined
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
-  const zoneTypes: Record<string, number> = { 'Normal Zone': 1, 'Poison Zone': 8, 'Flying Zone': 10, 'Rock Zone': 13, 'Dragon Zone': 15, 'Dark Zone': 16, 'Fairy Zone': 18 };
+  const zoneTypes: Record<string, number> = Object.fromEntries(POKEMON_TYPES.map(([id, name]) => [`${name} Zone`, id]));
   const zone = before.fields.find(field => field.kind === 'zone' && zoneTypes[field.id] !== undefined
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
@@ -136,9 +140,9 @@ export function evaluateActionDamage(
       targetCount: context.opponentCount,
       ignoreAoeDecay: false,
       circleDamageBoost: circleBoost(before, action, context),
-      alliedCircleActive: before.fields.some(field => field.kind === 'circle' && field.side === 'allies'
-        && (field.remainingActions === null || field.remainingActions > 0)
-        && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0)),
+      alliedCircleActive: before.fields.some(field => field.kind === 'circle' && field.side === 'allies' && fieldLive(field)),
+      alliedCircleIds: before.fields.filter(field => field.kind === 'circle' && field.side === 'allies' && fieldLive(field)).map(field => field.id),
+      opponentDamageFields: before.fields.filter(field => field.kind === 'damage-field' && field.side === 'opponents' && fieldLive(field)).map(field => field.id),
       physicalDamageReduction: before.fields.some((field) => field.id === 'Physical Damage Reduction'),
       specialDamageReduction: before.fields.some((field) => field.id === 'Special Damage Reduction'),
       movePowerMultiplier: userRebuffPowerMultiplier,

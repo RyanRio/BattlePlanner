@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "044d0a0df3add183",
+  "passives": [
+    {
+      "id": 13024502,
+      "name": "Sunny: Team Attack Move DR 2",
+      "text": "Reduces attack move damage taken by allies when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces attack move damage taken by allies when the weather is sunny.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "25c32e42-8d4a-4222-8f69-f92a9eb10cfd",
+    "createdAt": "2026-12-05"
+  }
+}

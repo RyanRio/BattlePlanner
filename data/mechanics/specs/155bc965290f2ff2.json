@@ -1,0 +1,28 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "155bc965290f2ff2",
+  "passives": [
+    { "id": 99016301, "name": "Silver’s Rebellious Spirit", "text": "Powers up the moves of all allied sync pairs during a sandstorm. Protects all allied sync pairs from damage from a sandstorm." }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [{ "kind": "weather", "weather": "sandstorm" }],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": { "source": "user-answer", "ref": "user-mechanic-evidence.ts 2026-12-03: PoMaTools shows Silver’s Rebellious Spirit +20%", "value": 0.2 }
+        }
+      }
+    },
+    {
+      "quote": "Protects all allied sync pairs from damage from a sandstorm.",
+      "ignored": { "category": "incoming-damage", "reason": "Sandstorm chip damage to allies does not affect damage dealt; user confirmed ignoring it (2026-12-03)." }
+    }
+  ],
+  "questions": [],
+  "provenance": { "author": "user", "model": "claude-opus-5-5", "createdAt": "2026-12-03" }
+}

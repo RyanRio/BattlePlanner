@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "552f03cabec5420a",
+  "passives": [
+    {
+      "id": 16031702,
+      "name": "Electric Terrain: Team S-Moves ↑ 2",
+      "text": "Powers up the sync moves of all allied sync pairs when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when the terrain is Electric Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Electric"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16031702 boost Sync 0.2",
+            "perPassive": {
+              "16031702": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b295325e-c379-4c8f-a9be-aadc0ca8b030",
+    "createdAt": "2026-12-03"
+  }
+}

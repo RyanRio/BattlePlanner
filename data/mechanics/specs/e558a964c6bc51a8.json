@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e558a964c6bc51a8",
+  "passives": [
+    {
+      "id": 18045302,
+      "name": "Berserker 2",
+      "text": "Raises the user’s Attack by two stat ranks when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by two stat ranks when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3f61f109-b47f-46c2-b9e1-d8d6236b12aa",
+    "createdAt": "2026-12-05"
+  }
+}

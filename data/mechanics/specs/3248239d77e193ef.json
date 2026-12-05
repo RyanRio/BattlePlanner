@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3248239d77e193ef",
+  "passives": [
+    {
+      "id": 13020603,
+      "name": "Electrorepulsion 3",
+      "text": "Reduces damage when the user is hit by an attack move while the terrain is Electric Terrain."
+    },
+    {
+      "id": 13020602,
+      "name": "Electrorepulsion 2",
+      "text": "Reduces damage when the user is hit by an attack move while the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only reduces damage taken by our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "524a0e2c-b2e3-4d37-a440-2c5fb714543f",
+    "createdAt": "2026-12-05"
+  }
+}

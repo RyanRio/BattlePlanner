@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "05ca6cf14ecb99c7",
+  "passives": [
+    {
+      "id": 13022503,
+      "name": "Sandstorm: Team Special DR 3",
+      "text": "Reduces special attack move damage taken by allies during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces special attack move damage taken by allies during a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "25c32e42-8d4a-4222-8f69-f92a9eb10cfd",
+    "createdAt": "2026-12-05"
+  }
+}

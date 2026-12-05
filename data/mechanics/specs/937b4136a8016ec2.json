@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "937b4136a8016ec2",
+  "passives": [
+    {
+      "id": 13080805,
+      "name": "Sandstorm: P-Moves ↑ & S-Moves ↑ 5",
+      "text": "Powers up the user’s moves and sync move during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves and sync move during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13080805 boost MoveAndSync 0.5",
+            "perPassive": {
+              "13080805": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "867b4a88-851c-4c6a-9385-0754280bca15",
+    "createdAt": "2026-12-03"
+  }
+}

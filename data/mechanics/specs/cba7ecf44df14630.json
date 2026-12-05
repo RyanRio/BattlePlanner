@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cba7ecf44df14630",
+  "passives": [
+    {
+      "id": 16017609,
+      "name": "Unova C (Defensive): S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when Unova Circle (Defensive) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when Unova Circle (Defensive) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Unova Circle (Defensive)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16017609 boost Sync 0.9",
+            "perPassive": {
+              "16017609": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2a0c54be-a66b-45d7-870b-c8207e8f2f8c",
+    "createdAt": "2026-12-05"
+  }
+}

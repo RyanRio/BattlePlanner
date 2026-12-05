@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "012edb5f3db09e4d",
+  "passives": [
+    {
+      "id": 17047409,
+      "name": "Gobsmack 9",
+      "text": "Leaves the target confused when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target confused when the user’s attack move against it is successful.",
+      "ignored": {
+        "category": "status",
+        "reason": "This clause only inflicts confusion, which is a standalone status effect; user policy ignores these."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e87d873c-5bfd-4ae4-a15c-3a62423433c4",
+    "createdAt": "2026-12-05"
+  }
+}

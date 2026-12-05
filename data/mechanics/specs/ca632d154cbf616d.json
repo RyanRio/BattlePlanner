@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ca632d154cbf616d",
+  "passives": [
+    {
+      "id": 19058801,
+      "name": "1st Hit: EX Ground Zone",
+      "text": "Turns the field of play’s zone into an EX Ground Zone the first time the user’s attack move is successful each battle. (An EX Ground Zone powers up Ground-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into an EX Ground Zone the first time the user’s attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ground Zone",
+            "variant": "ex"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2a0c54be-a66b-45d7-870b-c8207e8f2f8c",
+    "createdAt": "2026-12-05"
+  }
+}

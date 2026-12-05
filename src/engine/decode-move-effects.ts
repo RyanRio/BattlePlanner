@@ -26,6 +26,8 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
   if (specialNext) effects.push({ kind: 'grant-next', next: 'special', ranks: count(specialNext[1]!), target: 'all-allies' });
   const circle = description.match(/Applies ([A-Za-z]+ Circle \([^)]+\)) to the allied field of play/i);
   if (circle) effects.push({ kind: 'apply-field', field: { kind: 'circle', id: circle[1]!, side: 'allies', remainingActions: null } });
+  const damageField = description.match(/Applies ([A-Za-z]+) Damage Field to the opponents. field of play/i);
+  if (damageField) effects.push({ kind: 'apply-field', field: { kind: 'damage-field', id: `${damageField[1]} Damage Field`, side: 'opponents', remainingActions: null } });
   const terrain = description.match(/Turns the field of play.s terrain into (EX )?([A-Za-z]+ Terrain)/i);
   if (terrain) {
     const effect = { kind: 'apply-field' as const, field: { kind: 'terrain' as const, id: terrain[2]!, side: 'allies' as const,

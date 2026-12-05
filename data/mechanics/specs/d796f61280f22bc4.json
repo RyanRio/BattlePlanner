@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d796f61280f22bc4",
+  "passives": [
+    {
+      "id": 13021302,
+      "name": "Sunscreen 2",
+      "text": "Reduces damage when the user is hit by an attack move while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while the weather is sunny.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only reduces damage taken by our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "524a0e2c-b2e3-4d37-a440-2c5fb714543f",
+    "createdAt": "2026-12-05"
+  }
+}

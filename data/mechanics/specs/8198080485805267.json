@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8198080485805267",
+  "passives": [
+    {
+      "id": 17088301,
+      "name": "Debut: Team Badly Poisoned",
+      "text": "Leaves all opposing sync pairs badly poisoned the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves all opposing sync pairs badly poisoned the first time the user enters a battle each battle.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status infliction (badly poisoned) on entry; ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1914379a-e346-4581-b235-33a93800cf21",
+    "createdAt": "2026-12-05"
+  }
+}

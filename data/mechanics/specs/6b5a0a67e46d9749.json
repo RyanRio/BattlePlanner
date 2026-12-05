@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6b5a0a67e46d9749",
+  "passives": [
+    {
+      "id": 16032003,
+      "name": "Poison Zone: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when the zone is a Poison Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when the zone is a Poison Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Poison"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16032003 boost Sync 0.3",
+            "perPassive": {
+              "16032003": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2c974e07-44aa-4063-9209-84ae7119871b",
+    "createdAt": "2026-12-03"
+  }
+}

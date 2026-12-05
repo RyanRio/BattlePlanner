@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "330d3e45d7abbad7",
+  "passives": [
+    {
+      "id": 16031003,
+      "name": "Rock DF on Opp: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when Rock Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when Rock Damage Field applies to the opponent’s field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "opponent-damage-field",
+            "type": "Rock"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16031003 boost Sync 0.3",
+            "perPassive": {
+              "16031003": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

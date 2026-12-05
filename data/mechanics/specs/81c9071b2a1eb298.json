@@ -1,0 +1,85 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "81c9071b2a1eb298",
+  "passives": [
+    {
+      "id": 99045201,
+      "name": "Shadow Darting Through a Snowy Forest",
+      "text": "Grants all of the following effects when the user applies Paldea Circle (Special) to the allied field of play: Turns the field of play’s zone into an Ice Zone. (An Ice Zone powers up Ice-type attacks.) Reduces the user’s sync move countdown by two. Increases the user’s Sync Move ↑ Next effect by two ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user applies Paldea Circle (Special) to the allied field of play: Turns the field of play’s zone into an Ice Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Paldea Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ice Zone"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Reduces the user’s sync move countdown by two.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Paldea Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user’s Sync Move ↑ Next effect by two ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Paldea Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

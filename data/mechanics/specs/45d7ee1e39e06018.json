@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "45d7ee1e39e06018",
+  "passives": [
+    {
+      "id": 13081502,
+      "name": "Opp Interference: Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs when attacking a target that is flinching, confused, or trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when attacking a target that is flinching, confused, or trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "flinching",
+              "confused",
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13081502 boost Move 0.2",
+            "perPassive": {
+              "13081502": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b295325e-c379-4c8f-a9be-aadc0ca8b030",
+    "createdAt": "2026-12-03"
+  }
+}

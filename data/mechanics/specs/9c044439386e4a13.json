@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9c044439386e4a13",
+  "passives": [
+    {
+      "id": 18105909,
+      "name": "Satisfied Snicker 9",
+      "text": "Lowers the target’s Sp. Atk by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18125709,
+      "name": "Hit: Sp. Atk ↓2 9",
+      "text": "Lowers the target’s Sp. Atk by two stat ranks when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Sp. Atk by one stat rank when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3a87273f-ad98-4b83-bf12-6f8e68f2d5a0",
+    "createdAt": "2026-12-05",
+    "note": "clauses merged by Opus after the plural-normalization fix"
+  }
+}

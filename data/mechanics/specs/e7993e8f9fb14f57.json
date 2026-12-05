@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e7993e8f9fb14f57",
+  "passives": [
+    {
+      "id": 13085603,
+      "name": "Normal Zone: Team Moves ↑ 3",
+      "text": "Powers up the moves of all allied sync pairs when the zone is a Normal Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when the zone is a Normal Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Normal"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13085603 boost Move 0.3",
+            "perPassive": {
+              "13085603": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a6df865c-84b3-4a30-9308-700920a48904",
+    "createdAt": "2026-12-05"
+  }
+}

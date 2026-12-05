@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "644d51a77efc6b71",
+  "passives": [
+    {
+      "id": 19057401,
+      "name": "1st Hit: Ghost Zone",
+      "text": "Turns the field of play’s zone into a Ghost Zone the first time the user’s attack move is successful each battle. (A Ghost Zone powers up Ghost-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Ghost Zone the first time the user’s attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ghost Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2c974e07-44aa-4063-9209-84ae7119871b",
+    "createdAt": "2026-12-03"
+  }
+}

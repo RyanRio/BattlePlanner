@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "125c93d708848086",
+  "passives": [
+    {
+      "id": 17086301,
+      "name": "Debut: Team Ghost Rebuff ↓ 1",
+      "text": "Lowers the Ghost Type Rebuff of all opposing sync pairs by one rank the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Ghost Type Rebuff of all opposing sync pairs by one rank the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Ghost",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-03"
+  }
+}

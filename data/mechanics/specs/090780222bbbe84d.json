@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "090780222bbbe84d",
+  "passives": [
+    {
+      "id": 15011702,
+      "name": "MAX Countdown 2",
+      "text": "Reduces the user’s sync move countdown by two after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by two after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4dc273f4-436a-481b-b02e-18005a5b0fed",
+    "createdAt": "2026-12-05"
+  }
+}

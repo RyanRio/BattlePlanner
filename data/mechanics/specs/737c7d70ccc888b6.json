@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "737c7d70ccc888b6",
+  "passives": [
+    {
+      "id": 16031109,
+      "name": "Terrain: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when a terrain applies to the field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when a terrain applies to the field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "any"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16031109 boost Sync 0.9",
+            "perPassive": {
+              "16031109": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4f408ff6-6861-4991-a3b1-c454cdc4336d",
+    "createdAt": "2026-12-03"
+  }
+}

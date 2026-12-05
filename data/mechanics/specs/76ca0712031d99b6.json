@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "76ca0712031d99b6",
+  "passives": [
+    {
+      "id": 13081002,
+      "name": "Sunny: Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13081002 boost Move 0.2",
+            "perPassive": {
+              "13081002": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4f408ff6-6861-4991-a3b1-c454cdc4336d",
+    "createdAt": "2026-12-03"
+  }
+}

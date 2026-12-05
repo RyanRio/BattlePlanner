@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4d09ced18248a710",
+  "passives": [
+    {
+      "id": 13083102,
+      "name": "Sunny: Team Ground P-Moves ↑ & S-Moves ↑ 2",
+      "text": "Powers up the Ground-type moves and Ground-type sync moves of all allied sync pairs when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the Ground-type moves and Ground-type sync moves of all allied sync pairs when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "moveTypes": [
+            "Ground"
+          ],
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13083102 boost MoveAndSync 0.2",
+            "perPassive": {
+              "13083102": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b295325e-c379-4c8f-a9be-aadc0ca8b030",
+    "createdAt": "2026-12-03"
+  }
+}

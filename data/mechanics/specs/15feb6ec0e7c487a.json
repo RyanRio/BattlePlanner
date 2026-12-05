@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "15feb6ec0e7c487a",
+  "passives": [
+    {
+      "id": 17069709,
+      "name": "Sandstorm Hit: Physical Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move is successful during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move is successful during a sandstorm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "cadb3198-3055-4c64-ba03-c2f24cec47c4",
+    "createdAt": "2026-12-05"
+  }
+}

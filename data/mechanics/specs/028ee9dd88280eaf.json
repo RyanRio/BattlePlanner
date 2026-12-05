@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "028ee9dd88280eaf",
+  "passives": [
+    {
+      "id": 17014401,
+      "name": "Hail: Interference Immunity",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped during a hailstorm.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone protection from interference conditions for the user; does not affect damage dealt (user policy: ignore standalone status clauses)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f381eecf-e1cc-4eab-8d1c-0a458e270c37",
+    "createdAt": "2026-12-05"
+  }
+}

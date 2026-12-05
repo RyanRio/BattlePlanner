@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "748b7baf3a4d7663",
+  "passives": [
+    {
+      "id": 19063201,
+      "name": "1st Use Status P-Move: Ground Zone",
+      "text": "Turns the field of play’s zone into a Ground Zone the first time the user’s Pokémon uses a status move each battle. (A Ground Zone powers up Ground-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Ground Zone the first time the user’s Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ground Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4f408ff6-6861-4991-a3b1-c454cdc4336d",
+    "createdAt": "2026-12-03"
+  }
+}

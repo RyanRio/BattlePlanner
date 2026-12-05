@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c89de203e5ef2c4e",
+  "passives": [
+    {
+      "id": 19070001,
+      "name": "1st S-Move: Bug Zone",
+      "text": "Turns the field of play’s zone into a Bug Zone the first time the user’s sync move is used each battle. (A Bug Zone powers up Bug-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Bug Zone the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Bug Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f36c1834-dc7d-45a6-beb9-1f843bebaae0",
+    "createdAt": "2026-12-05"
+  }
+}

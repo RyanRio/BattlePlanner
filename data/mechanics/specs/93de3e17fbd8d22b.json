@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "93de3e17fbd8d22b",
+  "passives": [
+    {
+      "id": 19021101,
+      "name": "Solar Sync",
+      "text": "Makes the weather sunny the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes the weather sunny the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sun"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3feb9a7e-09b4-45ce-ab4d-c370b94518a1",
+    "createdAt": "2026-12-05"
+  }
+}

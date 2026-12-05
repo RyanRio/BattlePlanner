@@ -1,0 +1,24 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "442ab98104279a73",
+  "passives": [
+    { "id": 13017403, "name": "Chase Down 3", "text": "Powers up the user’s moves when the target’s Speed is lowered." }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target’s Speed is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [{ "kind": "target-stat-lowered", "stat": "speed" }],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": { "source": "pomatools", "ref": "passive-models.json#13017403 boost Move 0.3", "perPassive": { "13017403": 0.3 } }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": { "author": "claude", "model": "claude-opus-5-5", "createdAt": "2026-12-03" }
+}

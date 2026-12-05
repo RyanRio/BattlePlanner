@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a68bffdd44dacd22",
+  "passives": [
+    {
+      "id": 13084902,
+      "name": "Johto C (Defensive): Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs when Johto Circle (Defensive) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when Johto Circle (Defensive) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Johto Circle (Defensive)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13084902 boost Move 0.2",
+            "perPassive": {
+              "13084902": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

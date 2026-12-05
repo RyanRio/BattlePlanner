@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bd8a70e92bc98e92",
+  "passives": [
+    {
+      "id": 19063701,
+      "name": "1st Hit: Fairy Zone",
+      "text": "Turns the field of play’s zone into a Fairy Zone the first time the user’s attack move is successful each battle. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fairy Zone the first time the user’s attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "aa29ea31-d398-46d2-90e0-67686ac8f17c",
+    "createdAt": "2026-12-05"
+  }
+}

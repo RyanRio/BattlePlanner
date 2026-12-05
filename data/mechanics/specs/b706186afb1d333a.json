@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b706186afb1d333a",
+  "passives": [
+    {
+      "id": 20010101,
+      "name": "Sand Shelter",
+      "text": "Protects the user from damage from a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "This only protects our side from weather damage and does not change damage dealt. The user confirmed ignoring such clauses (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2cde8c95-a7d7-462e-b7c8-8eb424a480f7",
+    "createdAt": "2026-12-05"
+  }
+}

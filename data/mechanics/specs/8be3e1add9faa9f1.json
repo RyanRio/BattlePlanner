@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8be3e1add9faa9f1",
+  "passives": [
+    {
+      "id": 16018209,
+      "name": "Flying Zone: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the zone is a Flying Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the zone is a Flying Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Flying"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16018209 boost Sync 0.9",
+            "perPassive": {
+              "16018209": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "867b4a88-851c-4c6a-9385-0754280bca15",
+    "createdAt": "2026-12-03"
+  }
+}

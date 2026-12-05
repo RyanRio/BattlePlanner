@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "29b47eff791001a0",
+  "passives": [
+    {
+      "id": 16031909,
+      "name": "Opp Defense ↓: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the target’s Defense is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target’s Defense is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "defense"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16031909 boost Sync 0.9",
+            "perPassive": {
+              "16031909": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "199db402-6ec0-4954-b619-5b67e414cab9",
+    "createdAt": "2026-12-03"
+  }
+}

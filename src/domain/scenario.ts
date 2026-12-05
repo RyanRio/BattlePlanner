@@ -66,6 +66,10 @@ export interface AttackState {
   circleDamageBoost?: number;
   /** Presence of any active allied circle, independent of its ordinary damage bonus. */
   alliedCircleActive?: boolean;
+  /** Ids of the active allied circles, e.g. "Johto Circle (Defensive)". */
+  alliedCircleIds?: string[];
+  /** Damage fields on the opponents' field, e.g. "Rock Damage Field". */
+  opponentDamageFields?: string[];
   /** MP snapshot before damage, indexed by the resource move's name. */
   moveUsesByName?: Record<string, number>;
   targetMoveBreaks?: Partial<Record<'physical' | 'special', number>>;

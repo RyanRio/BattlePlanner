@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0d1903cfc3c6a7f0",
+  "passives": [
+    {
+      "id": 16030703,
+      "name": "WTZ Change: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "any-of",
+            "conditions": [
+              {
+                "kind": "weather",
+                "weather": "any"
+              },
+              {
+                "kind": "terrain",
+                "terrain": "any"
+              },
+              {
+                "kind": "zone",
+                "zone": "any"
+              }
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16030703 boost Sync 0.3",
+            "perPassive": {
+              "16030703": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "ee5d2469-bd00-428f-8222-916514bbaa47",
+    "createdAt": "2026-12-03"
+  }
+}

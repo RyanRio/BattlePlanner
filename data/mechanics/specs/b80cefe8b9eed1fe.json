@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b80cefe8b9eed1fe",
+  "passives": [
+    {
+      "id": 16017409,
+      "name": "Johto C (Phys): S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when Johto Circle (Physical) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when Johto Circle (Physical) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Johto Circle (Physical)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16017409 boost Sync 0.9",
+            "perPassive": {
+              "16017409": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "aa29ea31-d398-46d2-90e0-67686ac8f17c",
+    "createdAt": "2026-12-05"
+  }
+}

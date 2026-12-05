@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a233bc3f0ce54b13",
+  "passives": [
+    {
+      "id": 16012909,
+      "name": "Scorching Sync 9",
+      "text": "Powers up the user’s sync move when the target is burned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target is burned.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "burned"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16012909 boost Sync 0.9",
+            "perPassive": {
+              "16012909": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "75c4690d-b48a-4bb0-8588-26d131617884",
+    "createdAt": "2026-12-03"
+  }
+}

@@ -482,7 +482,7 @@ function renderMechanicsInspector(): void {
           <small>${escape([...usage.pair].join(' · '))}</small></div><span class="mechanic-status">${overridden ? 'Local override' : unsupported ? 'Needs decoding' : 'Typed'}</span></div>
         <p>${escape(record?.description ?? 'No resolved source description.')}</p>
         ${decoded.some((entry) => entry.kind === 'ignored-healing') ? '<p>Healing intentionally ignored · no simulated effect.</p>' : ''}
-        ${decoded.some((entry) => entry.kind === 'ignored-passive') ? '<p>Standalone gauge/status effect intentionally ignored · no simulated effect.</p>' : ''}
+        ${decoded.some((entry) => entry.kind === 'ignored-passive') ? '<p>Standalone gauge/status/incoming-damage effect intentionally ignored · no simulated effect.</p>' : ''}
         <label><span>Typed mechanic JSON</span><textarea class="mechanic-json" data-mechanic-json="${id}">${escape(JSON.stringify(decoded, null, 2))}</textarea></label>
         <div class="inline"><button class="primary" data-save-mechanic="${id}">Validate and apply</button>
           ${overridden ? `<button data-reset-mechanic="${id}">Reset to imported decoder</button>` : ''}<span class="mechanic-message" data-mechanic-message="${id}"></span></div>
@@ -962,8 +962,14 @@ function startBattle(): void {
         trapped: setup.slots[index]!.statusConditions?.includes('Trapped') ?? false,
         flinching: setup.slots[index]!.statusConditions?.includes('Flinching') ?? false });
     }
+    let enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: clone(setup.enemy.conditions ?? []), attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 };
     battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
-      themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })));
+      themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })),
+      [{ targetId: 'enemy', weaknessTypeId: setup.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
+        statRanks: enemyStatRanks(enemy), conditions: enemy.conditions }]);
+    // Entry passives may have lowered the opponent's ranks.
+    enemy = enemyWithBattleRanks(enemy, battle);
+    if (battle.opponentRebuffRanks?.enemy) enemy.typeRebuffRanks = { ...battle.opponentRebuffRanks.enemy };
     if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,
       variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50,
       remainingDurationSeconds: 50, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
@@ -971,7 +977,6 @@ function startBattle(): void {
       battle.fields = battle.fields.filter(existing => existing.kind !== field.kind);
       battle.fields.push(clone(field));
     }
-    const enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: clone(setup.enemy.conditions ?? []), attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 };
     const actions = actionsForBuilds(builds);
     session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(battle), initialEnemy: clone(enemy),
       context: { builds, mechanics, enemy, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [], pending: null };

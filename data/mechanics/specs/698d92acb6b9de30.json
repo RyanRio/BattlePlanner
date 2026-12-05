@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "698d92acb6b9de30",
+  "passives": [
+    {
+      "id": 16013305,
+      "name": "Brain Sync 5",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when its Sp. Atk is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "stat-rank",
+            "subject": "user",
+            "stat": "specialAttack",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16013305 boost Sync 0.5",
+            "perPassive": {
+              "16013305": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2c974e07-44aa-4063-9209-84ae7119871b",
+    "createdAt": "2026-12-03"
+  }
+}

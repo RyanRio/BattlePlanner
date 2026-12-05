@@ -1,0 +1,79 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "946bfcba27749a83",
+  "passives": [
+    {
+      "id": 18128903,
+      "name": "1st T-Move: Attack ↑4 & Sp. Atk ↑4 & Crit Rate ↑3",
+      "text": "Raises the user’s Attack and Sp. Atk by four stat ranks the first time its Trainer uses a move each battle. Raises the user’s critical-hit rate by three stat ranks the first time its Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack and Sp. Atk by four stat ranks the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "867b4a88-851c-4c6a-9385-0754280bca15",
+    "createdAt": "2026-12-03"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1db9cf2cd230dce2",
+  "passives": [
+    {
+      "id": 13011303,
+      "name": "Burn Synergy 3",
+      "text": "Powers up the user’s moves when the target is burned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is burned.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "burned"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011303 boost Move 0.3",
+            "perPassive": {
+              "13011303": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e339458e-a8d6-4d76-8bcb-76cc4b5b41b4",
+    "createdAt": "2026-12-03"
+  }
+}

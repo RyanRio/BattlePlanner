@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "88e1c68aaf40ffe8",
+  "passives": [
+    {
+      "id": 18045704,
+      "name": "Berserk Bunch 4",
+      "text": "Raises the Attack of all allied sync pairs by four stat ranks when the user’s move is successful."
+    },
+    {
+      "id": 18045702,
+      "name": "Berserk Bunch 2",
+      "text": "Raises the Attack of all allied sync pairs by two stat ranks when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack of all allied sync pairs by four stat ranks when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1914379a-e346-4581-b235-33a93800cf21",
+    "createdAt": "2026-12-05"
+  }
+}

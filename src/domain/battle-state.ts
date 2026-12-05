@@ -3,7 +3,7 @@ import type { RankStat } from './mechanics.js';
 export type Side = 'allies' | 'opponents';
 
 export interface TimedField {
-  kind: 'weather' | 'terrain' | 'zone' | 'circle' | 'effect';
+  kind: 'weather' | 'terrain' | 'zone' | 'circle' | 'effect' | 'damage-field';
   id: string;
   side: Side;
   remainingActions: number | null;
@@ -32,6 +32,8 @@ export interface PlannerBattleState {
   teamThemeCounts?: Record<string, number>;
   opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
   opponentStatRanks?: Record<string, Partial<Record<RankStat, number>>>;
+  /** Every field application in order (who applied what), read by field-applied spec triggers. */
+  fieldApplications?: Array<{ pairId: string; kind: TimedField['kind']; id: string }>;
   opponentBreaks?: Record<string, Partial<Record<'physical' | 'special', { multiplier: number; remainingMoves: number }>>>;
 }
 
@@ -55,6 +57,8 @@ export interface PairBattleState {
   firstAttackFieldsUsed?: string[];
   firstMoveNextUsed?: boolean;
   firstAttackTargetRebuffUsed?: boolean;
+  /** Uses per mechanic-spec trigger (`family#index`), for per-battle limits. */
+  specTriggerUses?: Record<string, number>;
   confused?: boolean;
   trapped?: boolean;
   interferenceCleanseUsed?: boolean;

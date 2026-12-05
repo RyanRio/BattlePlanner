@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3740658c829f8efd",
+  "passives": [
+    {
+      "id": 18049709,
+      "name": "Trip Up 9",
+      "text": "Lowers the target’s Speed by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18102909,
+      "name": "Trip Twice 9",
+      "text": "Lowers the target’s Speed by two stat ranks when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Speed by one stat rank when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e30c7c25-ccd6-48de-a9ae-492593f937cd",
+    "createdAt": "2026-12-05",
+    "note": "clauses merged by Opus after the plural-normalization fix"
+  }
+}

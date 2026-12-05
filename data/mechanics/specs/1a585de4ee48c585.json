@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1a585de4ee48c585",
+  "passives": [
+    {
+      "id": 18118202,
+      "name": "1st S-Move: Team Accuracy ↓ & Evasiveness ↓ 2",
+      "text": "Lowers the accuracy and evasiveness of all opposing sync pairs by two stat ranks the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the accuracy and evasiveness of all opposing sync pairs by two stat ranks the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9fe0745a-40ac-4fc7-99a5-a8b9ee5e665c",
+    "createdAt": "2026-12-05"
+  }
+}

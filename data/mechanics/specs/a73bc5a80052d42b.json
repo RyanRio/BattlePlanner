@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a73bc5a80052d42b",
+  "passives": [
+    {
+      "id": 16018109,
+      "name": "Opp Sp. Def ↓: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the target’s Sp. Def is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target’s Sp. Def is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "specialDefense"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16018109 boost Sync 0.9",
+            "perPassive": {
+              "16018109": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "75c4690d-b48a-4bb0-8588-26d131617884",
+    "createdAt": "2026-12-03"
+  }
+}

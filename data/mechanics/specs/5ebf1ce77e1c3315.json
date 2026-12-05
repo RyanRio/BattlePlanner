@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5ebf1ce77e1c3315",
+  "passives": [
+    {
+      "id": 15013601,
+      "name": "1st T-Move: Sync CD ↓ 1",
+      "text": "Reduces the user’s sync move countdown by one the first time its Trainer uses a move each battle."
+    },
+    {
+      "id": 15013602,
+      "name": "1st T-Move: Sync CD ↓ 2",
+      "text": "Reduces the user’s sync move countdown by two the first time its Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3a87273f-ad98-4b83-bf12-6f8e68f2d5a0",
+    "createdAt": "2026-12-05"
+  }
+}

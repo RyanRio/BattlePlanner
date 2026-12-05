@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ResolvedPassiveText } from '../domain/mechanics.js';
@@ -7,6 +7,8 @@ import { decodeGridAbility, decodeKnownDamagePassive, type RawAbility } from '..
 import { localStructuredFilename } from './brybry-sources.js';
 import { ignoredPassiveMechanics } from '../domain/passive-scope.js';
 import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
+import { canonicalText, specTypedMechanics, type MechanicSpec } from '../domain/mechanic-spec.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
 import { resolvePassiveDescription, resolvePassiveName, type TextResources } from './resolve-text.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -50,13 +52,30 @@ while (queue.length) {
   for (const child of children.get(id) ?? []) if (!passiveIds.has(child)) { passiveIds.add(child); queue.push(child); }
 }
 
+// Mechanic specs (docs/MECHANIC-SPEC.md) outrank the regex decoder for their passives.
+const specDirectory = join(root, 'data/mechanics/specs');
+const specFiles = (await readdir(specDirectory).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort();
+const specMechanics = new Map<number, { family: string; text: string; mechanics: TypedMechanic[] }>();
+for (const file of specFiles) {
+  const spec = JSON.parse(await readFile(join(specDirectory, file), 'utf8')) as MechanicSpec;
+  for (const [passiveId, mechanics] of specTypedMechanics(spec)) {
+    if (specMechanics.has(passiveId)) throw new Error(`Passive ${passiveId} is covered by two specs (${specMechanics.get(passiveId)!.family}, ${spec.family}).`);
+    specMechanics.set(passiveId, { family: spec.family, text: spec.passives.find((p) => p.id === passiveId)!.text, mechanics });
+  }
+}
+
 const passives = [...passiveIds].sort((a, b) => a - b).map((id) => {
   const text: ResolvedPassiveText = {
     id, name: resolvePassiveName(id, resources), description: resolvePassiveDescription(id, resources), childIds: children.get(id) ?? [],
   };
-  const mechanics = ignoredPassiveMechanics(text) ?? decodeKnownDamagePassive(text);
+  const spec = specMechanics.get(id);
+  if (spec && canonicalText(spec.text) !== canonicalText(text.description))
+    throw new Error(`Spec ${spec.family} quotes passive ${id} as "${spec.text}" but the data now says "${text.description}". Re-check the spec.`);
+  const mechanics = spec?.mechanics ?? ignoredPassiveMechanics(text) ?? decodeKnownDamagePassive(text);
   return { ...text, mechanics };
 });
+const unknownSpecPassives = [...specMechanics.keys()].filter((id) => !passiveIds.has(id));
+if (unknownSpecPassives.length) console.warn(`Specs cover passives not referenced by any pair: ${unknownSpecPassives.join(', ')}`);
 const usedAbilityIds = new Set(pairData.pairs.flatMap((pair) => pair.grid.map((cell) => cell.abilityId)));
 const gridAbilities = abilities.filter((ability) => usedAbilityIds.has(ability.abilityId)).map((ability) => ({
   abilityId: ability.abilityId,
@@ -72,6 +91,8 @@ const report = {
   unsupportedPassiveCount: passives.length - decodedPassives,
   gridAbilityCount: gridAbilities.length,
   unsupportedGridAbilityCount: gridAbilities.filter((ability) => ability.mechanic.kind === 'unsupported').length,
+  specFileCount: specFiles.length,
+  specPassiveCount: specMechanics.size,
 };
 await writeFile(join(output, 'mechanics-catalog.json'), `${JSON.stringify({ schemaVersion: 1, passives, gridAbilities }, null, 2)}\n`);
 await writeFile(join(output, 'mechanics-import-report.json'), `${JSON.stringify(report, null, 2)}\n`);

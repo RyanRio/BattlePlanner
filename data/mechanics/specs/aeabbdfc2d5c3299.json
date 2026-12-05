@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aeabbdfc2d5c3299",
+  "passives": [
+    {
+      "id": 13015901,
+      "name": "Fuel Economy 1",
+      "text": "Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by one."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by one.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move-gauge cost reduction; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3feb9a7e-09b4-45ce-ab4d-c370b94518a1",
+    "createdAt": "2026-12-05"
+  }
+}

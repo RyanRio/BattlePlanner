@@ -1,0 +1,75 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8ecef0cca4b72539",
+  "passives": [
+    {
+      "id": 99018701,
+      "name": "Myth Archeologist",
+      "text": "Turns the field of play’s zone into a Ground Zone when the user causes a sandstorm. (A Ground Zone powers up Ground-type attacks.) Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field. Extends the duration of the Ground Zone when the zone turns into a Ground Zone while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Ground Zone when the user causes a sandstorm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "weather",
+          "id": "sandstorm"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ground Zone"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "sandstorm",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-04: extensions are 30 seconds",
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "quote": "Extends the duration of the Ground Zone when the zone turns into a Ground Zone while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "zone",
+          "id": "Ground Zone",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-04: extensions are 30 seconds",
+            "value": 30
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

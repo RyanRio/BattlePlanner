@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0844371d237bf1a9",
+  "passives": [
+    {
+      "id": 13017803,
+      "name": "Rock DF Power-Up 3",
+      "text": "Powers up the user’s moves when Rock Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when Rock Damage Field applies to the opponent’s field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "opponent-damage-field",
+            "type": "Rock"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13017803 boost Move 0.3",
+            "perPassive": {
+              "13017803": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

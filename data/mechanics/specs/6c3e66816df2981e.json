@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6c3e66816df2981e",
+  "passives": [
+    {
+      "id": 19060701,
+      "name": "1st S-Move: Ghost Zone",
+      "text": "Turns the field of play’s zone into a Ghost Zone the first time the user’s sync move is used each battle. (A Ghost Zone powers up Ghost-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Ghost Zone the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ghost Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4f408ff6-6861-4991-a3b1-c454cdc4336d",
+    "createdAt": "2026-12-03"
+  }
+}

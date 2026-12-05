@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "06a111efa968eb43",
+  "passives": [
+    {
+      "id": 16014509,
+      "name": "Interference Sync 9",
+      "text": "Powers up the user’s sync move against targets that are flinching, confused, or trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move against targets that are flinching, confused, or trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "flinching",
+              "confused",
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16014509 boost Sync 0.9",
+            "perPassive": {
+              "16014509": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "be7c303f-0ce3-4751-93cf-9dd503559b27",
+    "createdAt": "2026-12-03"
+  }
+}

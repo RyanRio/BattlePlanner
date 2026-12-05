@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b3f94e6743006325",
+  "passives": [
+    {
+      "id": 18126103,
+      "name": "Debut: Crit Rate ↑ 3",
+      "text": "Raises the user’s critical-hit rate by three stat ranks the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "aa29ea31-d398-46d2-90e0-67686ac8f17c",
+    "createdAt": "2026-12-05"
+  }
+}

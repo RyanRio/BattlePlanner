@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6add882e9bb44d1e",
+  "passives": [
+    {
+      "id": 13085203,
+      "name": "Ground Zone: P-Moves ↑ & S-Moves ↑ 3",
+      "text": "Powers up the user’s moves and sync move when the zone is a Ground Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves and sync move when the zone is a Ground Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Ground"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13085203 boost MoveAndSync 0.3",
+            "perPassive": {
+              "13085203": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2c974e07-44aa-4063-9209-84ae7119871b",
+    "createdAt": "2026-12-03"
+  }
+}

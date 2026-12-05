@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "756cf6baa16c1b86",
+  "passives": [
+    {
+      "id": 16030402,
+      "name": "Bug Zone: Team S-Moves ↑ 2",
+      "text": "Powers up the sync moves of all allied sync pairs when the zone is a Bug Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when the zone is a Bug Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Bug"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16030402 boost Sync 0.2",
+            "perPassive": {
+              "16030402": 0.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "270f0cec-5817-4ce4-8c53-a2bedd74c097",
+    "createdAt": "2026-12-03"
+  }
+}

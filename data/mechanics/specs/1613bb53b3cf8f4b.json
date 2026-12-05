@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1613bb53b3cf8f4b",
+  "passives": [
+    {
+      "id": 18124403,
+      "name": "1st Time User Sets Rock DF: Crit Rate ↑ 3",
+      "text": "Raises the user’s critical-hit rate by three stat ranks the first time it applies Rock Damage Field to the opponent's field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks the first time it applies Rock Damage Field to the opponent's field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "damage-field",
+          "id": "Rock Damage Field"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-04"
+  }
+}

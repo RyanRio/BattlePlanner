@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9620138fec437849",
+  "passives": [
+    {
+      "id": 19069101,
+      "name": "1st T-Move: EX Ground Zone",
+      "text": "Turns the field of play’s zone into an EX Ground Zone the first time the user’s Trainer uses a move each battle. (An EX Ground Zone powers up Ground-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into an EX Ground Zone the first time the user’s Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ground Zone",
+            "variant": "ex"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "75c4690d-b48a-4bb0-8588-26d131617884",
+    "createdAt": "2026-12-03"
+  }
+}

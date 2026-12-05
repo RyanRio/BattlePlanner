@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e94564700e64356d",
+  "passives": [
+    {
+      "id": 18123509,
+      "name": "Hit: Team Defense ↑2 & Sp. Def ↑2 9",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by two stat ranks when the user’s attack move is successful."
+    },
+    {
+      "id": 18129109,
+      "name": "Hit: Team Defense ↑ & Sp. Def ↑ 9",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user’s attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3f61f109-b47f-46c2-b9e1-d8d6236b12aa",
+    "createdAt": "2026-12-05"
+  }
+}

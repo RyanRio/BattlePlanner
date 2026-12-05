@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1bd1900d2b71b61c",
+  "passives": [
+    {
+      "id": 19027209,
+      "name": "T-Move: Crit Defense 9",
+      "text": "Applies the Critical-Hit Defense effect to the allied field of play when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Critical-Hit Defense effect to the allied field of play when the user’s Trainer uses a move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Critical-Hit Defense only protects our side from opposing critical hits; user policy (2026-12-04) ignores protection-only clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9fe0745a-40ac-4fc7-99a5-a8b9ee5e665c",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "28bfe8e3e40f07f9",
+  "passives": [
+    {
+      "id": 17090701,
+      "name": "1st S-Move: Team Grass Rebuff ↓ 1",
+      "text": "Lowers the Grass Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Grass Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Grass",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "199db402-6ec0-4954-b619-5b67e414cab9",
+    "createdAt": "2026-12-03"
+  }
+}

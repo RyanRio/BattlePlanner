@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "046fcf8a2c8e1027",
+  "passives": [
+    {
+      "id": 18120406,
+      "name": "Debut: Attack ↑ 6",
+      "text": "Raises the user’s Attack by six stat ranks the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by six stat ranks the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e87d873c-5bfd-4ae4-a15c-3a62423433c4",
+    "createdAt": "2026-12-05"
+  }
+}

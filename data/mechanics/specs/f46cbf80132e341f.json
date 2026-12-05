@@ -1,0 +1,70 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f46cbf80132e341f",
+  "passives": [
+    {
+      "id": 18129003,
+      "name": "1st T-Move: Attack ↑6 & Crit Rate ↑3",
+      "text": "Raises the user’s Attack by six stat ranks the first time its Trainer uses a move each battle. Raises the user’s critical-hit rate by three stat ranks the first time its Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by six stat ranks the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e30c7c25-ccd6-48de-a9ae-492593f937cd",
+    "createdAt": "2026-12-05"
+  }
+}

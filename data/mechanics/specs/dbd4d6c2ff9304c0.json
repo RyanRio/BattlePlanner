@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dbd4d6c2ff9304c0",
+  "passives": [
+    {
+      "id": 19058901,
+      "name": "1st S-Move: Fairy Zone",
+      "text": "Turns the field of play’s zone into a Fairy Zone the first time the user’s sync move is used each battle. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fairy Zone the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2a0c54be-a66b-45d7-870b-c8207e8f2f8c",
+    "createdAt": "2026-12-05"
+  }
+}

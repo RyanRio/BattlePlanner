@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "baa523c82a9f3a27",
+  "passives": [
+    {
+      "id": 17072402,
+      "name": "1st S-Move: Team Physical Boost 2",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks the first time the user’s sync move is used each battle."
+    },
+    {
+      "id": 17072401,
+      "name": "1st S-Move: Team Physical Boost 1",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e334da72-9b2f-4223-ab49-11ae4cfd3eea",
+    "createdAt": "2026-12-05"
+  }
+}

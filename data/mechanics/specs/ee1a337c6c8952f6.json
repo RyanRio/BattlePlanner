@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ee1a337c6c8952f6",
+  "passives": [
+    {
+      "id": 17049704,
+      "name": "Numbing Blow 4",
+      "text": "Has a chance (50%) of leaving the target paralyzed when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of leaving the target paralyzed when the user’s attack move against it is successful.",
+      "ignored": {
+        "category": "status",
+        "reason": "This clause only inflicts paralysis on the target, which is a standalone status effect. User policy ignores these."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "273f96fe-e9a6-41ac-a514-4b6ccd9f38a8",
+    "createdAt": "2026-12-05"
+  }
+}

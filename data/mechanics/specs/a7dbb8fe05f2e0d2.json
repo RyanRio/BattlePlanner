@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a7dbb8fe05f2e0d2",
+  "passives": [
+    {
+      "id": 18048102,
+      "name": "Discourage 2",
+      "text": "Lowers the Sp. Atk of all opposing sync pairs by two stat ranks when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Sp. Atk of all opposing sync pairs by two stat ranks when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "35772de5-5714-43c9-8254-89b9ef61f37d",
+    "createdAt": "2026-12-05"
+  }
+}

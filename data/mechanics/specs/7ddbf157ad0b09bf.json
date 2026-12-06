@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7ddbf157ad0b09bf",
+  "passives": [
+    {
+      "id": 17013901,
+      "name": "Team Hail Immunity",
+      "text": "Protects all allied sync pairs from damage from a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs from damage from a hailstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Protection from weather damage for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "25289a4f-e078-4797-b793-130309059e56",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4d892bcb92bd80d9",
+  "passives": [
+    {
+      "id": 17086401,
+      "name": "1st T-Move: Sync Move Boost 10",
+      "text": "Increases the user’s Sync Move ↑ Next effect by 10 ranks the first time its Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Sync Move ↑ Next effect by 10 ranks the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6fbcd5bc-4dc6-4920-b8da-1cb6a52a584d",
+    "createdAt": "2026-12-05"
+  }
+}

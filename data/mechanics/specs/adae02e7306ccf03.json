@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "adae02e7306ccf03",
+  "passives": [
+    {
+      "id": 17049809,
+      "name": "Team Brain Gain 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1877542d-7408-4399-a87d-57aac5d7ce90",
+    "createdAt": "2026-12-05"
+  }
+}

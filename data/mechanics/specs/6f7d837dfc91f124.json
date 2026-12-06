@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6f7d837dfc91f124",
+  "passives": [
+    {
+      "id": 17096501,
+      "name": "Debut: Endure and Restore",
+      "text": "Applies the Endure and Restore effect to the user the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Endure and Restore effect to the user the first time it enters a battle each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Endure and Restore only lets the user survive a knockout hit and then heals it; it only protects our side and heals, which user policy ignores."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "92870233-4c3c-4371-bd75-440de524353e",
+    "createdAt": "2026-12-05"
+  }
+}

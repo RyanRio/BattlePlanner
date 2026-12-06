@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "278f315c5dd8600b",
+  "passives": [
+    {
+      "id": 17049301,
+      "name": "Team Smart Start 1",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "80e5daf5-a258-4f2c-88dd-ea0f453cede5",
+    "createdAt": "2026-12-05"
+  }
+}

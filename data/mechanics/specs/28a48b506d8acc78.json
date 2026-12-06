@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "28a48b506d8acc78",
+  "passives": [
+    {
+      "id": 13022602,
+      "name": "Fairy Zone: Team Attack Move DR 2",
+      "text": "Reduces attack move damage taken by allies when the zone is a Fairy Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces attack move damage taken by allies when the zone is a Fairy Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4df424ae-c200-4745-946b-6f18e7dadedc",
+    "createdAt": "2026-12-05"
+  }
+}

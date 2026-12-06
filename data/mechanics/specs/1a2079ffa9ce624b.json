@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1a2079ffa9ce624b",
+  "passives": [
+    {
+      "id": 13062901,
+      "name": "1st Use Status P-Move: Restore B-Move MP 1",
+      "text": "Restores one MP of the user’s buddy move the first time its Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s buddy move the first time its Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9fe0745a-40ac-4fc7-99a5-a8b9ee5e665c",
+    "createdAt": "2026-12-05"
+  }
+}

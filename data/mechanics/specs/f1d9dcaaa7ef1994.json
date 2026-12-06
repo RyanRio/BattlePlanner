@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f1d9dcaaa7ef1994",
+  "passives": [
+    {
+      "id": 13021102,
+      "name": "Barrel Roll 2",
+      "text": "Reduces damage when the user is hit by an attack move while the zone is a Flying Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while the zone is a Flying Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "14ba1ef0-bbfd-4729-b1a2-ef51564bd98e",
+    "createdAt": "2026-12-05"
+  }
+}

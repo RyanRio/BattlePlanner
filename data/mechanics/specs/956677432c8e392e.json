@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "956677432c8e392e",
+  "passives": [
+    {
+      "id": 17074302,
+      "name": "1st S-Move: Physical Boost 2",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks the first time its sync move is used each battle."
+    },
+    {
+      "id": 17074303,
+      "name": "1st S-Move: Physical Boost 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by two ranks the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1802fb76-efa9-4f1b-8007-0d7a2969f454",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "23cda763227b0555",
+  "passives": [
+    {
+      "id": 18110702,
+      "name": "1st S-Move on Opp: Defense ↓ & Sp. Def ↓ 2",
+      "text": "Lowers the target’s Defense and Sp. Def by two stat ranks the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Defense and Sp. Def by two stat ranks the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bff3bacd-c4e7-4f40-ab02-d68c1e2c325d",
+    "createdAt": "2026-12-05"
+  }
+}

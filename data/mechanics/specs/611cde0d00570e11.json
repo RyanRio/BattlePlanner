@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "611cde0d00570e11",
+  "passives": [
+    {
+      "id": 17014901,
+      "name": "Bug Zone: Status Immunity",
+      "text": "Status conditions cannot be inflicted on the user when the zone is a Bug Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user when the zone is a Bug Zone.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status immunity for our side; affects no damage, stats, rebuffs or fields. User policy ignores status clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6a8c60b1-dfde-49b3-a881-787369917c8b",
+    "createdAt": "2026-12-05"
+  }
+}

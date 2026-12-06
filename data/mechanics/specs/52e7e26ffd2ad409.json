@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "52e7e26ffd2ad409",
+  "passives": [
+    {
+      "id": 17049501,
+      "name": "Initial Guard",
+      "text": "Applies the Damage Guard Next effect to the user when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user when it enters a battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage Guard Next only reduces damage the user takes; user policy (2026-12-04) ignores protection clauses for our side."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a00a1d58-97d3-4f6d-a953-91edc1a9e3b5",
+    "createdAt": "2026-12-05"
+  }
+}

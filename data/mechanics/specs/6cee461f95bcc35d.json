@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6cee461f95bcc35d",
+  "passives": [
+    {
+      "id": 18046801,
+      "name": "Slippery 1",
+      "text": "Raises the user’s evasiveness by one stat rank when its move is successful."
+    },
+    {
+      "id": 18046804,
+      "name": "Slippery 4",
+      "text": "Raises the user’s evasiveness by four stat ranks when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s evasiveness by one stat rank when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6b7b5c41-d6ff-431b-b448-3ceb4d9fcbc9",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e9ed7e05097428fb",
+  "passives": [
+    {
+      "id": 17078703,
+      "name": "1st S-Move: Special Boost 3",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks the first time its sync move is used each battle."
+    },
+    {
+      "id": 17078705,
+      "name": "1st S-Move: Special Boost 5",
+      "text": "Increases the user’s Special Moves ↑ Next effect by five ranks the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by three ranks the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1decb46d-7332-47bc-8362-46e9e67ff81a",
+    "createdAt": "2026-12-05"
+  }
+}

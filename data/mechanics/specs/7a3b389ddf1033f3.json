@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7a3b389ddf1033f3",
+  "passives": [
+    {
+      "id": 17074002,
+      "name": "Entry: Special Boost 2",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by two ranks when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "92870233-4c3c-4371-bd75-440de524353e",
+    "createdAt": "2026-12-05"
+  }
+}

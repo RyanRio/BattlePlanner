@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "886cda503207c022",
+  "passives": [
+    {
+      "id": 19062401,
+      "name": "1st S-Move: Psychic Terrain",
+      "text": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "70686fec-c6db-41b9-9c34-de1c3693c3d0",
+    "createdAt": "2026-12-05"
+  }
+}

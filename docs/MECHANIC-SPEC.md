@@ -48,14 +48,17 @@ whole family out of the catalog until resolved.
 The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the validator rejects anything else.
 
 - **Modifier holder**: `self`, `all-allies`. **Effect targets**: `self`, `all-allies`, `acting-ally` (the ally whose
-  action fired the trigger); opponent effects: `attack-targets` (opponents the action hit) or `all-opponents`
+  action fired the trigger), `targeted-ally` (the ally a `targets: ally` move aimed at); opponent effects: `attack-targets` (opponents the action hit) or `all-opponents`
   (every opponent supplied with the action, hit or not).
 - **BattleEvent**: `entry`; `move-used` (`by` self / other-ally / any-ally, optional `category`
-  physical/special/attack/status, `moveId`, `requiresSuccess`); `sync-used`; `max-used`; `trainer-move-used`;
+  physical/special/attack/status, `moveId`, `buddyMove`, `targets` ally/opponent, `requiresSuccess`); `sync-used`;
+  `max-used`; `trainer-move-used` (optional `moveId`, e.g. Booster Energy);
   `field-applied` (`by`, field kind weather/terrain/zone/circle/damage-field, id or `any`): fires for every field
   application in order, including fields set by other spec triggers (Paldea Circle → Ice Zone).
   `limit: { perBattle: n }` is "the first time … each battle".
-- **Trigger conditions**: `field-active` (weather/terrain/zone/circle, specific id or `any`).
+- **Trigger conditions**: `field-active` (weather/terrain/zone/circle, specific id or `any`), `opponent-damage-field`
+  (type), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions;
+  `attack-targets` effects then reach only those targets).
 - **Modifier conditions**: the engine's `MechanicCondition` set (weather, terrain, zone, circle active, HP below full,
   critical hit, super-effective, target status / interference, target rebuff lowered, user stat rank, team theme
   count; weather/terrain/zone also accept `any`) plus `target-stat-lowered` for any target stat and `any-of`
@@ -65,17 +68,19 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   `user-hp-below-full`): the validator asks for `attacker-stat-rank` instead.
 - **Effects**: `raise-stat`, `grant-next`, `grant-super-effective-next`, `reduce-sync-countdown`,
   `raise-type-rebuff`, `apply-field` (duration extensions apply), `lower-opponent-rebuff` (fixed type or
-  `target-weakness`), `lower-opponent-stat`. On `entry`, opponent effects must target `all-opponents`; the caller
+  `target-weakness`), `lower-opponent-stat`, `apply-opponent-break` (Physical/Special Move Break: ×1.5 for the
+  opponent's next two moves), `restore-mp` (the owner's `buddy` move, the `used-move`, `all-moves` of its
+  Pokémon or its `trainer-moves`, capped at each maximum; a move never used is still full). `raise-stat` includes evasiveness. On `entry`, opponent effects must target `all-opponents`; the caller
   supplies the opponents to `applyTeamEntryMechanics` (the simulator passes its enemy), and the engine throws without them.
 - **Modifiers**: `damage-boost` (scope, amount as a fraction, optional move types), `guaranteed-critical`,
   `rank-scaled-damage-boost` ("the more X is raised/lowered": ranks 0–6 in the direction × `perRank`, of the attacker or
   the target), `field-extension` (seconds added when that field is applied; compiled to the engine's
   `field-duration-extension`).
 
-Not in v1, so the writer must mark them `needs`: chance-based procs, targeting changes, MP/gauge effects.
+Not in v1, so the writer must mark them `needs`: chance-based procs, random choices, targeting changes, inflicting
+conditions on opponents, per-hit (Multistrike) triggers, move-gauge effects.
 Damage fields are tracked as fields on the opponents' side, set by moves that "Apply <Type> Damage Field to the
-opponents' field of play"; they have no expiry in the engine yet and different types coexist (assumptions, not
-confirmed). Protection clauses for our side (damage reduction, critical-hit immunity, weather damage) are ignored
+opponents' field of play"; they last 50 seconds and only one is active at a time (user-confirmed). Protection clauses for our side (damage reduction, critical-hit immunity, weather damage) are ignored
 with category `incoming-damage` (user policy). Each becomes
 available once a coding session adds the block to the vocabulary, validator and interpreter together.
 

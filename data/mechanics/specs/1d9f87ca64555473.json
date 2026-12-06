@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1d9f87ca64555473",
+  "passives": [
+    {
+      "id": 17071901,
+      "name": "Debut: Special Boost 1",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank the first time it enters a battle each battle."
+    },
+    {
+      "id": 17071902,
+      "name": "Debut: Special Boost 2",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "58cf4a7d-5ac9-4b11-a43a-13e278d60048",
+    "createdAt": "2026-12-05"
+  }
+}

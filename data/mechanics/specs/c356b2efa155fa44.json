@@ -1,0 +1,71 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c356b2efa155fa44",
+  "passives": [
+    {
+      "id": 99042701,
+      "name": "Rough and Swirling Electric Energy",
+      "text": "Raises the Attack, Defense, Sp. Atk, and Sp. Def of all allied sync pairs by two stat ranks when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack, Defense, Sp. Atk, and Sp. Def of all allied sync pairs by two stat ranks when the user’s attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2f6552e8-a102-4935-a148-028b6b0c8f28",
+    "createdAt": "2026-12-05"
+  }
+}

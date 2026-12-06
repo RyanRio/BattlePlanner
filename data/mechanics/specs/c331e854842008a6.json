@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c331e854842008a6",
+  "passives": [
+    {
+      "id": 24010901,
+      "name": "Ground Guard",
+      "text": "Reduces damage when the user is attacked by Ground-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Ground-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4c659d66-a1a5-4054-aa9b-083db377e6a1",
+    "createdAt": "2026-12-05"
+  }
+}

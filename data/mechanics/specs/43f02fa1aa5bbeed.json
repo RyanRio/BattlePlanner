@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "43f02fa1aa5bbeed",
+  "passives": [
+    {
+      "id": 18110609,
+      "name": "Hit: Team Attack ↑ & Sp. Atk ↑ 9",
+      "text": "Raises the Attack and Sp. Atk of all allied sync pairs by one stat rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack and Sp. Atk of all allied sync pairs by one stat rank when the user’s attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1c612466-973a-4e1b-ba89-1cdaba758828",
+    "createdAt": "2026-12-05"
+  }
+}

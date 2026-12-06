@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "24fb08d779d16652",
+  "passives": [
+    {
+      "id": 17067609,
+      "name": "Hit Poisoned Opp: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful against a poisoned or badly poisoned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful against a poisoned or badly poisoned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "poisoned",
+              "badly poisoned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4df424ae-c200-4745-946b-6f18e7dadedc",
+    "createdAt": "2026-12-05"
+  }
+}

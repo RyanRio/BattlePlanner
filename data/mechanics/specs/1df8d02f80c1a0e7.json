@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1df8d02f80c1a0e7",
+  "passives": [
+    {
+      "id": 18093302,
+      "name": "Ferocious Entry 2",
+      "text": "Raises the user’s Attack and Sp. Atk by two stat ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack and Sp. Atk by two stat ranks when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e977c2db-f9d1-4693-aa6f-b675c017ff0d",
+    "createdAt": "2026-12-05"
+  }
+}

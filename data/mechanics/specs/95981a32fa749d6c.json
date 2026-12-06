@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "95981a32fa749d6c",
+  "passives": [
+    {
+      "id": 18130802,
+      "name": "Entry: Team Attack & Sp. Atk ↓ 2",
+      "text": "Lowers the Attack and Sp. Atk of all opposing sync pairs by two stat ranks when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack and Sp. Atk of all opposing sync pairs by two stat ranks when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "49e2a197-85ea-4377-8b32-c38700c6df3e",
+    "createdAt": "2026-12-05"
+  }
+}

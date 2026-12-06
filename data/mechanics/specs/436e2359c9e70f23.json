@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "436e2359c9e70f23",
+  "passives": [
+    {
+      "id": 18048701,
+      "name": "Barricade Buddies 1",
+      "text": "Raises the Sp. Def of all allied sync pairs by one stat rank when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Def of all allied sync pairs by one stat rank when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "76f35c5d-759d-4357-8e30-aaedf5856129",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a6fd675b2688f8d3",
+  "passives": [
+    {
+      "id": 18047302,
+      "name": "Slippery Sidekicks 2",
+      "text": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "35772de5-5714-43c9-8254-89b9ef61f37d",
+    "createdAt": "2026-12-05"
+  }
+}

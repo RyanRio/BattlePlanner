@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "528c9f42b393e405",
+  "passives": [
+    {
+      "id": 17064309,
+      "name": "Team Brawn Gain 9",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s move is successful."
+    },
+    {
+      "id": 17079209,
+      "name": "Move: Team Physical Boost ↑2 9",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "8d03c16d-83f2-4582-891b-71c858c709c0",
+    "createdAt": "2026-12-05"
+  }
+}

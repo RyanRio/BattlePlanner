@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1f30be3a3c7d286c",
+  "passives": [
+    {
+      "id": 18125409,
+      "name": "Phys Hit: Physical Boost ↑3 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when its physical attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by three ranks when its physical attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "physical",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e977c2db-f9d1-4693-aa6f-b675c017ff0d",
+    "createdAt": "2026-12-05"
+  }
+}

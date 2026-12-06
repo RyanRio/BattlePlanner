@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6558df4a06945d0c",
+  "passives": [
+    {
+      "id": 17088601,
+      "name": "1st S-Move: Sync Move Boost 10",
+      "text": "Increases the user’s Sync Move ↑ Next effect by 10 ranks the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Sync Move ↑ Next effect by 10 ranks the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a00a1d58-97d3-4f6d-a953-91edc1a9e3b5",
+    "createdAt": "2026-12-05"
+  }
+}

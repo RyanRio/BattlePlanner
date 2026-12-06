@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "faf401fc9f787077",
+  "passives": [
+    {
+      "id": 13021402,
+      "name": "Grassy Cushion 2",
+      "text": "Reduces damage when the user is hit by an attack move while the terrain is Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while the terrain is Grassy Terrain.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "429e19a1-10c2-41ec-8ced-e2ee1ede8b73",
+    "createdAt": "2026-12-05"
+  }
+}

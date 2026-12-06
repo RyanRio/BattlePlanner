@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a19c886c6e7df4a8",
+  "passives": [
+    {
+      "id": 18106909,
+      "name": "Toxic Hit (Speed ↑) 9",
+      "text": "Raises the user’s Speed by one stat rank when its attack move is successful against a poisoned or badly poisoned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Speed by one stat rank when its attack move is successful against a poisoned or badly poisoned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "poisoned",
+              "badly poisoned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6b7188c7-a1d3-42f2-a20d-2a989e8fc88f",
+    "createdAt": "2026-12-05"
+  }
+}

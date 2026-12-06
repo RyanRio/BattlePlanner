@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a48bc6dcb05af26a",
+  "passives": [
+    {
+      "id": 17088509,
+      "name": "Ghost Zone & Hit: Phys & Spec Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move is successful while the zone is a Ghost Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move is successful while the zone is a Ghost Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "zone",
+            "id": "Ghost Zone"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "35772de5-5714-43c9-8254-89b9ef61f37d",
+    "createdAt": "2026-12-05"
+  }
+}

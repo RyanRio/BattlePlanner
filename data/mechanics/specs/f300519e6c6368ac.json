@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f300519e6c6368ac",
+  "passives": [
+    {
+      "id": 24010801,
+      "name": "Poison Guard",
+      "text": "Reduces damage when the user is attacked by Poison-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Poison-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b5b3c50b-5b6b-4cdd-96f3-9a0ad18c8d72",
+    "createdAt": "2026-12-05"
+  }
+}

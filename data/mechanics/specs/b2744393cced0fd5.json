@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b2744393cced0fd5",
+  "passives": [
+    {
+      "id": 18093202,
+      "name": "Team Grand Entry 2",
+      "text": "Raises the Sp. Atk of all allied sync pairs by two stat ranks when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Atk of all allied sync pairs by two stat ranks when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "598a3fc5-27bc-4f18-92be-ba41d7f2f507",
+    "createdAt": "2026-12-05"
+  }
+}

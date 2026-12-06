@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "de7fff09a9f075c0",
+  "passives": [
+    {
+      "id": 13021202,
+      "name": "Sand Castle 2",
+      "text": "Reduces damage when the user is hit by an attack move during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move during a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d54f74e7-cc5b-49ed-8d67-c770053cac0f",
+    "createdAt": "2026-12-05"
+  }
+}

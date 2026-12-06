@@ -27,7 +27,7 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
   const circle = description.match(/Applies ([A-Za-z]+ Circle \([^)]+\)) to the allied field of play/i);
   if (circle) effects.push({ kind: 'apply-field', field: { kind: 'circle', id: circle[1]!, side: 'allies', remainingActions: null } });
   const damageField = description.match(/Applies ([A-Za-z]+) Damage Field to the opponents. field of play/i);
-  if (damageField) effects.push({ kind: 'apply-field', field: { kind: 'damage-field', id: `${damageField[1]} Damage Field`, side: 'opponents', remainingActions: null } });
+  if (damageField) effects.push({ kind: 'apply-field', field: { kind: 'damage-field', id: `${damageField[1]} Damage Field`, side: 'opponents', remainingActions: null, baseDurationSeconds: 50 } });
   const terrain = description.match(/Turns the field of play.s terrain into (EX )?([A-Za-z]+ Terrain)/i);
   if (terrain) {
     const effect = { kind: 'apply-field' as const, field: { kind: 'terrain' as const, id: terrain[2]!, side: 'allies' as const,
@@ -66,6 +66,7 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
     targetsOpponents: move.target === 'OpponentSingle' || move.target === 'OpponentAll',
     ...(move.group !== 'Sync' && move.category === 'Status' && move.typeId !== 0 ? { pokemonStatusMove: true } : {}),
     // Imported effect-tag bit 25 is Berry (e.g. Lum Berry, move 18501).
+    ...(move.group === 'Buddy' ? { buddyMove: true } : {}),
     effectTags: String(move.tags) === 'Berry' || ((Number(move.tags) & 33554432) !== 0) ? ['Berry'] : [],
     gaugeCost: move.gauge,
     ...(variableGauge ? { variableGauge: { minimum: 0, maximum: count(variableGauge[1]!), scaledEffects: [{

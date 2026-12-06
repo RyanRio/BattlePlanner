@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8043b50f52fcabae",
+  "passives": [
+    {
+      "id": 18020201,
+      "name": "Unbending",
+      "text": "Defense cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Defense cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Immunity to lowering the user's own Defense only protects our side from incoming damage; user policy (2026-12-04) ignores clauses that only protect our side."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1802fb76-efa9-4f1b-8007-0d7a2969f454",
+    "createdAt": "2026-12-05"
+  }
+}

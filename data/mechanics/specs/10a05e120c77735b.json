@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "10a05e120c77735b",
+  "passives": [
+    {
+      "id": 18109709,
+      "name": "Hit Trapped Opp: Speed ↓ 9",
+      "text": "Lowers the target’s Speed by one stat rank when the user’s attack move is successful against targets that are trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Speed by one stat rank when the user’s attack move is successful against targets that are trapped.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "trapped"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "cadb3198-3055-4c64-ba03-c2f24cec47c4",
+    "createdAt": "2026-12-05"
+  }
+}

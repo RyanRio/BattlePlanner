@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "db53e90a933f8be8",
+  "passives": [
+    {
+      "id": 17095509,
+      "name": "Circle Hit: Team Physical Boost ↑1 9",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s attack move is successful while a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s attack move is successful while a circle applies to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "circle",
+            "id": "any"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d54f74e7-cc5b-49ed-8d67-c770053cac0f",
+    "createdAt": "2026-12-05"
+  }
+}

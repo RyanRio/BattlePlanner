@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9aabfcff8f2e4eeb",
+  "passives": [
+    {
+      "id": 17096801,
+      "name": "1st Hit: Supereffective ↑ Next",
+      "text": "Applies the Supereffective ↑ Next effect to the user the first time its attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user the first time its attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3f1d9950-1c8b-47db-942a-c9ed1304fec7",
+    "createdAt": "2026-12-05"
+  }
+}

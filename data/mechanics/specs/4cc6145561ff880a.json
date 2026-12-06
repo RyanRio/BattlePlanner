@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4cc6145561ff880a",
+  "passives": [
+    {
+      "id": 17063209,
+      "name": "Team Immunizing Command 9",
+      "text": "Applies the Condition Nullification effect to all allied sync pairs when the user’s Trainer uses a move. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Condition Nullification effect to all allied sync pairs when the user’s Trainer uses a move. This effect can activate only once per battle.",
+      "ignored": {
+        "category": "status",
+        "reason": "Condition Nullification only protects allies from status/interference conditions; it does not touch damage, stats, rebuffs, fields, countdown or Next effects. Standalone status clause, ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6fbcd5bc-4dc6-4920-b8da-1cb6a52a584d",
+    "createdAt": "2026-12-05"
+  }
+}

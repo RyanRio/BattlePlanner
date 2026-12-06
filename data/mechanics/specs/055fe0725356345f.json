@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "055fe0725356345f",
+  "passives": [
+    {
+      "id": 18118602,
+      "name": "Move on Ally: Sp. Atk ↑ 2",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, raises the Sp. Atk of the allied sync pair affected by the move by two stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, raises the Sp. Atk of the allied sync pair affected by the move by two stat ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "ally",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "targeted-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "25c32e42-8d4a-4222-8f69-f92a9eb10cfd",
+    "createdAt": "2026-12-05"
+  }
+}

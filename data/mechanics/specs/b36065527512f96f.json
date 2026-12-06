@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b36065527512f96f",
+  "passives": [
+    {
+      "id": 21011101,
+      "name": "Rock Zone: Team Crit Immunity",
+      "text": "Protects all allied sync pairs against critical hits when the zone is a Rock Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs against critical hits when the zone is a Rock Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Critical-hit immunity for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7956bdf6-f9a4-40e0-b308-2dfe56b78374",
+    "createdAt": "2026-12-05"
+  }
+}

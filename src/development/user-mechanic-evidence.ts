@@ -31,4 +31,20 @@ Ground Zone by another 30 seconds through the ordinary re-set rule.
 Pecking Order (16011501) are additive, 1/6 per stat rank (up to +100% at 6 ranks).
 Ally Moves ↑ as Ally Speed ↑ (13086701, "The more an ally's Speed is raised, the more it powers up its
 moves") is additive 0.3/6 = 0.05 per Speed rank (+30% at 6), for every allied sync pair
-including the owner, but each pair only gets it from its own Speed ranks.`;
+including the owner, but each pair only gets it from its own Speed ranks.
+
+User answers, December 5, 2026:
+"Powers up the user's moves and sync move during <field>" without a stated amount is +50%, the same
+value for moves and the sync move; this is always the case for that wording. Destructive Instinct
+(99016201) is +50% to moves and sync move during a sandstorm.
+Two "first time … each battle" clauses each followed by "This effect can activate only once per
+battle" are separate limits: Roaring White Lightning (99012901) can lower the Electric rebuff once
+from its attack move and once from its sync move.
+Rebuff/stat lowering "of the target" reaches every opponent the move hits: Sky-Illuminating White
+Blaze (99013101) lowers the Fire rebuff of all opponents hit by a multi-target status move (Leer), and of
+the one opponent hit by the sync move (a non-strike sync move hits one opponent).
+"An ally" includes the user itself (Blades of the Future, 99025901).
+Damage fields last 50 seconds, and only one damage field can be on the opponents' field at a time
+(a new one replaces the old).
+"Restores one MP for the user" restores one MP to every move of the user's Pokémon (Sync Burst); "Restores one MP
+for the user's Trainer" restores one MP to every trainer move (Trainer Sync Redemption).`;

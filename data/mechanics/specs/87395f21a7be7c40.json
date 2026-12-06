@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "87395f21a7be7c40",
+  "passives": [
+    {
+      "id": 13024702,
+      "name": "Electric Terrain: Team Attack Move DR 2",
+      "text": "Reduces attack move damage taken by allies when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces attack move damage taken by allies when the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "70686fec-c6db-41b9-9c34-de1c3693c3d0",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "388973998ca83977",
+  "passives": [
+    {
+      "id": 19069405,
+      "name": "Johto C (Phys & Spec) Extension 5",
+      "text": "Extends the duration of Johto Circle (Physical) when Johto Circle (Physical) is applied to the allied field of play. Extends the duration of Johto Circle (Special) when Johto Circle (Special) is applied to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of Johto Circle (Physical) when Johto Circle (Physical) is applied to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Johto Circle (Physical)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    },
+    {
+      "quote": "Extends the duration of Johto Circle (Special) when Johto Circle (Special) is applied to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Johto Circle (Special)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "50fd18e4-9612-43fd-bb8e-741755586a89",
+    "createdAt": "2026-12-05"
+  }
+}

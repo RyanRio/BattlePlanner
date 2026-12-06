@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "366e234df59ecf8b",
+  "passives": [
+    {
+      "id": 18049109,
+      "name": "Discombobulate 9",
+      "text": "Lowers the target’s accuracy by one stat rank when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s accuracy by one stat rank when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "50fd18e4-9612-43fd-bb8e-741755586a89",
+    "createdAt": "2026-12-05"
+  }
+}

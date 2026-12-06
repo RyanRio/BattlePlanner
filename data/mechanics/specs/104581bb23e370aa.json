@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "104581bb23e370aa",
+  "passives": [
+    {
+      "id": 17066009,
+      "name": "S-Move: Team Free Move Next 9",
+      "text": "Applies the Free Move Next effect to all allied sync pairs after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to all allied sync pairs after using the user’s sync move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only removes the move-gauge cost of the next move; a standalone move-gauge effect, ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "5af9a829-98cc-4575-817e-c963c397a63a",
+    "createdAt": "2026-12-05"
+  }
+}

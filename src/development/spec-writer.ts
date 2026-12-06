@@ -82,13 +82,22 @@ Correctness beats coverage: an honest gap is always better than a plausible gues
 - "The first time … each battle" is \`limit: { perBattle: 1 }\` on the trigger and must be covered by the same clause's quote.
 - Ignore (category healing / move-gauge / status) pure healing, standalone move-gauge and standalone status clauses
   (user policy). Clauses that touch damage, stats, rebuffs, fields, countdown or Next effects stay in scope.
+  Inflicting flinching/confusion/trapping on opponents is NOT a status clause: mark it needs. Move Break on opponents
+  raises our damage (apply-opponent-break), never incoming-damage.
   Also ignore (category incoming-damage) clauses that only protect our side: damage reduction, critical-hit
   immunity, protection from weather damage (user policy).
 - Weather fields are applied and extended with ids sun / rain / sandstorm / hail. Damage fields are "<Type> Damage Field"
   in field-applied events; the opponent-damage-field condition takes the type ("Rock").
 - Team modifiers (holder all-allies) are evaluated for each attacking ally: conditions on that ally's own stats use
   attacker-stat-rank; user conditions are rejected there.
-- "namedMoves" in a request lists the move ids for move names the passive text quotes; use them for moveId.
+- "namedMoves" in a request lists the move ids for move names the passive text quotes (including trainer moves such
+  as Booster Energy); use them for moveId.
+- "An ally" includes the user itself (any-ally). "Powers up the user's moves and sync move during X" with no amount
+  is +50% (user rule). A clause "This effect can activate only once per battle" restates the limit of the clause
+  before it: quote it together with that clause.
+- "Restores one MP of the user's buddy move" is restore-mp buddy; "Restores one MP of the user's <move> the first
+  time it uses that move" is restore-mp used-move on move-used with that moveId. "Restores one MP for the user" is
+  restore-mp all-moves (every move of its Pokémon); "… for the user's Trainer" is restore-mp trainer-moves (user rule).
 - \`user-answer\` amounts cite the user answer in their ref.
 - Field ids use the game's names: "<Type> Zone" (e.g. "Dragon Zone"), "<Name> Terrain" (e.g. "Electric Terrain"),
   circle names as written in the text. Weather conditions use sun / rain / sandstorm / hail.
@@ -107,13 +116,21 @@ Correctness beats coverage: an honest gap is always better than a plausible gues
   ].join('\n');
 }
 
-/** Moves of the family's pairs whose names the passive text quotes, e.g. “Rainbow Jewel Tera Starstorm”. */
+/** Moves of the family's pairs whose names the passive text mentions, e.g. “Rainbow Jewel Tera Starstorm”, Booster Energy. */
 function quotedMoves(family: MechanicFamily, pairs: readonly StructuredPair[]): Array<{ pair: string; moveId: number; name: string }> {
-  const names = new Set(family.passives.flatMap((p) => [...p.description.matchAll(/[“"]([^”"]+)[”"]/g)].map((m) => m[1]!.toLowerCase())));
-  if (!names.size) return [];
+  const texts = family.passives.map((p) => p.description.toLowerCase());
   const ids = new Set(family.pairs.map((p) => p.id));
-  return pairs.filter((p) => ids.has(p.id)).flatMap((p) => [...p.moves, ...(p.syncMove ? [p.syncMove] : [])]
-    .filter((m) => names.has(m.name.toLowerCase())).map((m) => ({ pair: p.displayName, moveId: m.id, name: m.name })));
+  const isLetter = (ch: string | undefined) => !!ch && /[a-z]/.test(ch);
+  const named = (name: string) => texts.some((t) => {
+    const needle = name.toLowerCase();
+    for (let at = t.indexOf(needle); at >= 0; at = t.indexOf(needle, at + 1))
+      if (!isLetter(t[at - 1]) && !isLetter(t[at + needle.length])) return true;
+    return false;
+  });
+  const found = pairs.filter((p) => ids.has(p.id)).flatMap((p) => [...p.moves, ...(p.syncMove ? [p.syncMove] : [])]
+    .filter((m) => m.name.length > 3 && named(m.name)).map((m) => ({ pair: p.displayName, moveId: m.id, name: m.name })));
+  // "Energy" inside "Booster Energy" is not a separate mention.
+  return found.filter((m) => !found.some((o) => o.name.length > m.name.length && o.name.toLowerCase().includes(m.name.toLowerCase())));
 }
 
 /** Per-session request: the families, their PoMaTools models and any moves their text names. */

@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b4a9b3bc32f31ea8",
+  "passives": [
+    {
+      "id": 18124306,
+      "name": "1st Time User Sets Rock DF: Attack ↑ 6",
+      "text": "Raises the user’s Attack by six stat ranks the first time it applies Rock Damage Field to the opponent's field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by six stat ranks the first time it applies Rock Damage Field to the opponent's field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "damage-field",
+          "id": "Rock Damage Field"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7956bdf6-f9a4-40e0-b308-2dfe56b78374",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "13e1740aa072eefa",
+  "passives": [
+    {
+      "id": 17047909,
+      "name": "Mighty Affliction 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "5af9a829-98cc-4575-817e-c963c397a63a",
+    "createdAt": "2026-12-05"
+  }
+}

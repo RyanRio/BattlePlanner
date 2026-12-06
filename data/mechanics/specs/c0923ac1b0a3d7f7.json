@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c0923ac1b0a3d7f7",
+  "passives": [
+    {
+      "id": 16011901,
+      "name": "Dust Kicker",
+      "text": "Causes a sandstorm after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a sandstorm after using the user’s sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2f6552e8-a102-4935-a148-028b6b0c8f28",
+    "createdAt": "2026-12-05"
+  }
+}

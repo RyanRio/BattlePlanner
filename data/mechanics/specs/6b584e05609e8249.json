@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6b584e05609e8249",
+  "passives": [
+    {
+      "id": 17014501,
+      "name": "Poison Zone: Team Status Immunity",
+      "text": "Status conditions cannot be inflicted on any allied sync pairs when the zone is a Poison Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on any allied sync pairs when the zone is a Poison Zone.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status immunity that only protects our side; user policy ignores status and protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "dee87465-e5b7-4501-a58f-d0633390d2a4",
+    "createdAt": "2026-12-05"
+  }
+}

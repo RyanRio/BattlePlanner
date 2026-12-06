@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1a5a70f711d164ac",
+  "passives": [
+    {
+      "id": 18112909,
+      "name": "T-Move: Team Speed ↑ & Evasiveness ↑ 9",
+      "text": "Raises the Speed and evasiveness of all allied sync pairs by one stat rank when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed and evasiveness of all allied sync pairs by one stat rank when the user’s Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9fe0745a-40ac-4fc7-99a5-a8b9ee5e665c",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a06c273a0425c449",
+  "passives": [
+    {
+      "id": 18115509,
+      "name": "Circle Hit: Attack ↓ & Sp. Atk ↓ 9",
+      "text": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s attack move is successful while a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s attack move is successful while a circle applies to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "circle",
+            "id": "any"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "49e2a197-85ea-4377-8b32-c38700c6df3e",
+    "createdAt": "2026-12-05"
+  }
+}

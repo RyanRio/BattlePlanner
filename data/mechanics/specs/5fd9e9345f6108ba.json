@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5fd9e9345f6108ba",
+  "passives": [
+    {
+      "id": 17047303,
+      "name": "Strong Start 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by three ranks the first time the user enters a battle each battle."
+    },
+    {
+      "id": 17047302,
+      "name": "Strong Start 2",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by two ranks the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by three ranks the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "58cf4a7d-5ac9-4b11-a43a-13e278d60048",
+    "createdAt": "2026-12-05"
+  }
+}

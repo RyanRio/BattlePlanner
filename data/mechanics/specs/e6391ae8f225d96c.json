@@ -1,0 +1,81 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e6391ae8f225d96c",
+  "passives": [
+    {
+      "id": 25010401,
+      "name": "Shining Blades of the Future",
+      "text": "Grants all of the following effects when the user uses Booster Energy or an ally turns the field of play’s terrain into Electric Terrain: Reduces the user’s sync move countdown by one. Increases the user’s Physical Moves ↑ Next effect by two ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user uses Booster Energy",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 19170
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "or an ally turns the field of play’s terrain into Electric Terrain: Reduces the user’s sync move countdown by one. Increases the user’s Physical Moves ↑ Next effect by two ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "terrain",
+          "id": "Electric Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d291912b-e7db-44d6-a957-5051f0d868e7",
+    "createdAt": "2026-12-05"
+  }
+}

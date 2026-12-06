@@ -1,0 +1,98 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b783c444938592c8",
+  "passives": [
+    {
+      "id": 18118001,
+      "name": "Debut: Team 7 Stats ↓ 1",
+      "text": "Lowers the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all opposing sync pairs by one stat rank the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all opposing sync pairs by one stat rank the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7956bdf6-f9a4-40e0-b308-2dfe56b78374",
+    "createdAt": "2026-12-05"
+  }
+}

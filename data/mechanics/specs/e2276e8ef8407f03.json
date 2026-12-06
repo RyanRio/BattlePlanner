@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e2276e8ef8407f03",
+  "passives": [
+    {
+      "id": 18125509,
+      "name": "Spec Hit: Special Boost ↑3 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks when its special attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by three ranks when its special attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "special",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d54f74e7-cc5b-49ed-8d67-c770053cac0f",
+    "createdAt": "2026-12-05"
+  }
+}

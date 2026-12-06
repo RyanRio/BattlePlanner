@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ae0743f5e9ef632a",
+  "passives": [
+    {
+      "id": 17093609,
+      "name": "Ally Sets Normal Zone: Team Special Boost ↑1 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when an ally turns the field of play’s zone into a Normal Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when an ally turns the field of play’s zone into a Normal Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Normal Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "598a3fc5-27bc-4f18-92be-ba41d7f2f507",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "48edbe59aaefbd44",
+  "passives": [
+    {
+      "id": 18020401,
+      "name": "Stalwart",
+      "text": "Sp. Def cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Sp. Def cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects the user's own Sp. Def, which affects only damage our side takes; user policy ignores clauses that only protect our side."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "58cf4a7d-5ac9-4b11-a43a-13e278d60048",
+    "createdAt": "2026-12-05"
+  }
+}

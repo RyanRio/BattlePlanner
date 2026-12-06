@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f18e394f2d01e0c6",
+  "passives": [
+    {
+      "id": 17042101,
+      "name": "Safety Net",
+      "text": "Applies the Enduring effect to all allied sync pairs the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to all allied sync pairs the first time the user’s sync move is used each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Enduring only protects our side from being knocked out; it does not affect damage dealt, stats, rebuffs, fields or countdown. User policy (2026-12-04) ignores clauses that only protect our side."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "75b67a7a-aa74-4901-9673-1713ff613585",
+    "createdAt": "2026-12-05"
+  }
+}

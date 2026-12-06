@@ -1,0 +1,71 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5ab2d17f0c8d12f6",
+  "passives": [
+    {
+      "id": 19064803,
+      "name": "Kalos C (3 Kinds) Extension 3",
+      "text": "Extends the duration of the following field effects when they are applied to the allied field of play: - Kalos Circle (Physical) - Kalos Circle (Special) - Kalos Circle (Defensive)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of the following field effects when they are applied to the allied field of play: - Kalos Circle (Physical)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Kalos Circle (Physical)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    },
+    {
+      "quote": "- Kalos Circle (Special)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Kalos Circle (Special)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    },
+    {
+      "quote": "- Kalos Circle (Defensive)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Kalos Circle (Defensive)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f71052c7-95e4-4d59-acc5-e544e424badd",
+    "createdAt": "2026-12-05"
+  }
+}

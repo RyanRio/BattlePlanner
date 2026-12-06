@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bc9ce1b27c9e85ca",
+  "passives": [
+    {
+      "id": 17094101,
+      "name": "User Sets Grassy Terrain: Supereffective ↑ Next",
+      "text": "Applies the Supereffective ↑ Next effect to the user when it turns the field of play’s terrain into Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when it turns the field of play’s terrain into Grassy Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "terrain",
+          "id": "Grassy Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7956bdf6-f9a4-40e0-b308-2dfe56b78374",
+    "createdAt": "2026-12-05"
+  }
+}

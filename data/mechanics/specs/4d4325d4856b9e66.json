@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4d4325d4856b9e66",
+  "passives": [
+    {
+      "id": 17043509,
+      "name": "Super Preparation 9",
+      "text": "Applies the Supereffective ↑ Next effect to the user when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "58cf4a7d-5ac9-4b11-a43a-13e278d60048",
+    "createdAt": "2026-12-05"
+  }
+}

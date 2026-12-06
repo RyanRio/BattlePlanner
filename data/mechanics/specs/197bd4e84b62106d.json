@@ -1,0 +1,85 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "197bd4e84b62106d",
+  "passives": [
+    {
+      "id": 99025901,
+      "name": "Blades of the Future",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by three ranks when it uses Booster Energy or an ally turns the field of play’s terrain into Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by three ranks when it uses Booster Energy",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 19170
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "or an ally turns the field of play’s terrain into Electric Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "terrain",
+          "id": "Electric Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "943aeeed-3a58-4d6c-81bb-a98c76620a7e",
+    "createdAt": "2026-12-05"
+  }
+}

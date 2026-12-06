@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "21cc15766868e717",
+  "passives": [
+    {
+      "id": 99013001,
+      "name": "Love of Pallet",
+      "text": "Lowers the target’s Attack, Sp. Atk, and Sp. Def by one stat rank when the user’s Pokémon uses a status move targeting that opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Attack, Sp. Atk, and Sp. Def by one stat rank when the user’s Pokémon uses a status move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "targets": "opponent",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bff3bacd-c4e7-4f40-ab02-d68c1e2c325d",
+    "createdAt": "2026-12-05"
+  }
+}

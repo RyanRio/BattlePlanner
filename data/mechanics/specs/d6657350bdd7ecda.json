@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d6657350bdd7ecda",
+  "passives": [
+    {
+      "id": 17015301,
+      "name": "Electric Terrain: Team Condition Nullification",
+      "text": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status/interference immunity for our side; it does not affect damage, stats, rebuffs or fields, so user policy ignores it."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "59a65c2a-8544-4cad-9aae-81cb116518dd",
+    "createdAt": "2026-12-05"
+  }
+}

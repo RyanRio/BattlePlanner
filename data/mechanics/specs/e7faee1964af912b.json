@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e7faee1964af912b",
+  "passives": [
+    {
+      "id": 19023901,
+      "name": "Catalytic Acceleration",
+      "text": "Applies the Move Gauge Acceleration effect to the allied field of play after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Move Gauge Acceleration effect to the allied field of play after using the user’s sync move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move gauge acceleration; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bf665d46-9e6d-488f-a5bc-34a8a6d042e2",
+    "createdAt": "2026-12-05"
+  }
+}

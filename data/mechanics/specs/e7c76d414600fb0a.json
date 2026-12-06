@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e7c76d414600fb0a",
+  "passives": [
+    {
+      "id": 17073309,
+      "name": "Move: Sync Move Boost ↑4 9",
+      "text": "Increases the user’s Sync Move ↑ Next effect by four ranks when its move is successful."
+    },
+    {
+      "id": 17073509,
+      "name": "Move: Sync Move Boost ↑3 9",
+      "text": "Increases the user’s Sync Move ↑ Next effect by three ranks when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Sync Move ↑ Next effect by four ranks when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "57cfbef2-35aa-4ac0-bb2f-5c28deefc9ee",
+    "createdAt": "2026-12-05"
+  }
+}

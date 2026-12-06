@@ -1,0 +1,74 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "71a92bfaca6ab6c0",
+  "passives": [
+    {
+      "id": 99019201,
+      "name": "Writer’s Ghost Story",
+      "text": "Raises the evasiveness of all allied sync pairs by two stat ranks the first time the user’s Pokémon uses a status move each battle. Lowers the accuracy of all opposing sync pairs by two stat ranks the first time the user’s Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the evasiveness of all allied sync pairs by two stat ranks the first time the user’s Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the accuracy of all opposing sync pairs by two stat ranks the first time the user’s Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3583268d-dc46-4b92-9391-522f8a75d32e",
+    "createdAt": "2026-12-05"
+  }
+}

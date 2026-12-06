@@ -1,0 +1,60 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c06c2d42b8e57e9d",
+  "passives": [
+    {
+      "id": 18110209,
+      "name": "Hit Paralyzed Opp: Defense ↓ & Sp. Def ↓ 9",
+      "text": "Lowers the target’s Defense and Sp. Def by one stat rank when the user’s attack move is successful against a paralyzed opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Defense and Sp. Def by one stat rank when the user’s attack move is successful against a paralyzed opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "paralyzed"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2f6552e8-a102-4935-a148-028b6b0c8f28",
+    "createdAt": "2026-12-05"
+  }
+}

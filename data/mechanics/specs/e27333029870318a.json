@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e27333029870318a",
+  "passives": [
+    {
+      "id": 21011401,
+      "name": "Terrain: Crit Immunity",
+      "text": "Protects the user against critical hits when a terrain applies to the field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user against critical hits when a terrain applies to the field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Critical-hit immunity only protects our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d54f74e7-cc5b-49ed-8d67-c770053cac0f",
+    "createdAt": "2026-12-05"
+  }
+}

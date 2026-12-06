@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "839c29ef14bed290",
+  "passives": [
+    {
+      "id": 24010401,
+      "name": "Electric Guard",
+      "text": "Reduces damage when the user is attacked by Electric-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Electric-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1802fb76-efa9-4f1b-8007-0d7a2969f454",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "27c431e9edeccc0d",
+  "passives": [
+    {
+      "id": 19058301,
+      "name": "1st S-Move: Kanto C (Phys) on Field",
+      "text": "Applies Kanto Circle (Physical) to the allied field of play the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Kanto Circle (Physical) to the allied field of play the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4df424ae-c200-4745-946b-6f18e7dadedc",
+    "createdAt": "2026-12-05"
+  }
+}

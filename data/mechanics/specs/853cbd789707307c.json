@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "853cbd789707307c",
+  "passives": [
+    {
+      "id": 17060309,
+      "name": "Mighty Physical Boost 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when its move is successful."
+    },
+    {
+      "id": 17064709,
+      "name": "Brawn Gain 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by two ranks when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e334da72-9b2f-4223-ab49-11ae4cfd3eea",
+    "createdAt": "2026-12-05"
+  }
+}

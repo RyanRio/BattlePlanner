@@ -1,0 +1,60 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5cd795149d9538ff",
+  "passives": [
+    {
+      "id": 18124709,
+      "name": "Hit Burned Opp: Attack & Defense ↓2 9",
+      "text": "Lowers the target’s Attack and Defense by two stat ranks when the user’s attack move is successful against a burned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Attack and Defense by two stat ranks when the user’s attack move is successful against a burned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f71052c7-95e4-4d59-acc5-e544e424badd",
+    "createdAt": "2026-12-05"
+  }
+}

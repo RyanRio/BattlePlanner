@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ab300401f126d7c2",
+  "passives": [
+    {
+      "id": 17061309,
+      "name": "Clever Friend 9",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, increases the Special Moves ↑ Next effect of the allied sync pair affected by the move by one rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, increases the Special Moves ↑ Next effect of the allied sync pair affected by the move by one rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "ally",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "targeted-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9750e5e0-cfac-4428-b593-f498d12face4",
+    "createdAt": "2026-12-05"
+  }
+}

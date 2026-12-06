@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3332789a29ef6840",
+  "passives": [
+    {
+      "id": 17045101,
+      "name": "Super Syncer",
+      "text": "Applies the Supereffective ↑ Next effect to the user the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d64e7c6e-c057-41c3-96a6-ecf0678c0402",
+    "createdAt": "2026-12-05"
+  }
+}

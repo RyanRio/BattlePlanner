@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "00793ca7784b99f3",
+  "passives": [
+    {
+      "id": 17040609,
+      "name": "Durable 9",
+      "text": "Applies the Enduring effect to the user when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to the user when its move is successful.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Enduring only lets the user survive an otherwise fatal hit; it protects our side and does not change outgoing damage, stats, rebuffs or fields (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b5b3c50b-5b6b-4cdd-96f3-9a0ad18c8d72",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c299f299d8356af9",
+  "passives": [
+    {
+      "id": 17048609,
+      "name": "Sync Thinker 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank after using its sync move."
+    },
+    {
+      "id": 17072009,
+      "name": "S-Move: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6e4c82b5-6942-4a6d-be2a-2eef4e917945",
+    "createdAt": "2026-12-05"
+  }
+}

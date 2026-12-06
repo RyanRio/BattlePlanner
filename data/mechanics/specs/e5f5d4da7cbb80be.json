@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e5f5d4da7cbb80be",
+  "passives": [
+    {
+      "id": 15016401,
+      "name": "User Sets Sinnoh C (Phys): Sync CD ↓ 1",
+      "text": "Reduces the user’s sync move countdown by one when it applies Sinnoh Circle (Physical) to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one when it applies Sinnoh Circle (Physical) to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Sinnoh Circle (Physical)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d291912b-e7db-44d6-a957-5051f0d868e7",
+    "createdAt": "2026-12-05"
+  }
+}

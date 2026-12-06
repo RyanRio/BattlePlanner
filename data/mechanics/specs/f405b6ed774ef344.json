@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f405b6ed774ef344",
+  "passives": [
+    {
+      "id": 15016301,
+      "name": "User Sets Paldea C (Phys): Sync CD ↓ 1",
+      "text": "Reduces the user’s sync move countdown by one when it applies Paldea Circle (Physical) to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one when it applies Paldea Circle (Physical) to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Paldea Circle (Physical)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "14ba1ef0-bbfd-4729-b1a2-ef51564bd98e",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6a9b389289c2c8e0",
+  "passives": [
+    {
+      "id": 19062801,
+      "name": "Entry: Physical DR on Field",
+      "text": "Applies the Physical Damage Reduction effect to the allied field of play when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Physical Damage Reduction effect to the allied field of play when the user enters a battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6b16304a-6d09-4dac-94ec-46211357bc0d",
+    "createdAt": "2026-12-05"
+  }
+}

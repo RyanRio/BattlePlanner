@@ -19,10 +19,11 @@ export interface Amount {
   value?: number; perPassive?: Record<string, number>; fromText?: number; perRank?: number;
 }
 
-export type SpecStat = 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate';
+export type SpecStat = 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'evasiveness' | 'criticalRate';
 export type OpponentStat = 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'accuracy' | 'evasiveness';
 export type SpecHolder = 'self' | 'all-allies';
-export type SpecTarget = 'self' | 'all-allies' | 'acting-ally';
+/** acting-ally: the ally whose action fired the trigger; targeted-ally: the ally the triggering move targeted. */
+export type SpecTarget = 'self' | 'all-allies' | 'acting-ally' | 'targeted-ally';
 /** attack-targets: opponents the action hit; all-opponents: every tracked opponent, hit or not. */
 export type OpponentTarget = 'attack-targets' | 'all-opponents';
 
@@ -30,16 +31,30 @@ export type OpponentTarget = 'attack-targets' | 'all-opponents';
 export type EventActor = 'self' | 'other-ally' | 'any-ally';
 export type BattleEventSpec =
   | { kind: 'entry' }
-  | { kind: 'move-used'; by: EventActor; category?: 'physical' | 'special' | 'attack' | 'status'; moveId?: number; requiresSuccess: boolean }
+  /**
+   * buddyMove: only the pair's buddy move. targets: `ally` = moves aimed at one allied pair (not field effects);
+   * `opponent` = moves aimed at opponents.
+   */
+  | { kind: 'move-used'; by: EventActor; category?: 'physical' | 'special' | 'attack' | 'status'; moveId?: number;
+      buddyMove?: true; targets?: 'ally' | 'opponent'; requiresSuccess: boolean }
   | { kind: 'sync-used'; by: EventActor }
   | { kind: 'max-used'; by: EventActor }
-  | { kind: 'trainer-move-used'; by: EventActor }
+  /** moveId: one trainer move, e.g. Booster Energy. */
+  | { kind: 'trainer-move-used'; by: EventActor; moveId?: number }
   /** A field is applied by the actor: weather caused, zone/terrain set, circle applied, damage field applied. */
   | { kind: 'field-applied'; by: EventActor; field: FieldKind | 'damage-field'; id: string | 'any' };
 
 export type FieldKind = 'weather' | 'terrain' | 'zone' | 'circle';
 /** Conditions a trigger can check against battle state when its event fires. */
-export type TriggerCondition = { kind: 'field-active'; field: FieldKind; id: string | 'any' };
+export type TriggerCondition =
+  | { kind: 'field-active'; field: FieldKind; id: string | 'any' }
+  /** A damage field of this type is on the opponents' field (type "Fire" for Fire Damage Field). */
+  | { kind: 'opponent-damage-field'; type: string }
+  /**
+   * The action hit at least one target with any of these statuses/interference conditions ("burned", "trapped").
+   * Opponent effects with target attack-targets then reach only those targets.
+   */
+  | { kind: 'target-condition'; conditions: string[] };
 
 export type SpecEffect<A = Amount> =
   | { kind: 'raise-stat'; stat: SpecStat; ranks: A; target: SpecTarget }
@@ -49,7 +64,15 @@ export type SpecEffect<A = Amount> =
   | { kind: 'raise-type-rebuff'; type: string; ranks: A; target: SpecTarget }
   | { kind: 'apply-field'; field: FieldKind; id: string; variant?: 'ex' }
   | { kind: 'lower-opponent-rebuff'; type: string | 'target-weakness'; ranks: A; target: OpponentTarget }
-  | { kind: 'lower-opponent-stat'; stat: OpponentStat; ranks: A; target: OpponentTarget };
+  | { kind: 'lower-opponent-stat'; stat: OpponentStat; ranks: A; target: OpponentTarget }
+  /** Physical/Special Move Break on opponents: their damage taken from that category ×1.5 for their next two moves. */
+  | { kind: 'apply-opponent-break'; category: 'physical' | 'special'; target: OpponentTarget }
+  /**
+   * Restores MP to the owner's own moves (never above their maximum): `buddy` = its buddy move; `used-move` = the move
+   * whose use fired the trigger (move-used by self only); `all-moves` = every move of its Pokémon ("restores MP for the
+   * user"); `trainer-moves` = every move of its Trainer ("restores MP for the user's Trainer").
+   */
+  | { kind: 'restore-mp'; move: 'buddy' | 'used-move' | 'all-moves' | 'trainer-moves'; amount: A };
 
 /**
  * Damage conditions: the engine's MechanicCondition set (src/domain/mechanics.ts, also listed in the writer's
@@ -104,9 +127,9 @@ export interface MechanicSpec {
 }
 
 const TYPE_NAMES = new Set<string>(POKEMON_TYPES.map(([, name]) => name));
-const STATS = new Set(['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'criticalRate']);
+const STATS = new Set(['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'evasiveness', 'criticalRate']);
 const OPP_STATS = new Set(['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'accuracy', 'evasiveness']);
-const TARGETS = new Set(['self', 'all-allies', 'acting-ally']);
+const TARGETS = new Set(['self', 'all-allies', 'acting-ally', 'targeted-ally']);
 const ACTORS = new Set(['self', 'other-ally', 'any-ally']);
 const FIELDS = new Set(['weather', 'terrain', 'zone', 'circle']);
 const DAMAGE_FIELD = 'damage-field';
@@ -209,8 +232,13 @@ function checkCondition(c: Checker, v: unknown, path: string): void {
 function checkEvent(c: Checker, v: unknown, path: string): void {
   if (!isObj(v)) return c.fail(path, 'event must be an object');
   if (v.kind === 'entry') return c.keys(v, path, ['kind']);
-  if (v.kind === 'sync-used' || v.kind === 'max-used' || v.kind === 'trainer-move-used') {
+  if (v.kind === 'sync-used' || v.kind === 'max-used') {
     c.keys(v, path, ['kind', 'by']); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally'); return;
+  }
+  if (v.kind === 'trainer-move-used') {
+    c.keys(v, path, ['kind', 'by', 'moveId']); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally');
+    if (v.moveId !== undefined && !(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
+    return;
   }
   if (v.kind === 'field-applied') {
     c.keys(v, path, ['kind', 'by', 'field', 'id']);
@@ -220,7 +248,9 @@ function checkEvent(c: Checker, v: unknown, path: string): void {
     return;
   }
   if (v.kind === 'move-used') {
-    c.keys(v, path, ['kind', 'by', 'category', 'moveId', 'requiresSuccess']);
+    c.keys(v, path, ['kind', 'by', 'category', 'moveId', 'buddyMove', 'targets', 'requiresSuccess']);
+    if (v.buddyMove !== undefined && v.buddyMove !== true) c.fail(path, 'buddyMove must be true when present');
+    if (v.targets !== undefined && v.targets !== 'ally' && v.targets !== 'opponent') c.fail(path, 'targets must be ally/opponent');
     if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally');
     if (v.category !== undefined && !['physical', 'special', 'attack', 'status'].includes(String(v.category))) c.fail(path, 'unknown category');
     if (v.moveId !== undefined && !(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
@@ -261,9 +291,22 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
       // On entry nothing has been hit yet: entry effects reach every supplied opponent.
       if (event?.kind === 'entry' && v.target !== 'all-opponents') c.fail(path, 'opponent effects on entry need target all-opponents');
       break;
+    case 'apply-opponent-break':
+      c.keys(v, path, ['kind', 'category', 'target']); target(new Set(['attack-targets', 'all-opponents']));
+      if (v.category !== 'physical' && v.category !== 'special') c.fail(path, 'category must be physical/special');
+      if (event?.kind === 'entry' && v.target !== 'all-opponents') c.fail(path, 'opponent effects on entry need target all-opponents');
+      break;
+    case 'restore-mp':
+      c.keys(v, path, ['kind', 'move', 'amount']);
+      if (!['buddy', 'used-move', 'all-moves', 'trainer-moves'].includes(String(v.move))) c.fail(path, 'move must be buddy/used-move/all-moves/trainer-moves');
+      if (v.move === 'used-move' && !(event?.kind === 'move-used' && event.by === 'self'))
+        c.fail(path, 'used-move needs a move-used event by self');
+      c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
     default: c.fail(path, `unknown effect kind ${JSON.stringify(v.kind)}`);
   }
   if (isObj(v) && v.target === 'acting-ally' && event?.kind === 'entry') c.fail(path, 'acting-ally needs an action event');
+  if (isObj(v) && v.target === 'targeted-ally' && !(event?.kind === 'move-used' && event.targets === 'ally'))
+    c.fail(path, 'targeted-ally needs a move-used event with targets ally');
 }
 
 function checkRule(c: Checker, v: unknown, path: string): void {
@@ -311,7 +354,17 @@ function checkRule(c: Checker, v: unknown, path: string): void {
     if (!Array.isArray(v.when)) c.fail(path, 'when must be an array (empty = always)');
     else v.when.forEach((x, i) => {
       const p = `${path}.when[${i}]`;
-      if (!isObj(x) || x.kind !== 'field-active') return c.fail(p, 'trigger conditions support field-active only');
+      if (!isObj(x)) return c.fail(p, 'trigger condition must be an object');
+      if (x.kind === 'opponent-damage-field') { c.keys(x, p, ['kind', 'type']); return c.type(x.type, p); }
+      if (x.kind === 'target-condition') {
+        c.keys(x, p, ['kind', 'conditions']);
+        if (!isObj(v.on) || v.on.kind !== 'move-used') c.fail(p, 'target-condition needs a move-used event');
+        if (!Array.isArray(x.conditions) || !x.conditions.length
+          || x.conditions.some((k) => !STATUSES.has(String(k)) && !INTERFERENCE.has(String(k))))
+          c.fail(p, 'conditions must be statuses (burned, poisoned, …) or flinching/confused/trapped');
+        return;
+      }
+      if (x.kind !== 'field-active') return c.fail(p, 'trigger conditions are field-active, opponent-damage-field or target-condition');
       c.keys(x, p, ['kind', 'field', 'id']);
       if (!FIELDS.has(String(x.field))) c.fail(p, 'unknown field kind');
       if (typeof x.id !== 'string' || !x.id) c.fail(p, 'id required ("any" for any)');
@@ -438,7 +491,8 @@ function mapAmounts<A, B>(rule: SpecRule<A>, f: (a: A) => B): SpecRule<B> {
       : m.kind === 'rank-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
       : m.kind === 'field-extension' ? { ...m, seconds: f(m.seconds) } : m };
   }
-  return { ...rule, effects: rule.effects.map((e) => ('ranks' in e ? { ...e, ranks: f(e.ranks as A) } : e) as SpecEffect<B>) };
+  return { ...rule, effects: rule.effects.map((e) => ('ranks' in e ? { ...e, ranks: f(e.ranks as A) }
+    : 'amount' in e ? { ...e, amount: f(e.amount as A) } : e) as SpecEffect<B>) };
 }
 
 /**

@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "773e0f25ca070110",
+  "passives": [
+    {
+      "id": 22010102,
+      "name": "Hostile Environment 2",
+      "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
+    },
+    {
+      "id": 22010109,
+      "name": "Hostile Environment 9",
+      "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
+    },
+    {
+      "id": 22010101,
+      "name": "Hostile Environment 1",
+      "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
+    },
+    {
+      "id": 22010104,
+      "name": "Hostile Environment 4",
+      "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
+    },
+    {
+      "id": 22010103,
+      "name": "Hostile Environment 3",
+      "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance of inflicting status conditions with the additional effects of moves.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only affects the chance of inflicting status conditions; standalone status clauses are ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "57cfbef2-35aa-4ac0-bb2f-5c28deefc9ee",
+    "createdAt": "2026-12-05"
+  }
+}

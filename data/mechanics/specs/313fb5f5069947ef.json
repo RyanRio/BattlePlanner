@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "313fb5f5069947ef",
+  "passives": [
+    {
+      "id": 13070101,
+      "name": "Recoil Removal 9",
+      "text": "Negates recoil damage when using moves that have the recoil effect tag."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Negates recoil damage when using moves that have the recoil effect tag.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only prevents recoil damage to the user; it protects our side and does not change damage dealt (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d64e7c6e-c057-41c3-96a6-ecf0678c0402",
+    "createdAt": "2026-12-05"
+  }
+}

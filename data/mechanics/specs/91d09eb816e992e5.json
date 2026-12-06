@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "91d09eb816e992e5",
+  "passives": [
+    {
+      "id": 17046509,
+      "name": "BOGO 9",
+      "text": "Applies the Free Move Next effect to the user when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only waives the move-gauge cost of the next move; standalone move-gauge effects are ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e334da72-9b2f-4223-ab49-11ae4cfd3eea",
+    "createdAt": "2026-12-05"
+  }
+}

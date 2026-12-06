@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "028d9882ba28e775",
+  "passives": [
+    {
+      "id": 17077709,
+      "name": "Fire DF on Opp & Hit: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while Fire Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while Fire Damage Field applies to the opponent’s field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "opponent-damage-field",
+            "type": "Fire"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f381eecf-e1cc-4eab-8d1c-0a458e270c37",
+    "createdAt": "2026-12-05"
+  }
+}

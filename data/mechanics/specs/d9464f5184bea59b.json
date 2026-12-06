@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d9464f5184bea59b",
+  "passives": [
+    {
+      "id": 18127509,
+      "name": "Rock Zone & Hit: Attack ↓2 9",
+      "text": "Lowers the target’s Attack by two stat ranks when the user’s attack move is successful while the zone is a Rock Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Attack by two stat ranks when the user’s attack move is successful while the zone is a Rock Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "zone",
+            "id": "Rock Zone"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3dcfeaa9-e92b-42a0-95d7-cfa46adea3f6",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d72bd163157a6b06",
+  "passives": [
+    {
+      "id": 17092409,
+      "name": "Move on Ally: Free Move Next 9",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, applies the Free Move Next effect to the allied sync pair affected by the move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, applies the Free Move Next effect to the allied sync pair affected by the move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only makes the ally's next move cost no move gauge. This is a standalone move-gauge effect, and user policy ignores those."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7a05dd4b-e893-4101-8692-7cbe23f494ad",
+    "createdAt": "2026-12-05"
+  }
+}

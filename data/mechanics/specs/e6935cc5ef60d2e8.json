@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e6935cc5ef60d2e8",
+  "passives": [
+    {
+      "id": 17074809,
+      "name": "T-Move: Team Sync Move Boost ↑1 9",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user’s Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d291912b-e7db-44d6-a957-5051f0d868e7",
+    "createdAt": "2026-12-05"
+  }
+}

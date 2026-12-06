@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "79ee25075a1d25e3",
+  "passives": [
+    {
+      "id": 19071101,
+      "name": "User Sets Flying Zone: Hoenn C (Phys) on Field",
+      "text": "Applies Hoenn Circle (Physical) to the allied field of play when the user turns the field of play’s zone into a Flying Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Hoenn Circle (Physical) to the allied field of play when the user turns the field of play’s zone into a Flying Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "zone",
+          "id": "Flying Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Hoenn Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "25289a4f-e078-4797-b793-130309059e56",
+    "createdAt": "2026-12-05"
+  }
+}

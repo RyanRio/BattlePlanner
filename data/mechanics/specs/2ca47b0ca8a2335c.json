@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2ca47b0ca8a2335c",
+  "passives": [
+    {
+      "id": 17014101,
+      "name": "Team Sandstorm Immunity",
+      "text": "Protects all allied sync pairs from damage from a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Protection from weather damage for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b420cb07-94d0-44f3-bfe3-004b205f8f6c",
+    "createdAt": "2026-12-05"
+  }
+}

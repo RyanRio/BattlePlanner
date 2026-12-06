@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4b79fa1fa75f38e3",
+  "passives": [
+    {
+      "id": 19062901,
+      "name": "Entry: Special DR on Field",
+      "text": "Applies the Special Damage Reduction effect to the allied field of play when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Special Damage Reduction effect to the allied field of play when the user enters a battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e8db574c-2ee0-401c-9ab8-984fffc7c464",
+    "createdAt": "2026-12-05"
+  }
+}

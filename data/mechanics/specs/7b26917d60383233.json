@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7b26917d60383233",
+  "passives": [
+    {
+      "id": 17047809,
+      "name": "MAX Team Smarts 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "ea1f08d0-24ee-4337-abcd-5c98d7657705",
+    "createdAt": "2026-12-05"
+  }
+}

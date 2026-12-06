@@ -1,0 +1,73 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8883bafbf7fec755",
+  "passives": [
+    {
+      "id": 99013101,
+      "name": "Sky-Illuminating White Blaze",
+      "text": "Lowers the target’s Fire Type Rebuff by one rank the first time the user’s Pokémon uses a status move targeting the opponent each battle. This effect can activate only once per battle. Lowers the target’s Fire Type Rebuff by one rank the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Fire Type Rebuff by one rank the first time the user’s Pokémon uses a status move targeting the opponent each battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "targets": "opponent",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Fire",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target’s Fire Type Rebuff by one rank the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Fire",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "df8fb925-1f61-4f15-8591-6663a5ff846c",
+    "createdAt": "2026-12-03"
+  }
+}

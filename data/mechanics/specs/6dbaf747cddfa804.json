@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6dbaf747cddfa804",
+  "passives": [
+    {
+      "id": 13025002,
+      "name": "Asleep: Attack Move DR 2",
+      "text": "Reduces damage when the user is hit by an attack move while asleep."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while asleep.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "This clause only reduces damage taken by our side. User policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d2d763d9-4e33-45c3-bd00-525ca68ced26",
+    "createdAt": "2026-12-05"
+  }
+}

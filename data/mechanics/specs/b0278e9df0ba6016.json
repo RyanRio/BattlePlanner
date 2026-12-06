@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b0278e9df0ba6016",
+  "passives": [
+    {
+      "id": 13061509,
+      "name": "Team S-Move: Restore B-Move MP 9",
+      "text": "Restores one MP of the user’s buddy move after your team’s sync pair uses their sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s buddy move after your team’s sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3feb9a7e-09b4-45ce-ab4d-c370b94518a1",
+    "createdAt": "2026-12-05"
+  }
+}

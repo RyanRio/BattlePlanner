@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3ec0ab16852d17f9",
+  "passives": [
+    {
+      "id": 17040201,
+      "name": "Endurance",
+      "text": "Applies the Enduring effect to the user if its HP is full when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to the user if its HP is full when it enters a battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Enduring only lets the user survive a hit; it only protects our side and does not touch damage dealt, stats, rebuffs, fields or countdown (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4f8b6dcb-831c-465c-b1d7-e46fe6fca630",
+    "createdAt": "2026-12-05"
+  }
+}

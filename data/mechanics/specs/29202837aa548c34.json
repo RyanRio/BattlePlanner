@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "29202837aa548c34",
+  "passives": [
+    {
+      "id": 17043401,
+      "name": "Safety Tether",
+      "text": "Applies the Enduring effect to the user the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to the user the first time its sync move is used each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Enduring only lets the user survive a hit; it protects our side and does not change outgoing damage (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "8d03c16d-83f2-4582-891b-71c858c709c0",
+    "createdAt": "2026-12-05"
+  }
+}

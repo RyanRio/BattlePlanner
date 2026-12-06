@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0028826849b63e70",
+  "passives": [
+    {
+      "id": 17049009,
+      "name": "Team Sync Think 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b5b3c50b-5b6b-4cdd-96f3-9a0ad18c8d72",
+    "createdAt": "2026-12-05"
+  }
+}

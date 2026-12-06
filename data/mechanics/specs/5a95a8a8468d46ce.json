@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5a95a8a8468d46ce",
+  "passives": [
+    {
+      "id": 16020601,
+      "name": "Trainer Sync Redemption 1",
+      "text": "Restores one MP for the user’s Trainer the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user’s Trainer the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "trainer-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2cde8c95-a7d7-462e-b7c8-8eb424a480f7",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4c95f7e461815344",
+  "passives": [
+    {
+      "id": 13024205,
+      "name": "EX Sunny: Water P-, S-, Max Moves DR 5",
+      "text": "Reduces the following Water-type damage the user takes when the weather is EX sunny: - Moves - Sync moves - Max moves"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the following Water-type damage the user takes when the weather is EX sunny: - Moves - Sync moves - Max moves",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "This only reduces damage our side takes. User policy (2026-12-04) ignores clauses that only protect our side."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1c3215a4-d3d4-40b5-9be9-15e7760395aa",
+    "createdAt": "2026-12-05"
+  }
+}

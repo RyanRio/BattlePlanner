@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fe064b86aecfe82a",
+  "passives": [
+    {
+      "id": 17062701,
+      "name": "Endure Again",
+      "text": "Except in certain circumstances, when the user’s Enduring effect activates for the first time and the user has 1 HP remaining, applies the Enduring effect to the user again each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, when the user’s Enduring effect activates for the first time and the user has 1 HP remaining, applies the Enduring effect to the user again each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Reapplying Enduring only protects our side from being knocked out; it doesn't affect the damage we deal. User policy (2026-12-04) ignores protection-only clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9c08d622-63f1-43ea-87c5-2b1a988363f5",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "abdf6b3a118722ac",
+  "passives": [
+    {
+      "id": 17070204,
+      "name": "Hit Rebuff ↓ Opp: Free Move Next 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful while the target’s Type Rebuff is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful while the target’s Type Rebuff is lowered.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only makes the next move cost no move gauge; a standalone move-gauge effect, ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1877542d-7408-4399-a87d-57aac5d7ce90",
+    "createdAt": "2026-12-05"
+  }
+}

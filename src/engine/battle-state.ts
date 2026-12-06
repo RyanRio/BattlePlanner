@@ -163,7 +163,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       const pair = pairState(state, id);
       const key = effect.stat === 'attack' ? 'attackRank' : effect.stat === 'specialAttack' ? 'specialAttackRank'
         : effect.stat === 'defense' ? 'defenseRank' : effect.stat === 'specialDefense' ? 'specialDefenseRank'
-        : effect.stat === 'speed' ? 'speedRank' : 'criticalRateRank';
+        : effect.stat === 'speed' ? 'speedRank' : effect.stat === 'evasiveness' ? 'evasivenessRank' : 'criticalRateRank';
       if (effect.ranks < 0 && pair.statLoweringImmunities?.includes(effect.stat)) continue;
       pair[key] = Math.max(-cap, Math.min(cap, (pair[key] ?? 0) + effect.ranks));
     }
@@ -203,8 +203,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       }
       if ((incoming.variant ?? 'normal') === 'normal') return;
     }
-    // Damage fields of different types coexist; re-applying one replaces it.
-    const exclusive = incoming.kind !== 'effect' && incoming.kind !== 'circle' && incoming.kind !== 'damage-field';
+    // One damage field at a time (user-confirmed): a new one replaces the old, like weather/terrain/zone.
+    const exclusive = incoming.kind !== 'effect' && incoming.kind !== 'circle';
     state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
       && (exclusive || field.id === incoming.id)));
     if (isWtz) {
@@ -213,6 +213,11 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       state.fields.push({ ...incoming, variant: incoming.variant ?? 'normal', baseDurationSeconds: incoming.baseDurationSeconds ?? 50,
         totalDurationSeconds: duration, remainingDurationSeconds: duration, appliedAtActionIndex: state.actionIndex,
         appliedAtElapsedSeconds: state.elapsedSeconds, lastAppliedActionIndex: state.actionIndex, applications: 1, actionsSinceApplication: 0 });
+    } else if (incoming.kind === 'damage-field') {
+      // Damage fields last 50 seconds (user-confirmed); re-applying restarts the clock.
+      const duration = (incoming.baseDurationSeconds ?? 50) + (incoming.extensionSeconds ?? 0);
+      state.fields.push({ ...incoming, baseDurationSeconds: incoming.baseDurationSeconds ?? 50, totalDurationSeconds: duration,
+        remainingDurationSeconds: duration, appliedAtActionIndex: state.actionIndex, appliedAtElapsedSeconds: state.elapsedSeconds });
     } else state.fields.push({ ...incoming });
   }
 }
@@ -247,7 +252,12 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
   }
   if (action.maximumUses && !(usageKey in actor.remainingUses)) actor.remainingUses[usageKey] = action.maximumUses;
   if (action.maximumUses && actor.remainingUses[usageKey]! <= 0) throw new Error(`${action.label} has no uses remaining.`);
-  if (action.maximumUses) actor.remainingUses[usageKey]!--;
+  if (action.maximumUses) {
+    actor.remainingUses[usageKey]!--;
+    actor.moveMaximumUses = { ...actor.moveMaximumUses, [usageKey]: action.maximumUses };
+    if (action.buddyMove && !actor.buddyMoveIds?.includes(usageKey)) actor.buddyMoveIds = [...(actor.buddyMoveIds ?? []), usageKey];
+    if (action.kind === 'trainer-move' && !actor.trainerMoveIds?.includes(usageKey)) actor.trainerMoveIds = [...(actor.trainerMoveIds ?? []), usageKey];
+  }
   const priorUses = actor.actionUses[usageKey] ?? 0;
   if (action.kind === 'sync') {
     actor.syncMoveUpNext = 0;
@@ -896,17 +906,42 @@ function specEventMatches(rule: SpecTriggerRule, event: SpecEvent, ownerPairId: 
   if (!actorOk(action.actorPairId)) return false;
   if (on.kind === 'sync-used') return action.kind === 'sync';
   if (on.kind === 'max-used') return action.kind === 'max';
-  if (on.kind === 'trainer-move-used') return action.kind === 'trainer-move';
+  const moveId = Number(action.id.split('@')[0]);
+  if (on.kind === 'trainer-move-used') return action.kind === 'trainer-move' && (on.moveId === undefined || moveId === on.moveId);
   if (action.kind !== 'move') return false;
   if (on.requiresSuccess && action.successful === false) return false;
-  if (on.moveId !== undefined && Number(action.id.split('@')[0]) !== on.moveId) return false;
+  if (on.moveId !== undefined && moveId !== on.moveId) return false;
+  if (on.buddyMove && !action.buddyMove) return false;
+  if (on.targets === 'ally' && !action.targetPairId) return false;
+  if (on.targets === 'opponent' && !(action.targetsOpponents && !action.targetPairId)) return false;
   if (on.category === 'attack') return !!action.damageCategory;
   if (on.category === 'status') return action.pokemonStatusMove === true;
   if (on.category) return action.damageCategory === on.category;
   return true;
 }
 
-function specFieldActive(state: PlannerBattleState, condition: TriggerCondition): boolean {
+/**
+ * Check a trigger's conditions. Returns the opponents its effects reach (target-condition narrows the hit
+ * targets to those with a listed condition), or null when a condition fails.
+ */
+function specTriggerOpponents(state: PlannerBattleState, conditions: readonly TriggerCondition[], opponents: SpecOpponents): SpecOpponents | null {
+  let result = opponents;
+  for (const condition of conditions) {
+    if (condition.kind === 'field-active') { if (!specFieldActive(state, condition)) return null; continue; }
+    if (condition.kind === 'opponent-damage-field') {
+      const id = `${condition.type} Damage Field`.toLowerCase();
+      if (!state.fields.some((f) => f.kind === 'damage-field' && f.side === 'opponents' && f.id.toLowerCase() === id
+        && (f.remainingDurationSeconds === undefined || f.remainingDurationSeconds > 0))) return null;
+      continue;
+    }
+    const hit = result.hit.filter((target) => (target.conditions ?? []).some((c) => condition.conditions.includes(c.trim().toLowerCase())));
+    if (!hit.length) return null;
+    result = { ...result, hit };
+  }
+  return result;
+}
+
+function specFieldActive(state: PlannerBattleState, condition: Extract<TriggerCondition, { kind: 'field-active' }>): boolean {
   return state.fields.some((field) => field.kind === condition.field
     && (condition.field !== 'circle' || field.side === 'allies')
     && (condition.id === 'any' || field.id.toLowerCase() === condition.id.toLowerCase()));
@@ -920,6 +955,10 @@ const typeIdByName = (name: string): number => {
 
 function specEffectTarget(target: SpecTarget, ownerPairId: string, event: SpecEvent): EffectTarget {
   if (target === 'all-allies') return 'all-allies';
+  if (target === 'targeted-ally') {
+    if (event.kind !== 'action' || !event.action.targetPairId) throw new Error('targeted-ally needs a move aimed at an ally.');
+    return { pairId: event.action.targetPairId };
+  }
   if (target === 'acting-ally') {
     if (event.kind === 'field-applied') return { pairId: event.pairId };
     if (event.kind !== 'action') throw new Error('acting-ally needs an action event.');
@@ -962,6 +1001,30 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       }
       return;
     }
+    case 'apply-opponent-break': {
+      if (!opponents.all.length) throw new Error('Opponent effects from mechanic specs require an explicit opponent target.');
+      state.opponentBreaks = { ...state.opponentBreaks };
+      // Same values as the engine's other Move Break sources (docs/dragon-resource-mechanics.md).
+      for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit)
+        state.opponentBreaks[target.targetId] = { ...state.opponentBreaks[target.targetId],
+          [effect.category]: { multiplier: 1.5, remainingMoves: 2 } };
+      return;
+    }
+    case 'restore-mp': {
+      const owner = pairState(state, ownerPairId);
+      const trainer = new Set(owner.trainerMoveIds ?? []);
+      const keys = effect.move === 'buddy' ? owner.buddyMoveIds ?? []
+        : effect.move === 'all-moves' ? Object.keys(owner.moveMaximumUses ?? {}).filter((key) => !trainer.has(key))
+        : effect.move === 'trainer-moves' ? [...trainer]
+        : event.kind === 'action' && event.action.actorPairId === ownerPairId ? [event.action.id.split('@')[0]!] : [];
+      // A move that was never used still has full MP, so only used moves can be restored.
+      for (const key of keys) {
+        const maximum = owner.moveMaximumUses?.[key];
+        if (maximum === undefined || owner.remainingUses[key] === undefined) continue;
+        owner.remainingUses = { ...owner.remainingUses, [key]: Math.min(maximum, owner.remainingUses[key]! + effect.amount) };
+      }
+      return;
+    }
   }
 }
 
@@ -972,13 +1035,15 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const [index, mechanic] of mechanics.entries()) {
     if (mechanic.kind !== 'spec-rule' || mechanic.rule.kind !== 'trigger') continue;
     const rule = mechanic.rule;
-    if (!specEventMatches(rule, event, ownerPairId) || !rule.when.every((c) => specFieldActive(state, c))) continue;
+    if (!specEventMatches(rule, event, ownerPairId)) continue;
+    const reached = specTriggerOpponents(state, rule.when, opponents);
+    if (!reached) continue;
     const owner = pairState(state, ownerPairId);
     const key = `${mechanic.family}#${index}`;
     const used = owner.specTriggerUses?.[key] ?? 0;
     if (rule.limit && used >= rule.limit.perBattle) continue;
     owner.specTriggerUses = { ...owner.specTriggerUses, [key]: used + 1 };
-    for (const effect of rule.effects) applySpecEffect(state, effect, ownerPairId, event, opponents, extendField);
+    for (const effect of rule.effects) applySpecEffect(state, effect, ownerPairId, event, reached, extendField);
     state.history.push(`spec:${mechanic.family}:${ownerPairId}`);
   }
 }

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4887a4a435d8482c",
+  "passives": [
+    {
+      "id": 17079009,
+      "name": "Ground Zone Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Ground Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Ground Zone.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only means the next move uses no move gauge. This is a standalone move-gauge effect, so user policy ignores it."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1c3215a4-d3d4-40b5-9be9-15e7760395aa",
+    "createdAt": "2026-12-05"
+  }
+}

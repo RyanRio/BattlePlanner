@@ -40,6 +40,16 @@ test('parents are skipped (their children get specs); requests carry PoMaTools m
 
 test('shared context includes the vocabulary, confirmed rules and accepted examples', async () => {
   const context = await buildSpecContext(fileURLToPath(new URL('..', import.meta.url)));
-  for (const needle of ['export type SpecRule', "kind: 'target-condition-any'", 'rank x 10', '"kind": "trainer-move-used"', '"kind": "modifier"', 'incoming-damage', 'PoMaTools wins'])
+  for (const needle of ['export type SpecRule', "kind: 'target-condition-any'", 'rank x 10', '## Accepted example specs', '"kind": "modifier"', '"kind": "trigger"', 'incoming-damage', 'PoMaTools wins'])
     assert.ok(context.includes(needle), needle);
+});
+
+test('requests list the family pairs’ moves the text names, quoted or not', () => {
+  const blades: MechanicFamily = { ...family, id: 'fam2', pairs: [{ id: 'p1', name: 'Bede' } as never],
+    passives: [{ ...family.passives[0]!, description: 'Increases … when it uses Booster Energy or an ally turns the terrain into Electric Terrain.' }] };
+  const pair = { id: 'p1', displayName: 'Bede', syncMove: null,
+    moves: [{ id: 19170, name: 'Booster Energy' }, { id: 370, name: 'Close Combat' }, { id: 9, name: 'Energy' }] } as never;
+  const request = familyRequest([blades], {}, [pair]);
+  assert.match(request, /"moveId": 19170/);
+  assert.doesNotMatch(request, /"moveId": (370|9)\b/);
 });

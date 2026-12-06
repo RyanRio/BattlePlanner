@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "88e28fb1cede735d",
+  "passives": [
+    {
+      "id": 17070702,
+      "name": "Max Move: Special Boost 2",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "ea1f08d0-24ee-4337-abcd-5c98d7657705",
+    "createdAt": "2026-12-05"
+  }
+}

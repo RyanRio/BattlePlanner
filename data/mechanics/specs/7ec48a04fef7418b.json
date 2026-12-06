@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7ec48a04fef7418b",
+  "passives": [
+    {
+      "id": 17043201,
+      "name": "Sync Freebie",
+      "text": "Applies the Free Move Next effect to the user after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user after using its sync move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only waives the move-gauge cost of the next move; a standalone move-gauge effect that user policy ignores."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "58cf4a7d-5ac9-4b11-a43a-13e278d60048",
+    "createdAt": "2026-12-05"
+  }
+}

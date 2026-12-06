@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c42748ebec04b4a7",
+  "passives": [
+    {
+      "id": 18115009,
+      "name": "T-Move: Attack ↑ & Sp. Atk ↑ 9",
+      "text": "Raises the user’s Attack and Sp. Atk by one stat rank when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack and Sp. Atk by one stat rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "2f6552e8-a102-4935-a148-028b6b0c8f28",
+    "createdAt": "2026-12-05"
+  }
+}

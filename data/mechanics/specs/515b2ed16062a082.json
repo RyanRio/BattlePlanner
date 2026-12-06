@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "515b2ed16062a082",
+  "passives": [
+    {
+      "id": 17097101,
+      "name": "1st S-Move: Team Physical Break",
+      "text": "Applies the Physical Move Break effect to all opposing sync pairs the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Physical Move Break effect to all opposing sync pairs the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-opponent-break",
+            "category": "physical",
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "e8db574c-2ee0-401c-9ab8-984fffc7c464",
+    "createdAt": "2026-12-05"
+  }
+}

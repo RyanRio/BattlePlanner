@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "35f43535d035461c",
+  "passives": [
+    {
+      "id": 18123209,
+      "name": "Sunny Daze 9",
+      "text": "Lowers the target’s Defense by one stat rank when the user’s attack move is successful while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Defense by one stat rank when the user’s attack move is successful while the weather is sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sun"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "50fd18e4-9612-43fd-bb8e-741755586a89",
+    "createdAt": "2026-12-05"
+  }
+}

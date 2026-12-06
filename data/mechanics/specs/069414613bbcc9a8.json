@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "069414613bbcc9a8",
+  "passives": [
+    {
+      "id": 17074105,
+      "name": "Entry: Sync Move Boost 5",
+      "text": "Increases the user’s Sync Move ↑ Next effect by five ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Sync Move ↑ Next effect by five ranks when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1decb46d-7332-47bc-8362-46e9e67ff81a",
+    "createdAt": "2026-12-05"
+  }
+}

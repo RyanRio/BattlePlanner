@@ -1,0 +1,34 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ec4a9db04ad35008",
+  "passives": [
+    {
+      "id": 99015301,
+      "name": "Electrifying Chase",
+      "text": "Leaves an opponent that attacked the user paralyzed when the user is hit by an attack move. Restores the HP of all allied sync pairs when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves an opponent that attacked the user paralyzed when the user is hit by an attack move.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status infliction (paralysis); user policy ignores these."
+      }
+    },
+    {
+      "quote": "Restores the HP of all allied sync pairs when the user is hit by an attack move.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; user policy ignores healing."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bf665d46-9e6d-488f-a5bc-34a8a6d042e2",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6766d7df486b025d",
+  "passives": [
+    {
+      "id": 19066303,
+      "name": "1st S-Move: Kanto C (3 Kinds) on Field & Extension 3",
+      "text": "Applies Kanto Circle (Physical), Kanto Circle (Special), and Kanto Circle (Defensive) to the allied field of play the first time the user’s sync move is used each battle. Extends the duration of the following field effects when they are applied to the allied field of play: - Kanto Circle (Physical) - Kanto Circle (Special) - Kanto Circle (Defensive)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Kanto Circle (Physical), Kanto Circle (Special), and Kanto Circle (Defensive) to the allied field of play the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Physical)"
+          },
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Special)"
+          },
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Defensive)"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Extends the duration of the following field effects when they are applied to the allied field of play: - Kanto Circle (Physical)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Kanto Circle (Physical)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    },
+    {
+      "quote": "- Kanto Circle (Special)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Kanto Circle (Special)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    },
+    {
+      "quote": "- Kanto Circle (Defensive)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "circle",
+          "id": "Kanto Circle (Defensive)",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "dee87465-e5b7-4501-a58f-d0633390d2a4",
+    "createdAt": "2026-12-05"
+  }
+}

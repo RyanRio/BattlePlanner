@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6227718fcac63480",
+  "passives": [
+    {
+      "id": 18113309,
+      "name": "Spec Hit: Sp. Def ↓2 9",
+      "text": "Lowers the target’s Sp. Def by two stat ranks when the user’s special attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Sp. Def by two stat ranks when the user’s special attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "special",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6a8c60b1-dfde-49b3-a881-787369917c8b",
+    "createdAt": "2026-12-05"
+  }
+}

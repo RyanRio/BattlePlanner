@@ -1,0 +1,77 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ab263b27da9a83bf",
+  "passives": [
+    {
+      "id": 99016201,
+      "name": "Destructive Instinct",
+      "text": "Causes a sandstorm when the user enters a battle. Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field. Powers up the user’s moves and sync move during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a sandstorm when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "sandstorm",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-04: field extensions are 30 seconds unless the text says otherwise",
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user’s moves and sync move during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-05: \"Powers up the user's moves and sync move during <field>\" is +50%",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "aa29ea31-d398-46d2-90e0-67686ac8f17c",
+    "createdAt": "2026-12-05"
+  }
+}

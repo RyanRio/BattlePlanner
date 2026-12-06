@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d0da57788caa9fe7",
+  "passives": [
+    {
+      "id": 17071209,
+      "name": "Circle Hit: Physical Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move is successful while a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move is successful while a circle applies to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "circle",
+            "id": "any"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "59a65c2a-8544-4cad-9aae-81cb116518dd",
+    "createdAt": "2026-12-05"
+  }
+}

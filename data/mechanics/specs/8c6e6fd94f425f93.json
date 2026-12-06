@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8c6e6fd94f425f93",
+  "passives": [
+    {
+      "id": 17010501,
+      "name": "Snow Shelter",
+      "text": "Protects the user from damage from a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user from damage from a hailstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Protection from weather damage for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "72c68fa0-a7e7-4ecf-a815-c4b810503252",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6d9698dde9d5d463",
+  "passives": [
+    {
+      "id": 99020101,
+      "name": "Champion Time!",
+      "text": "Reduces the user’s sync move countdown by three after using its max move. Increases the user’s Special Moves ↑ Next effect by three ranks after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by three after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by three ranks after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d2d763d9-4e33-45c3-bd00-525ca68ced26",
+    "createdAt": "2026-12-05"
+  }
+}

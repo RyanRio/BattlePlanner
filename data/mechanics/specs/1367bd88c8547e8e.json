@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1367bd88c8547e8e",
+  "passives": [
+    {
+      "id": 24011501,
+      "name": "Dragon Guard",
+      "text": "Reduces damage when the user is attacked by Dragon-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Dragon-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1decb46d-7332-47bc-8362-46e9e67ff81a",
+    "createdAt": "2026-12-05"
+  }
+}

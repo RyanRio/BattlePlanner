@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eeef4253bd383bbb",
+  "passives": [
+    {
+      "id": 17045501,
+      "name": "Sync Regen",
+      "text": "Applies the Gradual Healing effect to the user after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Gradual Healing effect to the user after using its sync move.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing (Gradual Healing); user policy ignores healing."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "75b67a7a-aa74-4901-9673-1713ff613585",
+    "createdAt": "2026-12-05"
+  }
+}

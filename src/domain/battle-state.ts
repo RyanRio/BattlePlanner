@@ -52,6 +52,12 @@ export interface PairBattleState {
   statusMoveStatsUsed?: string[];
   mpExhaustionUsed?: string[];
   firstMoveMpRestoreUsed?: string[];
+  /** Maximum MP of each move the pair has used (by move id), so MP restores never exceed it. */
+  moveMaximumUses?: Record<string, number>;
+  /** Ids of the pair's buddy moves seen so far. */
+  buddyMoveIds?: string[];
+  /** Ids of the pair's trainer moves seen so far. */
+  trainerMoveIds?: string[];
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */
   currentHPPercent?: number;
   firstAttackFieldsUsed?: string[];
@@ -103,13 +109,15 @@ export type BattleEffect =
   | { kind: 'reduce-sync-countdown'; ranks: number }
   | { kind: 'grant-next'; next: 'physical' | 'special' | 'sync'; ranks: number; target: EffectTarget }
   | { kind: 'grant-super-effective-up-next'; target: EffectTarget }
-  | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate'; ranks: number; target: EffectTarget }
+  | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'evasiveness' | 'criticalRate'; ranks: number; target: EffectTarget }
   | { kind: 'raise-type-rebuff'; typeId: number; ranks: number; target: EffectTarget }
   | { kind: 'apply-field'; field: TimedField };
 
 export interface PlannerAction {
   moveName?: string;
   pokemonStatusMove?: boolean;
+  /** The pair's buddy move. */
+  buddyMove?: boolean;
   targetsOpponents?: boolean;
   effectTags?: string[];
   id: string;

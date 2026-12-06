@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e39e4d257061afc4",
+  "passives": [
+    {
+      "id": 19064701,
+      "name": "1st B-Move Hit: EX Fighting Zone",
+      "text": "Turns the field of play’s zone into an EX Fighting Zone the first time the user successfully attacks with its buddy move each battle. (An EX Fighting Zone powers up Fighting-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into an EX Fighting Zone the first time the user successfully attacks with its buddy move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "buddyMove": true,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone",
+            "variant": "ex"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a6df865c-84b3-4a30-9308-700920a48904",
+    "createdAt": "2026-12-05"
+  }
+}

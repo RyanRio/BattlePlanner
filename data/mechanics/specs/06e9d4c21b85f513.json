@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "06e9d4c21b85f513",
+  "passives": [
+    {
+      "id": 17088101,
+      "name": "1st S-Move: Team Damage Guard Next",
+      "text": "Applies the Damage Guard Next effect to all allied sync pairs the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to all allied sync pairs the first time the user’s sync move is used each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage Guard Next only reduces damage taken by our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "b5b3c50b-5b6b-4cdd-96f3-9a0ad18c8d72",
+    "createdAt": "2026-12-05"
+  }
+}

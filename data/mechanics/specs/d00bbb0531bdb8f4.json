@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d00bbb0531bdb8f4",
+  "passives": [
+    {
+      "id": 17069801,
+      "name": "Entry: Physical Boost 1",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when it enters a battle."
+    },
+    {
+      "id": 17069802,
+      "name": "Entry: Physical Boost 2",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by one rank when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3fa2fba2-2ebf-4512-80f3-2181eedb3255",
+    "createdAt": "2026-12-05"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dcec87c064d00361",
+  "passives": [
+    {
+      "id": 24011401,
+      "name": "Ghost Guard",
+      "text": "Reduces damage when the user is attacked by Ghost-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Ghost-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3fa2fba2-2ebf-4512-80f3-2181eedb3255",
+    "createdAt": "2026-12-05"
+  }
+}

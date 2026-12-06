@@ -1,0 +1,72 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "22545990642e1d51",
+  "passives": [
+    {
+      "id": 99018901,
+      "name": "Unbending Pride",
+      "text": "Reduces the user’s sync move countdown by one the first time its Pokémon uses a status move each battle. Raises the user’s Attack by six stat ranks the first time its Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one the first time its Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s Attack by six stat ranks the first time its Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bff3bacd-c4e7-4f40-ab02-d68c1e2c325d",
+    "createdAt": "2026-12-05"
+  }
+}

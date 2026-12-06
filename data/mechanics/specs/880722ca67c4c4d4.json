@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "880722ca67c4c4d4",
+  "passives": [
+    {
+      "id": 19056601,
+      "name": "1st S-Move: Johto C (Def) on Field",
+      "text": "Applies Johto Circle (Defensive) to the allied field of play the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Johto Circle (Defensive) to the allied field of play the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Johto Circle (Defensive)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "70686fec-c6db-41b9-9c34-de1c3693c3d0",
+    "createdAt": "2026-12-05"
+  }
+}

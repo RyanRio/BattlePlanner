@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e69e6e021a4d1408",
+  "passives": [
+    {
+      "id": 18040609,
+      "name": "Mad Strength 9",
+      "text": "Raises the user’s Attack by one stat rank when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by one stat rank when its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bf665d46-9e6d-488f-a5bc-34a8a6d042e2",
+    "createdAt": "2026-12-05"
+  }
+}

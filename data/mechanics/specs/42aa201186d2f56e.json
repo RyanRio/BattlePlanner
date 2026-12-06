@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "42aa201186d2f56e",
+  "passives": [
+    {
+      "id": 24010201,
+      "name": "Fire Guard",
+      "text": "Reduces damage when the user is attacked by Fire-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Fire-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "76f35c5d-759d-4357-8e30-aaedf5856129",
+    "createdAt": "2026-12-05"
+  }
+}

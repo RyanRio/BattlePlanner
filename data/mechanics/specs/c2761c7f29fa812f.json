@@ -1,0 +1,72 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c2761c7f29fa812f",
+  "passives": [
+    {
+      "id": 99012901,
+      "name": "Roaring White Lightning",
+      "text": "Lowers the target’s Electric Type Rebuff by one rank the first time the user’s attack move is successful each battle. Lowers the target’s Electric Type Rebuff by one rank the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Electric Type Rebuff by one rank the first time the user’s attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Electric",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target’s Electric Type Rebuff by one rank the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Electric",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "f36c1834-dc7d-45a6-beb9-1f843bebaae0",
+    "createdAt": "2026-12-05"
+  }
+}

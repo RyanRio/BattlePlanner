@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "622cbf43e8ef0e4f",
+  "passives": [
+    {
+      "id": 18118109,
+      "name": "Hail Hit: Sp. Def ↓ 9",
+      "text": "Lowers the target’s Sp. Def by one stat rank when the user’s attack move is successful during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Sp. Def by one stat rank when the user’s attack move is successful during a hailstorm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "hail"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6a8c60b1-dfde-49b3-a881-787369917c8b",
+    "createdAt": "2026-12-05"
+  }
+}

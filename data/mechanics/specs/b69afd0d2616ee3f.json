@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b69afd0d2616ee3f",
+  "passives": [
+    {
+      "id": 13063501,
+      "name": "1st T-Move: Restore MP 1",
+      "text": "Restores one MP for the user the first time its Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user the first time its Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7956bdf6-f9a4-40e0-b308-2dfe56b78374",
+    "createdAt": "2026-12-05"
+  }
+}

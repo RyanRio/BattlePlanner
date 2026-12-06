@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c73d77b7bcb8ce2b",
+  "passives": [
+    {
+      "id": 13020805,
+      "name": "Healthy Benefits 5",
+      "text": "Reduces damage when the user is hit by an attack move or sync move when its HP is full."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move or sync move when its HP is full.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage reduction for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "8bf3af3a-7e60-4c95-b69b-0d15f633b103",
+    "createdAt": "2026-12-05"
+  }
+}

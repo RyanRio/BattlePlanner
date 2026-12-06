@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1578b3fb2ffaec3c",
+  "passives": [
+    {
+      "id": 17011701,
+      "name": "Status Immunity",
+      "text": "Status conditions cannot be inflicted on the user."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status-immunity clause that only protects our side; user policy ignores standalone status clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6e4c82b5-6942-4a6d-be2a-2eef4e917945",
+    "createdAt": "2026-12-05"
+  }
+}

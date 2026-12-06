@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2fd6c7dc0c2b6198",
+  "passives": [
+    {
+      "id": 17066409,
+      "name": "Move: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when its move is successful."
+    },
+    {
+      "id": 17048709,
+      "name": "Brain Gain 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by two ranks when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6e4c82b5-6942-4a6d-be2a-2eef4e917945",
+    "createdAt": "2026-12-05"
+  }
+}

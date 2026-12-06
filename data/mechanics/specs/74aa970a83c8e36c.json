@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "74aa970a83c8e36c",
+  "passives": [
+    {
+      "id": 21011701,
+      "name": "Poison Zone: Team Crit Immunity",
+      "text": "Protects all allied sync pairs against critical hits when the zone is a Poison Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs against critical hits when the zone is a Poison Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Critical-hit immunity for our side only; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3583268d-dc46-4b92-9391-522f8a75d32e",
+    "createdAt": "2026-12-05"
+  }
+}

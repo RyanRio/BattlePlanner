@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6bf6210a0921fd6b",
+  "passives": [
+    {
+      "id": 18102609,
+      "name": "Full-Bracing Command 9",
+      "text": "Raises the user’s Defense and Sp. Def by one stat rank when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Defense and Sp. Def by one stat rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "dee87465-e5b7-4501-a58f-d0633390d2a4",
+    "createdAt": "2026-12-05"
+  }
+}

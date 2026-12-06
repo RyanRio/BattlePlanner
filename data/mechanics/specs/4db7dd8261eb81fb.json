@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4db7dd8261eb81fb",
+  "passives": [
+    {
+      "id": 12020901,
+      "name": "Fail Forward 1",
+      "text": "Charges the user’s move gauge by one when an opponent’s attack move targeting the user misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user’s move gauge by one when an opponent’s attack move targeting the user misses.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move-gauge charge; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6fbcd5bc-4dc6-4920-b8da-1cb6a52a584d",
+    "createdAt": "2026-12-05"
+  }
+}

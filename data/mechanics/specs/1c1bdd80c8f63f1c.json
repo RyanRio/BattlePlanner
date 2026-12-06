@@ -1,0 +1,72 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1c1bdd80c8f63f1c",
+  "passives": [
+    {
+      "id": 99034301,
+      "name": "Quell the Frenzy Once More",
+      "text": "Restores one MP of the user’s Illusory Light Hex the first time it uses that move each battle. Restores one MP of the user’s Graceful Hyper Beam the first time it uses that move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s Illusory Light Hex the first time it uses that move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 6145,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "used-move",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Restores one MP of the user’s Graceful Hyper Beam the first time it uses that move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 6146,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "used-move",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "9fe0745a-40ac-4fc7-99a5-a8b9ee5e665c",
+    "createdAt": "2026-12-05"
+  }
+}

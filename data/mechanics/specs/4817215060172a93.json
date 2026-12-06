@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4817215060172a93",
+  "passives": [
+    {
+      "id": 17012001,
+      "name": "Grounding Wire",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped when the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "status",
+        "reason": "This clause only makes our side immune to flinching, confusion and trapping. It is a standalone status clause that does not affect damage, so user policy ignores it."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "1c3215a4-d3d4-40b5-9be9-15e7760395aa",
+    "createdAt": "2026-12-05"
+  }
+}

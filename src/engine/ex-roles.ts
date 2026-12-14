@@ -32,6 +32,8 @@ export function createSyncAction(pair: StructuredPair, build: SyncActionBuild): 
     id: String(pair.syncMove.id), label: pair.syncMove.name, actorPairId: pair.id, kind: 'sync', gaugeCost: 0,
     damageCategory: pair.syncMove.category === 'Physical' ? 'physical' : 'special',
     syncRoles,
+    moveTarget: pair.syncMove.target,
+    typeId: pair.syncMove.typeId,
     ...(/Become Mega/i.test(pair.syncMove.description ?? '') ? { transformsActor: true } : {}),
     ...(grassField ? { syncField: grassField } : {}),
     effects: [],

@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "737122229a7ea839",
+  "passives": [
+    {
+      "id": 18101909,
+      "name": "Shocking Slowdown 9",
+      "text": "Lowers the target’s Speed by one stat rank when the user’s attack move is successful against a paralyzed opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Speed by one stat rank when the user’s attack move is successful against a paralyzed opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "paralyzed"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bcb142b2-c966-4ab8-b39b-b5fa8ccbedcf",
+    "createdAt": "2026-12-13"
+  }
+}

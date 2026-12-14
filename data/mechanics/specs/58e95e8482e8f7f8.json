@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "58e95e8482e8f7f8",
+  "passives": [
+    {
+      "id": 17050302,
+      "name": "Potent Toxin 2",
+      "text": "Increases the amount of damage an opponent takes from being poisoned or badly poisoned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the amount of damage an opponent takes from being poisoned or badly poisoned.",
+      "ignored": {
+        "category": "status",
+        "reason": "Poison damage over time is not modelled (user rule 2026-12-14: Potent Toxin is ignored)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3cf5bebc-8848-4502-9727-b5562505b0a1",
+    "createdAt": "2026-12-13"
+  }
+}

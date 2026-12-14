@@ -11,24 +11,35 @@
   "clauses": [
     {
       "quote": "Leaves an opponent that attacked the user paralyzed when the user is hit by an attack move.",
-      "ignored": {
-        "category": "status",
-        "reason": "Standalone status infliction (paralysis); user policy ignores these."
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "paralyzed",
+            "target": "attack-targets"
+          }
+        ]
       }
     },
     {
       "quote": "Restores the HP of all allied sync pairs when the user is hit by an attack move.",
       "ignored": {
         "category": "healing",
-        "reason": "Pure healing; user policy ignores healing."
+        "reason": "Pure HP recovery (user policy)."
       }
     }
   ],
   "questions": [],
   "provenance": {
     "author": "claude",
-    "model": "sonnet",
-    "session": "bf665d46-9e6d-488f-a5bc-34a8a6d042e2",
-    "createdAt": "2026-12-05"
+    "model": "opus",
+    "session": "17828cc7-862a-4d6b-a238-5e77163b6d62",
+    "createdAt": "2026-12-14"
   }
 }

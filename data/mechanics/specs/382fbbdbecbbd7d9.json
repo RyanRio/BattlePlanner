@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "382fbbdbecbbd7d9",
+  "passives": [
+    {
+      "id": 33011501,
+      "name": "Debut: Dragon S-Tera",
+      "text": "The user Sync Terastallizes into Dragon type the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user Sync Terastallizes into Dragon type the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "sync-terastallize",
+            "type": "Dragon"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "migration",
+    "createdAt": "2026-12-14"
+  }
+}

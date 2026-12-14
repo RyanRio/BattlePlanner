@@ -1,0 +1,84 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5a6ed0959963de3c",
+  "passives": [
+    {
+      "id": 99012801,
+      "name": "Pride of Pallet",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user’s attack move is successful. Applies the Free Move Next effect to the user when its attack move is successful. Has a chance (30%) of making the target flinch when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user’s attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "value": 1
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "value": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only removes the move-gauge cost of the next move; ignored by user policy."
+      }
+    },
+    {
+      "quote": "Has a chance (30%) of making the target flinch when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "value": 30
+        },
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "flinching",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "aeff1be3-1099-4ccd-b867-b40be2dff4ff",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e3948b939f52cd58",
+  "passives": [
+    {
+      "id": 17044809,
+      "name": "Combo Freebie 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only removes the move-gauge cost of the next move; ignored as a move-gauge effect (user rule 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "e9e72343-bd37-43db-a123-bf9b70e63a9c",
+    "createdAt": "2026-12-13"
+  }
+}

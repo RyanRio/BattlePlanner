@@ -1,0 +1,62 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bed446d3a7c4d6a7",
+  "passives": [
+    {
+      "id": 99027001,
+      "name": "Warm Moonlight",
+      "text": "Reduces the MP for the user’s Moonlight by one and grants all of the following effects when its HP drops to half or below: Restores the user’s HP by approximately 50% of its maximum HP. Increases the user’s Special Moves ↑ Next effect by two ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user’s Moonlight by one and grants all of the following effects when its HP drops to half or below: Restores the user’s HP by approximately 50% of its maximum HP. Increases the user’s Special Moves ↑ Next effect by two ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 236
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 236,
+            "amount": {
+              "source": "text",
+              "value": 1
+            }
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "value": 2
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Restores the user’s HP by approximately 50% of its maximum HP.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing part of the granted effects; healing is ignored (user policy). The MP use and Next effect are modelled by the trigger clause."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "2228b937-34f6-48dc-9ab4-382c790a6fe5",
+    "createdAt": "2026-12-13"
+  }
+}

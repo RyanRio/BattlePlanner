@@ -49,7 +49,7 @@ test('selected grid boosts only its owner in active Dragon Zone, with additive s
     const original = data.pairs.find(pair => pair.id === id);
     assert.ok(original);
     const pair = structuredClone(original);
-    pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening;
+    pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening; delete pair.forms;
     assert.ok(pair.syncMove); pair.syncMove.basePower = 100;
     for (const move of pair.moves) if (move.basePower > 0) move.basePower = 100;
     const center = { ...pair.grid[0]!, cellId: 0, abilityId: 'center', energyCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 };

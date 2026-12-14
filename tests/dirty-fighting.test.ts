@@ -49,7 +49,7 @@ test('Dirty Fighting boosts selected personal moves once for any status and stac
   const pair = structuredClone(original);
   pair.passiveSkillIds = [];
   pair.teamSkills = [];
-  delete pair.superawakening;
+  delete pair.superawakening; delete pair.forms;
   assert.ok(pair.syncMove);
   pair.syncMove.basePower = 100;
   const damagingMove = pair.moves.find(move => move.basePower > 0)!;

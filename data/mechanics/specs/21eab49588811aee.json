@@ -1,0 +1,34 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "21eab49588811aee",
+  "passives": [
+    {
+      "id": 23012101,
+      "name": "P-Moves & Sync Moves Expansion",
+      "text": "When a move used by the user’s Pokémon that targets itself or an ally is successful, the target becomes all allied sync pairs. When a move used by the user’s Pokémon that targets an opponent is successful, the target becomes all opposing sync pairs. When the user’s sync move attacks an opponent, the target becomes all opposing sync pairs. The power and chance of applying additional effects of moves and sync moves affected by this passive skill are not lowered even if there are multiple targets."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When a move used by the user’s Pokémon that targets itself or an ally is successful, the target becomes all allied sync pairs. When a move used by the user’s Pokémon that targets an opponent is successful, the target becomes all opposing sync pairs. When the user’s sync move attacks an opponent, the target becomes all opposing sync pairs. The power and chance of applying additional effects of moves and sync moves affected by this passive skill are not lowered even if there are multiple targets.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "target-expansion",
+          "moves": "all",
+          "syncMove": true,
+          "maxMove": false
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "bbd8c56d-c8e2-4b03-b4ae-42caa652a63a",
+    "createdAt": "2026-12-13"
+  }
+}

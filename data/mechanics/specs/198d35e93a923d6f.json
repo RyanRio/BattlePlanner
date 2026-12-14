@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "198d35e93a923d6f",
+  "passives": [
+    {
+      "id": 13050901,
+      "name": "Psychic Shift",
+      "text": "Normal-type moves become Psychic-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Psychic-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Psychic"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3839962c-637e-41d7-a1ae-2c95f0a61495",
+    "createdAt": "2026-12-13"
+  }
+}

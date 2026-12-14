@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "07c98286d365513b",
+  "passives": [
+    {
+      "id": 18124106,
+      "name": "S-Tera: Attack ↑ 6",
+      "text": "Raises the user’s Attack by six stat ranks when it Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by six stat ranks when it Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d79ed2e8-a10e-4601-b9e6-0e4fed0c3777",
+    "createdAt": "2026-12-13"
+  }
+}

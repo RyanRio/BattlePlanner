@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "28c0c352d88a116f",
+  "passives": [
+    {
+      "id": 17086209,
+      "name": "Ally Hits Status Cond Opp: Sync Move Boost ↑2 9",
+      "text": "Increases an ally’s Sync Move ↑ Next effect by two ranks when its attack move is successful against an opponent that is affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases an ally’s Sync Move ↑ Next effect by two ranks when its attack move is successful against an opponent that is affected by a status condition.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "any-ally",
+          "category": "attack",
+          "targets": "opponent",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned",
+              "paralyzed",
+              "frozen",
+              "poisoned",
+              "badly poisoned",
+              "asleep"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "acting-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "274f1c98-2261-46ab-90c8-81ca46b1a9e6",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b4783d7b851a2a38",
+  "passives": [
+    {
+      "id": 18131109,
+      "name": "P-Move: Attack ↑ 9",
+      "text": "Raises the user’s Attack by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Attack by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a6c8b9c7-948a-45bc-8255-bc008c5a0eb2",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "79cf1eceab5e981d",
+  "passives": [
+    {
+      "id": 19065301,
+      "name": "S-Tera: Paldea C (Spec) on Field",
+      "text": "Applies Paldea Circle (Special) to the allied field of play when the user Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Paldea Circle (Special) to the allied field of play when the user Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Paldea Circle (Special)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "33b64b86-e308-419f-8e7b-17e9aef2aa1b",
+    "createdAt": "2026-12-13"
+  }
+}

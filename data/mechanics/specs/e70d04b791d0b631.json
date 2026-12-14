@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e70d04b791d0b631",
+  "passives": [
+    {
+      "id": 17040704,
+      "name": "Flabbergast 4",
+      "text": "Has a chance (50%) of leaving the target confused when a move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of leaving the target confused when a move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "confused",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "9095f65b-80ae-41bf-892b-afb3e7dc34fd",
+    "createdAt": "2026-12-13"
+  }
+}

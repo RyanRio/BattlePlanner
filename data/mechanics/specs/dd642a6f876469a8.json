@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dd642a6f876469a8",
+  "passives": [
+    {
+      "id": 18020101,
+      "name": "Headstrong",
+      "text": "Attack cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Attack cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops the user's own Attack from being lowered; protection of our side is ignored (user policy 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac27dd62-05f9-4aa0-8172-6e4698abb47a",
+    "createdAt": "2026-12-13"
+  }
+}

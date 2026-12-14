@@ -11,17 +11,28 @@
   "clauses": [
     {
       "quote": "Leaves the target burned when the user’s max move targeting that opponent is successful.",
-      "ignored": {
-        "category": "status",
-        "reason": "Standalone status infliction (burn); user policy ignores these."
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "burned",
+            "target": "attack-targets"
+          }
+        ]
       }
     }
   ],
   "questions": [],
   "provenance": {
     "author": "claude",
-    "model": "sonnet",
-    "session": "d291912b-e7db-44d6-a957-5051f0d868e7",
-    "createdAt": "2026-12-05"
+    "model": "opus",
+    "session": "17828cc7-862a-4d6b-a238-5e77163b6d62",
+    "createdAt": "2026-12-14"
   }
 }

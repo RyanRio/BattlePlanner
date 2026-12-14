@@ -37,6 +37,16 @@ export interface EnemyState {
   typeRebuffRanks: Partial<Record<number, number>>;
   statReductionMitigation?: number;
   conditions?: string[];
+  /** The enemy has a passive that protects it against critical hits (bypassed by e.g. Piercing Blows). */
+  criticalProtection?: boolean;
+  /**
+   * Enemy passives that reduce damage taken (Sterner Stuff: physical, 10% per rank). Several multiply (user decision);
+   * attackers that ignore damage-reduction passives skip them all.
+   */
+  damageReductions?: Array<{ category: 'physical' | 'special' | 'all'; fraction: number }>;
+  /** Recorded only (no enemy HP / accuracy model): the simulator lists which pairs get past them. */
+  enduring?: boolean;
+  canMakeMovesMiss?: boolean;
 }
 
 export interface AttackState {
@@ -76,6 +86,14 @@ export interface AttackState {
   physicalDamageReduction?: boolean;
   specialDamageReduction?: boolean;
   movePowerMultiplier?: number;
+  /** The attacker's Sync Tera type from battle state (spec passives such as "1st S-Move: Grass S-Tera"). */
+  syncTeraTypeId?: number;
+  /** Sync moves the attacker has used before this action (battle replay); omitted = none yet (battle start). */
+  syncsUsed?: number;
+  /** Hits of a Multistrike move (the user's pick); omitted = its certain minimum. */
+  hits?: number;
+  /** Opponent weakness; required to recompute super-effectiveness when a passive changes the move's type. */
+  weaknessTypeId?: number;
 }
 
 export interface AttackScenario {
@@ -100,6 +118,8 @@ export interface AttackEvaluation {
   damage: DamageResult;
   scoreRolls: Array<{ roll: number; damage: number }>;
   targetsHit: number;
+  /** Hits of a Multistrike move; each is a full damage calculation, summed in scoreRolls. */
+  hits: number;
   activeGridCellIds: number[];
   assumptions: string[];
   warnings: ScenarioWarning[];

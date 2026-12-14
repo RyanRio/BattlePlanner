@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c0165b3fd4044051",
+  "passives": [
+    {
+      "id": 18020901,
+      "name": "Impervious",
+      "text": "The user’s stats cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user’s stats cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops the user's own stats from being lowered; protection of our side is ignored (user policy 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac27dd62-05f9-4aa0-8172-6e4698abb47a",
+    "createdAt": "2026-12-13"
+  }
+}

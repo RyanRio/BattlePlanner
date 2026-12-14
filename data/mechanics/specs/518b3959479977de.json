@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "518b3959479977de",
+  "passives": [
+    {
+      "id": 99022401,
+      "name": "Red Power Awakening",
+      "text": "Become Primal Groudon until the end of battle the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Become Primal Groudon until the end of battle the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "change-form",
+            "form": "Primal Groudon"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "70f5eed4-81a3-418f-ae2a-4a3bf3537548",
+    "createdAt": "2026-12-13"
+  }
+}

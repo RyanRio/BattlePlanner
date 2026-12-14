@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7a02f79a92dce3a1",
+  "passives": [
+    {
+      "id": 13011201,
+      "name": "Paralysis Synergy 1",
+      "text": "Powers up the user’s moves when the target is paralyzed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is paralyzed.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "paralyzed"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011201 boost Move 0.1",
+            "perPassive": {
+              "13011201": 0.1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a86d0c3b-d927-40fe-8a7a-9693f7fc2120",
+    "createdAt": "2026-12-13"
+  }
+}

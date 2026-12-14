@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0e91271911fdc6d4",
+  "passives": [
+    {
+      "id": 18091709,
+      "name": "Ripple Effect 9",
+      "text": "When a move used by the user’s Pokémon lowers an opponent’s stat, lowers the same stat for all opposing sync pairs instead."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When a move used by the user’s Pokémon lowers an opponent’s stat, lowers the same stat for all opposing sync pairs instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "spread-move-effects",
+          "effects": "stat-drops",
+          "moves": "all"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ea72b582-94ea-495f-b095-e2109823dc8a",
+    "createdAt": "2026-12-14"
+  }
+}

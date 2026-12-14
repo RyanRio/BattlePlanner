@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8152a9ec9be80285",
+  "passives": [
+    {
+      "id": 99020001,
+      "name": "Champion Who Hears the Cheers",
+      "text": "When the user’s sync move or max move attacks an opponent, the target becomes all opposing sync pairs. The power of sync moves or max moves affected by this passive skill is not lowered even if there are multiple targets. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: sync move or max moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user’s sync move or max move attacks an opponent, the target becomes all opposing sync pairs. The power of sync moves or max moves affected by this passive skill is not lowered even if there are multiple targets.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "target-expansion",
+          "moves": "none",
+          "syncMove": true,
+          "maxMove": true
+        }
+      }
+    },
+    {
+      "quote": "Except in certain circumstances, successful hits with the user’s following attacks become critical hits: sync move or max moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "guaranteed-critical",
+          "scope": "sync-and-max"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "94f9422f-a8fc-4fa0-9b96-76a7fbad2dc4",
+    "createdAt": "2026-12-13"
+  }
+}

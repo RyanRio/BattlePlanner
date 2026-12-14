@@ -1,0 +1,72 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "79706534413f0445",
+  "passives": [
+    {
+      "id": 17091301,
+      "name": "1st Rock-Type Hit: Rock Zone & Rock Rebuff ↓",
+      "text": "Turns the field of play’s zone into a Rock Zone the first time the user’s Rock-type attack move is successful each battle. (A Rock Zone powers up Rock-type attacks.) Lowers the target’s Rock Type Rebuff by one rank the first time the user’s Rock-type attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Rock Zone the first time the user’s Rock-type attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "moveType": "Rock",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Rock Zone"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target’s Rock Type Rebuff by one rank the first time the user’s Rock-type attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "moveType": "Rock",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Rock",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "d5b6d332-1f03-4701-8a1a-d1aec2dfa54f",
+    "createdAt": "2026-12-13"
+  }
+}

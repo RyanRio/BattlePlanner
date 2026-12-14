@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1e75f9363cbaafbb",
+  "passives": [
+    {
+      "id": 33012001,
+      "name": "1st S-Move: Stellar S-Tera",
+      "text": "The user Sync Terastallizes into Stellar type the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user Sync Terastallizes into Stellar type the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "sync-terastallize",
+            "type": "Stellar"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "user",
+    "model": "sonnet",
+    "session": "a6c8b9c7-948a-45bc-8255-bc008c5a0eb2",
+    "createdAt": "2026-12-14"
+  }
+}

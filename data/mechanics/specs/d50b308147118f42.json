@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d50b308147118f42",
+  "passives": [
+    {
+      "id": 17082303,
+      "name": "1st Special Boost ≧ 6: Special Boost 3",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks the first time its Special Moves ↑ Next effect is rank six or higher each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by three ranks the first time its Special Moves ↑ Next effect is rank six or higher each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "next-rank-reached",
+          "next": "special",
+          "ranks": 6
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7b37fb14-a5c2-42d0-8d59-600f835479d6",
+    "createdAt": "2026-12-13"
+  }
+}

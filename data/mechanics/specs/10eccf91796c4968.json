@@ -1,0 +1,34 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "10eccf91796c4968",
+  "passives": [
+    {
+      "id": 13030101,
+      "name": "Piercing Gaze",
+      "text": "Moves never miss."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "1ad4f86a-d8d0-4bef-ad6c-75a4a764ce21",
+    "createdAt": "2026-12-13"
+  }
+}

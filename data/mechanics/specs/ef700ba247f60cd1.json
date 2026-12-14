@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ef700ba247f60cd1",
+  "passives": [
+    {
+      "id": 22010201,
+      "name": "Aggravation 1",
+      "text": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "proc-chance-boost",
+          "effects": "interference",
+          "multiplier": {
+            "source": "user-answer",
+            "ref": "user answer 2026-12-14: Raises the chance of … chance × (1 + skill rank), capped at 100%",
+            "perPassive": {
+              "22010201": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "8f7d7d6d-5387-4254-93ce-719638eef013",
+    "createdAt": "2026-12-13"
+  }
+}

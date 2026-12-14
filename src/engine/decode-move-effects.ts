@@ -1,3 +1,4 @@
+import { multistrikeOf } from './multistrike.js';
 import type { BattleEffect, PlannerAction } from '../domain/battle-state.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 
@@ -67,7 +68,14 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
     ...(move.group !== 'Sync' && move.category === 'Status' && move.typeId !== 0 ? { pokemonStatusMove: true } : {}),
     // Imported effect-tag bit 25 is Berry (e.g. Lum Berry, move 18501).
     ...(move.group === 'Buddy' ? { buddyMove: true } : {}),
-    effectTags: String(move.tags) === 'Berry' || ((Number(move.tags) & 33554432) !== 0) ? ['Berry'] : [],
+    moveTarget: move.target,
+    typeId: move.typeId,
+    ...(multistrikeOf(move) ? { multistrike: multistrikeOf(move)! } : {}),
+    // Bit 2 is Quick Move: cross-checked against Bulbapedia's move list (Quick Attack, Fly, Phantom Force … tagged; Ice Shard not).
+    effectTags: [...(String(move.tags) === 'Berry' || ((Number(move.tags) & 33554432) !== 0) ? ['Berry'] : []),
+      ...(String(move.tags) === 'QuickMove' || ((Number(move.tags) & 4) !== 0) ? ['QuickMove'] : []),
+      // Shadow Force: "The user takes on a shadow presence" (Super Shadow reacts to it).
+      ...(/takes on a shadow presence/i.test(description) ? ['ShadowPresence'] : [])],
     gaugeCost: move.gauge,
     ...(variableGauge ? { variableGauge: { minimum: 0, maximum: count(variableGauge[1]!), scaledEffects: [{
       kind: 'raise-stat' as const, stat: 'criticalRate' as const, ranksPerGauge: count(variableGauge[2]!) / count(variableGauge[1]!), target: 'all-allies' as const,
@@ -82,3 +90,4 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
     effects,
   };
 }
+

@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ad5b554122931191",
+  "passives": [
+    {
+      "id": 17047902,
+      "name": "Mighty Affliction 2",
+      "text": "Has a chance (30%) of increasing the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of increasing the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "9095f65b-80ae-41bf-892b-afb3e7dc34fd",
+    "createdAt": "2026-12-13"
+  }
+}

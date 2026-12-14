@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "68902d09f06d02eb",
+  "passives": [
+    {
+      "id": 99045101,
+      "name": "Ancient Ogre Wingbeats",
+      "text": "Removes all of the user’s Speed increases, and increases its Physical Moves ↑ Next effect by the same amount after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all of the user’s Speed increases, and increases its Physical Moves ↑ Next effect by the same amount after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "convert-stat-raises-to-next",
+            "stat": "speed",
+            "next": "physical"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ee68efe5-0e9b-40fb-aa37-f408832dcaae",
+    "createdAt": "2026-12-14"
+  }
+}

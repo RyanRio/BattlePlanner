@@ -1,0 +1,72 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ad8d6b0156e8e537",
+  "passives": [
+    {
+      "id": 17091201,
+      "name": "1st Grass-Type Hit: Grassy Terrain & Grass Rebuff ↓",
+      "text": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s Grass-type attack move is successful each battle. Lowers the target’s Grass Type Rebuff by one rank the first time the user’s Grass-type attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s Grass-type attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "moveType": "Grass",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target’s Grass Type Rebuff by one rank the first time the user’s Grass-type attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "moveType": "Grass",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Grass",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "d5b6d332-1f03-4701-8a1a-d1aec2dfa54f",
+    "createdAt": "2026-12-13"
+  }
+}

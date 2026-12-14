@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d806f88cc80bfff5",
+  "passives": [
+    {
+      "id": 18051401,
+      "name": "Clutch Critical",
+      "text": "Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves, sync move, or max moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "guaranteed-critical",
+          "scope": "move"
+        }
+      }
+    },
+    {
+      "quote": "sync move, or max moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "guaranteed-critical",
+          "scope": "sync-and-max"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "33b64b86-e308-419f-8e7b-17e9aef2aa1b",
+    "createdAt": "2026-12-13"
+  }
+}

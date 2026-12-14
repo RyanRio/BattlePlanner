@@ -44,7 +44,7 @@ test('sunny team replay applies once per owner to all allies, base and selected 
     const original = data.pairs.find(pair => pair.id === id);
     assert.ok(original);
     const pair = structuredClone(original);
-    pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening;
+    pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening; delete pair.forms;
     assert.ok(pair.syncMove); pair.syncMove.basePower = 100;
     const move = pair.moves.find(candidate => candidate.basePower > 0);
     assert.ok(move); move.basePower = 100;

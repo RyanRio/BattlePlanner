@@ -1,0 +1,65 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "03f8629f89a4a141",
+  "passives": [
+    {
+      "id": 25010301,
+      "name": "Ancient Thunder",
+      "text": "Restores one MP for the user’s moves that have the Quick Move effect tag when it uses Booster Energy or an ally turns the weather sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user’s moves that have the Quick Move effect tag when it uses Booster Energy",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 19170
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "quick-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "or an ally turns the weather sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "weather",
+          "id": "sun"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "quick-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "c7a289e8-ee16-45bc-96bc-b47efa44920e",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -4,7 +4,7 @@ import test from 'node:test';
 import type { PlannerAction, PlannerBattleState } from '../src/domain/battle-state.js';
 import type { PairBuildSelection, EnemyState } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../src/engine/action-damage.js';
+import { actionsForBuilds, evaluateActionDamage, evaluateActionDamageAcross, type ActionDamageContext, type EnemyTarget } from '../src/engine/action-damage.js';
 import { initialBattleState, applyActionWithTeamTriggers, applyStatusInfliction, advanceBattleTime } from '../src/engine/battle-state.js';
 import { recalculateStartingSyncBuffs } from '../src/engine/recalculate-sync-buffs.js';
 
@@ -23,9 +23,9 @@ const actions = actionsForBuilds(builds);
 const attack = actions.find(a => a.actorPairId === builds[0].pair.id && a.damageCategory && a.kind === 'move')!;
 const sync: PlannerAction = { ...actions.find(a => a.actorPairId === builds[1].pair.id && a.kind === 'sync')!, syncRoles: ['support'] };
 interface Entry {
-  action: PlannerAction; before: PlannerBattleState; after: PlannerBattleState; enemyBefore: EnemyState;
-  calculatedDamage: number; range: [number, number] | null; rolls: Array<{ roll: number; damage: number }>;
-  observedDamage: number | null; selectedOutcomeIds: string[]; note: string; durationSeconds: number;
+  action: PlannerAction; before: PlannerBattleState; after: PlannerBattleState; enemiesBefore: EnemyTarget[]; targetId: string | null;
+  rolls: Array<{ roll: number; damage: number }>; perEnemy: Array<{ targetId: string; range: [number, number]; rolls: Array<{ roll: number; damage: number }> }>;
+  calculatedDamage: number; range: [number, number] | null; observedDamage: number | null; selectedOutcomeIds: string[]; note: string; durationSeconds: number;
 }
 
 function sequence(startingBuffs: number) {
@@ -34,13 +34,14 @@ function sequence(startingBuffs: number) {
   const history: Entry[] = [];
   const record = (action: PlannerAction, manual = false) => {
     const before = structuredClone(current);
-    const enemy = { ...structuredClone(context.enemy), specialDefenseRank: history.length >= 2 ? -2 : 0 };
-    const damage = evaluateActionDamage(before, action, { ...context, enemy });
+    const enemy: EnemyTarget = { ...structuredClone(context.enemy), id: 'enemy', specialDefenseRank: history.length >= 2 ? -2 : 0 };
+    const damage = action.damageCategory ? evaluateActionDamageAcross(before, action, context, [enemy], 'enemy') : null;
     current = manual ? applyStatusInfliction(current, builds[2].pair.id, 'Burned', new Map())
       : applyActionWithTeamTriggers(current, action, new Map(), actions);
     current = advanceBattleTime(current, 3);
-    const rolls = damage?.scoreRolls.map(r => ({ ...r })) ?? [];
-    history.push({ action, before, after: structuredClone(current), enemyBefore: enemy, rolls,
+    const rolls = damage?.total.map(r => ({ ...r })) ?? [];
+    const perEnemy = (damage?.perEnemy ?? []).map((hit) => ({ targetId: hit.targetId, rolls: hit.rolls, range: [hit.rolls[0]!.damage, hit.rolls.at(-1)!.damage] as [number, number] }));
+    history.push({ action, before, after: structuredClone(current), enemiesBefore: [enemy], targetId: 'enemy', perEnemy, rolls,
       calculatedDamage: rolls.at(-1)?.damage ?? 0, range: rolls.length ? [rolls[0]!.damage, rolls.at(-1)!.damage] : null,
       observedDamage: damage ? 12345 : null, selectedOutcomeIds: ['confirmed-proc'], note: 'Keep this observation', durationSeconds: 3 });
   };
@@ -79,7 +80,7 @@ test('switching back and forth has no drift and Undo snapshots retain the chosen
   const five = recalculateStartingSyncBuffs(original.initial, original.current, original.history, 5, context);
   const undone = five.history[2]!.before;
   assert.equal(undone.syncBuffRanks, 5);
-  assert.equal(evaluateActionDamage(undone, sync, { ...context, enemy: five.history[2]!.enemyBefore })!.scoreRolls.at(-1)!.damage,
+  assert.equal(evaluateActionDamageAcross(undone, sync, context, five.history[2]!.enemiesBefore, 'enemy')!.total.at(-1)!.damage,
     five.history[2]!.calculatedDamage);
 });
 

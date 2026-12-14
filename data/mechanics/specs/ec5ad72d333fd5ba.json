@@ -1,0 +1,88 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ec5ad72d333fd5ba",
+  "passives": [
+    {
+      "id": 99026901,
+      "name": "Continuously Expel Energy",
+      "text": "Grants one of the following effects depending on how many opponents were hit after using the user’s sync move: Applies the Free Move Next effect to the user when exactly three opponents were hit. Charges the user’s move gauge by two and increases its Special Moves ↑ Next effect by one rank when exactly two opponents were hit. Increases the user’s Special Moves ↑ Next effect by three ranks when exactly one opponent was hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants one of the following effects depending on how many opponents were hit after using the user’s sync move: Applies the Free Move Next effect to the user when exactly three opponents were hit.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "The three-opponent branch only grants Free Move Next, which is ignored as a move-gauge effect (user rule). The other branches are modelled below as separate sync-used triggers with opponents-hit."
+      }
+    },
+    {
+      "quote": "Charges the user’s move gauge by two",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Move gauge charge only; move-gauge effects are ignored (user policy)."
+      }
+    },
+    {
+      "quote": "and increases its Special Moves ↑ Next effect by one rank when exactly two opponents were hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "opponents-hit",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 3
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by three ranks when exactly one opponent was hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "opponents-hit",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 5
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac16b05e-804d-4256-bc8e-ce4987e77e3b",
+    "createdAt": "2026-12-13"
+  }
+}

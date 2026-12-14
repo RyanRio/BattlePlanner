@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fa9d27f6967d5a8d",
+  "passives": [
+    {
+      "id": 18022301,
+      "name": "Bug Zone: All Stats ↓ Immunity",
+      "text": "The user’s stats cannot be lowered when the zone is a Bug Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user’s stats cannot be lowered when the zone is a Bug Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops the user's own stats from being lowered; protection clauses for our side are ignored (user policy 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "5ab6f66c-f76c-4084-b778-3c568a87fe0a",
+    "createdAt": "2026-12-13"
+  }
+}

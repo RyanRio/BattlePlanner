@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c26ea00b24662571",
+  "passives": [
+    {
+      "id": 16011009,
+      "name": "Static Shock 9",
+      "text": "Powers up the user’s sync move when the target is paralyzed."
+    },
+    {
+      "id": 16011003,
+      "name": "Static Shock 3",
+      "text": "Powers up the user’s sync move when the target is paralyzed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target is paralyzed.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "paralyzed"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16011009 boost Sync 0.9; passive-models.json#16011003 boost Sync 0.3",
+            "perPassive": {
+              "16011003": 0.3,
+              "16011009": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a86d0c3b-d927-40fe-8a7a-9693f7fc2120",
+    "createdAt": "2026-12-13"
+  }
+}

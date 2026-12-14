@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "45cb18ed9d68baec",
+  "passives": [
+    {
+      "id": 33010201,
+      "name": "Debut: Fire S-Tera",
+      "text": "The user Sync Terastallizes into Fire type the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user Sync Terastallizes into Fire type the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "sync-terastallize",
+            "type": "Fire"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "160a45b8-8f0d-49f9-8f7a-23657d95673e",
+    "createdAt": "2026-12-13"
+  }
+}

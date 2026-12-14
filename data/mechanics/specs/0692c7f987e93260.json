@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0692c7f987e93260",
+  "passives": [
+    {
+      "id": 99040001,
+      "name": "Shine Back to Zero",
+      "text": "Removes all weather conditions and terrains the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all weather conditions and terrains the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "remove-fields",
+            "fields": [
+              "weather",
+              "terrain"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "d5b6d332-1f03-4701-8a1a-d1aec2dfa54f",
+    "createdAt": "2026-12-13"
+  }
+}

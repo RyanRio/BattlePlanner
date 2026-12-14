@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "989061ef8e9990c6",
+  "passives": [
+    {
+      "id": 16015403,
+      "name": "Attack to the MAX 3",
+      "text": "Powers up the user’s max move when its Attack is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s max move when its Attack is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "stat-rank",
+            "subject": "user",
+            "stat": "attack",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16015403 boost Max 0.3",
+            "perPassive": {
+              "16015403": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "0b398270-bbfc-4c82-9bd4-1de4662e1276",
+    "createdAt": "2026-12-13"
+  }
+}

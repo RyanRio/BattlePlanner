@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f70ae99c368107e1",
+  "passives": [
+    {
+      "id": 18130501,
+      "name": "“Lunge” Stat ↓×3",
+      "text": "When an opponent’s stat is lowered by the additional effects of the user’s Lunge, it is lowered by three times the stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When an opponent’s stat is lowered by the additional effects of the user’s Lunge, it is lowered by three times the stat ranks.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-stat-drop-multiplier",
+          "moveId": 641,
+          "multiplier": {
+            "source": "text",
+            "fromText": 0
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "8f7d7d6d-5387-4254-93ce-719638eef013",
+    "createdAt": "2026-12-13"
+  }
+}

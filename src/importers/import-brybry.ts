@@ -19,24 +19,25 @@ const versions = dataset.version_release_dates as Record<string, unknown>[];
 const sourceVersion = String(versions[0]?.version ?? 'unknown');
 const trackerDataPath = resolve(root, '../GauntletPlanner/SyncPairsTracker/js/syncpairs.json');
 const trackerModule = JSON.parse(await readFile(trackerDataPath, 'utf8')) as {
-  SYNCPAIRS: Array<{
-    dexNumber: string;
-    pokemonNumber: string;
-    internalTrainerName: string;
-    internalPokemonName: string;
-  }>;
+  SYNCPAIRS: Array<{ trainerId: string; dexNumber: string; pokemonNumber: string; trainerName: string; trainerAlt?: string; pokemonName: string }>;
 };
-const trackerIdsByActors = new Map(trackerModule.SYNCPAIRS.map((pair) => [
-  `${pair.internalTrainerName}|${pair.internalPokemonName}`,
-  `${pair.dexNumber}|${pair.pokemonNumber}`,
-]));
-const pairs = normalizeStructuredPairs(dataset, sourceVersion, trackerIdsByActors).sort((a, b) => a.displayName.localeCompare(b.displayName));
+// SyncPairsTracker's canonical id (GVGPlanner's pair identity) by game trainer id; a trainer id with several tracker
+// entries (player pairs) stays unmapped rather than guessed.
+const trackerByTrainer = new Map<string, string[]>();
+for (const pair of trackerModule.SYNCPAIRS) trackerByTrainer.set(pair.trainerId, [...(trackerByTrainer.get(pair.trainerId) ?? []), `${pair.dexNumber}|${pair.pokemonNumber}`]);
+const trackerIdsByTrainer = new Map([...trackerByTrainer].filter(([, ids]) => ids.length === 1).map(([trainerId, ids]) => [trainerId, ids[0]!]));
+const pairs = normalizeStructuredPairs(dataset, sourceVersion, trackerIdsByTrainer).sort((a, b) => a.displayName.localeCompare(b.displayName));
+const imported = new Set(pairs.map((pair) => pair.trainerId));
 const report = {
   generatedAt: new Date().toISOString(), sourceVersion, pairCount: pairs.length,
   moveCount: pairs.reduce((sum, pair) => sum + pair.moves.length, 0),
   syncMoveCount: pairs.filter((pair) => pair.syncMove).length,
   missingMoveNames: pairs.flatMap((pair) => pair.moves).filter((move) => move.name === `Move ${move.id}`).length,
   missingPokemonNames: pairs.filter((pair) => pair.pokemonName.startsWith('Monster ')).length,
+  // Identity: pairs with no single SyncPairsTracker entry, and tracker pairs our source data does not have yet.
+  unmappedPairs: pairs.filter((pair) => pair.trackerPairId.startsWith('unmapped:')).map((pair) => `${pair.displayName} (${pair.trainerId})`),
+  trackerPairsWithoutData: trackerModule.SYNCPAIRS.filter((pair) => !imported.has(pair.trainerId))
+    .map((pair) => `${pair.dexNumber}|${pair.pokemonNumber} ${pair.trainerName}${pair.trainerAlt ? ` (${pair.trainerAlt})` : ''} & ${pair.pokemonName}`),
 };
 await mkdir(output, { recursive: true });
 await writeFile(join(output, 'structured-pairs.json'), `${JSON.stringify({ schemaVersion: 2, pairs }, null, 2)}\n`);

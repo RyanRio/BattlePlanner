@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6126a2fea5c7157e",
+  "passives": [
+    {
+      "id": 18104002,
+      "name": "Smokescreen Sync 2",
+      "text": "Lowers the accuracy of all opposing sync pairs by two stat ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the accuracy of all opposing sync pairs by two stat ranks after using the user’s sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bcb142b2-c966-4ab8-b39b-b5fa8ccbedcf",
+    "createdAt": "2026-12-13"
+  }
+}

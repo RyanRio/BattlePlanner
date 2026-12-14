@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4cf1994bb93a3223",
+  "passives": [
+    {
+      "id": 17092009,
+      "name": "Sunny Hit: Flinch 9",
+      "text": "Makes the target flinch when the user’s attack move against it is successful while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes the target flinch when the user’s attack move against it is successful while the weather is sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sun"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "flinching",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "759c694d-2393-4ca9-a022-8d46cae96bad",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b24ebcf46bc6175e",
+  "passives": [
+    {
+      "id": 99020201,
+      "name": "The Unbeatable Leon",
+      "text": "The user’s moves never miss. Protects the user against critical hits."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user’s moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    },
+    {
+      "quote": "Protects the user against critical hits.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Critical-hit immunity only protects our side (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "1ad4f86a-d8d0-4bef-ad6c-75a4a764ce21",
+    "createdAt": "2026-12-13"
+  }
+}

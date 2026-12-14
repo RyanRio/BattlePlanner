@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9ada4f375a2ab679",
+  "passives": [
+    {
+      "id": 17044901,
+      "name": "Super Desperate",
+      "text": "Applies the Supereffective ↑ Next effect to the user the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user the first time it is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "c7a289e8-ee16-45bc-96bc-b47efa44920e",
+    "createdAt": "2026-12-13"
+  }
+}

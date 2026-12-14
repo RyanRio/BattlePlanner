@@ -40,7 +40,7 @@ test('Brainpower replay uses Sp. Atk ranks, caps at six, excludes moves and stac
   const original = data.pairs.find(pair => pair.id === '10158000000')!;
   assert.ok(original, 'relevant Diantha pair exists');
   const pair: StructuredPair = { ...original, passiveSkillIds: [16014401], teamSkills: [] };
-  delete pair.superawakening;
+  delete pair.superawakening; delete pair.forms;
   const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
   const partner = (id: string): PairBuildSelection => ({ ...build,
     pair: { ...pair, id, passiveSkillIds: [] } });

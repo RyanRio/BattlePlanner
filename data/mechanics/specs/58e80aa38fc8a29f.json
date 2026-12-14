@@ -1,0 +1,102 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "58e80aa38fc8a29f",
+  "passives": [
+    {
+      "id": 18122409,
+      "name": "Take Hit: Team Same Stat ↑2 9",
+      "text": "Raises one of the following stats of all allied sync pairs by two stat ranks at random when the user is hit by an attack move: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. (The same stat is raised for all allied sync pairs.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises one of the following stats of all allied sync pairs by two stat ranks at random when the user is hit by an attack move: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "aeff1be3-1099-4ccd-b867-b40be2dff4ff",
+    "createdAt": "2026-12-13"
+  }
+}

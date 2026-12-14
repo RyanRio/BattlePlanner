@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2182deb7df14db22",
+  "passives": [
+    {
+      "id": 18022101,
+      "name": "Circle: Team All Stats ↓ Immunity",
+      "text": "Stats cannot be lowered for all allied sync pairs when a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Stats cannot be lowered for all allied sync pairs when a circle applies to the allied field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops our own stats from being lowered; protection clauses are ignored (user policy 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "91e5e988-4506-4ae6-8b75-4e6e55bd4396",
+    "createdAt": "2026-12-13"
+  }
+}

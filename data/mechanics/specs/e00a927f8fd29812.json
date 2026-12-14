@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e00a927f8fd29812",
+  "passives": [
+    {
+      "id": 18080309,
+      "name": "Sync Stat Reboot 9",
+      "text": "Returns the user’s lowered stats to normal after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Returns the user’s lowered stats to normal after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reset-lowered-stats"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "44bc710c-ea51-42da-a23a-2b39343a489c",
+    "createdAt": "2026-12-13"
+  }
+}

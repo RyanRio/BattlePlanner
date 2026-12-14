@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7d6a7654faff2bd4",
+  "passives": [
+    {
+      "id": 17094009,
+      "name": "S-Tera & Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while it is Sync Terastallized."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while it is Sync Terastallized.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only makes the next move cost no gauge; ignored as a move-gauge effect (user rule 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7b37fb14-a5c2-42d0-8d59-600f835479d6",
+    "createdAt": "2026-12-13"
+  }
+}

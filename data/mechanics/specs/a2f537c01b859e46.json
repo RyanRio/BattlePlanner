@@ -11,17 +11,23 @@
   "clauses": [
     {
       "quote": "When the user’s status move is used and inflicted a status condition on an opponent, inflicts the same status condition on all opposing sync pairs.",
-      "ignored": {
-        "category": "status",
-        "reason": "This clause only spreads a status condition to opponents. It is a standalone status clause, and user policy ignores these."
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "spread-move-effects",
+          "effects": "status-conditions",
+          "moves": "status"
+        }
       }
     }
   ],
   "questions": [],
   "provenance": {
     "author": "claude",
-    "model": "sonnet",
-    "session": "9750e5e0-cfac-4428-b593-f498d12face4",
-    "createdAt": "2026-12-05"
+    "model": "opus",
+    "session": "ea72b582-94ea-495f-b095-e2109823dc8a",
+    "createdAt": "2026-12-14"
   }
 }

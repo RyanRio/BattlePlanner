@@ -39,7 +39,7 @@ test('Power Play replay scales target totals, saturates, excludes moves and stac
   const original = data.pairs.find(pair => pair.id === '10017100000')!;
   assert.ok(original, 'relevant Sygna Suit Leaf pair exists');
   const pair: StructuredPair = { ...original, passiveSkillIds: [16014201], teamSkills: [] };
-  delete pair.superawakening;
+  delete pair.superawakening; delete pair.forms;
   const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
   const partner = (id: string): PairBuildSelection => ({ ...build,
     pair: { ...pair, id, passiveSkillIds: [] } });

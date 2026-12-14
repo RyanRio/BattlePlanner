@@ -44,7 +44,8 @@ const directory = await mkdtemp(join(tmpdir(), 'battleplanner-sinnoh-'));
 let familyLookup: Awaited<ReturnType<typeof loadMechanicsCatalog>>;
 try {
   const filename = join(directory, 'mechanics.json');
-  await writeFile(filename, JSON.stringify({ passives: records.map(r => ({ ...r, mechanics: decoded(r.id) })), gridAbilities: [] }));
+  // Debut: Dragon S-Tera (33011501) is a mechanic spec now: keep the catalog's spec for it.
+  await writeFile(filename, JSON.stringify({ passives: records.filter(r => r.id !== 33011501).map(r => ({ ...r, mechanics: decoded(r.id) })), gridAbilities: [] }));
   familyLookup = await loadMechanicsCatalog(filename);
 } finally { await rm(directory, { recursive: true, force: true }); }
 const lookup = { passives: new Map([...catalog.passives, ...familyLookup!.passives]), gridAbilities: catalog.gridAbilities };
@@ -57,8 +58,11 @@ const entry = (builds = realBuilds) => {
 };
 const action = (owner: string, effects: PlannerAction['effects'] = []): PlannerAction => ({ id: 'explicit', label: 'Explicit effect', actorPairId: owner, kind: 'trainer-move', gaugeCost: 0, effects });
 
-test('all five family records decode fully, preserve evidence scopes, and reject changed clauses', () => {
-  for (const id of [18020301, 28030401, 33011501, 18126704, 18126702]) {
+test('the family records decode fully, preserve evidence scopes, and reject changed clauses', () => {
+  // Debut: Dragon S-Tera moved to a mechanic spec (sync-terastallize + Tera form), like every other Sync Terastallize.
+  assert.ok(decoded(33011501).every(m => m.kind === 'unsupported'));
+  assert.ok(catalog.passives.get(33011501)!.some(m => m.kind === 'spec-rule'));
+  for (const id of [18020301, 28030401, 18126704, 18126702]) {
     assert.ok(decoded(id).length);
     assert.ok(decoded(id).every(m => m.kind !== 'unsupported'));
     assert.deepEqual(parseMechanicList(JSON.stringify(decoded(id))), decoded(id));
@@ -180,19 +184,22 @@ test('real Dauntless grid selections expose the immunity on Dawn and Drayton', (
   }
 });
 
+const legacyTera: TypedMechanic[] = [{ kind: 'entry-type-move-multiplier', typeId: 15, multiplier: 1.5 }];
 test('Dragon S-Tera multiplies Dragon ordinary moves independently, excludes sync/max/other types, and persists', () => {
-  const tera = decoded(33011501);
+  const tera = legacyTera;
   assert.equal(resolveMovePowerMultiplier(tera, false, 15), 1.5);
   assert.equal(resolveMovePowerMultiplier(tera, true, 15), 1);
   assert.equal(resolveMovePowerMultiplier(tera, false, 15, true), 1);
   assert.equal(resolveMovePowerMultiplier(tera, false, 17), 1);
   assert.equal(resolveMovePowerMultiplier([], false, 15), 1);
   assert.ok(Math.abs(resolveMovePowerMultiplier([...tera, { kind: 'move-power-multiplier', multiplier: 1.9 }], false, 15) - 2.85) < 1e-12);
+  // Real Drayton: Debut: Dragon S-Tera now Sync Terastallizes him into his Tera form on entry (state-driven ×1.5).
   const { state, byPair } = entry();
   const owner = realBuilds[2].pair.id;
-  assert.equal(state.pairStates[owner]!.typeMoveMultipliers?.[15], 1.5);
+  assert.equal(state.pairStates[owner]!.syncTeraTypeId, 15);
+  assert.equal(state.pairStates[owner]!.form, 'Archaludon Tera Type: Dragon');
   const after = applyActionWithTeamTriggers(state, action(owner), byPair, []);
-  assert.equal(after.pairStates[owner]!.typeMoveMultipliers?.[15], 1.5);
+  assert.equal(after.pairStates[owner]!.syncTeraTypeId, 15);
   assert.equal(after.pairStates[owner]!.transformed, state.pairStates[owner]!.transformed);
 });
 
@@ -249,16 +256,17 @@ test('Sinnoh outgoing power and Tera reach action damage with exact independent 
     const state = initialBattleState(builds.map(b => b.pair.id));
     const attack: PlannerAction = { id: String(kind === 'sync' ? 900002 : 900001), label: 'Numerical attack', actorPairId: builds[2].pair.id, kind, damageCategory: 'special', gaugeCost: 0, effects: [] };
     assert.equal(evaluateActionDamage(state, attack, context)!.damage.movePower, kind === 'max' ? 100 : expected);
-    // Same Dragon move with owner Tera: additive Sinnoh power is multiplied afterward.
-    builds[2].pair.passiveSkillIds = [33011501];
-    assert.equal(evaluateActionDamage(state, attack, context)!.damage.movePower, kind === 'move' ? Math.floor(expected * 1.5) : kind === 'max' ? 100 : expected);
+    // Same Dragon move with owner Tera (battle state from Debut: Dragon S-Tera): additive Sinnoh power is multiplied afterward.
+    const tera = structuredClone(state);
+    tera.pairStates[builds[2].pair.id]!.syncTeraTypeId = 15;
+    assert.equal(evaluateActionDamage(tera, attack, context)!.damage.movePower, kind === 'move' ? Math.floor(expected * 1.5) : kind === 'max' ? 100 : expected);
   }
 });
 
 test('new mechanic validation rejects invalid coefficients, scopes, targeting and ranks', () => {
   for (const m of [
-    { ...decoded(33011501)[0], multiplier: 0 },
-    { ...decoded(33011501)[0], typeId: 19 },
+    { ...legacyTera[0], multiplier: 0 },
+    { ...legacyTera[0], typeId: 19 },
     { ...decoded(28030401)[1], maximum: 1.1 },
     { ...decoded(28030401)[1], scope: 'max' },
     { ...decoded(18020301)[0], target: 'all-allies' },

@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "066c6bdad7329c18",
+  "passives": [
+    {
+      "id": 99011301,
+      "name": "Red’s Fighting Spirit",
+      "text": "Extends the duration of Electric Terrain when the terrain turns into Electric Terrain while the user is on the field. Quickly charges the move gauge when the terrain is Electric Terrain. Restores the user’s HP whenever its Pokémon takes an action when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of Electric Terrain when the terrain turns into Electric Terrain while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "terrain",
+          "id": "Electric Terrain",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "User answer, December 4, 2026: field extensions are 30 seconds, like any other extension skill, unless the text says otherwise",
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "quote": "Quickly charges the move gauge when the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects move gauge charging (user policy)."
+      }
+    },
+    {
+      "quote": "Restores the user’s HP whenever its Pokémon takes an action when the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure HP recovery (user policy)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d79ed2e8-a10e-4601-b9e6-0e4fed0c3777",
+    "createdAt": "2026-12-13"
+  }
+}

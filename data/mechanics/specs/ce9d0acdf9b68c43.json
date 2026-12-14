@@ -1,0 +1,69 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ce9d0acdf9b68c43",
+  "passives": [
+    {
+      "id": 99045501,
+      "name": "Team MZ’s Secret Weapon",
+      "text": "Reduces the MP for the user’s Kalos Passion by one and grants all of the following effects after your team’s sync pair uses their sync move: Applies Kalos Circle (Physical) to the allied field of play. Increases the user’s Physical Moves ↑ Next effect by two ranks. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user’s Kalos Passion by one and grants all of the following effects after your team’s sync pair uses their sync move: Applies Kalos Circle (Physical) to the allied field of play. Increases the user’s Physical Moves ↑ Next effect by two ranks. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 8215
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 8215,
+            "amount": {
+              "source": "text",
+              "value": 1
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kalos Circle (Physical)"
+          },
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "value": 2
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "value": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "2228b937-34f6-48dc-9ab4-382c790a6fe5",
+    "createdAt": "2026-12-13"
+  }
+}

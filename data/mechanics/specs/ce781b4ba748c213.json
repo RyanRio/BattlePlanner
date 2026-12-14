@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ce781b4ba748c213",
+  "passives": [
+    {
+      "id": 17082209,
+      "name": "Strike: Physical Boost ↑1 & Special Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move hits. If the move has the Multistrike effect tag, increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move hits. If the move has the Multistrike effect tag, increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "1ad4f86a-d8d0-4bef-ad6c-75a4a764ce21",
+    "createdAt": "2026-12-13"
+  }
+}

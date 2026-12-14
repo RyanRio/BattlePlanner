@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7cea88d7c54ebe51",
+  "passives": [
+    {
+      "id": 17092509,
+      "name": "Ally Sets WTZ: Team Physical Boost ↑1 9",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when an ally activates a weather, terrain, or zone effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when an ally activates a weather, terrain, or zone effect.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": [
+            "weather",
+            "terrain",
+            "zone"
+          ],
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "5ab6f66c-f76c-4084-b778-3c568a87fe0a",
+    "createdAt": "2026-12-13"
+  }
+}

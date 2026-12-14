@@ -1,0 +1,82 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fabe5c4920249fd5",
+  "passives": [
+    {
+      "id": 18047809,
+      "name": "Sundering 9",
+      "text": "Lowers the target’s Defense or Sp. Def—or both—by one stat rank when the user’s move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Defense or Sp. Def—or both—by one stat rank when the user’s move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "defense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialDefense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "attack-targets"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac27dd62-05f9-4aa0-8172-6e4698abb47a",
+    "createdAt": "2026-12-13"
+  }
+}

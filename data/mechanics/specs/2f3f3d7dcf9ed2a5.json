@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2f3f3d7dcf9ed2a5",
+  "passives": [
+    {
+      "id": 19054701,
+      "name": "Entry: No Stat ↑ on Field",
+      "text": "Applies the No Stat Increases effect to the opponents’ field of play when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the No Stat Increases effect to the opponents’ field of play when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-opponent-field-effect",
+            "id": "No Stat Increases"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3cf5bebc-8848-4502-9727-b5562505b0a1",
+    "createdAt": "2026-12-13"
+  }
+}

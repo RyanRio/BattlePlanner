@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "330e6815ee206753",
+  "passives": [
+    {
+      "id": 19067501,
+      "name": "1st “Almighty Rock Smash” MP 0: Kalos C (Phys) on Field",
+      "text": "Applies Kalos Circle (Physical) to the allied field of play the first time the remaining MP for the user’s Almighty Rock Smash is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Kalos Circle (Physical) to the allied field of play the first time the remaining MP for the user’s Almighty Rock Smash is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 6186
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kalos Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac16b05e-804d-4256-bc8e-ce4987e77e3b",
+    "createdAt": "2026-12-13"
+  }
+}

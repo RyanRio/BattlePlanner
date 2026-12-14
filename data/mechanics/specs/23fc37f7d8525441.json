@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "23fc37f7d8525441",
+  "passives": [
+    {
+      "id": 18107209,
+      "name": "Team Easy Target Speed Up 9",
+      "text": "Raises the Speed of all allied sync pairs by one stat rank when the user’s attack move is successful against an opponent with the No Evasion effect applied."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed of all allied sync pairs by one stat rank when the user’s attack move is successful against an opponent with the No Evasion effect applied.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "no evasion"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac16b05e-804d-4256-bc8e-ce4987e77e3b",
+    "createdAt": "2026-12-13"
+  }
+}

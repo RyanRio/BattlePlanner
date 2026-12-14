@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e68d9840f95c1606",
+  "passives": [
+    {
+      "id": 99039901,
+      "name": "Prepare for Battle",
+      "text": "The user changes to Terastal Form the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user changes to Terastal Form the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "change-form",
+            "form": "Terapagos Terastal Form"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "70f5eed4-81a3-418f-ae2a-4a3bf3537548",
+    "createdAt": "2026-12-13"
+  }
+}

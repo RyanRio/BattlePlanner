@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0c4433c4becca880",
+  "passives": [
+    {
+      "id": 18098004,
+      "name": "Group Pep Talk 4",
+      "text": "Has a chance (50%) of raising the Attack of all allied sync pairs by one stat rank when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the Attack of all allied sync pairs by one stat rank when the user’s Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "91386e73-1793-4e14-8d2f-f31469321f2b",
+    "createdAt": "2026-12-13"
+  }
+}

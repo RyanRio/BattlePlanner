@@ -3,13 +3,12 @@ import type { PairBuildSelection } from '../domain/scenario.js';
 import type { MechanicsLookup } from './scenario.js';
 import { superawakeningBonuses } from './superawakening.js';
 import { activeGridCells } from './grid.js';
-import { syncTeraEntryMechanics } from './sync-tera.js';
+import { pairInForm } from './forms.js';
 
 export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLookup): TypedMechanic[] {
   const mechanics = [...build.pair.passiveSkillIds, ...(build.luckySkillId ? [build.luckySkillId] : [])]
     .flatMap((id) => lookup.passives.get(id) ?? []);
   mechanics.push(...superawakeningBonuses(build).passiveSkillIds.flatMap((id) => lookup.passives.get(id) ?? []));
-  mechanics.push(...syncTeraEntryMechanics(build));
   for (const cell of activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)) {
     const grid = lookup.gridAbilities.get(cell.abilityId);
     if (!grid) continue;
@@ -25,9 +24,20 @@ export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLo
   return mechanics;
 }
 
+/**
+ * Each pair's mechanics. A pair with in-battle forms also carries a form-mechanics entry with every other form's
+ * mechanics (same build, that form's passives); the engine switches to them when the pair changes form.
+ */
 export function mechanicsByTeam(
   builds: readonly PairBuildSelection[],
   lookup: MechanicsLookup,
 ): ReadonlyMap<string, readonly TypedMechanic[]> {
-  return new Map(builds.map((build) => [build.pair.id, mechanicsForBuild(build, lookup)]));
+  return new Map(builds.map((build) => {
+    const base = mechanicsForBuild(build, lookup);
+    const forms = (build.pair.forms ?? []).filter((form) => form.name !== build.pair.baseForm);
+    if (!forms.length) return [build.pair.id, base];
+    const entry: TypedMechanic = { kind: 'form-mechanics', baseForm: build.pair.baseForm ?? '(base)',
+      forms: forms.map((form) => ({ name: form.name, kind: form.kind, mechanics: mechanicsForBuild({ ...build, pair: pairInForm(build.pair, form.name) }, lookup) })) };
+    return [build.pair.id, [...base, entry]];
+  }));
 }

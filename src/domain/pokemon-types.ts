@@ -4,5 +4,11 @@ export const POKEMON_TYPES = [
   [13, 'Rock'], [14, 'Ghost'], [15, 'Dragon'], [16, 'Dark'], [17, 'Steel'], [18, 'Fairy'],
 ] as const;
 
-export const pokemonTypeName = (typeId: number): string =>
-  POKEMON_TYPES.find(([id]) => id === typeId)?.[1] ?? `Unknown (${typeId})`;
+/**
+ * Stellar is a Tera type only (Terapagos): a Stellar-Terastallized pair's moves are Stellar and Normal at once. It has its
+ * own rebuff slot (this id) but is never anyone's weakness, so it is not in POKEMON_TYPES.
+ */
+export const STELLAR_TYPE_ID = 19;
+
+export const pokemonTypeName = (typeId: number): string => typeId === STELLAR_TYPE_ID ? 'Stellar'
+  : POKEMON_TYPES.find(([id]) => id === typeId)?.[1] ?? `Unknown (${typeId})`;

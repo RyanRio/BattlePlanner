@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c55d4e0c05ec9e9e",
+  "passives": [
+    {
+      "id": 17087909,
+      "name": "Rock DF on Opp & Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while Rock Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while Rock Damage Field applies to the opponent’s field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "The only effect is Free Move Next (the next move costs no gauge), a standalone move-gauge effect ignored by user policy; the Rock Damage Field condition only gates that effect."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "1bd6be68-abd4-4bee-91d5-4d34c417f3cd",
+    "createdAt": "2026-12-13"
+  }
+}

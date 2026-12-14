@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8729efd7092bd1a5",
+  "passives": [
+    {
+      "id": 22010301,
+      "name": "On a Roll 1",
+      "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010302,
+      "name": "On a Roll 2",
+      "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010309,
+      "name": "On a Roll 9",
+      "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance of lowering stat values with the additional effects of the user’s moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "proc-chance-boost",
+          "effects": "stat-lowering",
+          "multiplier": {
+            "source": "user-answer",
+            "ref": "user answer 2026-12-14: On a Roll 1 ×2, 2 ×3, 9 ×10 (chance × (1 + skill rank), capped at 100%)",
+            "perPassive": {
+              "22010301": 2,
+              "22010302": 3,
+              "22010309": 10
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "8f7d7d6d-5387-4254-93ce-719638eef013",
+    "createdAt": "2026-12-13"
+  }
+}

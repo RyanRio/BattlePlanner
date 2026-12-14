@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7cd7c24801de2666",
+  "passives": [
+    {
+      "id": 17066501,
+      "name": "Max Move: Team Free Move Next",
+      "text": "Applies the Free Move Next effect to all allied sync pairs after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to all allied sync pairs after using the user’s max move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only removes the move-gauge cost of the next move; ignored as move-gauge by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "1bd6be68-abd4-4bee-91d5-4d34c417f3cd",
+    "createdAt": "2026-12-13"
+  }
+}

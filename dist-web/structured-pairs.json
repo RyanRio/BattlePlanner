@@ -2243,7 +2243,26 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Mimikyu Disguised Form",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            17042409,
+            18049309
+          ]
+        },
+        {
+          "name": "Mimikyu Busted Form",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            17042409,
+            18049309
+          ]
+        }
+      ],
+      "baseForm": "Mimikyu Disguised Form"
     },
     {
       "schemaVersion": 2,
@@ -9216,7 +9235,34 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Gengar",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010601
+          ]
+        },
+        {
+          "name": "Mega Gengar",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17010601
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 677,
+              "attack": 206,
+              "defense": 168,
+              "specialAttack": 600,
+              "specialDefense": 247,
+              "speed": 599
+            }
+          }
+        }
+      ],
+      "baseForm": "Gengar"
     },
     {
       "schemaVersion": 2,
@@ -16693,7 +16739,42 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Pidgeot",
+          "kind": "other",
+          "passiveSkillIds": [
+            29010701,
+            29020701,
+            99034901,
+            99035001,
+            18022601
+          ]
+        },
+        {
+          "name": "Mega Pidgeot",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29010701,
+            29020701,
+            99034901,
+            99035001,
+            18022601
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 887,
+              "attack": 392,
+              "defense": 275,
+              "specialAttack": 488,
+              "specialDefense": 275,
+              "speed": 488
+            }
+          }
+        }
+      ],
+      "baseForm": "Pidgeot"
     },
     {
       "schemaVersion": 2,
@@ -18387,7 +18468,42 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Garchomp",
+          "kind": "other",
+          "passiveSkillIds": [
+            29010301,
+            29020301,
+            99018701,
+            99018801,
+            99018901
+          ]
+        },
+        {
+          "name": "Mega Garchomp",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29010301,
+            29020301,
+            99018701,
+            99018801,
+            99018901
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 891,
+              "attack": 561,
+              "defense": 269,
+              "specialAttack": 387,
+              "specialDefense": 269,
+              "speed": 488
+            }
+          }
+        }
+      ],
+      "baseForm": "Garchomp"
     },
     {
       "schemaVersion": 2,
@@ -19260,7 +19376,42 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Gardevoir",
+          "kind": "other",
+          "passiveSkillIds": [
+            29011201,
+            29021201,
+            99044001,
+            99044101,
+            17095709
+          ]
+        },
+        {
+          "name": "Mega Gardevoir",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29011201,
+            29021201,
+            99044001,
+            99044101,
+            17095709
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 865,
+              "attack": 387,
+              "defense": 270,
+              "specialAttack": 488,
+              "specialDefense": 295,
+              "speed": 485
+            }
+          }
+        }
+      ],
+      "baseForm": "Gardevoir"
     },
     {
       "schemaVersion": 2,
@@ -23469,7 +23620,42 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Lucario",
+          "kind": "other",
+          "passiveSkillIds": [
+            29011101,
+            29021101,
+            99040701,
+            99040801,
+            17089801
+          ]
+        },
+        {
+          "name": "Mega Lucario",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29011101,
+            29021101,
+            99040701,
+            99040801,
+            17089801
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 841,
+              "attack": 448,
+              "defense": 448,
+              "specialAttack": 448,
+              "specialDefense": 448,
+              "speed": 481
+            }
+          }
+        }
+      ],
+      "baseForm": "Lucario"
     },
     {
       "schemaVersion": 2,
@@ -27652,7 +27838,42 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Alakazam",
+          "kind": "other",
+          "passiveSkillIds": [
+            29011001,
+            29021001,
+            99040301,
+            99040401,
+            18051501
+          ]
+        },
+        {
+          "name": "Mega Alakazam",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29011001,
+            29021001,
+            99040301,
+            99040401,
+            18051501
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 826,
+              "attack": 184,
+              "defense": 239,
+              "specialAttack": 550,
+              "specialDefense": 265,
+              "speed": 452
+            }
+          }
+        }
+      ],
+      "baseForm": "Alakazam"
     },
     {
       "schemaVersion": 2,
@@ -29398,7 +29619,42 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Metagross",
+          "kind": "other",
+          "passiveSkillIds": [
+            29010101,
+            29020101,
+            99018201,
+            99018301,
+            11012909
+          ]
+        },
+        {
+          "name": "Mega Metagross",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29010101,
+            29020101,
+            99018201,
+            99018301,
+            11011109
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 840,
+              "attack": 499,
+              "defense": 456,
+              "specialAttack": 325,
+              "specialDefense": 456,
+              "speed": 409
+            }
+          }
+        }
+      ],
+      "baseForm": "Metagross"
     },
     {
       "schemaVersion": 2,
@@ -43823,7 +44079,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Heracross",
+          "kind": "other",
+          "passiveSkillIds": [
+            13030401,
+            18114202,
+            13030101
+          ]
+        },
+        {
+          "name": "Mega Heracross",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13030201,
+            18114202,
+            13030101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 831,
+              "attack": 624,
+              "defense": 170,
+              "specialAttack": 464,
+              "specialDefense": 234,
+              "speed": 441
+            }
+          }
+        }
+      ],
+      "baseForm": "Heracross"
     },
     {
       "schemaVersion": 2,
@@ -45403,12 +45690,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 693,
-          "attack": 280,
-          "defense": 192,
-          "specialAttack": 467,
-          "specialDefense": 192,
-          "speed": 289
+          "hp": 723,
+          "attack": 290,
+          "defense": 199,
+          "specialAttack": 508,
+          "specialDefense": 199,
+          "speed": 332
         },
         "maxLevelFiveStarPlus": {
           "hp": 793,
@@ -45420,58 +45707,58 @@
         },
         "rawProgression": {
           "hp": [
-            62,
-            145,
-            197,
-            445,
-            497,
-            549,
-            693
+            92,
+            175,
+            227,
+            475,
+            527,
+            579,
+            723
           ],
           "attack": [
-            9,
-            46,
-            70,
-            180,
-            200,
-            220,
-            280
+            19,
+            56,
+            80,
+            190,
+            210,
+            230,
+            290
           ],
           "defense": [
-            6,
-            32,
-            47,
-            124,
-            140,
-            156,
-            192
+            13,
+            39,
+            54,
+            131,
+            147,
+            163,
+            199
           ],
           "specialAttack": [
-            11,
-            72,
-            111,
-            287,
-            323,
-            359,
-            467
+            26,
+            91,
+            133,
+            320,
+            360,
+            400,
+            508
           ],
           "specialDefense": [
-            6,
-            32,
-            47,
-            124,
-            140,
-            156,
-            192
+            13,
+            39,
+            54,
+            131,
+            147,
+            163,
+            199
           ],
           "speed": [
-            9,
-            47,
-            71,
-            181,
-            205,
-            229,
-            289
+            22,
+            64,
+            91,
+            212,
+            236,
+            260,
+            332
           ]
         }
       },
@@ -46158,7 +46445,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Empoleon",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010505
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 723,
+              "attack": 290,
+              "defense": 199,
+              "specialAttack": 508,
+              "specialDefense": 199,
+              "speed": 332
+            },
+            "rawProgression": {
+              "hp": [
+                92,
+                175,
+                227,
+                475,
+                527,
+                579,
+                723
+              ],
+              "attack": [
+                19,
+                56,
+                80,
+                190,
+                210,
+                230,
+                290
+              ],
+              "defense": [
+                13,
+                39,
+                54,
+                131,
+                147,
+                163,
+                199
+              ],
+              "specialAttack": [
+                26,
+                91,
+                133,
+                320,
+                360,
+                400,
+                508
+              ],
+              "specialDefense": [
+                13,
+                39,
+                54,
+                131,
+                147,
+                163,
+                199
+              ],
+              "speed": [
+                22,
+                64,
+                91,
+                212,
+                236,
+                260,
+                332
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Empoleon"
     },
     {
       "schemaVersion": 2,
@@ -59806,12 +60169,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 817,
-          "attack": 260,
-          "defense": 206,
-          "specialAttack": 206,
-          "specialDefense": 209,
-          "speed": 639
+          "hp": 895,
+          "attack": 263,
+          "defense": 208,
+          "specialAttack": 209,
+          "specialDefense": 212,
+          "speed": 659
         },
         "maxLevelFiveStarPlus": {
           "hp": 917,
@@ -59823,42 +60186,33 @@
         },
         "rawProgression": {
           "hp": [
-            100,
-            175,
-            242,
-            517,
-            577,
-            637,
-            817
+            117,
+            197,
+            272,
+            575,
+            639,
+            703,
+            895
           ],
           "attack": [
-            11,
-            37,
-            61,
-            160,
-            180,
-            200,
-            260
+            14,
+            40,
+            64,
+            163,
+            183,
+            203,
+            263
           ],
           "defense": [
-            10,
-            31,
-            49,
-            126,
-            142,
-            158,
-            206
+            12,
+            33,
+            51,
+            128,
+            144,
+            160,
+            208
           ],
           "specialAttack": [
-            10,
-            31,
-            49,
-            126,
-            142,
-            158,
-            206
-          ],
-          "specialDefense": [
             13,
             34,
             52,
@@ -59867,14 +60221,23 @@
             161,
             209
           ],
-          "speed": [
-            25,
-            88,
+          "specialDefense": [
+            16,
+            37,
+            55,
+            132,
             148,
-            379,
-            431,
-            483,
-            639
+            164,
+            212
+          ],
+          "speed": [
+            33,
+            97,
+            157,
+            399,
+            451,
+            503,
+            659
           ]
         }
       },
@@ -60535,7 +60898,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Rapidash",
+          "kind": "other",
+          "passiveSkillIds": [
+            22010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 895,
+              "attack": 263,
+              "defense": 208,
+              "specialAttack": 209,
+              "specialDefense": 212,
+              "speed": 659
+            },
+            "rawProgression": {
+              "hp": [
+                117,
+                197,
+                272,
+                575,
+                639,
+                703,
+                895
+              ],
+              "attack": [
+                14,
+                40,
+                64,
+                163,
+                183,
+                203,
+                263
+              ],
+              "defense": [
+                12,
+                33,
+                51,
+                128,
+                144,
+                160,
+                208
+              ],
+              "specialAttack": [
+                13,
+                34,
+                52,
+                129,
+                145,
+                161,
+                209
+              ],
+              "specialDefense": [
+                16,
+                37,
+                55,
+                132,
+                148,
+                164,
+                212
+              ],
+              "speed": [
+                33,
+                97,
+                157,
+                399,
+                451,
+                503,
+                659
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Rapidash"
     },
     {
       "schemaVersion": 2,
@@ -62130,7 +62569,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Dragonite",
+          "kind": "other",
+          "passiveSkillIds": [
+            28041701,
+            99047101,
+            17096501,
+            99047001
+          ]
+        },
+        {
+          "name": "Mega Dragonite",
+          "kind": "mega",
+          "passiveSkillIds": [
+            28041701,
+            99047101,
+            17096501,
+            99047001
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 872,
+              "attack": 655,
+              "defense": 196,
+              "specialAttack": 444,
+              "specialDefense": 250,
+              "speed": 439
+            }
+          }
+        }
+      ],
+      "baseForm": "Dragonite"
     },
     {
       "schemaVersion": 2,
@@ -63834,7 +64306,38 @@
           19051901,
           19023803
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Aerodactyl",
+          "kind": "other",
+          "passiveSkillIds": [
+            13050701,
+            17044802,
+            17040201
+          ]
+        },
+        {
+          "name": "Mega Aerodactyl",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13050701,
+            17044802,
+            13070101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 770,
+              "attack": 532,
+              "defense": 174,
+              "specialAttack": 556,
+              "specialDefense": 174,
+              "speed": 520
+            }
+          }
+        }
+      ],
+      "baseForm": "Aerodactyl"
     },
     {
       "schemaVersion": 2,
@@ -67818,7 +68321,36 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Pidgeot",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020601,
+            18020501
+          ]
+        },
+        {
+          "name": "Mega Pidgeot",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18020601,
+            18020501
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 725,
+              "attack": 178,
+              "defense": 246,
+              "specialAttack": 667,
+              "specialDefense": 246,
+              "speed": 537
+            }
+          }
+        }
+      ],
+      "baseForm": "Pidgeot"
     },
     {
       "schemaVersion": 2,
@@ -69473,7 +70005,30 @@
           16031403,
           13061101
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030901,
+            33010501,
+            99037501,
+            18126609
+          ]
+        },
+        {
+          "name": "Sudowoodo Tera Type: Grass",
+          "kind": "tera",
+          "passiveSkillIds": [
+            29030901,
+            99037401,
+            99037501,
+            18126609
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -69495,12 +70050,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 1065,
-          "attack": 300,
-          "defense": 119,
-          "specialAttack": 98,
-          "specialDefense": 152,
-          "speed": 265
+          "hp": 1145,
+          "attack": 319,
+          "defense": 121,
+          "specialAttack": 99,
+          "specialDefense": 154,
+          "speed": 268
         },
         "maxLevelFiveStarPlus": {
           "hp": 1165,
@@ -69512,58 +70067,58 @@
         },
         "rawProgression": {
           "hp": [
-            120,
-            217,
-            307,
-            665,
-            745,
-            825,
-            1065
+            142,
+            242,
+            340,
+            725,
+            809,
+            893,
+            1145
           ],
           "attack": [
-            13,
-            43,
-            70,
-            180,
-            204,
-            228,
-            300
+            17,
+            48,
+            78,
+            199,
+            223,
+            247,
+            319
           ],
           "defense": [
-            11,
-            23,
-            35,
-            79,
-            87,
-            95,
-            119
-          ],
-          "specialAttack": [
-            5,
-            16,
-            25,
-            58,
-            66,
-            74,
-            98
-          ],
-          "specialDefense": [
-            11,
+            13,
             25,
             37,
-            92,
-            104,
-            116,
-            152
+            81,
+            89,
+            97,
+            121
+          ],
+          "specialAttack": [
+            6,
+            17,
+            26,
+            59,
+            67,
+            75,
+            99
+          ],
+          "specialDefense": [
+            13,
+            27,
+            39,
+            94,
+            106,
+            118,
+            154
           ],
           "speed": [
-            11,
-            39,
-            66,
-            165,
-            185,
-            205,
-            265
+            14,
+            42,
+            69,
+            168,
+            188,
+            208,
+            268
           ]
         }
       },
@@ -70250,7 +70805,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Hariyama",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010102
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 1145,
+              "attack": 319,
+              "defense": 121,
+              "specialAttack": 99,
+              "specialDefense": 154,
+              "speed": 268
+            },
+            "rawProgression": {
+              "hp": [
+                142,
+                242,
+                340,
+                725,
+                809,
+                893,
+                1145
+              ],
+              "attack": [
+                17,
+                48,
+                78,
+                199,
+                223,
+                247,
+                319
+              ],
+              "defense": [
+                13,
+                25,
+                37,
+                81,
+                89,
+                97,
+                121
+              ],
+              "specialAttack": [
+                6,
+                17,
+                26,
+                59,
+                67,
+                75,
+                99
+              ],
+              "specialDefense": [
+                13,
+                27,
+                39,
+                94,
+                106,
+                118,
+                154
+              ],
+              "speed": [
+                14,
+                42,
+                69,
+                168,
+                188,
+                208,
+                268
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Hariyama"
     },
     {
       "schemaVersion": 2,
@@ -72508,7 +73139,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Groudon",
+          "kind": "other",
+          "passiveSkillIds": [
+            28010201,
+            99022401,
+            99022601,
+            13030501
+          ]
+        },
+        {
+          "name": "Primal Groudon",
+          "kind": "primal",
+          "passiveSkillIds": [
+            28010201,
+            99022501,
+            99022601,
+            13030501
+          ]
+        }
+      ],
+      "baseForm": "Groudon"
     },
     {
       "schemaVersion": 2,
@@ -73284,7 +73938,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Salamence",
+          "kind": "other",
+          "passiveSkillIds": [
+            99050401,
+            18130802,
+            13030101
+          ]
+        },
+        {
+          "name": "Mega Salamence",
+          "kind": "mega",
+          "passiveSkillIds": [
+            99050401,
+            18130802,
+            13030101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 853,
+              "attack": 679,
+              "defense": 256,
+              "specialAttack": 454,
+              "specialDefense": 222,
+              "speed": 445
+            }
+          }
+        }
+      ],
+      "baseForm": "Salamence"
     },
     {
       "schemaVersion": 2,
@@ -74130,12 +74815,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 670,
-          "attack": 486,
-          "defense": 203,
-          "specialAttack": 486,
-          "specialDefense": 203,
-          "speed": 560
+          "hp": 705,
+          "attack": 502,
+          "defense": 209,
+          "specialAttack": 539,
+          "specialDefense": 209,
+          "speed": 613
         },
         "maxLevelFiveStarPlus": {
           "hp": 770,
@@ -74147,58 +74832,58 @@
         },
         "rawProgression": {
           "hp": [
-            90,
-            150,
-            210,
-            430,
-            478,
-            526,
-            670
+            125,
+            185,
+            245,
+            465,
+            513,
+            561,
+            705
           ],
           "attack": [
-            20,
-            71,
-            119,
-            306,
-            342,
-            378,
-            486
+            36,
+            87,
+            135,
+            322,
+            358,
+            394,
+            502
           ],
           "defense": [
-            8,
-            28,
-            46,
-            123,
-            139,
-            155,
-            203
+            14,
+            34,
+            52,
+            129,
+            145,
+            161,
+            209
           ],
           "specialAttack": [
-            20,
-            71,
-            119,
-            306,
-            342,
-            378,
-            486
+            36,
+            90,
+            141,
+            339,
+            379,
+            419,
+            539
           ],
           "specialDefense": [
-            8,
-            28,
-            46,
-            123,
-            139,
-            155,
-            203
+            14,
+            34,
+            52,
+            129,
+            145,
+            161,
+            209
           ],
           "speed": [
-            20,
-            77,
-            131,
-            340,
-            384,
-            428,
-            560
+            36,
+            96,
+            153,
+            373,
+            421,
+            469,
+            613
           ]
         }
       },
@@ -74886,7 +75571,102 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Sceptile",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020501,
+            17010301
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 705,
+              "attack": 502,
+              "defense": 209,
+              "specialAttack": 539,
+              "specialDefense": 209,
+              "speed": 613
+            },
+            "rawProgression": {
+              "hp": [
+                125,
+                185,
+                245,
+                465,
+                513,
+                561,
+                705
+              ],
+              "attack": [
+                36,
+                87,
+                135,
+                322,
+                358,
+                394,
+                502
+              ],
+              "defense": [
+                14,
+                34,
+                52,
+                129,
+                145,
+                161,
+                209
+              ],
+              "specialAttack": [
+                36,
+                90,
+                141,
+                339,
+                379,
+                419,
+                539
+              ],
+              "specialDefense": [
+                14,
+                34,
+                52,
+                129,
+                145,
+                161,
+                209
+              ],
+              "speed": [
+                36,
+                96,
+                153,
+                373,
+                421,
+                469,
+                613
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mega Sceptile",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18020501,
+            17010301
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 705,
+              "attack": 652,
+              "defense": 209,
+              "specialAttack": 592,
+              "specialDefense": 209,
+              "speed": 613
+            }
+          }
+        }
+      ],
+      "baseForm": "Sceptile"
     },
     {
       "schemaVersion": 2,
@@ -81981,7 +82761,35 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Beedrill",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010602
+          ]
+        },
+        {
+          "name": "Mega Beedrill",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13010602,
+            18040301
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 650,
+              "attack": 604,
+              "defense": 118,
+              "specialAttack": 171,
+              "specialDefense": 155,
+              "speed": 560
+            }
+          }
+        }
+      ],
+      "baseForm": "Beedrill"
     },
     {
       "schemaVersion": 2,
@@ -85212,7 +86020,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Sableye",
+          "kind": "other",
+          "passiveSkillIds": [
+            12010801,
+            11010701,
+            21010101
+          ]
+        },
+        {
+          "name": "Mega Sableye",
+          "kind": "mega",
+          "passiveSkillIds": [
+            19021401,
+            11010701,
+            21010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 761,
+              "attack": 260,
+              "defense": 379,
+              "specialAttack": 224,
+              "specialDefense": 379,
+              "speed": 358
+            }
+          }
+        }
+      ],
+      "baseForm": "Sableye"
     },
     {
       "schemaVersion": 2,
@@ -86825,7 +87664,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Greninja Sync Move: Dark",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            28011401,
+            99012101,
+            12021909,
+            18020901
+          ]
+        },
+        {
+          "name": "Greninja Sync Move: Water",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            28011401,
+            99012201,
+            11012202,
+            17011701
+          ]
+        }
+      ],
+      "baseForm": "Greninja Sync Move: Dark"
     },
     {
       "schemaVersion": 2,
@@ -86847,12 +87709,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 761,
-          "attack": 174,
-          "defense": 175,
-          "specialAttack": 325,
-          "specialDefense": 197,
-          "speed": 556
+          "hp": 776,
+          "attack": 177,
+          "defense": 178,
+          "specialAttack": 351,
+          "specialDefense": 200,
+          "speed": 570
         },
         "maxLevelFiveStarPlus": {
           "hp": 861,
@@ -86864,58 +87726,58 @@
         },
         "rawProgression": {
           "hp": [
-            83,
-            172,
-            229,
-            493,
-            549,
-            605,
-            761
+            98,
+            187,
+            244,
+            508,
+            564,
+            620,
+            776
           ],
           "attack": [
-            9,
-            33,
-            48,
-            114,
-            126,
-            138,
-            174
+            12,
+            36,
+            51,
+            117,
+            129,
+            141,
+            177
           ],
           "defense": [
-            10,
-            34,
-            49,
-            115,
-            127,
-            139,
-            175
-          ],
-          "specialAttack": [
-            15,
-            57,
-            84,
-            205,
-            229,
-            253,
-            325
-          ],
-          "specialDefense": [
-            11,
+            13,
             37,
             52,
-            129,
-            145,
-            161,
-            197
+            118,
+            130,
+            142,
+            178
+          ],
+          "specialAttack": [
+            20,
+            64,
+            91,
+            223,
+            251,
+            279,
+            351
+          ],
+          "specialDefense": [
+            14,
+            40,
+            55,
+            132,
+            148,
+            164,
+            200
           ],
           "speed": [
-            23,
-            94,
-            139,
-            348,
-            392,
-            436,
-            556
+            32,
+            105,
+            153,
+            362,
+            406,
+            450,
+            570
           ]
         }
       },
@@ -87603,7 +88465,84 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Meowstic",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020601,
+            22010201
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 776,
+              "attack": 177,
+              "defense": 178,
+              "specialAttack": 351,
+              "specialDefense": 200,
+              "speed": 570
+            },
+            "rawProgression": {
+              "hp": [
+                98,
+                187,
+                244,
+                508,
+                564,
+                620,
+                776
+              ],
+              "attack": [
+                12,
+                36,
+                51,
+                117,
+                129,
+                141,
+                177
+              ],
+              "defense": [
+                13,
+                37,
+                52,
+                118,
+                130,
+                142,
+                178
+              ],
+              "specialAttack": [
+                20,
+                64,
+                91,
+                223,
+                251,
+                279,
+                351
+              ],
+              "specialDefense": [
+                14,
+                40,
+                55,
+                132,
+                148,
+                164,
+                200
+              ],
+              "speed": [
+                32,
+                105,
+                153,
+                362,
+                406,
+                450,
+                570
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Meowstic"
     },
     {
       "schemaVersion": 2,
@@ -90012,7 +90951,28 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Darmanitan Galarian Form (Standard Mode)",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            99015801,
+            13014505,
+            18050901
+          ]
+        },
+        {
+          "name": "Darmanitan Galarian Form (Zen Mode)",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            99015801,
+            13014505,
+            18050901
+          ]
+        }
+      ],
+      "baseForm": "Darmanitan Galarian Form (Standard Mode)"
     },
     {
       "schemaVersion": 2,
@@ -93292,7 +94252,28 @@
           19059101,
           19055201
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            33010501,
+            99028901,
+            11012209
+          ]
+        },
+        {
+          "name": "Sinistcha Unremarkable Form (Tera Type: Grass)",
+          "kind": "tera",
+          "passiveSkillIds": [
+            99028801,
+            99028901,
+            11012209
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -106060,12 +107041,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 665,
-          "attack": 303,
-          "defense": 208,
-          "specialAttack": 243,
-          "specialDefense": 225,
-          "speed": 354
+          "hp": 677,
+          "attack": 322,
+          "defense": 212,
+          "specialAttack": 246,
+          "specialDefense": 229,
+          "speed": 374
         },
         "maxLevelFiveStarPlus": {
           "hp": 765,
@@ -106077,58 +107058,58 @@
         },
         "rawProgression": {
           "hp": [
-            85,
-            145,
-            205,
-            425,
-            473,
-            521,
-            665
+            97,
+            157,
+            217,
+            437,
+            485,
+            533,
+            677
           ],
           "attack": [
-            15,
-            46,
-            73,
-            183,
-            207,
-            231,
-            303
+            19,
+            51,
+            81,
+            202,
+            226,
+            250,
+            322
           ],
           "defense": [
-            12,
-            33,
-            51,
-            128,
-            144,
-            160,
-            208
+            16,
+            37,
+            55,
+            132,
+            148,
+            164,
+            212
           ],
           "specialAttack": [
-            10,
-            34,
-            55,
-            143,
-            163,
-            183,
-            243
+            13,
+            37,
+            58,
+            146,
+            166,
+            186,
+            246
           ],
           "specialDefense": [
-            13,
-            36,
-            57,
-            145,
-            161,
-            177,
-            225
+            17,
+            40,
+            61,
+            149,
+            165,
+            181,
+            229
           ],
           "speed": [
-            13,
-            49,
-            82,
-            214,
-            242,
-            270,
-            354
+            18,
+            55,
+            91,
+            234,
+            262,
+            290,
+            374
           ]
         }
       },
@@ -106841,7 +107822,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Seismitoad",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 677,
+              "attack": 322,
+              "defense": 212,
+              "specialAttack": 246,
+              "specialDefense": 229,
+              "speed": 374
+            },
+            "rawProgression": {
+              "hp": [
+                97,
+                157,
+                217,
+                437,
+                485,
+                533,
+                677
+              ],
+              "attack": [
+                19,
+                51,
+                81,
+                202,
+                226,
+                250,
+                322
+              ],
+              "defense": [
+                16,
+                37,
+                55,
+                132,
+                148,
+                164,
+                212
+              ],
+              "specialAttack": [
+                13,
+                37,
+                58,
+                146,
+                166,
+                186,
+                246
+              ],
+              "specialDefense": [
+                17,
+                40,
+                61,
+                149,
+                165,
+                181,
+                229
+              ],
+              "speed": [
+                18,
+                55,
+                91,
+                234,
+                262,
+                290,
+                374
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Seismitoad"
     },
     {
       "schemaVersion": 2,
@@ -110991,7 +112048,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Camerupt",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040702,
+            13017402,
+            17010401
+          ]
+        },
+        {
+          "name": "Mega Camerupt",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18040709,
+            13017405,
+            17010401
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 769,
+              "attack": 532,
+              "defense": 290,
+              "specialAttack": 444,
+              "specialDefense": 242,
+              "speed": 256
+            }
+          }
+        }
+      ],
+      "baseForm": "Camerupt"
     },
     {
       "schemaVersion": 2,
@@ -114257,7 +115345,37 @@
           19021001,
           16010501
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Garchomp",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040502,
+            13010205
+          ]
+        },
+        {
+          "name": "Mega Garchomp",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18040502,
+            13010205,
+            13050801
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 771,
+              "attack": 589,
+              "defense": 249,
+              "specialAttack": 176,
+              "specialDefense": 205,
+              "speed": 469
+            }
+          }
+        }
+      ],
+      "baseForm": "Garchomp"
     },
     {
       "schemaVersion": 2,
@@ -123640,12 +124758,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 768,
-          "attack": 316,
-          "defense": 324,
-          "specialAttack": 261,
-          "specialDefense": 302,
-          "speed": 221
+          "hp": 810,
+          "attack": 365,
+          "defense": 375,
+          "specialAttack": 270,
+          "specialDefense": 313,
+          "speed": 229
         },
         "maxLevelFiveStarPlus": {
           "hp": 868,
@@ -123657,58 +124775,58 @@
         },
         "rawProgression": {
           "hp": [
-            104,
-            172,
-            235,
-            488,
-            544,
-            600,
-            768
+            146,
+            214,
+            277,
+            530,
+            586,
+            642,
+            810
           ],
           "attack": [
-            14,
-            45,
-            75,
-            196,
-            220,
-            244,
-            316
+            26,
+            60,
+            93,
+            225,
+            253,
+            281,
+            365
           ],
           "defense": [
-            20,
-            53,
-            83,
-            204,
-            228,
-            252,
-            324
+            34,
+            70,
+            103,
+            235,
+            263,
+            291,
+            375
           ],
           "specialAttack": [
-            11,
-            38,
-            62,
-            161,
-            181,
-            201,
-            261
+            20,
+            47,
+            71,
+            170,
+            190,
+            210,
+            270
           ],
           "specialDefense": [
-            16,
-            45,
-            72,
-            182,
-            206,
-            230,
-            302
+            27,
+            56,
+            83,
+            193,
+            217,
+            241,
+            313
           ],
           "speed": [
-            9,
-            32,
-            53,
-            141,
-            157,
-            173,
-            221
+            17,
+            40,
+            61,
+            149,
+            165,
+            181,
+            229
           ]
         }
       },
@@ -124344,7 +125462,84 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Torterra",
+          "kind": "other",
+          "passiveSkillIds": [
+            18070109,
+            21010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 810,
+              "attack": 365,
+              "defense": 375,
+              "specialAttack": 270,
+              "specialDefense": 313,
+              "speed": 229
+            },
+            "rawProgression": {
+              "hp": [
+                146,
+                214,
+                277,
+                530,
+                586,
+                642,
+                810
+              ],
+              "attack": [
+                26,
+                60,
+                93,
+                225,
+                253,
+                281,
+                365
+              ],
+              "defense": [
+                34,
+                70,
+                103,
+                235,
+                263,
+                291,
+                375
+              ],
+              "specialAttack": [
+                20,
+                47,
+                71,
+                170,
+                190,
+                210,
+                270
+              ],
+              "specialDefense": [
+                27,
+                56,
+                83,
+                193,
+                217,
+                241,
+                313
+              ],
+              "speed": [
+                17,
+                40,
+                61,
+                149,
+                165,
+                181,
+                229
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Torterra"
     },
     {
       "schemaVersion": 2,
@@ -128462,7 +129657,38 @@
           17076509,
           17076609
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Gardevoir",
+          "kind": "other",
+          "passiveSkillIds": [
+            13014505,
+            15010601,
+            17044001
+          ]
+        },
+        {
+          "name": "Mega Gardevoir",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13014505,
+            15010601,
+            13014405
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 886,
+              "attack": 296,
+              "defense": 247,
+              "specialAttack": 612,
+              "specialDefense": 207,
+              "speed": 352
+            }
+          }
+        }
+      ],
+      "baseForm": "Gardevoir"
     },
     {
       "schemaVersion": 2,
@@ -131632,7 +132858,30 @@
           15010301,
           19058201
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030901,
+            33011501,
+            17093201,
+            19065401
+          ]
+        },
+        {
+          "name": "Archaludon Tera Type: Dragon",
+          "kind": "tera",
+          "passiveSkillIds": [
+            29030901,
+            99041101,
+            17093201,
+            19065401
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -138927,12 +140176,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 624,
-          "attack": 297,
-          "defense": 270,
-          "specialAttack": 352,
-          "specialDefense": 303,
-          "speed": 296
+          "hp": 743,
+          "attack": 308,
+          "defense": 281,
+          "specialAttack": 364,
+          "specialDefense": 332,
+          "speed": 305
         },
         "maxLevelFiveStarPlus": {
           "hp": 724,
@@ -138944,58 +140193,58 @@
         },
         "rawProgression": {
           "hp": [
-            126,
-            178,
+            167,
             226,
-            424,
-            464,
-            504,
-            624
+            283,
+            503,
+            551,
+            599,
+            743
           ],
           "attack": [
-            11,
-            40,
-            67,
-            177,
-            201,
-            225,
-            297
+            22,
+            51,
+            78,
+            188,
+            212,
+            236,
+            308
           ],
           "defense": [
-            16,
-            44,
-            71,
-            170,
-            190,
-            210,
-            270
+            27,
+            55,
+            82,
+            181,
+            201,
+            221,
+            281
           ],
           "specialAttack": [
-            11,
-            47,
-            80,
-            212,
-            240,
-            268,
-            352
+            23,
+            59,
+            92,
+            224,
+            252,
+            280,
+            364
           ],
           "specialDefense": [
-            16,
-            46,
-            73,
-            183,
-            207,
-            231,
-            303
+            28,
+            61,
+            91,
+            212,
+            236,
+            260,
+            332
           ],
           "speed": [
-            10,
-            39,
-            66,
-            176,
-            200,
-            224,
-            296
+            19,
+            48,
+            75,
+            185,
+            209,
+            233,
+            305
           ]
         }
       },
@@ -139718,7 +140967,85 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Primarina",
+          "kind": "other",
+          "passiveSkillIds": [
+            12021105,
+            11010104,
+            18092903
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 743,
+              "attack": 308,
+              "defense": 281,
+              "specialAttack": 364,
+              "specialDefense": 332,
+              "speed": 305
+            },
+            "rawProgression": {
+              "hp": [
+                167,
+                226,
+                283,
+                503,
+                551,
+                599,
+                743
+              ],
+              "attack": [
+                22,
+                51,
+                78,
+                188,
+                212,
+                236,
+                308
+              ],
+              "defense": [
+                27,
+                55,
+                82,
+                181,
+                201,
+                221,
+                281
+              ],
+              "specialAttack": [
+                23,
+                59,
+                92,
+                224,
+                252,
+                280,
+                364
+              ],
+              "specialDefense": [
+                28,
+                61,
+                91,
+                212,
+                236,
+                260,
+                332
+              ],
+              "speed": [
+                19,
+                48,
+                75,
+                185,
+                209,
+                233,
+                305
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Primarina"
     },
     {
       "schemaVersion": 2,
@@ -147702,12 +149029,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 752,
-          "attack": 171,
-          "defense": 191,
-          "specialAttack": 354,
-          "specialDefense": 193,
-          "speed": 485
+          "hp": 789,
+          "attack": 179,
+          "defense": 198,
+          "specialAttack": 386,
+          "specialDefense": 200,
+          "speed": 517
         },
         "maxLevelFiveStarPlus": {
           "hp": 852,
@@ -147719,58 +149046,58 @@
         },
         "rawProgression": {
           "hp": [
-            88,
-            156,
-            219,
-            472,
-            528,
-            584,
-            752
+            125,
+            193,
+            256,
+            509,
+            565,
+            621,
+            789
           ],
           "attack": [
-            13,
-            30,
-            45,
-            111,
-            123,
-            135,
-            171
+            21,
+            38,
+            53,
+            119,
+            131,
+            143,
+            179
           ],
           "defense": [
-            8,
-            27,
-            45,
-            111,
-            127,
-            143,
-            191
+            15,
+            34,
+            52,
+            118,
+            134,
+            150,
+            198
           ],
           "specialAttack": [
-            14,
-            49,
-            82,
-            214,
-            242,
-            270,
-            354
+            29,
+            67,
+            103,
+            246,
+            274,
+            302,
+            386
           ],
           "specialDefense": [
-            9,
-            29,
-            47,
-            113,
-            129,
-            145,
-            193
+            16,
+            36,
+            54,
+            120,
+            136,
+            152,
+            200
           ],
           "speed": [
-            16,
-            64,
-            109,
-            285,
-            325,
-            365,
-            485
+            31,
+            82,
+            130,
+            317,
+            357,
+            397,
+            517
           ]
         }
       },
@@ -148510,7 +149837,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Typhlosion",
+          "kind": "other",
+          "passiveSkillIds": [
+            12010202
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 789,
+              "attack": 179,
+              "defense": 198,
+              "specialAttack": 386,
+              "specialDefense": 200,
+              "speed": 517
+            },
+            "rawProgression": {
+              "hp": [
+                125,
+                193,
+                256,
+                509,
+                565,
+                621,
+                789
+              ],
+              "attack": [
+                21,
+                38,
+                53,
+                119,
+                131,
+                143,
+                179
+              ],
+              "defense": [
+                15,
+                34,
+                52,
+                118,
+                134,
+                150,
+                198
+              ],
+              "specialAttack": [
+                29,
+                67,
+                103,
+                246,
+                274,
+                302,
+                386
+              ],
+              "specialDefense": [
+                16,
+                36,
+                54,
+                120,
+                136,
+                152,
+                200
+              ],
+              "speed": [
+                31,
+                82,
+                130,
+                317,
+                357,
+                397,
+                517
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Typhlosion"
     },
     {
       "schemaVersion": 2,
@@ -149338,7 +150741,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Gyarados",
+          "kind": "other",
+          "passiveSkillIds": [
+            99050301,
+            18130709,
+            22010201
+          ]
+        },
+        {
+          "name": "Mega Gyarados",
+          "kind": "mega",
+          "passiveSkillIds": [
+            99050301,
+            18130709,
+            22010201
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 853,
+              "attack": 679,
+              "defense": 253,
+              "specialAttack": 454,
+              "specialDefense": 245,
+              "speed": 410
+            }
+          }
+        }
+      ],
+      "baseForm": "Gyarados"
     },
     {
       "schemaVersion": 2,
@@ -157296,7 +158730,28 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            33010201,
+            19065505,
+            18050901
+          ]
+        },
+        {
+          "name": "Magcargo Tera Type: Fire",
+          "kind": "tera",
+          "passiveSkillIds": [
+            99041201,
+            19065505,
+            18050901
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -160523,7 +161978,30 @@
           19052703,
           18051501
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030901,
+            33011201,
+            18129003,
+            13030101
+          ]
+        },
+        {
+          "name": "Yanmega Tera Type: Bug",
+          "kind": "tera",
+          "passiveSkillIds": [
+            29030901,
+            99045101,
+            18129003,
+            13030101
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -169898,7 +171376,34 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Mewtwo",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010102
+          ]
+        },
+        {
+          "name": "Mega Mewtwo Y",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13010102
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 648,
+              "attack": 487,
+              "defense": 128,
+              "specialAttack": 720,
+              "specialDefense": 128,
+              "speed": 640
+            }
+          }
+        }
+      ],
+      "baseForm": "Mewtwo"
     },
     {
       "schemaVersion": 2,
@@ -172289,7 +173794,37 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Glalie",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010501,
+            18040904
+          ]
+        },
+        {
+          "name": "Mega Glalie",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17010501,
+            18040904,
+            14010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 760,
+              "attack": 297,
+              "defense": 244,
+              "specialAttack": 420,
+              "specialDefense": 244,
+              "speed": 378
+            }
+          }
+        }
+      ],
+      "baseForm": "Glalie"
     },
     {
       "schemaVersion": 2,
@@ -174684,7 +176219,136 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Silvally Type Change: Normal",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Fire",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Water",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Electric",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Grass",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Ice",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Fighting",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Poison",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Ground",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Flying",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Psychic",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Bug",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Rock",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Ghost",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Dragon",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Dark",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Steel",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        },
+        {
+          "name": "Silvally Type Change: Fairy",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18041102
+          ]
+        }
+      ],
+      "baseForm": "Silvally Type Change: Normal"
     },
     {
       "schemaVersion": 2,
@@ -176338,7 +178002,37 @@
           19050401,
           19050301
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Cinderace Sync Move: Fire",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            99012401,
+            13015902,
+            16014805
+          ]
+        },
+        {
+          "name": "Cinderace Sync Move: Flying",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            99012401,
+            99010501,
+            15013009
+          ]
+        },
+        {
+          "name": "Cinderace Sync Move: Fighting",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            99012401,
+            13030101,
+            11013609
+          ]
+        }
+      ],
+      "baseForm": "Cinderace Sync Move: Fire"
     },
     {
       "schemaVersion": 2,
@@ -177164,7 +178858,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            28040101,
+            33011301,
+            99030001,
+            99030101
+          ]
+        },
+        {
+          "name": "Cinderace Tera Type: Rock",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28040101,
+            99029901,
+            99030001,
+            99030101
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -182070,12 +183787,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 820,
-          "attack": 261,
-          "defense": 212,
-          "specialAttack": 152,
-          "specialDefense": 227,
-          "speed": 398
+          "hp": 837,
+          "attack": 269,
+          "defense": 216,
+          "specialAttack": 155,
+          "specialDefense": 257,
+          "speed": 403
         },
         "maxLevelFiveStarPlus": {
           "hp": 920,
@@ -182087,58 +183804,58 @@
         },
         "rawProgression": {
           "hp": [
-            102,
-            177,
-            245,
-            520,
-            580,
-            640,
-            820
+            120,
+            195,
+            262,
+            537,
+            597,
+            657,
+            837
           ],
           "attack": [
-            12,
-            38,
-            62,
-            161,
-            181,
-            201,
-            261
+            15,
+            43,
+            70,
+            169,
+            189,
+            209,
+            269
           ],
           "defense": [
-            12,
-            34,
-            55,
-            132,
-            148,
-            164,
-            212
-          ],
-          "specialAttack": [
-            11,
-            25,
-            37,
-            92,
-            104,
-            116,
-            152
-          ],
-          "specialDefense": [
-            15,
+            16,
             38,
             59,
-            147,
-            163,
-            179,
-            227
+            136,
+            152,
+            168,
+            216
+          ],
+          "specialAttack": [
+            14,
+            28,
+            40,
+            95,
+            107,
+            119,
+            155
+          ],
+          "specialDefense": [
+            20,
+            45,
+            69,
+            157,
+            177,
+            197,
+            257
           ],
           "speed": [
-            19,
-            59,
-            95,
-            238,
-            270,
-            302,
-            398
+            24,
+            64,
+            100,
+            243,
+            275,
+            307,
+            403
           ]
         }
       },
@@ -182853,7 +184570,85 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Aurorus",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010501,
+            20010101,
+            22010201
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 837,
+              "attack": 269,
+              "defense": 216,
+              "specialAttack": 155,
+              "specialDefense": 257,
+              "speed": 403
+            },
+            "rawProgression": {
+              "hp": [
+                120,
+                195,
+                262,
+                537,
+                597,
+                657,
+                837
+              ],
+              "attack": [
+                15,
+                43,
+                70,
+                169,
+                189,
+                209,
+                269
+              ],
+              "defense": [
+                16,
+                38,
+                59,
+                136,
+                152,
+                168,
+                216
+              ],
+              "specialAttack": [
+                14,
+                28,
+                40,
+                95,
+                107,
+                119,
+                155
+              ],
+              "specialDefense": [
+                20,
+                45,
+                69,
+                157,
+                177,
+                197,
+                257
+              ],
+              "speed": [
+                24,
+                64,
+                100,
+                243,
+                275,
+                307,
+                403
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Aurorus"
     },
     {
       "schemaVersion": 2,
@@ -184477,7 +186272,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Absol",
+          "kind": "other",
+          "passiveSkillIds": [
+            99027301,
+            99027401,
+            18051501
+          ]
+        },
+        {
+          "name": "Mega Absol",
+          "kind": "mega",
+          "passiveSkillIds": [
+            99027301,
+            99027401,
+            18051501
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 832,
+              "attack": 600,
+              "defense": 248,
+              "specialAttack": 316,
+              "specialDefense": 248,
+              "speed": 489
+            }
+          }
+        }
+      ],
+      "baseForm": "Absol"
     },
     {
       "schemaVersion": 2,
@@ -193356,7 +195182,40 @@
           11010104,
           18051501
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Feraligatr",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030601,
+            99045501,
+            99045601,
+            16030509
+          ]
+        },
+        {
+          "name": "Mega Feraligatr",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29030601,
+            99045501,
+            99045601,
+            16030509
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 861,
+              "attack": 556,
+              "defense": 213,
+              "specialAttack": 444,
+              "specialDefense": 212,
+              "speed": 489
+            }
+          }
+        }
+      ],
+      "baseForm": "Feraligatr"
     },
     {
       "schemaVersion": 2,
@@ -200619,12 +202478,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 750,
-          "attack": 317,
-          "defense": 299,
-          "specialAttack": 210,
-          "specialDefense": 299,
-          "speed": 342
+          "hp": 870,
+          "attack": 329,
+          "defense": 310,
+          "specialAttack": 218,
+          "specialDefense": 310,
+          "speed": 372
         },
         "maxLevelFiveStarPlus": {
           "hp": 850,
@@ -200636,58 +202495,58 @@
         },
         "rawProgression": {
           "hp": [
-            117,
-            182,
-            242,
-            490,
-            542,
-            594,
-            750
+            155,
+            227,
+            295,
+            570,
+            630,
+            690,
+            870
           ],
           "attack": [
-            13,
-            46,
-            76,
-            197,
-            221,
-            245,
-            317
+            25,
+            58,
+            88,
+            209,
+            233,
+            257,
+            329
           ],
           "defense": [
-            13,
-            42,
-            69,
-            179,
-            203,
-            227,
-            299
+            24,
+            53,
+            80,
+            190,
+            214,
+            238,
+            310
           ],
           "specialAttack": [
-            10,
-            32,
-            53,
-            130,
-            146,
-            162,
-            210
+            18,
+            40,
+            61,
+            138,
+            154,
+            170,
+            218
           ],
           "specialDefense": [
-            13,
-            42,
-            69,
-            179,
-            203,
-            227,
-            299
+            24,
+            53,
+            80,
+            190,
+            214,
+            238,
+            310
           ],
           "speed": [
-            17,
-            51,
-            81,
-            202,
-            230,
-            258,
-            342
+            31,
+            67,
+            100,
+            232,
+            260,
+            288,
+            372
           ]
         }
       },
@@ -201427,7 +203286,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Samurott",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020901
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 870,
+              "attack": 329,
+              "defense": 310,
+              "specialAttack": 218,
+              "specialDefense": 310,
+              "speed": 372
+            },
+            "rawProgression": {
+              "hp": [
+                155,
+                227,
+                295,
+                570,
+                630,
+                690,
+                870
+              ],
+              "attack": [
+                25,
+                58,
+                88,
+                209,
+                233,
+                257,
+                329
+              ],
+              "defense": [
+                24,
+                53,
+                80,
+                190,
+                214,
+                238,
+                310
+              ],
+              "specialAttack": [
+                18,
+                40,
+                61,
+                138,
+                154,
+                170,
+                218
+              ],
+              "specialDefense": [
+                24,
+                53,
+                80,
+                190,
+                214,
+                238,
+                310
+              ],
+              "speed": [
+                31,
+                67,
+                100,
+                232,
+                260,
+                288,
+                372
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Samurott"
     },
     {
       "schemaVersion": 2,
@@ -203815,7 +205750,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Diancie",
+          "kind": "other",
+          "passiveSkillIds": [
+            15010101,
+            13012401,
+            22010501
+          ]
+        },
+        {
+          "name": "Mega Diancie",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13015901,
+            13012401,
+            22010501
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 766,
+              "attack": 556,
+              "defense": 198,
+              "specialAttack": 316,
+              "specialDefense": 198,
+              "speed": 483
+            }
+          }
+        }
+      ],
+      "baseForm": "Diancie"
     },
     {
       "schemaVersion": 2,
@@ -206234,12 +208200,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 1111,
-          "attack": 464,
-          "defense": 117,
-          "specialAttack": 199,
-          "specialDefense": 119,
-          "speed": 207
+          "hp": 1198,
+          "attack": 517,
+          "defense": 125,
+          "specialAttack": 207,
+          "specialDefense": 127,
+          "speed": 215
         },
         "maxLevelFiveStarPlus": {
           "hp": 1211,
@@ -206251,58 +208217,58 @@
         },
         "rawProgression": {
           "hp": [
-            105,
-            207,
-            306,
-            691,
-            775,
-            859,
-            1111
+            125,
+            235,
+            340,
+            758,
+            846,
+            934,
+            1198
           ],
           "attack": [
-            20,
-            66,
-            108,
-            284,
-            320,
-            356,
-            464
+            36,
+            85,
+            130,
+            317,
+            357,
+            397,
+            517
           ],
           "defense": [
-            13,
-            24,
-            33,
-            77,
+            21,
+            32,
+            41,
             85,
             93,
-            117
+            101,
+            125
           ],
           "specialAttack": [
-            16,
-            35,
-            53,
-            119,
-            135,
-            151,
-            199
-          ],
-          "specialDefense": [
-            15,
-            26,
-            35,
-            79,
-            87,
-            95,
-            119
-          ],
-          "speed": [
-            11,
-            32,
-            50,
+            24,
+            43,
+            61,
             127,
             143,
             159,
             207
+          ],
+          "specialDefense": [
+            23,
+            34,
+            43,
+            87,
+            95,
+            103,
+            127
+          ],
+          "speed": [
+            19,
+            40,
+            58,
+            135,
+            151,
+            167,
+            215
           ]
         }
       },
@@ -207050,7 +209016,84 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Emboar",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010101,
+            11010104
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 1198,
+              "attack": 517,
+              "defense": 125,
+              "specialAttack": 207,
+              "specialDefense": 127,
+              "speed": 215
+            },
+            "rawProgression": {
+              "hp": [
+                125,
+                235,
+                340,
+                758,
+                846,
+                934,
+                1198
+              ],
+              "attack": [
+                36,
+                85,
+                130,
+                317,
+                357,
+                397,
+                517
+              ],
+              "defense": [
+                21,
+                32,
+                41,
+                85,
+                93,
+                101,
+                125
+              ],
+              "specialAttack": [
+                24,
+                43,
+                61,
+                127,
+                143,
+                159,
+                207
+              ],
+              "specialDefense": [
+                23,
+                34,
+                43,
+                87,
+                95,
+                103,
+                127
+              ],
+              "speed": [
+                19,
+                40,
+                58,
+                135,
+                151,
+                167,
+                215
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Emboar"
     },
     {
       "schemaVersion": 2,
@@ -222160,7 +224203,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            28040301,
+            33010801,
+            99030601,
+            99030701
+          ]
+        },
+        {
+          "name": "Typhlosion Hisuian Form (Tera Type: Poison)",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28040301,
+            99030501,
+            99030601,
+            99030701
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -233729,7 +235795,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Ampharos",
+          "kind": "other",
+          "passiveSkillIds": [
+            17040201,
+            18102609,
+            18102809
+          ]
+        },
+        {
+          "name": "Mega Ampharos",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17049901,
+            18102709,
+            18102809
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 871,
+              "attack": 168,
+              "defense": 434,
+              "specialAttack": 219,
+              "specialDefense": 434,
+              "speed": 367
+            }
+          }
+        }
+      ],
+      "baseForm": "Ampharos"
     },
     {
       "schemaVersion": 2,
@@ -236102,7 +238199,35 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Steelix",
+          "kind": "other",
+          "passiveSkillIds": [
+            17040201
+          ]
+        },
+        {
+          "name": "Mega Steelix",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17040201,
+            14010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 712,
+              "attack": 244,
+              "defense": 532,
+              "specialAttack": 168,
+              "specialDefense": 265,
+              "speed": 204
+            }
+          }
+        }
+      ],
+      "baseForm": "Steelix"
     },
     {
       "schemaVersion": 2,
@@ -237278,7 +239403,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Terapagos Normal Form",
+          "kind": "other",
+          "passiveSkillIds": [
+            28041001,
+            99039901,
+            15015306,
+            99040101
+          ]
+        },
+        {
+          "name": "Terapagos Terastal Form",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28041001,
+            33012001,
+            15015601,
+            99040101
+          ]
+        },
+        {
+          "name": "Terapagos Stellar Form",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28041001,
+            99040001,
+            15015501,
+            99040101
+          ]
+        }
+      ],
+      "baseForm": "Terapagos Normal Form"
     },
     {
       "schemaVersion": 2,
@@ -247333,7 +249491,36 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Houndoom",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010201,
+            17010601
+          ]
+        },
+        {
+          "name": "Mega Houndoom",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17010201,
+            17010601
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 740,
+              "attack": 448,
+              "defense": 243,
+              "specialAttack": 556,
+              "specialDefense": 221,
+              "speed": 585
+            }
+          }
+        }
+      ],
+      "baseForm": "Houndoom"
     },
     {
       "schemaVersion": 2,
@@ -251228,7 +253415,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            28012201,
+            33010701,
+            99028701,
+            16014201
+          ]
+        },
+        {
+          "name": "Hydrapple Tera Type: Fighting",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28012201,
+            99028601,
+            99028701,
+            16014201
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -254486,7 +256696,34 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Lucario",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010801
+          ]
+        },
+        {
+          "name": "Mega Lucario",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17010801
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 630,
+              "attack": 591,
+              "defense": 179,
+              "specialAttack": 467,
+              "specialDefense": 153,
+              "speed": 290
+            }
+          }
+        }
+      ],
+      "baseForm": "Lucario"
     },
     {
       "schemaVersion": 2,
@@ -257551,12 +259788,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 842,
-          "attack": 319,
-          "defense": 168,
-          "specialAttack": 150,
-          "specialDefense": 156,
-          "speed": 394
+          "hp": 880,
+          "attack": 369,
+          "defense": 176,
+          "specialAttack": 164,
+          "specialDefense": 163,
+          "speed": 425
         },
         "maxLevelFiveStarPlus": {
           "hp": 942,
@@ -257568,58 +259805,58 @@
         },
         "rawProgression": {
           "hp": [
-            95,
-            172,
-            247,
-            522,
-            586,
-            650,
-            842
+            132,
+            210,
+            285,
+            560,
+            624,
+            688,
+            880
           ],
           "attack": [
-            15,
-            48,
-            78,
-            199,
-            223,
-            247,
-            319
+            28,
+            64,
+            97,
+            229,
+            257,
+            285,
+            369
           ],
           "defense": [
-            10,
-            27,
-            42,
-            108,
-            120,
-            132,
-            168
+            18,
+            35,
+            50,
+            116,
+            128,
+            140,
+            176
           ],
           "specialAttack": [
-            5,
-            20,
-            35,
-            90,
-            102,
-            114,
-            150
+            19,
+            34,
+            49,
+            104,
+            116,
+            128,
+            164
           ],
           "specialDefense": [
-            10,
-            26,
-            41,
-            96,
-            108,
-            120,
-            156
+            17,
+            33,
+            48,
+            103,
+            115,
+            127,
+            163
           ],
           "speed": [
-            16,
-            55,
-            91,
-            234,
-            266,
-            298,
-            394
+            30,
+            72,
+            111,
+            265,
+            297,
+            329,
+            425
           ]
         }
       },
@@ -258367,7 +260604,84 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Feraligatr",
+          "kind": "other",
+          "passiveSkillIds": [
+            17040201,
+            13050301
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 880,
+              "attack": 369,
+              "defense": 176,
+              "specialAttack": 164,
+              "specialDefense": 163,
+              "speed": 425
+            },
+            "rawProgression": {
+              "hp": [
+                132,
+                210,
+                285,
+                560,
+                624,
+                688,
+                880
+              ],
+              "attack": [
+                28,
+                64,
+                97,
+                229,
+                257,
+                285,
+                369
+              ],
+              "defense": [
+                18,
+                35,
+                50,
+                116,
+                128,
+                140,
+                176
+              ],
+              "specialAttack": [
+                19,
+                34,
+                49,
+                104,
+                116,
+                128,
+                164
+              ],
+              "specialDefense": [
+                17,
+                33,
+                48,
+                103,
+                115,
+                127,
+                163
+              ],
+              "speed": [
+                30,
+                72,
+                111,
+                265,
+                297,
+                329,
+                425
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Feraligatr"
     },
     {
       "schemaVersion": 2,
@@ -259984,7 +262298,28 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            33011601,
+            99034001,
+            17087809
+          ]
+        },
+        {
+          "name": "Whimsicott Tera Type: Dark",
+          "kind": "tera",
+          "passiveSkillIds": [
+            99033901,
+            99034001,
+            17087809
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -262390,7 +264725,28 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            33011501,
+            18126702,
+            18022701
+          ]
+        },
+        {
+          "name": "Dondozo Tera Type: Dragon",
+          "kind": "tera",
+          "passiveSkillIds": [
+            99037601,
+            18126702,
+            18022701
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -267082,7 +269438,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Charizard",
+          "kind": "other",
+          "passiveSkillIds": [
+            99038501,
+            99038601,
+            11010104
+          ]
+        },
+        {
+          "name": "Mega Charizard Y",
+          "kind": "mega",
+          "passiveSkillIds": [
+            99038501,
+            99038601,
+            11010104
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 837,
+              "attack": 556,
+              "defense": 202,
+              "specialAttack": 352,
+              "specialDefense": 206,
+              "speed": 531
+            }
+          }
+        }
+      ],
+      "baseForm": "Charizard"
     },
     {
       "schemaVersion": 2,
@@ -270286,7 +272673,26 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            33010101,
+            17093609
+          ]
+        },
+        {
+          "name": "Komala Tera Type: Normal",
+          "kind": "tera",
+          "passiveSkillIds": [
+            99041501,
+            17093609
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -274346,7 +276752,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Beedrill",
+          "kind": "other",
+          "passiveSkillIds": [
+            99050201,
+            18130606,
+            13086701
+          ]
+        },
+        {
+          "name": "Mega Beedrill",
+          "kind": "mega",
+          "passiveSkillIds": [
+            99050201,
+            18130606,
+            13086701
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 830,
+              "attack": 722,
+              "defense": 206,
+              "specialAttack": 444,
+              "specialDefense": 245,
+              "speed": 537
+            }
+          }
+        }
+      ],
+      "baseForm": "Beedrill"
     },
     {
       "schemaVersion": 2,
@@ -290166,7 +292603,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Altaria",
+          "kind": "other",
+          "passiveSkillIds": [
+            12020409,
+            13013605,
+            15010801
+          ]
+        },
+        {
+          "name": "Mega Altaria",
+          "kind": "mega",
+          "passiveSkillIds": [
+            12020409,
+            13013605,
+            15010801
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 840,
+              "attack": 439,
+              "defense": 264,
+              "specialAttack": 588,
+              "specialDefense": 379,
+              "speed": 322
+            }
+          }
+        }
+      ],
+      "baseForm": "Altaria"
     },
     {
       "schemaVersion": 2,
@@ -294923,12 +297391,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 662,
-          "attack": 210,
-          "defense": 207,
-          "specialAttack": 296,
-          "specialDefense": 207,
-          "speed": 616
+          "hp": 677,
+          "attack": 213,
+          "defense": 210,
+          "specialAttack": 300,
+          "specialDefense": 210,
+          "speed": 626
         },
         "maxLevelFiveStarPlus": {
           "hp": 762,
@@ -294940,15 +297408,24 @@
         },
         "rawProgression": {
           "hp": [
-            90,
-            150,
-            202,
-            422,
-            470,
-            518,
-            662
+            105,
+            165,
+            217,
+            437,
+            485,
+            533,
+            677
           ],
           "attack": [
+            17,
+            38,
+            56,
+            133,
+            149,
+            165,
+            213
+          ],
+          "defense": [
             14,
             35,
             53,
@@ -294957,41 +297434,32 @@
             162,
             210
           ],
-          "defense": [
-            11,
-            32,
-            50,
-            127,
-            143,
-            159,
-            207
-          ],
           "specialAttack": [
-            10,
-            39,
-            66,
-            176,
-            200,
-            224,
-            296
+            13,
+            43,
+            70,
+            180,
+            204,
+            228,
+            300
           ],
           "specialDefense": [
-            11,
-            32,
-            50,
-            127,
-            143,
-            159,
-            207
+            14,
+            35,
+            53,
+            130,
+            146,
+            162,
+            210
           ],
           "speed": [
-            28,
-            88,
-            145,
-            376,
-            424,
-            472,
-            616
+            36,
+            98,
+            155,
+            386,
+            434,
+            482,
+            626
           ]
         }
       },
@@ -295704,7 +298172,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Electrode",
+          "kind": "other",
+          "passiveSkillIds": [
+            14010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 677,
+              "attack": 213,
+              "defense": 210,
+              "specialAttack": 300,
+              "specialDefense": 210,
+              "speed": 626
+            },
+            "rawProgression": {
+              "hp": [
+                105,
+                165,
+                217,
+                437,
+                485,
+                533,
+                677
+              ],
+              "attack": [
+                17,
+                38,
+                56,
+                133,
+                149,
+                165,
+                213
+              ],
+              "defense": [
+                14,
+                35,
+                53,
+                130,
+                146,
+                162,
+                210
+              ],
+              "specialAttack": [
+                13,
+                43,
+                70,
+                180,
+                204,
+                228,
+                300
+              ],
+              "specialDefense": [
+                14,
+                35,
+                53,
+                130,
+                146,
+                162,
+                210
+              ],
+              "speed": [
+                36,
+                98,
+                155,
+                386,
+                434,
+                482,
+                626
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Electrode"
     },
     {
       "schemaVersion": 2,
@@ -306084,12 +308628,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 995,
-          "attack": 173,
-          "defense": 164,
-          "specialAttack": 303,
-          "specialDefense": 213,
-          "speed": 248
+          "hp": 1122,
+          "attack": 179,
+          "defense": 172,
+          "specialAttack": 313,
+          "specialDefense": 239,
+          "speed": 257
         },
         "maxLevelFiveStarPlus": {
           "hp": 1095,
@@ -306101,58 +308645,58 @@
         },
         "rawProgression": {
           "hp": [
-            132,
-            222,
-            305,
-            635,
-            707,
-            779,
-            995
+            177,
+            275,
+            365,
+            722,
+            802,
+            882,
+            1122
           ],
           "attack": [
-            11,
-            29,
-            47,
-            113,
-            125,
-            137,
-            173
+            17,
+            35,
+            53,
+            119,
+            131,
+            143,
+            179
           ],
           "defense": [
-            18,
-            34,
-            49,
-            104,
-            116,
-            128,
-            164
+            26,
+            42,
+            57,
+            112,
+            124,
+            136,
+            172
           ],
           "specialAttack": [
-            12,
-            43,
-            73,
-            183,
-            207,
-            231,
-            303
+            22,
+            53,
+            83,
+            193,
+            217,
+            241,
+            313
           ],
           "specialDefense": [
-            17,
-            38,
-            56,
-            133,
-            149,
-            165,
-            213
+            27,
+            50,
+            71,
+            159,
+            175,
+            191,
+            239
           ],
           "speed": [
-            11,
-            36,
-            60,
-            148,
-            168,
-            188,
-            248
+            20,
+            45,
+            69,
+            157,
+            177,
+            197,
+            257
           ]
         }
       },
@@ -306899,7 +309443,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Meganium",
+          "kind": "other",
+          "passiveSkillIds": [
+            17011001
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 1122,
+              "attack": 179,
+              "defense": 172,
+              "specialAttack": 313,
+              "specialDefense": 239,
+              "speed": 257
+            },
+            "rawProgression": {
+              "hp": [
+                177,
+                275,
+                365,
+                722,
+                802,
+                882,
+                1122
+              ],
+              "attack": [
+                17,
+                35,
+                53,
+                119,
+                131,
+                143,
+                179
+              ],
+              "defense": [
+                26,
+                42,
+                57,
+                112,
+                124,
+                136,
+                172
+              ],
+              "specialAttack": [
+                22,
+                53,
+                83,
+                193,
+                217,
+                241,
+                313
+              ],
+              "specialDefense": [
+                27,
+                50,
+                71,
+                159,
+                175,
+                191,
+                239
+              ],
+              "speed": [
+                20,
+                45,
+                69,
+                157,
+                177,
+                197,
+                257
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Meganium"
     },
     {
       "schemaVersion": 2,
@@ -318205,7 +320825,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Mawile",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040102,
+            18051102,
+            18096101
+          ]
+        },
+        {
+          "name": "Mega Mawile",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18040102,
+            18051102,
+            18096101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 749,
+              "attack": 606,
+              "defense": 296,
+              "specialAttack": 225,
+              "specialDefense": 225,
+              "speed": 316
+            }
+          }
+        }
+      ],
+      "baseForm": "Mawile"
     },
     {
       "schemaVersion": 2,
@@ -321389,7 +324040,26 @@
           17076402,
           17074902
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Morpeko Full Belly Mode",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            13014701,
+            22010105
+          ]
+        },
+        {
+          "name": "Morpeko Hangry Mode",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            13014701,
+            22010105
+          ]
+        }
+      ],
+      "baseForm": "Morpeko Full Belly Mode"
     },
     {
       "schemaVersion": 2,
@@ -327781,7 +330451,38 @@
           19051703,
           17077409
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Latias",
+          "kind": "other",
+          "passiveSkillIds": [
+            13016701,
+            17047609,
+            22010301
+          ]
+        },
+        {
+          "name": "Mega Latias",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13016701,
+            17047609,
+            22010701
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 767,
+              "attack": 352,
+              "defense": 213,
+              "specialAttack": 556,
+              "specialDefense": 256,
+              "speed": 461
+            }
+          }
+        }
+      ],
+      "baseForm": "Latias"
     },
     {
       "schemaVersion": 2,
@@ -328555,7 +331256,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Kyogre",
+          "kind": "other",
+          "passiveSkillIds": [
+            28010301,
+            99022701,
+            99022901,
+            13030501
+          ]
+        },
+        {
+          "name": "Primal Kyogre",
+          "kind": "primal",
+          "passiveSkillIds": [
+            28010301,
+            99022801,
+            99022901,
+            13030501
+          ]
+        }
+      ],
+      "baseForm": "Kyogre"
     },
     {
       "schemaVersion": 2,
@@ -329390,7 +332114,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Lopunny",
+          "kind": "other",
+          "passiveSkillIds": [
+            16012701,
+            12020405,
+            18092506
+          ]
+        },
+        {
+          "name": "Mega Lopunny",
+          "kind": "mega",
+          "passiveSkillIds": [
+            16012701,
+            12021005,
+            18092506
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 810,
+              "attack": 556,
+              "defense": 203,
+              "specialAttack": 322,
+              "specialDefense": 215,
+              "speed": 451
+            }
+          }
+        }
+      ],
+      "baseForm": "Lopunny"
     },
     {
       "schemaVersion": 2,
@@ -329412,12 +332167,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 773,
-          "attack": 316,
-          "defense": 245,
-          "specialAttack": 365,
-          "specialDefense": 245,
-          "speed": 228
+          "hp": 885,
+          "attack": 327,
+          "defense": 254,
+          "specialAttack": 418,
+          "specialDefense": 254,
+          "speed": 237
         },
         "maxLevelFiveStarPlus": {
           "hp": 873,
@@ -329429,58 +332184,58 @@
         },
         "rawProgression": {
           "hp": [
-            109,
-            177,
-            240,
-            493,
-            549,
-            605,
-            773
+            152,
+            227,
+            299,
+            585,
+            645,
+            705,
+            885
           ],
           "attack": [
-            12,
-            45,
-            75,
-            196,
-            220,
-            244,
-            316
+            23,
+            56,
+            86,
+            207,
+            231,
+            255,
+            327
           ],
           "defense": [
-            12,
-            36,
-            57,
-            145,
-            165,
-            185,
-            245
+            21,
+            45,
+            66,
+            154,
+            174,
+            194,
+            254
           ],
           "specialAttack": [
-            24,
-            60,
-            93,
-            225,
-            253,
-            281,
-            365
+            40,
+            79,
+            115,
+            258,
+            290,
+            322,
+            418
           ],
           "specialDefense": [
-            12,
-            36,
-            57,
-            145,
-            165,
-            185,
-            245
+            21,
+            45,
+            66,
+            154,
+            174,
+            194,
+            254
           ],
           "speed": [
-            16,
-            39,
-            60,
-            148,
-            164,
-            180,
-            228
+            25,
+            48,
+            69,
+            157,
+            173,
+            189,
+            237
           ]
         }
       },
@@ -330233,7 +332988,104 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Swampert",
+          "kind": "other",
+          "passiveSkillIds": [
+            13011603,
+            12010102,
+            13013001
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 885,
+              "attack": 327,
+              "defense": 254,
+              "specialAttack": 418,
+              "specialDefense": 254,
+              "speed": 237
+            },
+            "rawProgression": {
+              "hp": [
+                152,
+                227,
+                299,
+                585,
+                645,
+                705,
+                885
+              ],
+              "attack": [
+                23,
+                56,
+                86,
+                207,
+                231,
+                255,
+                327
+              ],
+              "defense": [
+                21,
+                45,
+                66,
+                154,
+                174,
+                194,
+                254
+              ],
+              "specialAttack": [
+                40,
+                79,
+                115,
+                258,
+                290,
+                322,
+                418
+              ],
+              "specialDefense": [
+                21,
+                45,
+                66,
+                154,
+                174,
+                194,
+                254
+              ],
+              "speed": [
+                25,
+                48,
+                69,
+                157,
+                173,
+                189,
+                237
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mega Swampert",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13011605,
+            12010104,
+            13013001
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 885,
+              "attack": 327,
+              "defense": 304,
+              "specialAttack": 501,
+              "specialDefense": 254,
+              "speed": 237
+            }
+          }
+        }
+      ],
+      "baseForm": "Swampert"
     },
     {
       "schemaVersion": 2,
@@ -331008,12 +333860,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 682,
-          "attack": 174,
-          "defense": 263,
-          "specialAttack": 167,
-          "specialDefense": 263,
-          "speed": 350
+          "hp": 747,
+          "attack": 178,
+          "defense": 267,
+          "specialAttack": 169,
+          "specialDefense": 267,
+          "speed": 356
         },
         "maxLevelFiveStarPlus": {
           "hp": 782,
@@ -331025,58 +333877,58 @@
         },
         "rawProgression": {
           "hp": [
-            100,
-            162,
-            222,
-            442,
-            490,
-            538,
-            682
+            115,
+            180,
+            240,
+            487,
+            539,
+            591,
+            747
           ],
           "attack": [
-            16,
-            33,
-            48,
-            114,
-            126,
-            138,
-            174
+            20,
+            37,
+            52,
+            118,
+            130,
+            142,
+            178
           ],
           "defense": [
-            13,
-            40,
-            64,
-            163,
-            183,
-            203,
-            263
+            17,
+            44,
+            68,
+            167,
+            187,
+            207,
+            267
           ],
           "specialAttack": [
-            8,
-            26,
-            41,
-            107,
-            119,
-            131,
-            167
+            10,
+            28,
+            43,
+            109,
+            121,
+            133,
+            169
           ],
           "specialDefense": [
-            13,
-            40,
-            64,
-            163,
-            183,
-            203,
-            263
+            17,
+            44,
+            68,
+            167,
+            187,
+            207,
+            267
           ],
           "speed": [
-            11,
-            45,
-            78,
-            210,
-            238,
-            266,
-            350
+            15,
+            51,
+            84,
+            216,
+            244,
+            272,
+            356
           ]
         }
       },
@@ -331763,7 +334615,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Medicham",
+          "kind": "other",
+          "passiveSkillIds": [
+            13020203
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 747,
+              "attack": 178,
+              "defense": 267,
+              "specialAttack": 169,
+              "specialDefense": 267,
+              "speed": 356
+            },
+            "rawProgression": {
+              "hp": [
+                115,
+                180,
+                240,
+                487,
+                539,
+                591,
+                747
+              ],
+              "attack": [
+                20,
+                37,
+                52,
+                118,
+                130,
+                142,
+                178
+              ],
+              "defense": [
+                17,
+                44,
+                68,
+                167,
+                187,
+                207,
+                267
+              ],
+              "specialAttack": [
+                10,
+                28,
+                43,
+                109,
+                121,
+                133,
+                169
+              ],
+              "specialDefense": [
+                17,
+                44,
+                68,
+                167,
+                187,
+                207,
+                267
+              ],
+              "speed": [
+                15,
+                51,
+                84,
+                216,
+                244,
+                272,
+                356
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Medicham"
     },
     {
       "schemaVersion": 2,
@@ -336610,7 +339538,30 @@
           19026403,
           13084702
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030901,
+            33010801,
+            11016003,
+            21010101
+          ]
+        },
+        {
+          "name": "Toxapex Tera Type: Poison",
+          "kind": "tera",
+          "passiveSkillIds": [
+            29030901,
+            99035301,
+            11016003,
+            21010101
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -342044,7 +344995,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Banette",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010601,
+            17041109,
+            13011305
+          ]
+        },
+        {
+          "name": "Mega Banette",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13060609,
+            17041109,
+            13011305
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 801,
+              "attack": 364,
+              "defense": 222,
+              "specialAttack": 260,
+              "specialDefense": 222,
+              "speed": 360
+            }
+          }
+        }
+      ],
+      "baseForm": "Banette"
     },
     {
       "schemaVersion": 2,
@@ -355664,7 +358646,36 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Eiscue Ice Face",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            17010501,
+            12010503
+          ]
+        },
+        {
+          "name": "Eiscue Noice Face",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            17010501,
+            12010503
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 947,
+              "attack": 546,
+              "defense": 220,
+              "specialAttack": 488,
+              "specialDefense": 187,
+              "speed": 471
+            }
+          }
+        }
+      ],
+      "baseForm": "Eiscue Ice Face"
     },
     {
       "schemaVersion": 2,
@@ -359594,7 +362605,35 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Pinsir",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020101
+          ]
+        },
+        {
+          "name": "Mega Pinsir",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18020901,
+            19010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 802,
+              "attack": 651,
+              "defense": 246,
+              "specialAttack": 115,
+              "specialDefense": 205,
+              "speed": 446
+            }
+          }
+        }
+      ],
+      "baseForm": "Pinsir"
     },
     {
       "schemaVersion": 2,
@@ -371584,12 +374623,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 717,
-          "attack": 301,
-          "defense": 317,
-          "specialAttack": 210,
-          "specialDefense": 334,
-          "speed": 248
+          "hp": 735,
+          "attack": 305,
+          "defense": 336,
+          "specialAttack": 213,
+          "specialDefense": 340,
+          "speed": 251
         },
         "maxLevelFiveStarPlus": {
           "hp": 817,
@@ -371601,58 +374640,58 @@
         },
         "rawProgression": {
           "hp": [
-            105,
-            170,
-            230,
-            477,
-            525,
-            573,
-            717
+            122,
+            187,
+            247,
+            495,
+            543,
+            591,
+            735
           ],
           "attack": [
-            14,
-            44,
-            71,
-            181,
-            205,
-            229,
-            301
+            18,
+            48,
+            75,
+            185,
+            209,
+            233,
+            305
           ],
           "defense": [
-            13,
-            46,
-            76,
-            197,
-            221,
-            245,
-            317
+            17,
+            51,
+            84,
+            216,
+            240,
+            264,
+            336
           ],
           "specialAttack": [
-            10,
-            32,
-            53,
-            130,
-            146,
-            162,
-            210
+            13,
+            35,
+            56,
+            133,
+            149,
+            165,
+            213
           ],
           "specialDefense": [
-            14,
-            49,
-            82,
-            214,
-            238,
-            262,
-            334
+            19,
+            55,
+            88,
+            220,
+            244,
+            268,
+            340
           ],
           "speed": [
-            11,
-            36,
-            60,
-            148,
-            168,
-            188,
-            248
+            14,
+            39,
+            63,
+            151,
+            171,
+            191,
+            251
           ]
         }
       },
@@ -372374,7 +375413,84 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Dusknoir",
+          "kind": "other",
+          "passiveSkillIds": [
+            18030101,
+            21010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 735,
+              "attack": 305,
+              "defense": 336,
+              "specialAttack": 213,
+              "specialDefense": 340,
+              "speed": 251
+            },
+            "rawProgression": {
+              "hp": [
+                122,
+                187,
+                247,
+                495,
+                543,
+                591,
+                735
+              ],
+              "attack": [
+                18,
+                48,
+                75,
+                185,
+                209,
+                233,
+                305
+              ],
+              "defense": [
+                17,
+                51,
+                84,
+                216,
+                240,
+                264,
+                336
+              ],
+              "specialAttack": [
+                13,
+                35,
+                56,
+                133,
+                149,
+                165,
+                213
+              ],
+              "specialDefense": [
+                19,
+                55,
+                88,
+                220,
+                244,
+                268,
+                340
+              ],
+              "speed": [
+                14,
+                39,
+                63,
+                151,
+                171,
+                191,
+                251
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Dusknoir"
     },
     {
       "schemaVersion": 2,
@@ -377170,7 +380286,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Steelix",
+          "kind": "other",
+          "passiveSkillIds": [
+            99020901,
+            17076109,
+            19052101
+          ]
+        },
+        {
+          "name": "Mega Steelix",
+          "kind": "mega",
+          "passiveSkillIds": [
+            99020901,
+            17076109,
+            19052101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 827,
+              "attack": 667,
+              "defense": 312,
+              "specialAttack": 296,
+              "specialDefense": 219,
+              "speed": 311
+            }
+          }
+        }
+      ],
+      "baseForm": "Steelix"
     },
     {
       "schemaVersion": 2,
@@ -379594,7 +382741,26 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Mew Pre-Sync Move",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            13010401,
+            18041609
+          ]
+        },
+        {
+          "name": "Mew Post-Sync Move",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            13010401,
+            18041609
+          ]
+        }
+      ],
+      "baseForm": "Mew Pre-Sync Move"
     },
     {
       "schemaVersion": 2,
@@ -382789,12 +385955,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 850,
-          "attack": 346,
-          "defense": 104,
-          "specialAttack": 346,
-          "specialDefense": 194,
-          "speed": 224
+          "hp": 868,
+          "attack": 351,
+          "defense": 107,
+          "specialAttack": 376,
+          "specialDefense": 214,
+          "speed": 228
         },
         "maxLevelFiveStarPlus": {
           "hp": 950,
@@ -382806,58 +385972,58 @@
         },
         "rawProgression": {
           "hp": [
-            67,
-            172,
-            240,
-            542,
-            606,
-            670,
-            850
+            85,
+            190,
+            257,
+            560,
+            624,
+            688,
+            868
           ],
           "attack": [
-            10,
-            56,
-            86,
-            218,
-            246,
-            274,
-            346
+            15,
+            61,
+            91,
+            223,
+            251,
+            279,
+            351
           ],
           "defense": [
-            8,
-            22,
-            31,
-            64,
-            72,
-            80,
-            104
+            11,
+            25,
+            34,
+            67,
+            75,
+            83,
+            107
           ],
           "specialAttack": [
-            10,
-            56,
-            86,
-            218,
-            246,
-            274,
-            346
+            15,
+            63,
+            93,
+            236,
+            264,
+            292,
+            376
           ],
           "specialDefense": [
-            8,
-            34,
-            49,
-            126,
-            142,
-            158,
-            194
+            11,
+            39,
+            57,
+            134,
+            150,
+            166,
+            214
           ],
           "speed": [
-            7,
-            38,
-            56,
-            144,
-            160,
-            176,
-            224
+            11,
+            42,
+            60,
+            148,
+            164,
+            180,
+            228
           ]
         }
       },
@@ -383570,7 +386736,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Dewgong",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010402
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 868,
+              "attack": 351,
+              "defense": 107,
+              "specialAttack": 376,
+              "specialDefense": 214,
+              "speed": 228
+            },
+            "rawProgression": {
+              "hp": [
+                85,
+                190,
+                257,
+                560,
+                624,
+                688,
+                868
+              ],
+              "attack": [
+                15,
+                61,
+                91,
+                223,
+                251,
+                279,
+                351
+              ],
+              "defense": [
+                11,
+                25,
+                34,
+                67,
+                75,
+                83,
+                107
+              ],
+              "specialAttack": [
+                15,
+                63,
+                93,
+                236,
+                264,
+                292,
+                376
+              ],
+              "specialDefense": [
+                11,
+                39,
+                57,
+                134,
+                150,
+                166,
+                214
+              ],
+              "speed": [
+                11,
+                42,
+                60,
+                148,
+                164,
+                180,
+                228
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Dewgong"
     },
     {
       "schemaVersion": 2,
@@ -385989,7 +389231,30 @@
           15010301,
           13081402
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030901,
+            33011401,
+            99042301,
+            13024902
+          ]
+        },
+        {
+          "name": "Gengar Tera Type: Ghost",
+          "kind": "tera",
+          "passiveSkillIds": [
+            29030901,
+            99042201,
+            99042301,
+            13024902
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -389239,12 +392504,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 695,
-          "attack": 315,
-          "defense": 194,
-          "specialAttack": 243,
-          "specialDefense": 206,
-          "speed": 356
+          "hp": 710,
+          "attack": 354,
+          "defense": 196,
+          "specialAttack": 246,
+          "specialDefense": 209,
+          "speed": 376
         },
         "maxLevelFiveStarPlus": {
           "hp": 795,
@@ -389256,58 +392521,58 @@
         },
         "rawProgression": {
           "hp": [
-            92,
-            155,
-            215,
-            435,
-            487,
-            539,
-            695
+            107,
+            170,
+            230,
+            450,
+            502,
+            554,
+            710
           ],
           "attack": [
-            11,
-            44,
-            74,
-            195,
-            219,
-            243,
-            315
+            15,
+            49,
+            82,
+            214,
+            242,
+            270,
+            354
           ],
           "defense": [
-            10,
-            30,
-            48,
-            114,
-            130,
-            146,
-            194
+            12,
+            32,
+            50,
+            116,
+            132,
+            148,
+            196
           ],
           "specialAttack": [
-            10,
-            34,
-            55,
-            143,
-            163,
-            183,
-            243
+            13,
+            37,
+            58,
+            146,
+            166,
+            186,
+            246
           ],
           "specialDefense": [
-            11,
-            31,
-            49,
-            126,
-            142,
-            158,
-            206
+            14,
+            34,
+            52,
+            129,
+            145,
+            161,
+            209
           ],
           "speed": [
-            15,
-            51,
-            84,
-            216,
-            244,
-            272,
-            356
+            20,
+            57,
+            93,
+            236,
+            264,
+            292,
+            376
           ]
         }
       },
@@ -389968,7 +393233,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Victreebel",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040702
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 710,
+              "attack": 354,
+              "defense": 196,
+              "specialAttack": 246,
+              "specialDefense": 209,
+              "speed": 376
+            },
+            "rawProgression": {
+              "hp": [
+                107,
+                170,
+                230,
+                450,
+                502,
+                554,
+                710
+              ],
+              "attack": [
+                15,
+                49,
+                82,
+                214,
+                242,
+                270,
+                354
+              ],
+              "defense": [
+                12,
+                32,
+                50,
+                116,
+                132,
+                148,
+                196
+              ],
+              "specialAttack": [
+                13,
+                37,
+                58,
+                146,
+                166,
+                186,
+                246
+              ],
+              "specialDefense": [
+                14,
+                34,
+                52,
+                129,
+                145,
+                161,
+                209
+              ],
+              "speed": [
+                20,
+                57,
+                93,
+                236,
+                264,
+                292,
+                376
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Victreebel"
     },
     {
       "schemaVersion": 2,
@@ -391142,7 +394483,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Pikachu Before “The Original Thunder”",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28040801,
+            99039001,
+            99039101,
+            99039201
+          ]
+        },
+        {
+          "name": "Pikachu After “The Original Thunder”",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28040801,
+            99039001,
+            99039101,
+            99039201
+          ]
+        }
+      ],
+      "baseForm": "Pikachu Before “The Original Thunder”"
     },
     {
       "schemaVersion": 2,
@@ -391968,7 +395332,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            28040201,
+            33011501,
+            99030301,
+            99030401
+          ]
+        },
+        {
+          "name": "Charizard Tera Type: Dragon",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28040201,
+            99030201,
+            99030301,
+            99030401
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -400190,12 +403577,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 1215,
-          "attack": 469,
-          "defense": 150,
-          "specialAttack": 150,
-          "specialDefense": 149,
-          "speed": 297
+          "hp": 1240,
+          "attack": 508,
+          "defense": 153,
+          "specialAttack": 152,
+          "specialDefense": 151,
+          "speed": 301
         },
         "maxLevelFiveStarPlus": {
           "hp": 1315,
@@ -400207,58 +403594,58 @@
         },
         "rawProgression": {
           "hp": [
-            75,
-            190,
-            295,
-            735,
-            831,
-            927,
-            1215
+            90,
+            207,
+            320,
+            760,
+            856,
+            952,
+            1240
           ],
           "attack": [
-            21,
-            68,
-            113,
-            289,
-            325,
-            361,
-            469
+            27,
+            76,
+            121,
+            308,
+            348,
+            388,
+            508
           ],
           "defense": [
-            9,
-            23,
-            35,
-            90,
-            102,
-            114,
-            150
+            12,
+            26,
+            38,
+            93,
+            105,
+            117,
+            153
           ],
           "specialAttack": [
-            4,
-            20,
-            35,
-            90,
-            102,
-            114,
-            150
+            6,
+            22,
+            37,
+            92,
+            104,
+            116,
+            152
           ],
           "specialDefense": [
-            8,
-            22,
-            34,
-            89,
-            101,
-            113,
-            149
+            10,
+            24,
+            36,
+            91,
+            103,
+            115,
+            151
           ],
           "speed": [
-            11,
-            40,
-            67,
-            177,
-            201,
-            225,
-            297
+            15,
+            44,
+            71,
+            181,
+            205,
+            229,
+            301
           ]
         }
       },
@@ -400919,7 +404306,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Rampardos",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 1240,
+              "attack": 508,
+              "defense": 153,
+              "specialAttack": 152,
+              "specialDefense": 151,
+              "speed": 301
+            },
+            "rawProgression": {
+              "hp": [
+                90,
+                207,
+                320,
+                760,
+                856,
+                952,
+                1240
+              ],
+              "attack": [
+                27,
+                76,
+                121,
+                308,
+                348,
+                388,
+                508
+              ],
+              "defense": [
+                12,
+                26,
+                38,
+                93,
+                105,
+                117,
+                153
+              ],
+              "specialAttack": [
+                6,
+                22,
+                37,
+                92,
+                104,
+                116,
+                152
+              ],
+              "specialDefense": [
+                10,
+                24,
+                36,
+                91,
+                103,
+                115,
+                151
+              ],
+              "speed": [
+                15,
+                44,
+                71,
+                181,
+                205,
+                229,
+                301
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Rampardos"
     },
     {
       "schemaVersion": 2,
@@ -404635,7 +408098,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Meloetta Aria Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28010401,
+            99014401,
+            99014501,
+            99014601
+          ]
+        },
+        {
+          "name": "Meloetta Pirouette Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28010401,
+            99014401,
+            99014502,
+            99014601
+          ]
+        }
+      ],
+      "baseForm": "Meloetta Aria Forme"
     },
     {
       "schemaVersion": 2,
@@ -406987,12 +410473,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 800,
-          "attack": 114,
-          "defense": 250,
-          "specialAttack": 136,
-          "specialDefense": 291,
-          "speed": 236
+          "hp": 903,
+          "attack": 119,
+          "defense": 260,
+          "specialAttack": 144,
+          "specialDefense": 352,
+          "speed": 246
         },
         "maxLevelFiveStarPlus": {
           "hp": 900,
@@ -407004,58 +410490,58 @@
         },
         "rawProgression": {
           "hp": [
-            82,
-            177,
-            237,
-            512,
-            572,
-            632,
-            800
+            120,
+            225,
+            292,
+            595,
+            659,
+            723,
+            903
           ],
           "attack": [
-            5,
-            21,
-            30,
-            74,
-            82,
-            90,
-            114
+            10,
+            26,
+            35,
+            79,
+            87,
+            95,
+            119
           ],
           "defense": [
-            9,
-            42,
-            63,
-            162,
-            182,
-            202,
-            250
+            19,
+            52,
+            73,
+            172,
+            192,
+            212,
+            260
           ],
           "specialAttack": [
-            6,
-            34,
-            52,
-            96,
+            14,
+            42,
+            60,
             104,
             112,
-            136
+            120,
+            144
           ],
           "specialDefense": [
-            9,
-            49,
-            73,
-            183,
-            207,
-            231,
-            291
+            21,
+            65,
+            92,
+            224,
+            252,
+            280,
+            352
           ],
           "speed": [
-            7,
-            39,
-            60,
-            148,
-            168,
-            188,
-            236
+            17,
+            49,
+            70,
+            158,
+            178,
+            198,
+            246
           ]
         }
       },
@@ -407742,7 +411228,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Serperior",
+          "kind": "other",
+          "passiveSkillIds": [
+            18020401
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 903,
+              "attack": 119,
+              "defense": 260,
+              "specialAttack": 144,
+              "specialDefense": 352,
+              "speed": 246
+            },
+            "rawProgression": {
+              "hp": [
+                120,
+                225,
+                292,
+                595,
+                659,
+                723,
+                903
+              ],
+              "attack": [
+                10,
+                26,
+                35,
+                79,
+                87,
+                95,
+                119
+              ],
+              "defense": [
+                19,
+                52,
+                73,
+                172,
+                192,
+                212,
+                260
+              ],
+              "specialAttack": [
+                14,
+                42,
+                60,
+                104,
+                112,
+                120,
+                144
+              ],
+              "specialDefense": [
+                21,
+                65,
+                92,
+                224,
+                252,
+                280,
+                352
+              ],
+              "speed": [
+                17,
+                49,
+                70,
+                158,
+                178,
+                198,
+                246
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Serperior"
     },
     {
       "schemaVersion": 2,
@@ -410156,12 +413718,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 485,
-          "attack": 168,
-          "defense": 300,
-          "specialAttack": 173,
-          "specialDefense": 300,
-          "speed": 155
+          "hp": 500,
+          "attack": 170,
+          "defense": 306,
+          "specialAttack": 176,
+          "specialDefense": 306,
+          "speed": 157
         },
         "maxLevelFiveStarPlus": {
           "hp": 585,
@@ -410173,58 +413735,58 @@
         },
         "rawProgression": {
           "hp": [
-            110,
-            150,
-            187,
-            325,
-            357,
-            389,
-            485
+            125,
+            165,
+            202,
+            340,
+            372,
+            404,
+            500
           ],
           "attack": [
-            9,
-            27,
-            42,
-            108,
-            120,
-            132,
-            168
+            11,
+            29,
+            44,
+            110,
+            122,
+            134,
+            170
           ],
           "defense": [
-            14,
-            43,
-            70,
-            180,
-            204,
-            228,
-            300
+            19,
+            49,
+            76,
+            186,
+            210,
+            234,
+            306
           ],
           "specialAttack": [
-            14,
-            32,
-            47,
-            113,
-            125,
-            137,
-            173
+            17,
+            35,
+            50,
+            116,
+            128,
+            140,
+            176
           ],
           "specialDefense": [
-            14,
-            43,
-            70,
-            180,
-            204,
-            228,
-            300
+            19,
+            49,
+            76,
+            186,
+            210,
+            234,
+            306
           ],
           "speed": [
-            8,
-            25,
-            40,
-            95,
-            107,
-            119,
-            155
+            10,
+            27,
+            42,
+            97,
+            109,
+            121,
+            157
           ]
         }
       },
@@ -410911,7 +414473,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Probopass",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010205
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 500,
+              "attack": 170,
+              "defense": 306,
+              "specialAttack": 176,
+              "specialDefense": 306,
+              "speed": 157
+            },
+            "rawProgression": {
+              "hp": [
+                125,
+                165,
+                202,
+                340,
+                372,
+                404,
+                500
+              ],
+              "attack": [
+                11,
+                29,
+                44,
+                110,
+                122,
+                134,
+                170
+              ],
+              "defense": [
+                19,
+                49,
+                76,
+                186,
+                210,
+                234,
+                306
+              ],
+              "specialAttack": [
+                17,
+                35,
+                50,
+                116,
+                128,
+                140,
+                176
+              ],
+              "specialDefense": [
+                19,
+                49,
+                76,
+                186,
+                210,
+                234,
+                306
+              ],
+              "speed": [
+                10,
+                27,
+                42,
+                97,
+                109,
+                121,
+                157
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Probopass"
     },
     {
       "schemaVersion": 2,
@@ -411747,12 +415385,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 660,
-          "attack": 450,
-          "defense": 222,
-          "specialAttack": 166,
-          "specialDefense": 170,
-          "speed": 515
+          "hp": 672,
+          "attack": 469,
+          "defense": 225,
+          "specialAttack": 168,
+          "specialDefense": 172,
+          "speed": 545
         },
         "maxLevelFiveStarPlus": {
           "hp": 760,
@@ -411764,58 +415402,58 @@
         },
         "rawProgression": {
           "hp": [
-            90,
-            147,
-            200,
-            420,
-            468,
-            516,
-            660
+            102,
+            160,
+            212,
+            432,
+            480,
+            528,
+            672
           ],
           "attack": [
-            19,
-            63,
-            105,
-            270,
-            306,
-            342,
-            450
+            25,
+            71,
+            113,
+            289,
+            325,
+            361,
+            469
           ],
           "defense": [
-            10,
-            33,
-            54,
-            142,
-            158,
-            174,
-            222
+            13,
+            36,
+            57,
+            145,
+            161,
+            177,
+            225
           ],
           "specialAttack": [
-            8,
-            25,
-            40,
-            106,
-            118,
-            130,
-            166
+            10,
+            27,
+            42,
+            108,
+            120,
+            132,
+            168
           ],
           "specialDefense": [
-            8,
-            26,
-            44,
-            110,
-            122,
-            134,
-            170
+            10,
+            28,
+            46,
+            112,
+            124,
+            136,
+            172
           ],
           "speed": [
-            17,
-            69,
-            117,
-            315,
-            355,
-            395,
-            515
+            23,
+            76,
+            127,
+            325,
+            369,
+            413,
+            545
           ]
         }
       },
@@ -412528,7 +416166,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Scolipede",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040502
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 672,
+              "attack": 469,
+              "defense": 225,
+              "specialAttack": 168,
+              "specialDefense": 172,
+              "speed": 545
+            },
+            "rawProgression": {
+              "hp": [
+                102,
+                160,
+                212,
+                432,
+                480,
+                528,
+                672
+              ],
+              "attack": [
+                25,
+                71,
+                113,
+                289,
+                325,
+                361,
+                469
+              ],
+              "defense": [
+                13,
+                36,
+                57,
+                145,
+                161,
+                177,
+                225
+              ],
+              "specialAttack": [
+                10,
+                27,
+                42,
+                108,
+                120,
+                132,
+                168
+              ],
+              "specialDefense": [
+                10,
+                28,
+                46,
+                112,
+                124,
+                136,
+                172
+              ],
+              "speed": [
+                23,
+                76,
+                127,
+                325,
+                369,
+                413,
+                545
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Scolipede"
     },
     {
       "schemaVersion": 2,
@@ -415776,7 +419490,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Alakazam",
+          "kind": "other",
+          "passiveSkillIds": [
+            17010801,
+            18041801,
+            18020301
+          ]
+        },
+        {
+          "name": "Mega Alakazam",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17010801,
+            18041801,
+            18020301
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 684,
+              "attack": 95,
+              "defense": 240,
+              "specialAttack": 384,
+              "specialDefense": 358,
+              "speed": 583
+            }
+          }
+        }
+      ],
+      "baseForm": "Alakazam"
     },
     {
       "schemaVersion": 2,
@@ -421328,7 +425073,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Scizor",
+          "kind": "other",
+          "passiveSkillIds": [
+            18094609,
+            12011302,
+            13017702
+          ]
+        },
+        {
+          "name": "Mega Scizor",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18094609,
+            12011303,
+            13017705
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 862,
+              "attack": 536,
+              "defense": 294,
+              "specialAttack": 260,
+              "specialDefense": 264,
+              "speed": 351
+            }
+          }
+        }
+      ],
+      "baseForm": "Scizor"
     },
     {
       "schemaVersion": 2,
@@ -422935,12 +426711,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 690,
-          "attack": 415,
-          "defense": 168,
-          "specialAttack": 442,
-          "specialDefense": 178,
-          "speed": 298
+          "hp": 729,
+          "attack": 467,
+          "defense": 174,
+          "specialAttack": 457,
+          "specialDefense": 186,
+          "speed": 326
         },
         "maxLevelFiveStarPlus": {
           "hp": 790,
@@ -422952,58 +426728,58 @@
         },
         "rawProgression": {
           "hp": [
-            100,
-            162,
-            219,
-            450,
-            498,
-            546,
-            690
+            139,
+            201,
+            258,
+            489,
+            537,
+            585,
+            729
           ],
           "attack": [
-            20,
-            62,
-            101,
-            255,
+            36,
+            80,
+            122,
             287,
-            319,
-            415
+            323,
+            359,
+            467
           ],
           "defense": [
-            10,
-            27,
-            42,
-            108,
-            120,
-            132,
-            168
+            16,
+            33,
+            48,
+            114,
+            126,
+            138,
+            174
           ],
           "specialAttack": [
-            15,
-            58,
-            97,
-            262,
-            298,
-            334,
-            442
+            30,
+            73,
+            112,
+            277,
+            313,
+            349,
+            457
           ],
           "specialDefense": [
-            16,
-            34,
-            52,
-            118,
-            130,
-            142,
-            178
+            24,
+            42,
+            60,
+            126,
+            138,
+            150,
+            186
           ],
           "speed": [
-            11,
-            41,
-            68,
-            178,
-            202,
-            226,
-            298
+            22,
+            55,
+            85,
+            206,
+            230,
+            254,
+            326
           ]
         }
       },
@@ -423726,7 +427502,85 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Decidueye",
+          "kind": "other",
+          "passiveSkillIds": [
+            13014805,
+            18092705,
+            18092805
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 729,
+              "attack": 467,
+              "defense": 174,
+              "specialAttack": 457,
+              "specialDefense": 186,
+              "speed": 326
+            },
+            "rawProgression": {
+              "hp": [
+                139,
+                201,
+                258,
+                489,
+                537,
+                585,
+                729
+              ],
+              "attack": [
+                36,
+                80,
+                122,
+                287,
+                323,
+                359,
+                467
+              ],
+              "defense": [
+                16,
+                33,
+                48,
+                114,
+                126,
+                138,
+                174
+              ],
+              "specialAttack": [
+                30,
+                73,
+                112,
+                277,
+                313,
+                349,
+                457
+              ],
+              "specialDefense": [
+                24,
+                42,
+                60,
+                126,
+                138,
+                150,
+                186
+              ],
+              "speed": [
+                22,
+                55,
+                85,
+                206,
+                230,
+                254,
+                326
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Decidueye"
     },
     {
       "schemaVersion": 2,
@@ -425447,7 +429301,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Greninja",
+          "kind": "other",
+          "passiveSkillIds": [
+            28041601,
+            99046801,
+            99046901,
+            99047001
+          ]
+        },
+        {
+          "name": "Mega Greninja",
+          "kind": "mega",
+          "passiveSkillIds": [
+            28041601,
+            99046801,
+            99046901,
+            99047001
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 861,
+              "attack": 532,
+              "defense": 195,
+              "specialAttack": 532,
+              "specialDefense": 207,
+              "speed": 462
+            }
+          }
+        }
+      ],
+      "baseForm": "Greninja"
     },
     {
       "schemaVersion": 2,
@@ -426214,7 +430101,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Greninja Sync Move: Water",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            28011501,
+            99011901,
+            13030201,
+            18102209
+          ]
+        },
+        {
+          "name": "Greninja Sync Move: Dark",
+          "kind": "sync-variant",
+          "passiveSkillIds": [
+            28011501,
+            99012001,
+            17041302,
+            18049109
+          ]
+        }
+      ],
+      "baseForm": "Greninja Sync Move: Water"
     },
     {
       "schemaVersion": 2,
@@ -427015,12 +430925,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 822,
-          "attack": 168,
-          "defense": 174,
-          "specialAttack": 352,
-          "specialDefense": 210,
-          "speed": 450
+          "hp": 865,
+          "attack": 174,
+          "defense": 182,
+          "specialAttack": 381,
+          "specialDefense": 218,
+          "speed": 484
         },
         "maxLevelFiveStarPlus": {
           "hp": 922,
@@ -427032,58 +430942,58 @@
         },
         "rawProgression": {
           "hp": [
-            106,
-            178,
-            247,
-            522,
-            582,
-            642,
-            822
+            149,
+            221,
+            290,
+            565,
+            625,
+            685,
+            865
           ],
           "attack": [
-            9,
-            27,
-            42,
-            108,
-            120,
-            132,
-            168
-          ],
-          "defense": [
-            12,
-            30,
+            15,
+            33,
             48,
             114,
             126,
             138,
             174
           ],
+          "defense": [
+            20,
+            38,
+            56,
+            122,
+            134,
+            146,
+            182
+          ],
           "specialAttack": [
-            13,
-            47,
-            80,
-            212,
-            240,
-            268,
-            352
+            25,
+            62,
+            98,
+            241,
+            269,
+            297,
+            381
           ],
           "specialDefense": [
-            14,
-            35,
-            53,
-            130,
-            146,
-            162,
-            210
+            22,
+            43,
+            61,
+            138,
+            154,
+            170,
+            218
           ],
           "speed": [
-            19,
-            63,
-            105,
-            270,
-            306,
-            342,
-            450
+            36,
+            83,
+            128,
+            304,
+            340,
+            376,
+            484
           ]
         }
       },
@@ -427746,7 +431656,85 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Delphox",
+          "kind": "other",
+          "passiveSkillIds": [
+            18070204,
+            13012605,
+            17041109
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 865,
+              "attack": 174,
+              "defense": 182,
+              "specialAttack": 381,
+              "specialDefense": 218,
+              "speed": 484
+            },
+            "rawProgression": {
+              "hp": [
+                149,
+                221,
+                290,
+                565,
+                625,
+                685,
+                865
+              ],
+              "attack": [
+                15,
+                33,
+                48,
+                114,
+                126,
+                138,
+                174
+              ],
+              "defense": [
+                20,
+                38,
+                56,
+                122,
+                134,
+                146,
+                182
+              ],
+              "specialAttack": [
+                25,
+                62,
+                98,
+                241,
+                269,
+                297,
+                381
+              ],
+              "specialDefense": [
+                22,
+                43,
+                61,
+                138,
+                154,
+                170,
+                218
+              ],
+              "speed": [
+                36,
+                83,
+                128,
+                304,
+                340,
+                376,
+                484
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Delphox"
     },
     {
       "schemaVersion": 2,
@@ -434693,7 +438681,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Absol",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010603,
+            17042409,
+            17050405
+          ]
+        },
+        {
+          "name": "Mega Absol",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13010605,
+            17042409,
+            17050405
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 813,
+              "attack": 542,
+              "defense": 172,
+              "specialAttack": 314,
+              "specialDefense": 172,
+              "speed": 448
+            }
+          }
+        }
+      ],
+      "baseForm": "Absol"
     },
     {
       "schemaVersion": 2,
@@ -437105,7 +441124,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Tyranitar",
+          "kind": "other",
+          "passiveSkillIds": [
+            28011001,
+            99016201,
+            99016301,
+            13015901
+          ]
+        },
+        {
+          "name": "Mega Tyranitar",
+          "kind": "mega",
+          "passiveSkillIds": [
+            28011001,
+            99016201,
+            99016301,
+            13015901
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 881,
+              "attack": 612,
+              "defense": 241,
+              "specialAttack": 454,
+              "specialDefense": 168,
+              "speed": 368
+            }
+          }
+        }
+      ],
+      "baseForm": "Tyranitar"
     },
     {
       "schemaVersion": 2,
@@ -448986,7 +453038,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Rayquaza",
+          "kind": "other",
+          "passiveSkillIds": [
+            28010501,
+            18095201,
+            13015701,
+            12020104
+          ]
+        },
+        {
+          "name": "Mega Rayquaza",
+          "kind": "mega",
+          "passiveSkillIds": [
+            28010501,
+            18095201,
+            13015701,
+            12020104
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 774,
+              "attack": 326,
+              "defense": 162,
+              "specialAttack": 326,
+              "specialDefense": 162,
+              "speed": 554
+            }
+          }
+        }
+      ],
+      "baseForm": "Rayquaza"
     },
     {
       "schemaVersion": 2,
@@ -452252,7 +456337,36 @@
           17042101,
           17073909
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Metagross",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010703,
+            18020901
+          ]
+        },
+        {
+          "name": "Mega Metagross",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13010703,
+            18020901
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 619,
+              "attack": 672,
+              "defense": 275,
+              "specialAttack": 173,
+              "specialDefense": 270,
+              "speed": 318
+            }
+          }
+        }
+      ],
+      "baseForm": "Metagross"
     },
     {
       "schemaVersion": 2,
@@ -456423,7 +460537,38 @@
           18101202,
           18090302
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Latios",
+          "kind": "other",
+          "passiveSkillIds": [
+            17049301,
+            17044604,
+            22010701
+          ]
+        },
+        {
+          "name": "Mega Latios",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17049301,
+            17044609,
+            22010701
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 840,
+              "attack": 204,
+              "defense": 397,
+              "specialAttack": 337,
+              "specialDefense": 483,
+              "speed": 354
+            }
+          }
+        }
+      ],
+      "baseForm": "Latios"
     },
     {
       "schemaVersion": 2,
@@ -459087,7 +463232,38 @@
           19027601,
           17063509
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Diancie",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040202,
+            18103609,
+            18021701
+          ]
+        },
+        {
+          "name": "Mega Diancie",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18040202,
+            18103609,
+            18021701
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 815,
+              "attack": 556,
+              "defense": 261,
+              "specialAttack": 408,
+              "specialDefense": 218,
+              "speed": 354
+            }
+          }
+        }
+      ],
+      "baseForm": "Diancie"
     },
     {
       "schemaVersion": 2,
@@ -462491,7 +466667,38 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Sharpedo",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040502,
+            13010505,
+            16010305
+          ]
+        },
+        {
+          "name": "Mega Sharpedo",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18040502,
+            13010505,
+            16010305
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 853,
+              "attack": 512,
+              "defense": 204,
+              "specialAttack": 466,
+              "specialDefense": 204,
+              "speed": 670
+            }
+          }
+        }
+      ],
+      "baseForm": "Sharpedo"
     },
     {
       "schemaVersion": 2,
@@ -464106,7 +468313,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Necrozma Dusk Mane",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28010701,
+            13015001,
+            17043101,
+            23010701
+          ]
+        },
+        {
+          "name": "Necrozma Ultra Necrozma",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28010701,
+            13010402,
+            12020104,
+            23010701
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 958,
+              "attack": 434,
+              "defense": 199,
+              "specialAttack": 489,
+              "specialDefense": 199,
+              "speed": 530
+            }
+          }
+        }
+      ],
+      "baseForm": "Necrozma Dusk Mane"
     },
     {
       "schemaVersion": 2,
@@ -467370,7 +471610,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Zygarde 50% Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28010801,
+            17047301,
+            15010101,
+            16013005
+          ]
+        },
+        {
+          "name": "Zygarde Complete Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            28010801,
+            13030101,
+            18020901,
+            13016505
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 806,
+              "attack": 667,
+              "defense": 189,
+              "specialAttack": 667,
+              "specialDefense": 187,
+              "speed": 528
+            }
+          }
+        }
+      ],
+      "baseForm": "Zygarde 50% Forme"
     },
     {
       "schemaVersion": 2,
@@ -469182,7 +473455,38 @@
           17073709,
           17046209
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Blastoise",
+          "kind": "other",
+          "passiveSkillIds": [
+            18043704,
+            18091009,
+            17042101
+          ]
+        },
+        {
+          "name": "Mega Blastoise",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18043704,
+            18091009,
+            17042101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 876,
+              "attack": 214,
+              "defense": 458,
+              "specialAttack": 250,
+              "specialDefense": 458,
+              "speed": 214
+            }
+          }
+        }
+      ],
+      "baseForm": "Blastoise"
     },
     {
       "schemaVersion": 2,
@@ -470815,7 +475119,40 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Lucario",
+          "kind": "other",
+          "passiveSkillIds": [
+            28020401,
+            99011601,
+            11011003,
+            17049501
+          ]
+        },
+        {
+          "name": "Mega Lucario",
+          "kind": "mega",
+          "passiveSkillIds": [
+            28020401,
+            99011601,
+            11011003,
+            17049501
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 881,
+              "attack": 309,
+              "defense": 483,
+              "specialAttack": 434,
+              "specialDefense": 483,
+              "speed": 370
+            }
+          }
+        }
+      ],
+      "baseForm": "Lucario"
     },
     {
       "schemaVersion": 2,
@@ -483301,7 +487638,30 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "(base)",
+          "kind": "other",
+          "passiveSkillIds": [
+            28041301,
+            33010601,
+            99041401,
+            99045201
+          ]
+        },
+        {
+          "name": "Furret Tera Type: Ice",
+          "kind": "tera",
+          "passiveSkillIds": [
+            28041301,
+            99041301,
+            99041401,
+            99045201
+          ]
+        }
+      ],
+      "baseForm": "(base)"
     },
     {
       "schemaVersion": 2,
@@ -485768,7 +490128,38 @@
           13030101,
           17074201
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Venusaur",
+          "kind": "other",
+          "passiveSkillIds": [
+            17042204,
+            18047809,
+            15010302
+          ]
+        },
+        {
+          "name": "Mega Venusaur",
+          "kind": "mega",
+          "passiveSkillIds": [
+            17050302,
+            18047809,
+            15010302
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 932,
+              "attack": 352,
+              "defense": 316,
+              "specialAttack": 422,
+              "specialDefense": 379,
+              "speed": 214
+            }
+          }
+        }
+      ],
+      "baseForm": "Venusaur"
     },
     {
       "schemaVersion": 2,
@@ -489172,7 +493563,38 @@
           18051501,
           17073709
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Blaziken",
+          "kind": "other",
+          "passiveSkillIds": [
+            15010102,
+            18101102,
+            18040709
+          ]
+        },
+        {
+          "name": "Mega Blaziken",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13015901,
+            15010601,
+            18100509
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 828,
+              "attack": 667,
+              "defense": 224,
+              "specialAttack": 444,
+              "specialDefense": 224,
+              "speed": 559
+            }
+          }
+        }
+      ],
+      "baseForm": "Blaziken"
     },
     {
       "schemaVersion": 2,
@@ -495046,7 +499468,38 @@
           17074003,
           17074103
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Charizard",
+          "kind": "other",
+          "passiveSkillIds": [
+            15010601,
+            13030101,
+            12020104
+          ]
+        },
+        {
+          "name": "Mega Charizard X",
+          "kind": "mega",
+          "passiveSkillIds": [
+            15010601,
+            13030101,
+            12020104
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 948,
+              "attack": 667,
+              "defense": 193,
+              "specialAttack": 667,
+              "specialDefense": 193,
+              "speed": 393
+            }
+          }
+        }
+      ],
+      "baseForm": "Charizard"
     },
     {
       "schemaVersion": 2,
@@ -497589,7 +502042,85 @@
           17040201,
           18046409
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Deoxys Normal Forme (Before “Try This!”)",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18095201,
+            18090101,
+            17043101
+          ]
+        },
+        {
+          "name": "Deoxys Attack Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18095201,
+            23011301,
+            17049202
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 856,
+              "attack": 592,
+              "defense": 142,
+              "specialAttack": 592,
+              "specialDefense": 142,
+              "speed": 444
+            }
+          }
+        },
+        {
+          "name": "Deoxys Speed Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18095201,
+            15012002,
+            19022101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 856,
+              "attack": 296,
+              "defense": 265,
+              "specialAttack": 296,
+              "specialDefense": 265,
+              "speed": 710
+            }
+          }
+        },
+        {
+          "name": "Deoxys Defense Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18095201,
+            23011209,
+            18100409
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 856,
+              "attack": 148,
+              "defense": 408,
+              "specialAttack": 148,
+              "specialDefense": 408,
+              "speed": 222
+            }
+          }
+        },
+        {
+          "name": "Deoxys Normal Forme (After “Try This!”)",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            18095201,
+            13015901,
+            22010202
+          ]
+        }
+      ],
+      "baseForm": "Deoxys Normal Forme (Before “Try This!”)"
     },
     {
       "schemaVersion": 2,
@@ -498493,7 +503024,38 @@
           13082502,
           19023201
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Gardevoir",
+          "kind": "other",
+          "passiveSkillIds": [
+            15010101,
+            17047404,
+            18090302
+          ]
+        },
+        {
+          "name": "Mega Gardevoir",
+          "kind": "mega",
+          "passiveSkillIds": [
+            15010102,
+            17047404,
+            18090302
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 825,
+              "attack": 388,
+              "defense": 259,
+              "specialAttack": 777,
+              "specialDefense": 314,
+              "speed": 314
+            }
+          }
+        }
+      ],
+      "baseForm": "Gardevoir"
     },
     {
       "schemaVersion": 2,
@@ -522492,7 +527054,40 @@
           19053101,
           19027403
         ]
-      }
+      },
+      "forms": [
+        {
+          "name": "Meganium",
+          "kind": "other",
+          "passiveSkillIds": [
+            29030601,
+            99045301,
+            99045401,
+            12012605
+          ]
+        },
+        {
+          "name": "Mega Meganium",
+          "kind": "mega",
+          "passiveSkillIds": [
+            29030601,
+            99045301,
+            99045401,
+            12012605
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 841,
+              "attack": 444,
+              "defense": 203,
+              "specialAttack": 710,
+              "specialDefense": 243,
+              "speed": 435
+            }
+          }
+        }
+      ],
+      "baseForm": "Meganium"
     },
     {
       "schemaVersion": 2,
@@ -530105,12 +534700,12 @@
       "exRoleId": null,
       "stats": {
         "maxLevel": {
-          "hp": 710,
-          "attack": 171,
-          "defense": 268,
-          "specialAttack": 317,
-          "specialDefense": 267,
-          "speed": 346
+          "hp": 725,
+          "attack": 174,
+          "defense": 272,
+          "specialAttack": 322,
+          "specialDefense": 292,
+          "speed": 376
         },
         "maxLevelFiveStarPlus": {
           "hp": 810,
@@ -530122,58 +534717,58 @@
         },
         "rawProgression": {
           "hp": [
-            80,
-            162,
-            215,
-            462,
-            514,
-            566,
-            710
+            95,
+            177,
+            230,
+            477,
+            529,
+            581,
+            725
           ],
           "attack": [
-            6,
-            30,
-            45,
-            111,
-            123,
-            135,
-            171
+            9,
+            33,
+            48,
+            114,
+            126,
+            138,
+            174
           ],
           "defense": [
-            9,
-            45,
-            69,
-            168,
-            188,
-            208,
-            268
+            13,
+            49,
+            73,
+            172,
+            192,
+            212,
+            272
           ],
           "specialAttack": [
-            9,
-            49,
-            76,
-            197,
-            221,
-            245,
-            317
+            14,
+            54,
+            81,
+            202,
+            226,
+            250,
+            322
           ],
           "specialDefense": [
-            8,
-            44,
-            68,
-            167,
-            187,
-            207,
-            267
+            12,
+            50,
+            74,
+            184,
+            208,
+            232,
+            292
           ],
           "speed": [
-            10,
-            56,
-            86,
-            218,
-            246,
-            274,
-            346
+            15,
+            63,
+            93,
+            236,
+            264,
+            292,
+            376
           ]
         }
       },
@@ -530853,7 +535448,83 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Masquerain",
+          "kind": "other",
+          "passiveSkillIds": [
+            18040101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 725,
+              "attack": 174,
+              "defense": 272,
+              "specialAttack": 322,
+              "specialDefense": 292,
+              "speed": 376
+            },
+            "rawProgression": {
+              "hp": [
+                95,
+                177,
+                230,
+                477,
+                529,
+                581,
+                725
+              ],
+              "attack": [
+                9,
+                33,
+                48,
+                114,
+                126,
+                138,
+                174
+              ],
+              "defense": [
+                13,
+                49,
+                73,
+                172,
+                192,
+                212,
+                272
+              ],
+              "specialAttack": [
+                14,
+                54,
+                81,
+                202,
+                226,
+                250,
+                322
+              ],
+              "specialDefense": [
+                12,
+                50,
+                74,
+                184,
+                208,
+                232,
+                292
+              ],
+              "speed": [
+                15,
+                63,
+                93,
+                236,
+                264,
+                292,
+                376
+              ]
+            }
+          }
+        }
+      ],
+      "baseForm": "Masquerain"
     },
     {
       "schemaVersion": 2,
@@ -539692,7 +544363,36 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Gallade",
+          "kind": "other",
+          "passiveSkillIds": [
+            18041309
+          ]
+        },
+        {
+          "name": "Mega Gallade",
+          "kind": "mega",
+          "passiveSkillIds": [
+            18041309,
+            18050601,
+            18040502
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 657,
+              "attack": 603,
+              "defense": 171,
+              "specialAttack": 540,
+              "specialDefense": 212,
+              "speed": 316
+            }
+          }
+        }
+      ],
+      "baseForm": "Gallade"
     },
     {
       "schemaVersion": 2,
@@ -543618,7 +548318,34 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Aegislash Shield Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            21010101
+          ]
+        },
+        {
+          "name": "Aegislash Blade Forme",
+          "kind": "alternate",
+          "passiveSkillIds": [
+            21010101
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 750,
+              "attack": 351,
+              "defense": 95,
+              "specialAttack": 351,
+              "specialDefense": 95,
+              "speed": 394
+            }
+          }
+        }
+      ],
+      "baseForm": "Aegislash Shield Forme"
     },
     {
       "schemaVersion": 2,
@@ -549045,7 +553772,36 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.74.0"
-      }
+      },
+      "forms": [
+        {
+          "name": "Rayquaza",
+          "kind": "other",
+          "passiveSkillIds": [
+            13010903
+          ]
+        },
+        {
+          "name": "Mega Rayquaza",
+          "kind": "mega",
+          "passiveSkillIds": [
+            13010903,
+            18080401,
+            12020102
+          ],
+          "stats": {
+            "maxLevel": {
+              "hp": 666,
+              "attack": 475,
+              "defense": 184,
+              "specialAttack": 570,
+              "specialDefense": 184,
+              "speed": 376
+            }
+          }
+        }
+      ],
+      "baseForm": "Rayquaza"
     },
     {
       "schemaVersion": 2,

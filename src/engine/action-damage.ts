@@ -1,6 +1,8 @@
 import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain/scenario.js';
+import { pickedHits } from './multistrike.js';
+import { pairInForm } from './forms.js';
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
 import { createSyncAction } from './ex-roles.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
@@ -24,7 +26,8 @@ export function enemyWithBattleRanks<T extends EnemyState>(enemy: T, state: Plan
     specialAttackRank: ranks?.specialAttack ?? enemy.specialAttackRank ?? 0,
     specialDefenseRank: ranks?.specialDefense ?? enemy.specialDefenseRank,
     speedRank: ranks?.speed ?? enemy.speedRank ?? 0, accuracyRank: ranks?.accuracy ?? enemy.accuracyRank ?? 0,
-    evasivenessRank: ranks?.evasiveness ?? enemy.evasivenessRank ?? 0, criticalRateRank: ranks?.criticalRate ?? enemy.criticalRateRank ?? 0 };
+    evasivenessRank: ranks?.evasiveness ?? enemy.evasivenessRank ?? 0, criticalRateRank: ranks?.criticalRate ?? enemy.criticalRateRank ?? 0,
+    conditions: [...(state.opponentConditions?.[targetId] ?? enemy.conditions ?? [])] };
 }
 
 export interface ActionDamageContext {
@@ -32,7 +35,7 @@ export interface ActionDamageContext {
   mechanics: MechanicsLookup;
   enemy: EnemyState;
   weaknessTypeId: number;
-  opponentCount: 1 | 3;
+  opponentCount: 1 | 2 | 3;
   /** ID of the enemy represented by this damage context. */
   targetId?: string;
 }
@@ -69,20 +72,40 @@ function circleBoost(state: PlannerBattleState, action: PlannerAction, context: 
   return Math.min(defensive ? 0.2 : 0.4, base + count * base);
 }
 
+/**
+ * A pair's form for this action's damage: its current form; for the actor, a Greninja-style swap before a move of that
+ * type, or its Mega form on the sync move that Mega Evolves it.
+ */
+function damageForm(before: PlannerBattleState, action: PlannerAction, build: PairBuildSelection, context: ActionDamageContext): string | undefined {
+  const current = before.pairStates[build.pair.id]?.form;
+  if (build.pair.id !== action.actorPairId || !build.pair.forms) return current;
+  if (action.kind === 'sync' && action.transformsActor) {
+    const mega = build.pair.forms.find((form) => form.kind === 'mega');
+    if (mega) return mega.name;
+  }
+  const typeName = POKEMON_TYPES.find(([id]) => id === action.typeId)?.[1];
+  const passives = pairInForm(build.pair, current).passiveSkillIds.flatMap((id) => context.mechanics.passives.get(id) ?? []);
+  const swaps = typeName && passives.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+    && m.rule.modifier.kind === 'swap-form-before-move-type' && m.rule.modifier.type === typeName);
+  return swaps ? build.pair.forms.find((form) => form.kind === 'sync-variant' && form.name.endsWith(`: ${typeName}`))?.name ?? current : current;
+}
+
 export function evaluateActionDamage(
   before: PlannerBattleState,
   action: PlannerAction,
   context: ActionDamageContext,
 ): AttackEvaluation | null {
   if (!action.damageCategory) return null;
-  const focal = context.builds.find((build) => build.pair.id === action.actorPairId);
+  // Every pair fights in its current form; the actor in the form it has when the move lands.
+  const builds = context.builds.map((build) => ({ ...build, pair: pairInForm(build.pair, damageForm(before, action, build, context)) }));
+  const focal = builds.find((build) => build.pair.id === action.actorPairId);
   if (!focal) return null;
   // Ally-target variants retain the move ID before their target suffix.
   const moveId = Number(action.id.split('@')[0]);
   const move = focal.pair.moves.find((candidate) => candidate.id === moveId)
     ?? (focal.pair.syncMove?.id === moveId ? focal.pair.syncMove : null);
   if (!move) return null;
-  const partners = context.builds.filter((build) => build.pair.id !== focal.pair.id);
+  const partners = builds.filter((build) => build.pair.id !== focal.pair.id);
   if (partners.length !== 2) return null;
   const pairState = before.pairStates[focal.pair.id];
   const weatherField = before.fields.find(field => field.kind === 'weather'
@@ -146,6 +169,10 @@ export function evaluateActionDamage(
       physicalDamageReduction: before.fields.some((field) => field.id === 'Physical Damage Reduction'),
       specialDamageReduction: before.fields.some((field) => field.id === 'Special Damage Reduction'),
       movePowerMultiplier: userRebuffPowerMultiplier,
+      ...(pairState?.syncTeraTypeId !== undefined ? { syncTeraTypeId: pairState.syncTeraTypeId } : {}),
+      weaknessTypeId: context.weaknessTypeId,
+      syncsUsed: pairState?.syncsUsed ?? 0,
+      ...(action.multistrike && action.selectedOutcomeIds?.some((id) => id.startsWith(`hits:${action.id}:`)) ? { hits: pickedHits(action) } : {}),
     },
   }, context.mechanics);
 }
@@ -161,4 +188,38 @@ export function maximumDamageTransition(context: ActionDamageContext): ScoreTran
     accumulated + (evaluateActionDamage(before, action, context)?.scoreRolls.at(-1)?.damage ?? 0);
   transition.attackTargets = damageAttackTargets(context);
   return transition;
+}
+
+/** One opponent in a multi-enemy battle: same Def / Sp. Def / weakness as the others, its own ranks, rebuffs and conditions. */
+export type EnemyTarget = EnemyState & { id: string };
+export interface PerEnemyDamage { targetId: string; rolls: Array<{ roll: number; damage: number }>; evaluation: AttackEvaluation }
+
+/**
+ * Damage of one action across the enemies still on the field (user-confirmed: each target takes its own damage
+ * calculation, roll and critical hit). The action hits `selectedId`, or every enemy when the attack hits all targets
+ * (all-target moves, EX strike syncs, targeting changes: the evaluation's own targetsHit decides). Multi-target decay
+ * uses the number of enemies on the field. `total` adds the per-enemy rolls roll by roll (its first/last entries are the
+ * exact minimum/maximum; intermediate entries assume the same roll on every target).
+ */
+export function evaluateActionDamageAcross(before: PlannerBattleState, action: PlannerAction, context: ActionDamageContext,
+  enemies: readonly EnemyTarget[], selectedId: string): { hitIds: string[]; perEnemy: PerEnemyDamage[]; total: Array<{ roll: number; damage: number }> } | null {
+  const selected = enemies.find((enemy) => enemy.id === selectedId);
+  if (!selected) throw new Error(`Target ${selectedId} is not on the field.`);
+  const opponentCount = enemies.length as 1 | 2 | 3;
+  const evaluate = (enemy: EnemyTarget) => evaluateActionDamage(before, action, { ...context, enemy, targetId: enemy.id, opponentCount });
+  const first = evaluate(selected);
+  if (!first) return null;
+  const hit = first.targetsHit > 1 ? [...enemies] : [selected];
+  const perEnemy = hit.map((enemy): PerEnemyDamage => {
+    const evaluation = enemy === selected ? first : evaluate(enemy)!;
+    // scoreRolls already multiply one target's damage by the targets hit; take one target's share.
+    return { targetId: enemy.id, evaluation, rolls: evaluation.scoreRolls.map((roll) => ({ roll: roll.roll, damage: roll.damage / evaluation.targetsHit })) };
+  });
+  const total = perEnemy[0]!.rolls.map((roll, index) => ({ roll: roll.roll, damage: perEnemy.reduce((sum, entry) => sum + entry.rolls[index]!.damage, 0) }));
+  return { hitIds: hit.map((enemy) => enemy.id), perEnemy, total };
+}
+
+/** Enemies a non-damaging action reaches: every enemy for all-target moves, otherwise the selected one. */
+export function actionTargetIds(action: PlannerAction, enemies: readonly { id: string }[], selectedId: string): string[] {
+  return action.moveTarget === 'OpponentAll' || action.moveTarget === 'OpponentField' ? enemies.map((enemy) => enemy.id) : [selectedId];
 }

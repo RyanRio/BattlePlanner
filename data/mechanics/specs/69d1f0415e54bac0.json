@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "69d1f0415e54bac0",
+  "passives": [
+    {
+      "id": 13013001,
+      "name": "Dizzying Power",
+      "text": "The more the target’s accuracy is lowered, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the target’s accuracy is lowered, the more it powers up the user’s moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "rank-scaled-damage-boost",
+          "scope": "move",
+          "subject": "target",
+          "stat": "accuracy",
+          "direction": "lowered",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13013001 SingleStatScaling (target accuracy lowered); ordinary-move single-stat table 0%-30% (docs/POMATOOLS_MECHANIC_REFERENCE.md)",
+            "perPassive": {
+              "13013001": 0.05
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "user",
+    "model": "sonnet",
+    "session": "a86d0c3b-d927-40fe-8a7a-9693f7fc2120",
+    "createdAt": "2026-12-14"
+  }
+}

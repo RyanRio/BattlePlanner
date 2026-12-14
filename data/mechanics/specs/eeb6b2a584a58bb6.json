@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eeb6b2a584a58bb6",
+  "passives": [
+    {
+      "id": 99017401,
+      "name": "Touch at Your Own Peril",
+      "text": "Lowers the Attack and Sp. Atk of an opponent that attacked the user by two stat ranks when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack and Sp. Atk of an opponent that attacked the user by two stat ranks when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "user",
+    "model": "sonnet",
+    "session": "bf665d46-9e6d-488f-a5bc-34a8a6d042e2",
+    "createdAt": "2026-12-13"
+  }
+}

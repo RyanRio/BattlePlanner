@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "074ddf36f81af87c",
+  "passives": [
+    {
+      "id": 99023001,
+      "name": "The Bridge Between Pokémon and Humans",
+      "text": "Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by two. Raises the chance of lowering stat values with the additional effects of the user’s moves. When an opponent’s stat is lowered by the additional effects of the user’s moves, it is lowered by six times the stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by two.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Move gauge cost reduction only; move-gauge effects are ignored (user policy)."
+      }
+    },
+    {
+      "quote": "Raises the chance of lowering stat values with the additional effects of the user’s moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "proc-chance-boost",
+          "effects": "stat-lowering",
+          "certain": true
+        }
+      }
+    },
+    {
+      "quote": "When an opponent’s stat is lowered by the additional effects of the user’s moves, it is lowered by six times the stat ranks.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-stat-drop-multiplier",
+          "multiplier": {
+            "source": "text",
+            "fromText": 1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "8f7d7d6d-5387-4254-93ce-719638eef013",
+    "createdAt": "2026-12-13"
+  }
+}

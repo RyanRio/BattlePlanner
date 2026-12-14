@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8deb6f67ea80a6c9",
+  "passives": [
+    {
+      "id": 33010601,
+      "name": "Debut: Ice S-Tera",
+      "text": "The user Sync Terastallizes into Ice type the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user Sync Terastallizes into Ice type the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "sync-terastallize",
+            "type": "Ice"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "160a45b8-8f0d-49f9-8f7a-23657d95673e",
+    "createdAt": "2026-12-13"
+  }
+}

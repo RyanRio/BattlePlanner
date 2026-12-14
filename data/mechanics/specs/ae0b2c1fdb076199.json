@@ -1,0 +1,62 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ae0b2c1fdb076199",
+  "passives": [
+    {
+      "id": 15015601,
+      "name": "Terastal Energy Amplified",
+      "text": "Reduces the user’s sync move countdown by two when the user changes into Terastal Form. Raises the user’s critical-hit rate by three stat ranks when the user changes into Terastal Form."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by two when the user changes into Terastal Form.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks when the user changes into Terastal Form.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "user",
+    "model": "opus",
+    "session": "d5b6d332-1f03-4701-8a1a-d1aec2dfa54f",
+    "createdAt": "2026-12-14"
+  }
+}

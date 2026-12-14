@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "25a4a14cf39f758a",
+  "passives": [
+    {
+      "id": 33010101,
+      "name": "Debut: Normal S-Tera",
+      "text": "The user Sync Terastallizes into Normal type the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user Sync Terastallizes into Normal type the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "sync-terastallize",
+            "type": "Normal"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3839962c-637e-41d7-a1ae-2c95f0a61495",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -9,7 +9,7 @@
     "import:brybry": "tsx src/importers/import-brybry.ts",
     "import:mechanics": "tsx src/importers/import-mechanics.ts",
     "import:superawakening": "tsx src/importers/import-pomatools-superawakening.ts",
-    "update:data": "npm run fetch:brybry && npm run import:brybry && npm run import:superawakening && npm run import:mechanics && npm run check",
+    "update:data": "npm run fetch:brybry && npm run import:brybry && npm run import:superawakening && npm run import:forms && npm run import:mechanics && npm run check",
     "mechanics:queue": "tsx scripts/run-mechanics-agent.ts queue",
     "mechanics:agent": "tsx scripts/run-mechanics-agent.ts run",
     "mechanics:batch": "tsx scripts/run-mechanics-batch.ts",
@@ -28,7 +28,8 @@
     "build:web": "vite build",
     "preview": "vite preview",
     "test": "tsx --test tests/**/*.test.ts",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "import:forms": "tsx src/importers/import-forms.ts"
   },
   "devDependencies": {
     "@openai/codex-sdk": "^0.160.0",

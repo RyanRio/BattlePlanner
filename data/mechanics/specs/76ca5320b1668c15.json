@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "76ca5320b1668c15",
+  "passives": [
+    {
+      "id": 17085809,
+      "name": "Move: Take Next “All” Move 9",
+      "text": "Applies the Take Next \"All\" Move effect to the user when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Take Next \"All\" Move effect to the user when its move is successful.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Take Next \"All\" Move redirects enemy attacks onto the user; it only protects allies and does not change outgoing damage (user rule)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ee68efe5-0e9b-40fb-aa37-f408832dcaae",
+    "createdAt": "2026-12-14"
+  }
+}

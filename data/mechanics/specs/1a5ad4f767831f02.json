@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1a5ad4f767831f02",
+  "passives": [
+    {
+      "id": 19022901,
+      "name": "MAX Conductivity",
+      "text": "Turns the field of play’s terrain into Electric Terrain after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s terrain into Electric Terrain after using the user’s max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Electric Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d79ed2e8-a10e-4601-b9e6-0e4fed0c3777",
+    "createdAt": "2026-12-13"
+  }
+}

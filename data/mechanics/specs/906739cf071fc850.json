@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "906739cf071fc850",
+  "passives": [
+    {
+      "id": 17044304,
+      "name": "Super Sun 4",
+      "text": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its Pokémon uses a move while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its Pokémon uses a move while the weather is sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sun"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "4494a202-7794-4a43-a378-cea28bda1177",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -51,13 +51,24 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   action fired the trigger), `targeted-ally` (the ally a `targets: ally` move aimed at); opponent effects: `attack-targets` (opponents the action hit) or `all-opponents`
   (every opponent supplied with the action, hit or not).
 - **BattleEvent**: `entry`; `move-used` (`by` self / other-ally / any-ally, optional `category`
-  physical/special/attack/status, `moveId`, `buddyMove`, `targets` ally/opponent, `requiresSuccess`); `sync-used`;
-  `max-used`; `trainer-move-used` (optional `moveId`, e.g. Booster Energy);
-  `field-applied` (`by`, field kind weather/terrain/zone/circle/damage-field, id or `any`): fires for every field
+  physical/special/attack/status, `moveId`, `buddyMove` or `excludeBuddyMove`, `targets` ally/opponent,
+  `requiresSuccess`); `sync-used`; `next-rank-reached` (the owner's Physical/Special/Sync Next is at a rank or higher,
+  checked after every action and on entry; needs a per-battle limit); `hp-at-or-below` (the owner's recorded HP crosses
+  down to a percent; HP changes are explicit events, `applyHpChange`; "in a pinch" is 25%); `move-used` `moveType` (the move's own type), `effectTag` quick-move (data tag bit 2); `perHit` fires
+  once per hit of a Multistrike move (tag Continues; a "two to five" range is the user's pick, otherwise its minimum);
+  `max-used`; `form-changed` (the owner just changed form, optional `to` kind: its new form's passives react);
+  `move-mp-depleted` (moveId: the owner's move just used its last MP); `trainer-move-used` (optional `moveId`, e.g. Booster Energy); `hit-by-opponent-attack` (`by`: an
+  opponent's damaging move, sync or max move hit that ally; opponent effects then reach the attacker via `attack-targets`);
+  `field-applied` (`by`, field kind weather/terrain/zone/circle/damage-field or a list of kinds with id `any`, id or `any`): fires for every field
   application in order, including fields set by other spec triggers (Paldea Circle → Ice Zone).
-  `limit: { perBattle: n }` is "the first time … each battle".
+  `limit: { perBattle: n }` is "the first time … each battle"; clauses whose limits share a `group` share one count.
+  `move-used` `includeSyncAndMax` also counts sync and max moves. `chance` (percent) is "Has a chance (N%) of …": the
+  effects apply only when the user picks the proc in the simulator (no limit allowed with it yet).
 - **Trigger conditions**: `field-active` (weather/terrain/zone/circle, specific id or `any`), `opponent-damage-field`
-  (type), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions;
+  (type), `user-status` (the owner has one of the statuses), `buddy-move-mp-zero` (the owner's buddy move was used down
+  to 0 MP), `team-sync-buff` (min/max sync buff ranks), `opponents-on-field` (count; the battle's target count), `opponents-hit` (sync-used only: 1, or every opponent on
+  the field when the sync hits all — OpponentAll, EX strike, target-expansion), `move-mp-left` (moveId; unused moves are at their maximum,
+  recorded up front with `recordMoveMaximums`), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions;
   `attack-targets` effects then reach only those targets).
 - **Modifier conditions**: the engine's `MechanicCondition` set (weather, terrain, zone, circle active, HP below full,
   critical hit, super-effective, target status / interference, target rebuff lowered, user stat rank, team theme
@@ -67,22 +78,45 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   Damage is evaluated for the attacking ally, so `all-allies` modifiers may not use user conditions (`stat-rank`,
   `user-hp-below-full`): the validator asks for `attacker-stat-rank` instead.
 - **Effects**: `raise-stat`, `grant-next`, `grant-super-effective-next`, `reduce-sync-countdown`,
-  `raise-type-rebuff`, `apply-field` (duration extensions apply), `lower-opponent-rebuff` (fixed type or
+  `raise-type-rebuff`, `apply-field` (duration extensions apply; `damage-field` puts "<Type> Damage Field" on the
+  opponents' side), `raise-sync-buff` (no cap, like the engine's own sync buffs), `reduce-mp` (moveId, amount), `change-form` (exact form name), `remove-fields` (weather / terrain / zone), `reset-lowered-stats`, `apply-opponent-field-effect` (No Stat Increases, recorded on
+  the opponents' side until cleared), `sync-terastallize` (×1.5 to the owner's ordinary moves of
+  that type for the rest of the battle; user-confirmed), `lower-opponent-rebuff` (fixed type or
   `target-weakness`), `lower-opponent-stat`, `apply-opponent-break` (Physical/Special Move Break: ×1.5 for the
-  opponent's next two moves), `restore-mp` (the owner's `buddy` move, the `used-move`, `all-moves` of its
-  Pokémon or its `trainer-moves`, capped at each maximum; a move never used is still full). `raise-stat` includes evasiveness. On `entry`, opponent effects must target `all-opponents`; the caller
-  supplies the opponents to `applyTeamEntryMechanics` (the simulator passes its enemy), and the engine throws without them.
-- **Modifiers**: `damage-boost` (scope, amount as a fraction, optional move types), `guaranteed-critical`,
+  opponent's next two moves), `inflict-opponent-condition` (flinching / confused / trapped / restrained, or a status, on opponents; one status at a
+  time; it
+  stays until the user clears it in the simulator, since when it ends is not modelled), `restore-mp` (the owner's `buddy` move, the `used-move`, `all-moves` of its
+  Pokémon or its `trainer-moves` or its `quick-moves`, capped at each maximum; a move never used is still full), `choose-one` ("one of the following … at random": options,
+  optional `times`, `sameForAllTargets`; an option may be `all-of` several effects for "X or Y—or both"; the user picks which option happened for each repetition, nothing applies
+  until picked, and a different pick per target is refused). `raise-stat` includes accuracy and evasiveness. On
+  `entry`, opponent effects must target `all-opponents`; the caller supplies the opponents to
+  `applyTeamEntryMechanics` (the simulator passes its enemy), and the engine throws without them.
+- **Modifiers**: `damage-boost` (scope, amount as a fraction, optional move types or move ids), `guaranteed-critical`, `proc-chance-boost` (self; chances of the user's stat-lowering or interference procs — moves, sync moves and passive
+  `chance` triggers — × (1 + rank), several sources adding their ranks, capped at 100%; `certain` = 100%; at 100% a proc
+  is no longer offered, it happens), `move-stat-drop-multiplier` (stat
+  drops from the user's own move effects ×N, optionally one move), `bypass-target-protection` (self; what the user's attacks get past: the target's damage-reduction passives,
+  critical-hit protection, Enduring, anything that makes them miss; the simulator lists these per pair, and enemy
+  critical-hit protection blocks crits unless bypassed), `swap-form-before-move-type` (self; Greninja/Cinderace switch to their "Sync Move: <Type>" form just before a move of
+  that type), `spread-move-effects` (self; the user's move stat drops or status-move status conditions reach every enemy;
+  applied where the simulator lists move effects), `target-expansion` (self; which of the user's moves become all-target: Pokémon `moves` none/attack/all —
+  opponent-targeted ones hit every opponent with no multi-target decay, self/ally-targeted ones apply their own effects
+  to every ally — plus `syncMove` / `maxMove` hitting every opponent), `move-type-change` (self; "Normal-type moves become Psychic-type": every type check uses the new
+  type, no power change; super-effectiveness is recomputed from the opponent weakness),
   `rank-scaled-damage-boost` ("the more X is raised/lowered": ranks 0–6 in the direction × `perRank`, of the attacker or
-  the target), `field-extension` (seconds added when that field is applied; compiled to the engine's
+  the target), `field-extension` (seconds added when that field is applied, damage fields included; compiled to the engine's
   `field-duration-extension`).
 
-Not in v1, so the writer must mark them `needs`: chance-based procs, random choices, targeting changes, inflicting
-conditions on opponents, per-hit (Multistrike) triggers, move-gauge effects.
-Damage fields are tracked as fields on the opponents' side, set by moves that "Apply <Type> Damage Field to the
-opponents' field of play"; they last 50 seconds and only one is active at a time (user-confirmed). Protection clauses for our side (damage reduction, critical-hit immunity, weather damage) are ignored
-with category `incoming-damage` (user policy). Each becomes
-available once a coding session adds the block to the vocabulary, validator and interpreter together.
+Chance procs and random picks are never assumed: an action records every choice its triggers reached in
+`state.specChoices` (stable ids). The simulator offers them as outcome checkboxes (the options of one pick are
+exclusive; choices on an enemy hit sit on the Enemy action form), and the engine applies only ids in
+`selectedOutcomeIds`.
+
+Not in v1, so the writer must mark them `needs`: anything without a block above. Move-gauge effects (including Free Move Next) are ignored. Damage fields are tracked as fields on the
+opponents' side, set by moves that "Apply <Type> Damage Field to the opponents' field of play"; they last 50 seconds and
+only one is active at a time (user-confirmed). Protection clauses for our side (damage reduction, critical-hit
+immunity, weather damage, immunity to our stats being lowered) are ignored with category `incoming-damage` (user
+policy). Each missing block becomes available once a coding session adds it to the vocabulary, validator and
+interpreter together.
 
 ### Every number says where it came from
 
@@ -154,3 +188,21 @@ The interpreter runs alongside the legacy dispatch; no big-bang rewrite.
 
 Kinds with unusual behavior (`team-sync-follow-up`, `first-status-opponent-effects`,
 `sync-mp-power`) may stay as named blocks rather than being forced into the generic shape.
+
+## Forms
+
+In-battle forms come from `npm.cmd run import:forms` (`src/importers/pair-forms.ts`; part of `update:data`), which writes
+`data/normalized/pair-forms.json` and puts `forms` / `baseForm` on the structured pairs. Each form's passives are matched
+to passive ids by name and text (the import fails on any it cannot match). Kinds: `mega`, `primal`, `tera`,
+`sync-variant` (Greninja/Cinderace), `alternate` (same-species forms such as Aegislash Blade Forme), and `other` for
+evolution stages: pairs that evolve outside battle always fight fully evolved, so their stats are the final stage's
+(full level curve from the game data). Forms without their own level curve (Megas) have exact stats at level 200 only;
+other levels are refused.
+
+`mechanicsByTeam` adds a `form-mechanics` entry with every other form's mechanics; the engine (`src/engine/forms.ts`)
+uses each pair's current form (`PairBattleState.form`) at every step. Form changes: Mega on the first sync,
+`sync-terastallize` into the listed "Tera Type: X" form, `change-form`, `swap-form-before-move-type`, or a manual switch
+in the simulator (`applyFormChange`). Damage uses the form the actor has when the move lands (a Mega sync counts as Mega).
+Stellar Tera (Terapagos): the pair's ordinary moves are Stellar as well as their own type: Tera ×1.5, their own type's
+zone/weakness/boosts and rebuff, and the Stellar rebuff (type id 19, `STELLAR_TYPE_ID`) multiplied on top; never super
+effective as Stellar. Form-specific moves and sync moves are not in our data yet (Greninja's Water sync move, Rainbow Jewel Tera Starstorm).

@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2d3a37148c818f13",
+  "passives": [
+    {
+      "id": 17093302,
+      "name": "S-Tera: Supereffective ↑ Next & Special Boost 2",
+      "text": "Applies the Supereffective ↑ Next effect to the user when it Sync Terastallizes. Increases the user’s Special Moves ↑ Next effect by two ranks when it Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when it Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by two ranks when it Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a6c8b9c7-948a-45bc-8255-bc008c5a0eb2",
+    "createdAt": "2026-12-13"
+  }
+}

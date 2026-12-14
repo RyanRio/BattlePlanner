@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d9c983df65cd6b42",
+  "passives": [
+    {
+      "id": 17092301,
+      "name": "1st Giga Impact: Physical Break",
+      "text": "Applies the Physical Move Break effect to the target the first time the user’s Giga Impact is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Physical Move Break effect to the target the first time the user’s Giga Impact is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 416,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-opponent-break",
+            "category": "physical",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7b37fb14-a5c2-42d0-8d59-600f835479d6",
+    "createdAt": "2026-12-13"
+  }
+}

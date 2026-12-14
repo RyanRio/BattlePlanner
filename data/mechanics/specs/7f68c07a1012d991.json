@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7f68c07a1012d991",
+  "passives": [
+    {
+      "id": 18020501,
+      "name": "Haste",
+      "text": "Speed cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Speed cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops the user's own Speed from being lowered; protection clauses for our side are ignored (user policy 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "5ab6f66c-f76c-4084-b778-3c568a87fe0a",
+    "createdAt": "2026-12-13"
+  }
+}

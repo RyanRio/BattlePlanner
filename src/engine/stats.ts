@@ -23,6 +23,8 @@ export function buildStats(pair: StructuredPair, level = 200, potential = 0, isE
   const currentRarity = isEx ? 6 : Math.max(5, baseRarity);
   const raritySteps = Math.max(0, currentRarity - baseRarity);
   const baseFiveStar = baseRarity === 5;
+  if (pair.stats.formStatsAtMaxLevelOnly && level !== 200)
+    throw new Error(`${pair.displayName}'s current form has stats only for level 200.`);
   const result = {} as Stats;
   for (const stat of ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed'] as const) {
     const progression = pair.stats.rawProgression?.[stat];

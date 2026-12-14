@@ -133,8 +133,7 @@ export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMec
   if (familyText === circleExtensionText && /^Sinnoh C \(Defensive\) Extension 5$/.test(passive.name)) return [circleExtension];
   if (familyText === 'Sp. Atk cannot be lowered.' && !passive.childIds.length)
     return [{ kind: 'stat-lowering-immunity', stat: 'specialAttack', target: 'self' }];
-  if (familyText === 'The user Sync Terastallizes into Dragon type the first time it enters a battle each battle.' && !passive.childIds.length)
-    return [{ kind: 'entry-type-move-multiplier', typeId: 15, multiplier: 1.5 }];
+  // Debut: Dragon S-Tera is a mechanic spec like every other Sync Terastallize (sync-terastallize + Tera form).
   const dualDefense = familyText.match(/^Raises the Defense and Sp\. Def of all allied sync pairs by (two|four|2|4) stat ranks the first time the user enters a battle each battle\.$/);
   if (dualDefense && !passive.childIds.length) return defenseEntry(Number(dualDefense[1]) || (dualDefense[1] === 'two' ? 2 : 4));
   if (familyText === "Reduces the user's sync move countdown by three the first time it enters a battle each battle. Raises the Defense and Sp. Def of all allied sync pairs by two stat ranks the first time the user enters a battle each battle.")

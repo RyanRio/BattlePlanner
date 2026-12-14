@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "31d3549d780c817b",
+  "passives": [
+    {
+      "id": 19067301,
+      "name": "1st “Almighty Aura Sphere” MP 0: Kalos C (Spec) on Field",
+      "text": "Applies Kalos Circle (Special) to the allied field of play the first time the remaining MP for the user’s Almighty Aura Sphere is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Kalos Circle (Special) to the allied field of play the first time the remaining MP for the user’s Almighty Aura Sphere is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 6185
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kalos Circle (Special)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac16b05e-804d-4256-bc8e-ce4987e77e3b",
+    "createdAt": "2026-12-13"
+  }
+}

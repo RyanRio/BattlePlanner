@@ -4,16 +4,17 @@ import './team-library.css';
 import './grid-view.css';
 import './mechanics-dev.css';
 import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
-import type { BattleReference } from '../domain/battle-reference.js';
+import { upgradeBattleReference, type BattleReference, type BattleReferenceV1 } from '../domain/battle-reference.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 import type { EnemyState, PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
-import { POKEMON_TYPES, pokemonTypeName } from '../domain/pokemon-types.js';
+import { POKEMON_TYPES, STELLAR_TYPE_ID, pokemonTypeName } from '../domain/pokemon-types.js';
+import { effectiveProcChance, moveStatDropMultiplier, targetProtectionBypasses, type ProcEffectKind, type TargetProtection } from '../engine/proc-chance.js';
 import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
 import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam, upsertBuild, resolveTeamBuilds, deleteBuild, mergeTeamLibraries,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
-import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../engine/action-damage.js';
-import { applyOpponentAction, applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { actionTargetIds, actionsForBuilds, evaluateActionDamage, evaluateActionDamageAcross, type ActionDamageContext } from '../engine/action-damage.js';
+import { applyOpponentAction, applyHpChange, applyFormChange, recordMoveMaximums, applyInterferenceEvent, applyFlinchEvent, applyStatusInfliction, advanceBattleTime, mpRefreshOutcomes, moveGaugeRefreshOutcomes, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { enemyStatRanks, enemyWithBattleRanks } from '../engine/action-damage.js';
 import { mechanicsByTeam } from '../engine/pair-mechanics.js';
 import { recalculateStartingSyncBuffs } from '../engine/recalculate-sync-buffs.js';
@@ -53,7 +54,9 @@ interface SetupState {
   slots: [SlotInput, SlotInput, SlotInput];
   enemy: EnemyState;
   weaknessTypeId: number;
-  opponentCount: 1 | 3;
+  opponentCount: 1 | 2 | 3;
+  /** Optional max HP per enemy (0 = not entered). */
+  enemyHp?: number[];
   syncCountdown: number;
   syncBuffRanks: number;
   enforceGauge: boolean;
@@ -63,6 +66,13 @@ interface SetupState {
 }
 
 interface EnemyRuntime extends EnemyState {
+  /** 'enemy' (first / only enemy), 'enemy-2', 'enemy-3'. */
+  id: string;
+  label: string;
+  /** Entered max HP (enemies share Def / Sp. Def / weakness but differ in HP). */
+  maxHp?: number;
+  /** Fainted or off the field: not a target, not counted in the opponents on the field. */
+  fainted?: boolean;
   conditions: string[];
   attackRank: number;
   specialAttackRank: number;
@@ -72,6 +82,12 @@ interface Outcome {
   id: string;
   label: string;
   optional: boolean;
+  /** Options of one random pick: at most one can be ticked. */
+  group?: string;
+  /** The enemy a move proc lands on (each hit enemy gets its own). */
+  enemyId?: string;
+  /** Kind of move effect, for passives that spread it to every enemy (Ripple Effect, Go Viral). */
+  effect?: 'stat-drop' | 'status-condition' | 'interference';
   apply(enemy: EnemyRuntime): void;
 }
 
@@ -79,7 +95,11 @@ interface PendingAction {
   baseAction: PlannerAction;
   action: PlannerAction;
   gaugeUsed: number;
+  /** The selected target's evaluation (assumptions and calculation audit). */
   damage: ReturnType<typeof evaluateActionDamage>;
+  /** Damage per enemy hit and the total; each enemy has its own roll. */
+  across: ReturnType<typeof evaluateActionDamageAcross>;
+  hitIds: string[];
   outcomes: Outcome[];
   selected: Set<string>;
   observedDamage: number | null;
@@ -91,9 +111,12 @@ interface PendingAction {
 interface HistoryEntry {
   action: PlannerAction;
   before: PlannerBattleState;
-  enemyBefore: EnemyRuntime;
+  enemiesBefore: EnemyRuntime[];
   after: PlannerBattleState;
-  enemyAfter: EnemyRuntime;
+  enemiesAfter: EnemyRuntime[];
+  /** Selected target of an action that reaches opponents (null otherwise). */
+  targetId: string | null;
+  perEnemy: Array<{ targetId: string; range: [number, number]; rolls: Array<{ roll: number; damage: number }> }>;
   calculatedDamage: number;
   observedDamage: number | null;
   durationSeconds: number;
@@ -109,9 +132,11 @@ interface Session {
   actions: PlannerAction[];
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>;
   battle: PlannerBattleState;
-  enemy: EnemyRuntime;
+  enemies: EnemyRuntime[];
+  /** Selected target enemy id. */
+  target: string;
   initialBattle: PlannerBattleState;
-  initialEnemy: EnemyRuntime;
+  initialEnemies: EnemyRuntime[];
   context: ActionDamageContext;
   history: HistoryEntry[];
   pending: PendingAction | null;
@@ -126,6 +151,51 @@ const numberWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4,
 const count = (value: string) => Number(value) || numberWords[value.toLowerCase()] || 0;
 const clone = <T>(value: T): T => structuredClone(value);
 const escape = (value: unknown) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+
+/* ---------- enemies (multi-enemy battles) ---------- */
+const aliveEnemies = (s: Session) => s.enemies.filter((enemy) => !enemy.fainted);
+const selectedEnemy = (s: Session): EnemyRuntime => {
+  const alive = aliveEnemies(s);
+  const enemy = alive.find((e) => e.id === s.target) ?? alive[0];
+  if (!enemy) throw new Error('No enemy is left on the field.');
+  return enemy;
+};
+const enemyLabel = (s: Session, id: string) => s.enemies.find((e) => e.id === id)?.label ?? id;
+/** Every enemy on the field as an attack target; enemies outside `hitIds` were not hit by this action. */
+function enemyContexts(s: Session, hitIds?: readonly string[]) {
+  return aliveEnemies(s).map((enemy) => ({ targetId: enemy.id, weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
+    statRanks: enemyStatRanks(enemy), conditions: enemy.conditions, ...(hitIds && !hitIds.includes(enemy.id) ? { successful: false } : {}) }));
+}
+/** Pull each enemy's ranks, rebuffs and conditions from battle state (spec effects write there). */
+function syncEnemies(s: Session): void {
+  s.enemies = s.enemies.map((enemy) => {
+    const next = enemyWithBattleRanks(enemy, s.battle, enemy.id);
+    const rebuffs = s.battle.opponentRebuffRanks?.[enemy.id];
+    return rebuffs ? { ...next, typeRebuffRanks: { ...rebuffs } } : next;
+  });
+  if (aliveEnemies(s).length) s.context.enemy = selectedEnemy(s);
+}
+/** Write each enemy's ranks, rebuffs and conditions back to battle state (after move procs). */
+function writeEnemies(s: Session): void {
+  s.battle.opponentRebuffRanks = { ...s.battle.opponentRebuffRanks };
+  s.battle.opponentStatRanks = { ...s.battle.opponentStatRanks };
+  s.battle.opponentConditions = { ...s.battle.opponentConditions };
+  for (const enemy of s.enemies) {
+    s.battle.opponentRebuffRanks[enemy.id] = { ...enemy.typeRebuffRanks };
+    s.battle.opponentStatRanks[enemy.id] = enemyStatRanks(enemy);
+    s.battle.opponentConditions[enemy.id] = [...enemy.conditions];
+  }
+  s.battle.opponentsOnField = aliveEnemies(s).length;
+}
+/** Damage (per enemy hit) and the enemies an action reaches. */
+function previewDamage(s: Session, battle: PlannerBattleState, action: PlannerAction) {
+  const alive = aliveEnemies(s);
+  const target = selectedEnemy(s).id;
+  const across = action.damageCategory ? evaluateActionDamageAcross(battle, action, { ...s.context, enemy: selectedEnemy(s) }, alive, target) : null;
+  const damage = across?.perEnemy.find((hit) => hit.targetId === target)?.evaluation ?? null;
+  const hitIds = across?.hitIds ?? actionTargetIds(action, alive, target);
+  return { across, damage, hitIds };
+}
 
 let catalog: StructuredPair[] = [];
 let mechanics: ActionDamageContext['mechanics'];
@@ -158,7 +228,7 @@ function defaultSetup(): SetupState {
   return {
     slots: [blankSlot('10286400000'), blankSlot('10367000000'), blankSlot('10282100000')],
     enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigation: 0.5 },
-    weaknessTypeId: 5, opponentCount: 3, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, initialTerrain: 'none',
+    weaknessTypeId: 5, opponentCount: 3, enemyHp: [0, 0, 0], syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, initialTerrain: 'none',
   };
 }
 
@@ -173,23 +243,35 @@ function outcomesFor(action: PlannerAction, builds: readonly PairBuildSelection[
   const move = build ? moveForAction(action, build) : null;
   const description = move?.description ?? '';
   const outcomes: Outcome[] = [];
+  const actorMechanics = session?.mechanicsByPair.get(action.actorPairId) ?? [];
+  // "Has a chance (30%) of …": the base chance, raised by the user's On a Roll / Aggravation passives.
+  const procChance = (text: string, kind: ProcEffectKind | null): number | null => {
+    const base = text.match(/chance \((\d+)%\)/i);
+    return base ? effectiveProcChance(Number(base[1]), kind, actorMechanics) : null;
+  };
+  const procLabel = (chance: number | null) => chance === null ? 'Proc: ' : `Proc (${Math.round(chance * 100) / 100}%): `;
   const statPattern = /(Has a chance \(\d+%\) of lowering|Lowers) the target.s (Defense|Sp\.\s*Def|Attack|Sp\.\s*Atk) by (\w+) stat ranks?/gi;
   for (const match of description.matchAll(statPattern)) {
-    const optional = /^Has a chance/i.test(match[1]!);
+    const chance = /^Has a chance/i.test(match[1]!) ? procChance(match[1]!, 'stat-lowering') : 100;
+    const optional = chance === null || chance < 100;
     const stat = match[2]!.replace(/\s/g, '').toLowerCase();
-    const ranks = count(match[3]!);
+    // The Bridge Between Pokémon and Humans (×6) / "Lunge" Stat ↓×3 multiply drops from the user's own move effects.
+    const ranks = count(match[3]!) * (move && action.kind !== 'trainer-move' ? moveStatDropMultiplier(move.id, actorMechanics) : 1);
     const key = stat === 'defense' ? 'defenseRank' : stat === 'sp.def' ? 'specialDefenseRank'
       : stat === 'attack' ? 'attackRank' : 'specialAttackRank';
-    outcomes.push({ id: `${action.id}:${key}:${outcomes.length}`, optional,
-      label: `${optional ? 'Proc: ' : ''}enemy ${match[2]} −${ranks}`,
+    outcomes.push({ id: `${action.id}:${key}:${outcomes.length}`, optional, effect: 'stat-drop',
+      label: `${optional ? procLabel(chance) : ''}enemy ${match[2]} −${ranks}`,
       apply(enemy) { enemy[key] = Math.max(-6, (enemy[key] ?? 0) - ranks); } });
   }
   for (const [pattern, condition] of [
     [/Leaves the target paralyzed/i, 'Paralyzed'], [/Puts the target to sleep/i, 'Asleep'],
     [/Leaves the target trapped/i, 'Trapped'], [/making the target flinch/i, 'Flinching'],
   ] as const) if (pattern.test(description)) {
-    const optional = /chance/i.test(description.slice(Math.max(0, description.search(pattern) - 80), description.search(pattern) + 30));
-    outcomes.push({ id: `${action.id}:condition:${condition}`, optional, label: `${optional ? 'Proc: ' : ''}${condition}`,
+    const around = description.slice(Math.max(0, description.search(pattern) - 80), description.search(pattern) + 30);
+    const interference = condition === 'Trapped' || condition === 'Flinching';
+    const chance = /chance/i.test(around) ? procChance(around, interference ? 'interference' : null) : 100;
+    const optional = chance === null || chance < 100;
+    outcomes.push({ id: `${action.id}:condition:${condition}`, optional, effect: interference ? 'interference' : 'status-condition', label: `${optional ? procLabel(chance) : ''}${condition}`,
       apply(enemy) { if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition); } });
   }
   for (const outcome of moveGaugeRefreshOutcomes(action, session?.mechanicsByPair.get(action.actorPairId) ?? [])) {
@@ -778,10 +860,15 @@ function renderSetup(): void {
     ${input('Evasiveness rank', setup.enemy.evasivenessRank ?? 0, 'enemy.evasivenessRank', -6, 6)}${input('Critical rate rank', setup.enemy.criticalRateRank ?? 0, 'enemy.criticalRateRank', -3, 3)}
     ${input('Starting gauge', setup.moveGauge ?? 6, 'moveGauge', 0, 6)}${input('Sync countdown', setup.syncCountdown, 'syncCountdown', 0, 9)}
     ${input('Starting sync buffs', setup.syncBuffRanks, 'syncBuffRanks', 0)}<label><span>GVG tickets</span><select data-setting="startingTickets">${ticketOptions(setup.syncBuffRanks)}</select></label><label><span>Enemy weakness</span><select data-setting="weaknessTypeId">${typeOptions(setup.weaknessTypeId)}</select></label></div>
-    <div class="inline controls"><label><span>Targets</span><select data-setting="opponentCount"><option value="1" ${setup.opponentCount === 1 ? 'selected' : ''}>1</option><option value="3" ${setup.opponentCount === 3 ? 'selected' : ''}>3</option></select></label>
+    <div class="inline controls"><label><span>Targets</span><select data-setting="opponentCount">${[1, 2, 3].map((n) => `<option value="${n}" ${setup.opponentCount === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     ${fieldInputs()}
     <label class="check"><input type="checkbox" data-setting="enforceGauge" ${setup.enforceGauge ? 'checked' : ''}> Enforce gauge</label></div>
     ${input('Stat-drop mitigation (0?1)', setup.enemy.statReductionMitigation ?? 0, 'enemy.statReductionMitigation', 0, 1)}
+    <div class="grid three">${Array.from({ length: setup.opponentCount }, (_, i) => input(`Enemy ${i + 1} max HP (optional, 0 = unknown)`, setup.enemyHp?.[i] ?? 0, `enemyHp.${i}`, 0)).join('')}</div>
+    <label class="check"><input type="checkbox" data-setting="enemyCriticalProtection" ${setup.enemy.criticalProtection ? 'checked' : ''}> Enemy is protected against critical hits</label>
+    <label class="check"><input type="checkbox" data-setting="enemyEnduring" ${setup.enemy.enduring ? 'checked' : ''}> Enemy has Enduring</label>
+    <label class="check"><input type="checkbox" data-setting="enemyCanMakeMovesMiss" ${setup.enemy.canMakeMovesMiss ? 'checked' : ''}> Enemy can make our moves miss</label>
+    ${(['physical', 'special'] as const).map((category) => `<label><span>Enemy ${category} damage reduction %</span><input type="number" min="0" max="99" data-damage-reduction="${category}" value="${Math.round(((setup.enemy.damageReductions ?? []).find((r) => r.category === category)?.fraction ?? 0) * 100)}"></label>`).join('')}
     ${rebuffInputs('enemy.typeRebuffRanks', setup.enemy.typeRebuffRanks)}
     ${conditionInputs('enemy.conditions', setup.enemy.conditions ?? [])}
     <div id="setup-error" class="error"></div><div class="inline"><button id="start" class="primary">Start battle</button>
@@ -791,9 +878,9 @@ function renderSetup(): void {
   bindSetup();
 }
 
-const startingStatuses = ['Burned', 'Poisoned', 'Badly Poisoned', 'Paralyzed', 'Asleep', 'Frozen', 'Confused', 'Trapped', 'Flinching'];
+const startingStatuses = ['Burned', 'Poisoned', 'Badly Poisoned', 'Paralyzed', 'Asleep', 'Frozen', 'Confused', 'Trapped', 'Flinching', 'Restrained', 'No Evasion'];
 function rebuffInputs(path: string, ranks: Partial<Record<number, number>>): string {
-  return `<details><summary>Type rebuffs</summary><div class="grid three">${POKEMON_TYPES.map(([id, name]) => input(name, ranks[id] ?? 0, `${path}.${id}`, -3, 3)).join('')}</div></details>`;
+  return `<details><summary>Type rebuffs</summary><div class="grid three">${[...POKEMON_TYPES, [STELLAR_TYPE_ID, 'Stellar'] as const].map(([id, name]) => input(name, ranks[id] ?? 0, `${path}.${id}`, -3, 3)).join('')}</div></details>`;
 }
 function conditionInputs(path: string, conditions: string[]): string {
   return `<details><summary>Starting status and interference</summary><div class="grid three">${startingStatuses.map(name => `<label class="check"><input type="checkbox" data-condition-path="${path}" value="${name}" ${conditions.includes(name) ? 'checked' : ''}>${name}</label>`).join('')}</div></details>`;
@@ -851,6 +938,7 @@ function bindSetup(state: SetupState = setup, rerender: () => void = renderSetup
         appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
     }
   }));
+  state.enemyHp ??= [0, 0, 0]; // older saved setups have no enemy HP
   app.querySelectorAll<HTMLInputElement>('input[data-path]').forEach((element) => element.addEventListener('change', () => {
     setPath(element.dataset.path!, Number(element.value), state);
     if (element.dataset.path === 'syncBuffRanks') rerender();
@@ -899,11 +987,24 @@ function bindSetup(state: SetupState = setup, rerender: () => void = renderSetup
   }));
   app.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach((element) => element.addEventListener('change', () => {
     if (element.dataset.setting === 'startingTickets') { state.syncBuffRanks = Number(element.value); rerender(); }
-    if (element.dataset.setting === 'opponentCount') state.opponentCount = Number(element.value) as 1 | 3;
+    if (element.dataset.setting === 'opponentCount') { state.opponentCount = Number(element.value) as 1 | 2 | 3; rerender(); }
     if (element.dataset.setting === 'initialTerrain') state.initialTerrain = element.value as SetupState['initialTerrain'];
     if (element.dataset.setting === 'weaknessTypeId') state.weaknessTypeId = Number(element.value);
   }));
   app.querySelector<HTMLInputElement>('input[data-setting="enforceGauge"]')?.addEventListener('change', (event) => { state.enforceGauge = (event.target as HTMLInputElement).checked; });
+  for (const [setting, key] of [['enemyEnduring', 'enduring'], ['enemyCanMakeMovesMiss', 'canMakeMovesMiss']] as const)
+    app.querySelector<HTMLInputElement>(`input[data-setting="${setting}"]`)?.addEventListener('change', (event) => {
+      if ((event.target as HTMLInputElement).checked) state.enemy[key] = true; else delete state.enemy[key]; });
+  // One reduction per category; enter several passives' combined value (they multiply).
+  app.querySelectorAll<HTMLInputElement>('input[data-damage-reduction]').forEach((element) => element.addEventListener('input', () => {
+    const category = element.dataset.damageReduction as 'physical' | 'special';
+    const fraction = Math.min(0.99, Math.max(0, Number(element.value) || 0) / 100);
+    const others = (state.enemy.damageReductions ?? []).filter((r) => r.category !== category);
+    const next = fraction > 0 ? [...others, { category, fraction }] : others;
+    if (next.length) state.enemy.damageReductions = next; else delete state.enemy.damageReductions;
+  }));
+  app.querySelector<HTMLInputElement>('input[data-setting="enemyCriticalProtection"]')?.addEventListener('change', (event) => {
+    if ((event.target as HTMLInputElement).checked) state.enemy.criticalProtection = true; else delete state.enemy.criticalProtection; });
   document.querySelector('#start')?.addEventListener('click', startBattle);
   document.querySelector('#restore')?.addEventListener('click', restoreAutosave);
   document.querySelector<HTMLSelectElement>('#saved-team')?.addEventListener('change', (event) => loadTeam((event.target as HTMLSelectElement).value));
@@ -948,7 +1049,7 @@ function startBattle(): void {
     const builds = setup.slots.map(buildForSlot) as [PairBuildSelection, PairBuildSelection, PairBuildSelection];
     if (new Set(builds.map((build) => build.pair.id)).size !== 3) throw new Error('Choose three different sync pairs.');
     const byPair = mechanicsByTeam(builds, mechanics);
-    let battle = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
+    let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge, opponentsOnField: setup.opponentCount,
       syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6 };
     for (const [index, build] of builds.entries()) {
       const ranks = setup.slots[index]!.ranks;
@@ -962,14 +1063,21 @@ function startBattle(): void {
         trapped: setup.slots[index]!.statusConditions?.includes('Trapped') ?? false,
         flinching: setup.slots[index]!.statusConditions?.includes('Flinching') ?? false });
     }
-    let enemy: EnemyRuntime = { ...clone(setup.enemy), typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: clone(setup.enemy.conditions ?? []), attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 };
+    // Enemies share Def / Sp. Def / weakness and starting conditions; each has its own id, HP and state.
+    let enemies: EnemyRuntime[] = Array.from({ length: setup.opponentCount }, (_, index) => ({ ...clone(setup.enemy),
+      id: index ? `enemy-${index + 1}` : 'enemy', label: `Enemy ${index + 1}`,
+      ...((setup.enemyHp?.[index] ?? 0) > 0 ? { maxHp: setup.enemyHp![index]! } : {}),
+      typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: clone(setup.enemy.conditions ?? []),
+      attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 }));
     battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
       themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(byPair.get(build.pair.id) ?? [])] })),
-      [{ targetId: 'enemy', weaknessTypeId: setup.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
-        statRanks: enemyStatRanks(enemy), conditions: enemy.conditions }]);
-    // Entry passives may have lowered the opponent's ranks.
-    enemy = enemyWithBattleRanks(enemy, battle);
-    if (battle.opponentRebuffRanks?.enemy) enemy.typeRebuffRanks = { ...battle.opponentRebuffRanks.enemy };
+      enemies.map((enemy) => ({ targetId: enemy.id, weaknessTypeId: setup.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
+        statRanks: enemyStatRanks(enemy), conditions: enemy.conditions })));
+    // Entry passives may have lowered the opponents' ranks.
+    enemies = enemies.map((enemy) => {
+      const next = enemyWithBattleRanks(enemy, battle, enemy.id);
+      return battle.opponentRebuffRanks?.[enemy.id] ? { ...next, typeRebuffRanks: { ...battle.opponentRebuffRanks[enemy.id] } } : next;
+    });
     if (setup.initialTerrain !== 'none') battle.fields.push({ kind: 'terrain', id: 'Grassy Terrain', side: 'allies', remainingActions: null,
       variant: setup.initialTerrain === 'ex-grass' ? 'ex' : 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50,
       remainingDurationSeconds: 50, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0, applications: 1, actionsSinceApplication: 0 });
@@ -978,8 +1086,10 @@ function startBattle(): void {
       battle.fields.push(clone(field));
     }
     const actions = actionsForBuilds(builds);
-    session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(battle), initialEnemy: clone(enemy),
-      context: { builds, mechanics, enemy, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [], pending: null };
+    // Passives read the MP of moves not used yet (auto-Potion passives).
+    recordMoveMaximums(battle, actions);
+    session = { builds, actions, mechanicsByPair: byPair, battle, enemies, target: enemies[0]!.id, initialBattle: clone(battle), initialEnemies: clone(enemies),
+      context: { builds, mechanics, enemy: enemies[0]!, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [], pending: null };
     renderSimulator();
   } catch (error) {
     const target = document.querySelector('#setup-error'); if (target) target.textContent = error instanceof Error ? error.message : String(error);
@@ -991,6 +1101,31 @@ function fieldLabel(field: TimedField): string {
   return `${field.variant === 'ex' ? 'EX ' : ''}${field.id}${timing}`;
 }
 
+/** Chance procs / random picks of passives that fire when an enemy attack hits an ally (a dry run per ally). */
+function opponentHitChoices(state: PlannerBattleState): Array<{ id: string; label: string; group?: string }> {
+  const seen = new Map<string, { id: string; label: string; group?: string }>();
+  for (const build of session!.builds) {
+    try {
+      const { state: after } = applyOpponentAction(state, { actorTargetId: 'enemy', kind: 'move', damageCategory: 'physical', targetPairId: build.pair.id }, session!.mechanicsByPair);
+      for (const choice of after.specChoices ?? []) seen.set(choice.id, { ...choice, label: `(${build.pair.displayName} hit) ${choice.label}` });
+    } catch { /* the real action reports its own errors */ }
+  }
+  return [...seen.values()];
+}
+
+/** Enemy protections and which of our pairs get past each (the comparison the user wants for event/gym opponents). */
+function enemyProtectionSummary(enemy: EnemyState): string {
+  const rows: Array<[string, TargetProtection]> = [];
+  if (enemy.criticalProtection) rows.push(['Protected against critical hits', 'critical-protection']);
+  if (enemy.damageReductions?.length) rows.push([`Damage reduction ${enemy.damageReductions.map((r) => `${r.category} ${Math.round(r.fraction * 100)}%`).join(', ')}`, 'damage-reduction-passives']);
+  if (enemy.enduring) rows.push(['Enduring', 'enduring']);
+  if (enemy.canMakeMovesMiss) rows.push(['Can make our moves miss', 'miss']);
+  return rows.map(([label, protection]) => {
+    const past = session!.builds.filter((build) => targetProtectionBypasses(session!.mechanicsByPair.get(build.pair.id) ?? []).has(protection)).map((build) => build.pair.displayName);
+    return `<span>${escape(label)} · ${past.length ? `bypassed by ${escape(past.join(', '))}` : 'no pair bypasses it'}</span>`;
+  }).join('');
+}
+
 function stateCards(state: PlannerBattleState): string {
   const entryEffects = state.history.flatMap((entry) => {
     const match = entry.match(/^entry:countdown:(.+):(\d+)$/); return match ? [`${match[1]} −${match[2]}`] : [];
@@ -999,9 +1134,25 @@ function stateCards(state: PlannerBattleState): string {
     <label>GVG tickets<select id="starting-sync-buffs">${ticketOptions(session!.initialBattle.syncBuffRanks)}</select></label>
     <span>Changing tickets recalculates the recorded sequence and damage previews.</span><span id="sync-buff-error" role="alert"></span></div>`;
   const fields = `<div class="state-card"><div class="eyebrow">Fields</div><strong>${state.fields.length ? state.fields.map(fieldLabel).map(escape).join('<br>') : 'No active fields'}</strong></div>`;
-  const enemy = session!.enemy;
-  const breaks = Object.entries(state.opponentBreaks?.enemy ?? {}).map(([category, effect]) => `${category} Move Break: ${effect!.remainingMoves} enemy moves remaining`).join(' · ');
-  const foe = `<div class="state-card"><div class="eyebrow">Enemy</div><strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>${Object.entries(enemy.typeRebuffRanks).filter(([, rank]) => rank).map(([id, rank]) => `${pokemonTypeName(Number(id))} rebuff ${rank}`).join(' ? ') || 'No rebuffs'} · ${enemy.conditions.join(', ') || 'No conditions'}</span><span>${escape(breaks)}</span>
+  const sess = session!;
+  // Damage dealt to each enemy so far (calculated range), against its entered HP.
+  const dealt = (id: string) => sess.history.reduce((sum, entry) => {
+    const hit = entry.perEnemy.find((e) => e.targetId === id); return hit ? [sum[0] + hit.range[0], sum[1] + hit.range[1]] as [number, number] : sum; }, [0, 0] as [number, number]);
+  const enemyCards = sess.enemies.map((enemy) => {
+    const breaks = Object.entries(state.opponentBreaks?.[enemy.id] ?? {}).map(([category, effect]) => `${category} Move Break: ${effect!.remainingMoves} enemy moves remaining`).join(' · ');
+    const [low, high] = dealt(enemy.id);
+    const hp = enemy.maxHp ? `HP ${enemy.maxHp.toLocaleString()} · dealt ${low.toLocaleString()}–${high.toLocaleString()} · left ${Math.max(0, enemy.maxHp - high).toLocaleString()}–${Math.max(0, enemy.maxHp - low).toLocaleString()}`
+      : `Dealt ${low.toLocaleString()}–${high.toLocaleString()}`;
+    return `<div class="state-card"><div class="eyebrow">${escape(enemy.label)}${enemy.fainted ? ' · fainted' : ''}</div>
+      ${enemy.fainted ? '' : `<label class="check"><input type="radio" name="enemy-target" data-enemy-target="${escape(enemy.id)}" ${selectedEnemy(sess).id === enemy.id ? 'checked' : ''}> Target</label>`}
+      <strong>Def ${enemy.defenseRank} · Sp. Def ${enemy.specialDefenseRank}</strong><span>${escape(hp)}</span>
+      <span>${Object.entries(enemy.typeRebuffRanks).filter(([, rank]) => rank).map(([id, rank]) => `${pokemonTypeName(Number(id))} rebuff ${rank}`).join(' · ') || 'No rebuffs'} · ${enemy.conditions.length ? '' : 'No conditions'}</span>
+      ${enemy.conditions.length ? `<span class="inline">${enemy.conditions.map(condition => `<button data-clear-enemy-condition="${escape(condition)}" data-enemy-id="${escape(enemy.id)}" title="Conditions do not expire on their own; clear this one when it ends">${escape(condition)} ✕</button>`).join('')}</span>` : ''}
+      <span>${escape(breaks)}</span>
+      ${sess.enemies.length > 1 ? `<button data-toggle-fainted="${escape(enemy.id)}">${enemy.fainted ? 'Back on the field' : 'Fainted / left the field'}</button>` : ''}</div>`;
+  }).join('');
+  const foe = `${enemyCards}<div class="state-card"><div class="eyebrow">Enemy actions</div>${enemyProtectionSummary(selectedEnemy(sess))}
+    ${sess.enemies.length > 1 ? `<label>Acting enemy<select id="opponent-actor">${aliveEnemies(sess).map((enemy) => `<option value="${escape(enemy.id)}">${escape(enemy.label)}</option>`).join('')}</select></label>` : ''}
     <label>Enemy action<select id="opponent-kind"><option value="move">Move</option><option value="sync">Sync</option><option value="max">Max move</option></select></label>
     <label>Damage category<select id="opponent-category"><option value="">Status / no damage</option><option value="physical">Physical</option><option value="special">Special</option></select></label>
     <label>Target<select id="opponent-target">${session!.builds.map(build => `<option value="${escape(build.pair.id)}">${escape(build.pair.displayName)}</option>`).join('')}</select></label>
@@ -1009,8 +1160,14 @@ function stateCards(state: PlannerBattleState): string {
     <label><input id="opponent-critical" type="checkbox">Critical hit</label>
     <label>Critical damage before reductions (optional; enter noncritical damage above)<input id="opponent-critical-damage" type="number" min="0"></label>
     <label>Other additive reductions, including the circle's own reduction (%)<input id="opponent-reduction" type="number" min="0" max="100" value="0"></label>
+    ${opponentHitChoices(state).map((choice) => `<label class="outcome"><input type="checkbox" data-opponent-choice="${escape(choice.id)}" ${choice.group ? `data-outcome-group="${escape(choice.group)}"` : ''}> Passive on hit ${escape(choice.label)}</label>`).join('')}
     <button id="record-opponent">Record enemy action</button><span id="opponent-result" role="status"></span></div>`;
-  const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong><span>${escape((state.pairStates[build.pair.id]?.statusConditions ?? []).join(', ') || 'No status conditions')}</span><input data-status-input="${escape(build.pair.id)}" placeholder="Confirmed status condition" aria-label="Confirmed status condition"><button data-inflict-status="${escape(build.pair.id)}">Record status infliction</button>${(["confused", "trapped"] as const).map(condition => `<span>${state.pairStates[build.pair.id]?.[condition] ? condition : `Not ${condition}`}</span><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="inflicted">Record ${condition} infliction (confirmed)</button><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="end">Record ${condition} ending</button>`).join('')}<span>${state.pairStates[build.pair.id]?.flinching ? 'Flinching' : 'Not flinching'}</span><button data-flinch="${escape(build.pair.id)}" data-flinch-event="attempt">Record flinch attempt (roll confirmed)</button><button data-flinch="${escape(build.pair.id)}" data-flinch-event="end">Record flinch ending</button></div>`).join('');
+  const bypassLabels: Record<string, string> = { 'damage-reduction-passives': 'ignores damage-reduction passives',
+    'critical-protection': 'ignores critical-hit protection', enduring: 'ignores Enduring', miss: 'never misses' };
+  const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong>${(() => {
+    const bypasses = [...targetProtectionBypasses(session!.mechanicsByPair.get(build.pair.id) ?? [])];
+    return bypasses.length ? `<span class="eyebrow">${escape(bypasses.map((b) => bypassLabels[b]).join(' · '))}</span>` : ''; })()}<span>${escape((state.pairStates[build.pair.id]?.statusConditions ?? []).join(', ') || 'No status conditions')}</span><input data-status-input="${escape(build.pair.id)}" placeholder="Confirmed status condition" aria-label="Confirmed status condition"><button data-inflict-status="${escape(build.pair.id)}">Record status infliction</button><label>HP %<input type="number" min="0" max="100" data-hp-input="${escape(build.pair.id)}" value="${state.pairStates[build.pair.id]?.currentHPPercent ?? 100}"></label><button data-record-hp="${escape(build.pair.id)}">Record HP</button>${build.pair.forms?.length ? `<label>Form<select data-form="${escape(build.pair.id)}">${build.pair.forms.map((form) =>
+  `<option value="${escape(form.name)}" ${(state.pairStates[build.pair.id]?.form ?? build.pair.baseForm) === form.name ? 'selected' : ''}>${escape(form.name)}</option>`).join('')}</select></label>` : ''}${(["confused", "trapped"] as const).map(condition => `<span>${state.pairStates[build.pair.id]?.[condition] ? condition : `Not ${condition}`}</span><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="inflicted">Record ${condition} infliction (confirmed)</button><button data-interference="${escape(build.pair.id)}" data-condition="${condition}" data-interference-event="end">Record ${condition} ending</button>`).join('')}<span>${state.pairStates[build.pair.id]?.flinching ? 'Flinching' : 'Not flinching'}</span><button data-flinch="${escape(build.pair.id)}" data-flinch-event="attempt">Record flinch attempt (roll confirmed)</button><button data-flinch="${escape(build.pair.id)}" data-flinch-event="end">Record flinch ending</button></div>`).join('');
   return global + fields + foe + allies;
 }
 
@@ -1037,24 +1194,34 @@ function pendingPanel(): string {
   const pending = session!.pending;
   if (!pending) return '<div class="empty">Select an action to preview its damage and state transition.</div>';
   if (pending.error) return `<div class="pending"><div class="error">${escape(pending.error)}</div><button data-cancel>Close</button></div>`;
-  const range: [number, number] | null = pending.damage
-    ? [pending.damage.scoreRolls[0]!.damage, pending.damage.scoreRolls.at(-1)!.damage] : null;
-  const rollOptions = pending.damage?.scoreRolls.map((option) => `<div class="roll-option" data-roll-damage="${option.damage}">
+  const total = pending.across?.total ?? null;
+  const range: [number, number] | null = total ? [total[0]!.damage, total.at(-1)!.damage] : null;
+  const rollOptions = total?.map((option) => `<div class="roll-option" data-roll-damage="${option.damage}">
     <span>${Math.round(option.roll * 100)}%</span><strong>${option.damage.toLocaleString()}</strong></div>`).join('') ?? '';
+  // Each enemy hit has its own roll; the total's ends are exact, its middle assumes the same roll on every target.
+  const perEnemy = pending.across && pending.across.perEnemy.length > 1 ? `<div class="muted">${pending.across.perEnemy.map((hit) =>
+    `${escape(enemyLabel(session!, hit.targetId))}: ${hit.rolls[0]!.damage.toLocaleString()}–${hit.rolls.at(-1)!.damage.toLocaleString()}`).join(' · ')}</div>` : '';
+  const targetNote = pending.hitIds.length && session!.enemies.length > 1
+    ? `<span>Hits ${escape(pending.hitIds.map((id) => enemyLabel(session!, id)).join(', '))}</span>` : '';
   const checks = pending.outcomes.map((outcome) => outcome.optional
-    ? `<label class="outcome"><input type="checkbox" data-outcome="${escape(outcome.id)}" ${pending.selected.has(outcome.id) ? 'checked' : ''}> ${escape(outcome.label)}</label>`
+    ? `<label class="outcome"><input type="checkbox" data-outcome="${escape(outcome.id)}" ${outcome.group ? `data-outcome-group="${escape(outcome.group)}"` : ''} ${pending.selected.has(outcome.id) ? 'checked' : ''}> ${escape(outcome.label)}</label>`
     : `<div class="outcome guaranteed">Guaranteed: ${escape(outcome.label)}</div>`).join('');
   const owner = session!.builds.find((build) => build.pair.id === pending.action.actorPairId);
   const pendingMove = owner ? moveForAction(pending.action, owner) : null;
-  const effectiveness = pendingMove?.typeId
-    ? `${pokemonTypeName(pendingMove.typeId)} · ${pendingMove.typeId === session!.context.weaknessTypeId ? 'Super effective ×2' : `Neutral against ${pokemonTypeName(session!.context.weaknessTypeId)} weakness`}` : '';
+  // "Normal-type moves become Psychic-type moves" (spec move-type-change) recolors the move for the label too.
+  const typeChange = (session!.mechanicsByPair.get(pending.action.actorPairId) ?? []).flatMap((m) => m.kind === 'spec-rule'
+    && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'move-type-change' ? [m.rule.modifier] : [])
+    .find((change) => pendingMove?.typeId !== undefined && pokemonTypeName(pendingMove.typeId) === change.from);
+  const moveTypeId = typeChange ? POKEMON_TYPES.find(([, name]) => name === typeChange.to)?.[0] ?? pendingMove?.typeId : pendingMove?.typeId;
+  const effectiveness = moveTypeId
+    ? `${pokemonTypeName(moveTypeId)}${typeChange ? ` (from ${typeChange.from})` : ''} · ${moveTypeId === session!.context.weaknessTypeId ? 'Super effective ×2' : `Neutral against ${pokemonTypeName(session!.context.weaknessTypeId)} weakness`}` : '';
   const audit = pending.damage ? `<details class="calculation-audit"><summary>Calculation audit</summary>
     <table><thead><tr><th>Stage</th><th>Input</th><th>Operation</th><th>Output</th></tr></thead><tbody>${pending.damage.damage.trace.map((step) =>
       `<tr><td>${escape(step.label)}</td><td>${step.input}</td><td>${escape(step.operation)}</td><td>${step.output}</td></tr>`).join('')}</tbody></table>
     <h4>Active Team Skill stat contributions</h4><ul>${pending.damage.teamSkills.contributions.filter((entry) => entry.attack || entry.specialAttack)
       .map((entry) => `<li>${escape(entry.pairName)} · ${escape(entry.theme)}: Atk +${entry.attack}, Sp. Atk +${entry.specialAttack}</li>`).join('') || '<li>None</li>'}</ul></details>` : '';
   return `<div class="pending"><div class="eyebrow">Next action</div><h2>${escape(pending.action.label)}</h2>
-    <div class="damage-preview"><strong>${range ? `${range[0].toLocaleString()}–${range[1].toLocaleString()}` : 'No direct damage'}</strong><span>predicted damage${effectiveness ? ` · ${escape(effectiveness)}` : ''}</span>
+    <div class="damage-preview"><strong>${range ? `${range[0].toLocaleString()}–${range[1].toLocaleString()}` : 'No direct damage'}</strong><span>predicted damage${effectiveness ? ` · ${escape(effectiveness)}` : ''}</span>${targetNote}${perEnemy}
       ${pending.damage ? `<span>${escape(pending.damage.assumptions.join(' · '))}</span>` : ''}</div>
     ${audit}
     ${rollOptions ? `<div class="roll-heading"><b>All possible damage rolls</b><span>90%–100%</span></div><div class="roll-grid">${rollOptions}</div>` : ''}
@@ -1071,7 +1238,7 @@ function timeline(): string {
   let cumulative = 0;
   return session!.history.map((entry, index) => {
     const scored = entry.calculatedDamage; cumulative += scored;
-    return `<article class="history-row"><span class="turn">${index + 1}</span><div><b>${escape(entry.action.label)}</b><small>${escape(pairName(entry.action.actorPairId))}${entry.outcomes.length ? ` · ${escape(entry.outcomes.join(', '))}` : ''}${entry.durationSeconds ? ` · ${entry.durationSeconds}s` : ''}</small>${entry.note ? `<small class="note">${escape(entry.note)}</small>` : ''}</div><strong>+${scored.toLocaleString()}<small>calculated · ${cumulative.toLocaleString()} total</small>${entry.observedDamage === null ? '' : `<small>${entry.observedDamage.toLocaleString()} observed</small>`}</strong></article>`;
+    return `<article class="history-row"><span class="turn">${index + 1}</span><div><b>${escape(entry.action.label)}</b><small>${escape(pairName(entry.action.actorPairId))}${entry.perEnemy.length > 1 ? ` · ${escape(entry.perEnemy.map((hit) => `${enemyLabel(session!, hit.targetId)} ${hit.range[1].toLocaleString()}`).join(', '))}` : entry.targetId && session!.enemies.length > 1 ? ` · ${escape(enemyLabel(session!, entry.targetId))}` : ''}${entry.outcomes.length ? ` · ${escape(entry.outcomes.join(', '))}` : ''}${entry.durationSeconds ? ` · ${entry.durationSeconds}s` : ''}</small>${entry.note ? `<small class="note">${escape(entry.note)}</small>` : ''}</div><strong>+${scored.toLocaleString()}<small>calculated · ${cumulative.toLocaleString()} total</small>${entry.observedDamage === null ? '' : `<small>${entry.observedDamage.toLocaleString()} observed</small>`}</strong></article>`;
   }).join('') || '<div class="empty">No committed actions yet.</div>';
 }
 
@@ -1093,17 +1260,30 @@ function chooseAction(action: PlannerAction): void {
   try {
     const gaugeUsed = action.variableGauge ? Math.min(action.variableGauge.maximum, s.battle.moveGauge) : action.gaugeCost;
     const resolvedAction = resolveVariableGaugeAction(action, gaugeUsed);
-    applyActionWithTeamTriggers(s.battle, resolvedAction, s.mechanicsByPair, s.actions,
-      { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks,
-        statRanks: enemyStatRanks(s.enemy), conditions: s.enemy.conditions });
-    s.context.enemy = s.enemy;
-    const damage = evaluateActionDamage(s.battle, resolvedAction, s.context);
-    const outcomes = outcomesFor(resolvedAction, s.builds);
-    s.pending = { baseAction: action, action: resolvedAction, gaugeUsed, damage, outcomes,
+    const { across, damage, hitIds } = previewDamage(s, s.battle, resolvedAction);
+    const preview = applyActionWithTeamTriggers(s.battle, resolvedAction, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds));
+    // Move procs land on each hit enemy separately (each target has its own roll), unless a passive spreads them to
+    // every enemy (Ripple Effect: stat drops of any move; Go Viral: status conditions of status moves).
+    const spreads = (s.mechanicsByPair.get(resolvedAction.actorPairId) ?? []).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+      && m.rule.modifier.kind === 'spread-move-effects' ? [m.rule.modifier] : []);
+    const spread = (outcome: Outcome) => spreads.some((m) => (m.effects === 'stat-drops' ? outcome.effect === 'stat-drop' : outcome.effect === 'status-condition')
+      && (m.moves === 'all' || resolvedAction.pokemonStatusMove === true));
+    const allIds = aliveEnemies(s).map((enemy) => enemy.id);
+    const procs = outcomesFor(resolvedAction, s.builds).flatMap((outcome): Outcome[] => spread(outcome)
+      ? allIds.map((id) => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label} (spread)`, enemyId: id }))
+      : [outcome]);
+    const perEnemyProcs = hitIds.length > 1
+      ? hitIds.flatMap((id) => procs.filter((o) => !o.enemyId).map((outcome): Outcome => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label}`, enemyId: id })))
+        .concat(procs.filter((o) => o.enemyId))
+      : procs.map((outcome): Outcome => outcome.enemyId ? outcome : ({ ...outcome, enemyId: hitIds[0] ?? selectedEnemy(s).id }));
+    // Passive chance procs and random picks: applied by the engine only when ticked.
+    const outcomes = [...perEnemyProcs, ...(preview.specChoices ?? []).map((choice): Outcome => ({
+      id: choice.id, label: `Passive ${choice.label}`, optional: true, ...(choice.group ? { group: choice.group } : {}), apply() {} }))];
+    s.pending = { baseAction: action, action: resolvedAction, gaugeUsed, damage, across, hitIds, outcomes,
       selected: new Set(outcomes.filter((outcome) => !outcome.optional).map((outcome) => outcome.id)),
       observedDamage: null, durationSeconds: 0, note: '' };
   } catch (error) {
-    s.pending = { baseAction: action, action, gaugeUsed: action.gaugeCost, damage: null, outcomes: [], selected: new Set(), observedDamage: null, durationSeconds: 0, note: '',
+    s.pending = { baseAction: action, action, gaugeUsed: action.gaugeCost, damage: null, across: null, hitIds: [], outcomes: [], selected: new Set(), observedDamage: null, durationSeconds: 0, note: '',
       error: error instanceof Error ? error.message : String(error) };
   }
   renderSimulator();
@@ -1111,22 +1291,23 @@ function chooseAction(action: PlannerAction): void {
 
 function commitPending(): void {
   const s = session!; const pending = s.pending; if (!pending || pending.error) return;
-  const before = clone(s.battle); const enemyBefore = clone(s.enemy);
-  const range: [number, number] | null = pending.damage ? [pending.damage.scoreRolls[0]!.damage, pending.damage.scoreRolls.at(-1)!.damage] : null;
-  const rolls = pending.damage ? pending.damage.scoreRolls.map((option) => ({ ...option })) : [];
+  const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+  const rolls = pending.across ? pending.across.total.map((option) => ({ ...option })) : [];
+  const range: [number, number] | null = rolls.length ? [rolls[0]!.damage, rolls.at(-1)!.damage] : null;
+  const perEnemy = (pending.across?.perEnemy ?? []).map((hit) => ({ targetId: hit.targetId, rolls: hit.rolls.map((roll) => ({ ...roll })),
+    range: [hit.rolls[0]!.damage, hit.rolls.at(-1)!.damage] as [number, number] }));
   pending.action = { ...pending.action, selectedOutcomeIds: [...pending.selected] };
-  s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions,
-    { targetId: 'enemy', weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: s.enemy.typeRebuffRanks,
-      statRanks: enemyStatRanks(s.enemy), conditions: s.enemy.conditions });
-  s.enemy = enemyWithBattleRanks(s.enemy, s.battle);
-  s.context.enemy = s.enemy;
-  s.enemy.typeRebuffRanks = { ...s.battle.opponentRebuffRanks!.enemy! };
+  s.battle = applyActionWithTeamTriggers(s.battle, pending.action, s.mechanicsByPair, s.actions, enemyContexts(s, pending.hitIds));
+  syncEnemies(s);
   const applied = pending.outcomes.filter((outcome) => !outcome.optional || pending.selected.has(outcome.id));
-  for (const outcome of applied) outcome.apply(s.enemy);
-  s.battle.opponentRebuffRanks!.enemy = { ...s.enemy.typeRebuffRanks };
-  s.battle.opponentStatRanks!.enemy = enemyStatRanks(s.enemy);
+  for (const outcome of applied) {
+    const enemy = outcome.enemyId ? s.enemies.find((e) => e.id === outcome.enemyId) : undefined;
+    if (enemy) outcome.apply(enemy); else outcome.apply(selectedEnemy(s));
+  }
+  writeEnemies(s);
   s.battle = advanceBattleTime(s.battle, pending.durationSeconds);
-  s.history.push({ action: pending.action, before, enemyBefore, after: clone(s.battle), enemyAfter: clone(s.enemy),
+  s.history.push({ action: pending.action, before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies),
+    targetId: pending.hitIds.length ? selectedEnemy(s).id : null, perEnemy,
     calculatedDamage: range?.[1] ?? 0, observedDamage: pending.observedDamage, durationSeconds: pending.durationSeconds,
     note: pending.note, selectedOutcomeIds: [...pending.selected], range, rolls, outcomes: applied.map((outcome) => outcome.label) });
   s.pending = null; persistReference(); renderSimulator();
@@ -1136,7 +1317,7 @@ function battleReference(): BattleReference {
   const s = session!;
   const observed = s.history.filter((entry) => entry.observedDamage !== null);
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     createdAt: new Date().toISOString(),
     app: 'BattlePlanner',
     stage: { weaknessTypeId: s.context.weaknessTypeId, opponentCount: s.context.opponentCount },
@@ -1147,12 +1328,13 @@ function battleReference(): BattleReference {
       isEx: build.isEx === true, exRoleUnlocked: build.exRoleUnlocked === true, selectedGridCellIds: [...build.selectedGridCellIds],
       gear: { attack: build.gear.attack, specialAttack: build.gear.specialAttack, moveDamagePercent: build.gear.moveDamagePercent ?? 0,
         syncDamagePercent: build.gear.syncDamagePercent ?? 0 }, initialPairState: clone(s.initialBattle.pairStates[build.pair.id]!) })) as BattleReference['builds'],
-    initial: { battle: clone(s.initialBattle), enemy: clone(s.initialEnemy) },
+    initial: { battle: clone(s.initialBattle), enemies: clone(s.initialEnemies) },
     turns: s.history.map((entry, index) => ({ turn: index + 1, actorPairId: entry.action.actorPairId, actionId: entry.action.id,
-      actionLabel: entry.action.label, targetPairId: entry.action.targetPairId ?? null, selectedOutcomeIds: [...entry.selectedOutcomeIds],
-      outcomeLabels: [...entry.outcomes], predictedDamageRange: entry.range, predictedDamageRolls: entry.rolls.map((roll) => ({ ...roll })), calculatedDamage: entry.calculatedDamage,
+      actionLabel: entry.action.label, targetPairId: entry.action.targetPairId ?? null, targetEnemyId: entry.targetId, selectedOutcomeIds: [...entry.selectedOutcomeIds],
+      outcomeLabels: [...entry.outcomes], predictedDamageRange: entry.range, predictedDamageRolls: entry.rolls.map((roll) => ({ ...roll })),
+      perEnemyDamage: clone(entry.perEnemy), calculatedDamage: entry.calculatedDamage,
       observedDamage: entry.observedDamage, durationSeconds: entry.durationSeconds, note: entry.note,
-      before: { battle: clone(entry.before), enemy: clone(entry.enemyBefore) }, after: { battle: clone(entry.after), enemy: clone(entry.enemyAfter) } })),
+      before: { battle: clone(entry.before), enemies: clone(entry.enemiesBefore) }, after: { battle: clone(entry.after), enemies: clone(entry.enemiesAfter) } })),
     totals: { calculatedDamage: s.history.reduce((sum, entry) => sum + entry.calculatedDamage, 0),
       observedDamage: observed.length ? observed.reduce((sum, entry) => sum + entry.observedDamage!, 0) : null,
       elapsedSeconds: s.battle.elapsedSeconds },
@@ -1190,8 +1372,8 @@ function restoreAutosave(): void {
   try {
     const raw = localStorage.getItem(AUTOSAVE_KEY);
     if (!raw) throw new Error('No autosaved battle exists.');
-    const reference = JSON.parse(raw) as BattleReference;
-    if (reference.schemaVersion !== 1) throw new Error(`Unsupported battle reference version ${reference.schemaVersion}.`);
+    // Version 1 (single enemy) references load as one enemy with id 'enemy'.
+    const reference = upgradeBattleReference(JSON.parse(raw) as BattleReference | BattleReferenceV1);
     const builds = reference.builds.map((saved) => {
       const pair = catalog.find((candidate) => candidate.id === saved.pairId);
       if (!pair) throw new Error(`Saved pair ${saved.pairId} is not in the current catalog.`);
@@ -1203,15 +1385,17 @@ function restoreAutosave(): void {
     const actions = actionsForBuilds(builds);
     const last = reference.turns.at(-1)?.after;
     const battle = clone(last?.battle ?? reference.initial.battle);
-    const enemy = clone(last?.enemy ?? reference.initial.enemy) as EnemyRuntime;
-    session = { builds, actions, mechanicsByPair: byPair, battle, enemy, initialBattle: clone(reference.initial.battle),
-      initialEnemy: clone(reference.initial.enemy) as EnemyRuntime, context: { builds, mechanics, enemy,
+    const enemies = clone(last?.enemies ?? reference.initial.enemies) as EnemyRuntime[];
+    const target = enemies.find((enemy) => !enemy.fainted)?.id ?? enemies[0]!.id;
+    session = { builds, actions, mechanicsByPair: byPair, battle, enemies, target, initialBattle: clone(reference.initial.battle),
+      initialEnemies: clone(reference.initial.enemies) as EnemyRuntime[], context: { builds, mechanics, enemy: enemies.find((e) => e.id === target)!,
         weaknessTypeId: reference.stage.weaknessTypeId, opponentCount: reference.stage.opponentCount }, pending: null,
       history: reference.turns.map((turn) => {
         const action = actions.find((candidate) => candidate.actorPairId === turn.actorPairId && candidate.id === turn.actionId);
         if (!action) throw new Error(`Saved action ${turn.actorPairId}:${turn.actionId} is unavailable.`);
-        return { action, before: clone(turn.before.battle), enemyBefore: clone(turn.before.enemy) as EnemyRuntime,
-          after: clone(turn.after.battle), enemyAfter: clone(turn.after.enemy) as EnemyRuntime, calculatedDamage: turn.calculatedDamage,
+        return { action, before: clone(turn.before.battle), enemiesBefore: clone(turn.before.enemies) as EnemyRuntime[],
+          after: clone(turn.after.battle), enemiesAfter: clone(turn.after.enemies) as EnemyRuntime[], targetId: turn.targetEnemyId,
+          perEnemy: clone(turn.perEnemyDamage), calculatedDamage: turn.calculatedDamage,
           observedDamage: turn.observedDamage, durationSeconds: turn.durationSeconds, note: turn.note,
           selectedOutcomeIds: [...turn.selectedOutcomeIds], range: turn.predictedDamageRange,
           rolls: (turn.predictedDamageRolls ?? []).map((roll) => ({ ...roll })), outcomes: [...turn.outcomeLabels] };
@@ -1226,7 +1410,7 @@ function changeStartingSyncBuffs(startingBuffs: number): void {
   const s = session!;
   try {
     const revised = recalculateStartingSyncBuffs(s.initialBattle, s.battle, s.history, startingBuffs, s.context);
-    const pending = s.pending ? { ...s.pending, damage: evaluateActionDamage(revised.current, s.pending.action, { ...s.context, enemy: s.enemy }) } : null;
+    const pending = s.pending ? { ...s.pending, ...previewDamage(s, revised.current, s.pending.action) } : null;
     s.initialBattle = revised.initial; s.battle = revised.current; s.history = revised.history; s.pending = pending;
     setup.syncBuffRanks = startingBuffs;
     persistReference(); renderSimulator();
@@ -1251,9 +1435,57 @@ function bindSimulator(): void {
     s.battle = applyInterferenceEvent(s.battle, pairId, condition, event, s.mechanicsByPair);
     if (s.battle === previous) return;
     s.history.push({ action: { id: `${condition}-${event}`, label: `${condition} ${event}`, actorPairId: pairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
-      before, enemyBefore: clone(s.enemy), after: clone(s.battle), enemyAfter: clone(s.enemy), calculatedDamage: 0,
+      before, enemiesBefore: clone(s.enemies), after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
       observedDamage: null, durationSeconds: 0, note: 'Explicit interference event; no action or countdown consumed.',
       selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
+    persistReference(); renderSimulator();
+  }));
+  app.querySelectorAll<HTMLSelectElement>('select[data-form]').forEach(select => select.addEventListener('change', () => {
+    const s = session!;
+    if (s.pending) return;
+    const pairId = select.dataset.form!;
+    const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+    try {
+      // Manual switch for form changes the passives do not cover; Mega/Tera/swaps happen on their own.
+      s.battle = applyFormChange(s.battle, pairId, select.value, s.mechanicsByPair, enemyContexts(s));
+    } catch (error) { app.querySelector('#sync-buff-error')!.textContent = error instanceof Error ? error.message : String(error); return; }
+    syncEnemies(s);
+    s.history.push({ action: { id: 'form-change', label: `Form: ${select.value}`, actorPairId: pairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+      before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
+      observedDamage: null, durationSeconds: 0, note: 'Explicit form change; no action or countdown consumed.',
+      selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
+    persistReference(); renderSimulator();
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-record-hp]').forEach(button => button.addEventListener('click', () => {
+    const s = session!;
+    if (s.pending) return;
+    const pairId = button.dataset.recordHp!;
+    const value = Number(app.querySelector<HTMLInputElement>(`[data-hp-input="${CSS.escape(pairId)}"]`)!.value);
+    const before = clone(s.battle);
+    try {
+      // HP is an explicit observation; passives that fire at an HP threshold run here.
+      s.battle = applyHpChange(s.battle, pairId, value, s.mechanicsByPair, enemyContexts(s));
+    } catch (error) { app.querySelector('#sync-buff-error')!.textContent = error instanceof Error ? error.message : String(error); return; }
+    const enemiesBefore = clone(s.enemies);
+    syncEnemies(s);
+    s.history.push({ action: { id: 'hp-change', label: `HP ${value}%`, actorPairId: pairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+      before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
+      observedDamage: null, durationSeconds: 0, note: 'Explicit HP observation; no action or countdown consumed.',
+      selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
+    persistReference(); renderSimulator();
+  }));
+  app.querySelectorAll<HTMLButtonElement>('[data-clear-enemy-condition]').forEach(button => button.addEventListener('click', () => {
+    const s = session!;
+    if (s.pending) return;
+    const condition = button.dataset.clearEnemyCondition!;
+    const enemy = s.enemies.find((e) => e.id === button.dataset.enemyId)!;
+    const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+    enemy.conditions = enemy.conditions.filter(value => value !== condition);
+    writeEnemies(s); syncEnemies(s);
+    s.history.push({ action: { id: `enemy-condition-end`, label: `${enemy.label} ${condition} ended`, actorPairId: s.builds[0].pair.id, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+      before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
+      observedDamage: null, durationSeconds: 0, note: 'Explicit condition ending; no action or countdown consumed.',
+      selectedOutcomeIds: [], range: null, rolls: [], outcomes: [] });
     persistReference(); renderSimulator();
   }));
   app.querySelectorAll<HTMLButtonElement>('[data-flinch]').forEach(button => button.addEventListener('click', () => {
@@ -1264,7 +1496,7 @@ function bindSimulator(): void {
     const before = clone(s.battle);
     s.battle = applyFlinchEvent(s.battle, pairId, event, s.mechanicsByPair);
     s.history.push({ action: { id: `flinch-${event}`, label: `Flinch ${event}`, actorPairId: pairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
-      before, enemyBefore: clone(s.enemy), after: clone(s.battle), enemyAfter: clone(s.enemy), calculatedDamage: 0,
+      before, enemiesBefore: clone(s.enemies), after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
       observedDamage: null, durationSeconds: 0, note: 'Explicit interference event; no action or countdown consumed.',
       selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
     persistReference(); renderSimulator();
@@ -1280,7 +1512,7 @@ function bindSimulator(): void {
     s.battle = applyStatusInfliction(previous, pairId, input.value, s.mechanicsByPair);
     if (s.battle === previous) return;
     s.history.push({ action: { id: 'status-infliction', label: `Status infliction: ${input.value}`, actorPairId: pairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
-      before, enemyBefore: clone(s.enemy), after: clone(s.battle), enemyAfter: clone(s.enemy), calculatedDamage: 0,
+      before, enemiesBefore: clone(s.enemies), after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
       observedDamage: null, durationSeconds: 0, note: 'Confirmed status event; no action or countdown consumed.',
       selectedOutcomeIds: [], range: null, rolls: [], outcomes: s.battle.history.slice(before.history.length) });
     persistReference(); renderSimulator();
@@ -1294,16 +1526,20 @@ function bindSimulator(): void {
     const damageText = app.querySelector<HTMLInputElement>('#opponent-damage')!.value;
     const critical = app.querySelector<HTMLInputElement>('#opponent-critical')!.checked;
     const criticalDamageText = app.querySelector<HTMLInputElement>('#opponent-critical-damage')!.value;
-    const before = clone(s.battle);
+    const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+    const actorTargetId = app.querySelector<HTMLSelectElement>('#opponent-actor')?.value ?? selectedEnemy(s).id;
     try {
-      const result = applyOpponentAction(s.battle, { actorTargetId: 'enemy', kind, targetPairId,
+      const result = applyOpponentAction(s.battle, { actorTargetId, kind, targetPairId,
         critical, ...(criticalDamageText ? { criticalDamage: Number(criticalDamageText) } : {}),
         ...(category ? { damageCategory: category } : {}), ...(damageText ? { baseDamage: Number(damageText) } : {}),
-        otherAdditiveReduction: Number(app.querySelector<HTMLInputElement>('#opponent-reduction')!.value) / 100 }, s.mechanicsByPair);
+        otherAdditiveReduction: Number(app.querySelector<HTMLInputElement>('#opponent-reduction')!.value) / 100,
+        selectedOutcomeIds: [...app.querySelectorAll<HTMLInputElement>('input[data-opponent-choice]:checked')].map((box) => box.dataset.opponentChoice!) }, s.mechanicsByPair);
       s.battle = result.state;
+      // Passives triggered by the hit may have lowered the attacker's stats.
+      syncEnemies(s);
       const note = result.damage === null ? 'Confirmed enemy action.' : `Incoming damage: ${result.damage} (${Math.round(result.additiveReduction * 100)}% total reduction). HP remains the recorded value.`;
-      s.history.push({ action: { id: `opponent-${kind}`, label: `Enemy ${kind}`, actorPairId: 'enemy', targetPairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
-        before, enemyBefore: clone(s.enemy), after: clone(s.battle), enemyAfter: clone(s.enemy), calculatedDamage: 0,
+      s.history.push({ action: { id: `opponent-${kind}`, label: `${enemyLabel(s, actorTargetId)} ${kind}`, actorPairId: actorTargetId, targetPairId, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+        before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
         observedDamage: null, durationSeconds: 0, note, selectedOutcomeIds: [], range: null, rolls: [],
         outcomes: s.battle.history.slice(before.history.length) });
       persistReference(); renderSimulator();
@@ -1315,8 +1551,25 @@ function bindSimulator(): void {
     const action = session!.actions.find((candidate) => candidate.id === button.dataset.action && candidate.actorPairId === button.dataset.actor);
     if (action) chooseAction(action);
   }));
+  app.querySelectorAll<HTMLInputElement>('input[data-opponent-choice][data-outcome-group]').forEach((checkbox) => checkbox.addEventListener('change', () => {
+    if (checkbox.checked) app.querySelectorAll<HTMLInputElement>('input[data-opponent-choice][data-outcome-group]').forEach((other) => {
+      if (other !== checkbox && other.dataset.outcomeGroup === checkbox.dataset.outcomeGroup) other.checked = false;
+    });
+  }));
   app.querySelectorAll<HTMLInputElement>('input[data-outcome]').forEach((checkbox) => checkbox.addEventListener('change', () => {
     checkbox.checked ? session!.pending!.selected.add(checkbox.dataset.outcome!) : session!.pending!.selected.delete(checkbox.dataset.outcome!);
+    // One random pick happened once: ticking an option unticks the others of its group.
+    const group = checkbox.dataset.outcomeGroup;
+    if (checkbox.checked && group) app.querySelectorAll<HTMLInputElement>('input[data-outcome-group]').forEach((other) => {
+      if (other !== checkbox && other.dataset.outcomeGroup === group) { other.checked = false; session!.pending!.selected.delete(other.dataset.outcome!); }
+    });
+    // The hit count of a Multistrike move changes its damage: recalculate the preview.
+    if (checkbox.dataset.outcome!.startsWith('hits:')) {
+      const s = session!; const pending = s.pending!;
+      try { Object.assign(pending, previewDamage(s, s.battle, { ...pending.action, selectedOutcomeIds: [...pending.selected] })); }
+      catch (error) { pending.error = error instanceof Error ? error.message : String(error); }
+      renderSimulator();
+    }
   }));
   app.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-pending]').forEach((element) => element.addEventListener('input', () => {
     const key = element.dataset.pending!;
@@ -1324,9 +1577,8 @@ function bindSimulator(): void {
     if (key === 'gaugeUsed') {
       const pending = session!.pending!; pending.gaugeUsed = Number(element.value);
       try { pending.action = resolveVariableGaugeAction(pending.baseAction, pending.gaugeUsed);
-        applyActionWithTeamTriggers(session!.battle, pending.action, session!.mechanicsByPair, session!.actions,
-          { targetId: 'enemy', weaknessTypeId: session!.context.weaknessTypeId, typeRebuffRanks: session!.enemy.typeRebuffRanks,
-            statRanks: enemyStatRanks(session!.enemy), conditions: session!.enemy.conditions });
+        Object.assign(pending, previewDamage(session!, session!.battle, pending.action));
+        applyActionWithTeamTriggers(session!.battle, pending.action, session!.mechanicsByPair, session!.actions, enemyContexts(session!, pending.hitIds));
         delete pending.error;
       } catch (error) { pending.error = error instanceof Error ? error.message : String(error); }
     }
@@ -1338,7 +1590,30 @@ function bindSimulator(): void {
   }));
   app.querySelector('[data-confirm]')?.addEventListener('click', commitPending);
   app.querySelector('[data-cancel]')?.addEventListener('click', () => { session!.pending = null; renderSimulator(); });
-  app.querySelector('#undo')?.addEventListener('click', () => { const entry = session!.history.pop(); if (entry) { session!.battle = entry.before; session!.enemy = entry.enemyBefore; session!.context.enemy = session!.enemy; } persistReference(); renderSimulator(); });
+  app.querySelector('#undo')?.addEventListener('click', () => {
+    const s = session!; const entry = s.history.pop();
+    if (entry) { s.battle = entry.before; s.enemies = entry.enemiesBefore; if (aliveEnemies(s).length) s.context.enemy = selectedEnemy(s); }
+    persistReference(); renderSimulator();
+  });
+  // Target selection: single-target moves hit this enemy.
+  app.querySelectorAll<HTMLInputElement>('input[data-enemy-target]').forEach((radio) => radio.addEventListener('change', () => {
+    const s = session!; if (s.pending) return;
+    s.target = radio.dataset.enemyTarget!; s.context.enemy = selectedEnemy(s); renderSimulator();
+  }));
+  // Fainted / left the field: no longer a target and not counted among the opponents on the field.
+  app.querySelectorAll<HTMLButtonElement>('[data-toggle-fainted]').forEach((button) => button.addEventListener('click', () => {
+    const s = session!; if (s.pending) return;
+    const enemy = s.enemies.find((e) => e.id === button.dataset.toggleFainted)!;
+    if (!enemy.fainted && aliveEnemies(s).length === 1) { app.querySelector('#sync-buff-error')!.textContent = 'At least one enemy must stay on the field.'; return; }
+    const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+    if (enemy.fainted) delete enemy.fainted; else enemy.fainted = true;
+    writeEnemies(s); s.context.enemy = selectedEnemy(s);
+    s.history.push({ action: { id: 'enemy-field', label: `${enemy.label} ${enemy.fainted ? 'fainted' : 'back on the field'}`, actorPairId: enemy.id, kind: 'trainer-move', gaugeCost: 0, effects: [] },
+      before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies), targetId: null, perEnemy: [], calculatedDamage: 0,
+      observedDamage: null, durationSeconds: 0, note: 'Explicit field change; no action or countdown consumed.',
+      selectedOutcomeIds: [], range: null, rolls: [], outcomes: [] });
+    persistReference(); renderSimulator();
+  }));
   app.querySelector('#new-battle')?.addEventListener('click', () => { session = null; renderSetup(); });
   app.querySelector('#export')?.addEventListener('click', exportReference);
 }

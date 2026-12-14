@@ -51,7 +51,7 @@ test('selected grid Power Induction executes on both relevant pairs with self-on
       syncMove: { ...original.syncMove, basePower: 100, description: null },
       grid: [{ cellId: 1, abilityId: 'center', energyCost: 0, orbCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 },
         { cellId: 2, abilityId: 'induction', energyCost: 10, orbCost: 0, requiredMoveLevel: 1, x: 1, y: -1, z: 0 }] };
-    delete pair.superawakening;
+    delete pair.superawakening; delete pair.forms;
     const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [2], gear: { attack: 0, specialAttack: 0 } };
     const partner = (id: string): PairBuildSelection => ({ ...build, selectedGridCellIds: [], pair: { ...pair, id } });
     const builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection] = [build, partner('ally1'), partner('ally2')];

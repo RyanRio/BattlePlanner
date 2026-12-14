@@ -6,8 +6,11 @@ import { compileMechanicSpec, normalizeText, specTypedMechanics, validateMechani
 import type { TypedMechanic } from '../src/domain/mechanics.js';
 import type { AttackScenario, PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { advanceBattleTime, applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
+import { advanceBattleTime, applyActionWithTeamTriggers, applyHpChange, applyOpponentAction, recordMoveMaximums, applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
 import { decodeMoveBattleEffects } from '../src/engine/decode-move-effects.js';
+import { enemyWithBattleRanks } from '../src/engine/action-damage.js';
+import { effectiveProcChance, moveStatDropMultiplier } from '../src/engine/proc-chance.js';
+import { multistrikeOf } from '../src/engine/multistrike.js';
 import { evaluateAttack, type MechanicsLookup } from '../src/engine/scenario.js';
 
 const specDir = new URL('../data/mechanics/specs/', import.meta.url);
@@ -68,7 +71,7 @@ test('the validator rejects anything it does not recognize or that leaves text u
   broken((s) => { (s.clauses[0]!.rule as any).effects[0].ranks = { source: 'pomatools', value: 1 }; }, /need a ref/);
   broken((s) => { (s.clauses[0]!.rule as any).effects[0].ranks = { source: 'text', value: 9 }; }, /out of range/);
   broken((s) => { (s.clauses[0]!.rule as any).effects[0] = { kind: 'lower-opponent-stat', stat: 'defense', ranks: { source: 'text', value: 1 }, target: 'attack-targets' }; },
-    /opponent effects on entry need target all-opponents/);
+    /opponent effects on entry or HP events need target all-opponents/);
   // Valid but not supported: open questions or a missing building block.
   const asked = base(); asked.questions = [{ question: 'Does it stack?' }];
   assert.deepEqual(validateMechanicSpec(asked), { ok: true, supported: false, errors: [] });
@@ -85,7 +88,7 @@ test('spec modifiers change damage only while their conditions hold', async () =
   const chase = compiled(await loadSpec('442ab98104279a73'), 13017403);
   const pair: StructuredPair = { ...original, passiveSkillIds: [16010409, 13017403], teamSkills: [], grid: [],
     moves: [move], syncMove: { ...original.syncMove!, basePower: 100, description: null } };
-  delete pair.superawakening;
+  delete pair.superawakening; delete pair.forms;
   const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
   const partner = (id: string): PairBuildSelection => ({ ...build, pair: { ...pair, id, passiveSkillIds: [] } });
   const lookup: MechanicsLookup = { gridAbilities: new Map(), passives: new Map([[16010409, solar], [13017403, chase]]) };
@@ -346,4 +349,582 @@ test('1st S-Move: Team Physical Break breaks every opponent once', async () => {
   const sync: PlannerAction = { id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [] };
   const state = applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false, syncCountdown: 0 }, sync, team, [], enemies);
   assert.deepEqual(state.opponentBreaks?.b, { physical: { multiplier: 1.5, remainingMoves: 2 } });
+});
+
+const oneClause = (text: string, rule: unknown): MechanicSpec => ({ ...base(), family: 'fixture-one',
+  passives: [{ id: 7, name: 'Fixture', text }], clauses: [{ quote: text, rule: rule as never }] });
+
+test('inflicted opponent conditions stay until cleared and gate later passives', () => {
+  const inflict = oneClause('Makes the target flinch when the user uses a physical move.', { kind: 'trigger',
+    on: { kind: 'move-used', by: 'self', category: 'physical', requiresSuccess: true }, when: [],
+    effects: [{ kind: 'inflict-opponent-condition', condition: 'flinching', target: 'attack-targets' }] });
+  const restrained = oneClause('Raises the user’s Attack by one rank when it hits a restrained target.', { kind: 'trigger',
+    on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true },
+    when: [{ kind: 'target-condition', conditions: ['restrained'] }],
+    effects: [{ kind: 'raise-stat', stat: 'attack', ranks: { source: 'text', value: 1 }, target: 'self' }] });
+  for (const spec of [inflict, restrained]) assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+  // "Restrained" is not trapped.
+  const trappedOnly = oneClause('x.', { ...(restrained.clauses[0]!.rule as object), when: [{ kind: 'target-condition', conditions: ['trapped'] }] });
+  assert.ok(validateMechanicSpec({ ...trappedOnly, passives: [{ id: 7, name: 'x', text: 'x.' }] }).ok);
+
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(inflict, 7)]]);
+  const attack: PlannerAction = { id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', targetsOpponents: true };
+  const enemy = [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions: ['Burned'] }];
+  let state = applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, attack, team, [], enemy);
+  assert.deepEqual(state.opponentConditions?.enemy, ['Burned', 'Flinching']);
+  // No expiry: time passing and further actions keep it; it is not added twice.
+  state = applyActionWithTeamTriggers(advanceBattleTime(state, 120), attack, team, [], enemy);
+  assert.deepEqual(state.opponentConditions?.enemy, ['Burned', 'Flinching']);
+  // Damage sees it through the enemy snapshot.
+  assert.deepEqual(enemyWithBattleRanks({ defense: 1, specialDefense: 1, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] as string[] }, state).conditions, ['Burned', 'Flinching']);
+
+  // A later trigger reads conditions inflicted earlier, even from a stale caller snapshot.
+  const gate = new Map<string, readonly TypedMechanic[]>([['owner', compiled(restrained, 7)]]);
+  const noRestraint = applyActionWithTeamTriggers({ ...state }, { ...attack, damageCategory: 'physical' }, gate, [], enemy);
+  assert.equal(noRestraint.pairStates.owner!.attackRank, 0);
+  const restrainedState = { ...state, opponentConditions: { enemy: ['Restrained'] } };
+  assert.equal(applyActionWithTeamTriggers(restrainedState, attack, gate, [], enemy).pairStates.owner!.attackRank, 1);
+});
+
+test('hit-by-opponent-attack lowers the attacker’s stats (Touch at Your Own Peril)', () => {
+  const text = 'Lowers the Attack and Sp. Atk of an opponent that attacked the user by two stat ranks when the user is hit by an attack move.';
+  const spec = oneClause(text, { kind: 'trigger', on: { kind: 'hit-by-opponent-attack', by: 'self' }, when: [], effects: [
+    { kind: 'lower-opponent-stat', stat: 'attack', ranks: { source: 'text', fromText: 0 }, target: 'attack-targets' },
+    { kind: 'lower-opponent-stat', stat: 'specialAttack', ranks: { source: 'text', fromText: 0 }, target: 'attack-targets' }] });
+  assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+  const allOpponents = oneClause(text, { ...(spec.clauses[0]!.rule as object), effects: [
+    { kind: 'lower-opponent-stat', stat: 'attack', ranks: { source: 'text', value: 2 }, target: 'all-opponents' }] });
+  assert.match(JSON.stringify(validateMechanicSpec(allOpponents)), /attack-targets/);
+
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(spec, 7)], ['ally', []]]);
+  const start = { ...initialBattleState(['owner', 'ally']), opponentStatRanks: { enemy: { attack: 1 } } };
+  const hit = (targetPairId: string, extra = {}) => applyOpponentAction(start, { actorTargetId: 'enemy', kind: 'move', damageCategory: 'physical', targetPairId, ...extra }, team).state;
+  assert.deepEqual(hit('owner').opponentStatRanks?.enemy, { attack: -1, specialAttack: -2 });
+  assert.deepEqual(start.opponentStatRanks.enemy, { attack: 1 }, 'input state untouched');
+  assert.equal(start.pairStates.owner!.specTriggerUses, undefined, 'input pair states untouched');
+  // Not when an ally is hit, the attack misses, or the move does no damage.
+  assert.deepEqual(hit('ally').opponentStatRanks?.enemy, { attack: 1 });
+  assert.deepEqual(hit('owner', { successful: false }).opponentStatRanks?.enemy, { attack: 1 });
+  assert.deepEqual(applyOpponentAction(start, { actorTargetId: 'enemy', kind: 'move', targetPairId: 'owner' }, team).state.opponentStatRanks?.enemy, { attack: 1 });
+});
+
+test('chance procs and random picks apply only what the user picked', () => {
+  const statOptions = (target: string) => ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed', 'accuracy', 'evasiveness']
+    .map((stat) => ({ kind: target === 'self' ? 'raise-stat' : 'lower-opponent-stat', stat, ranks: { source: 'text', fromText: 1 }, target }));
+  const text = 'Has a chance (50%) of lowering one of the target’s following stats by one stat rank at random when the user’s attack move against it is successful.';
+  const spec = oneClause(text, { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true }, when: [],
+    chance: { source: 'text', fromText: 0 }, effects: [{ kind: 'choose-one', options: statOptions('attack-targets'), sameForAllTargets: false }] });
+  assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(spec, 7)]]);
+  const attack: PlannerAction = { id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', targetsOpponents: true };
+  const enemy = (id = 'enemy') => ({ targetId: id, typeRebuffRanks: {}, statRanks: {}, conditions: [] });
+  const start = () => ({ ...initialBattleState(['owner']), enforceGauge: false });
+
+  // Nothing picked: nothing applies, but every choice is offered with a stable id.
+  const preview = applyActionWithTeamTriggers(start(), attack, team, [], [enemy()]);
+  assert.equal(preview.opponentStatRanks?.enemy?.defense, undefined);
+  const offered = preview.specChoices!;
+  assert.equal(offered.length, 8);
+  assert.match(offered[0]!.label, /Proc \(50%\)/);
+  assert.ok(offered.slice(1).every((o) => o.group === offered[1]!.group));
+  const defense = offered.find((o) => o.group && /Defense −1/.test(o.label))!;
+  // Proc without a pick, a pick without the proc: still nothing.
+  for (const ids of [[offered[0]!.id], [defense.id]])
+    assert.equal(applyActionWithTeamTriggers(start(), { ...attack, selectedOutcomeIds: ids }, team, [], [enemy()]).opponentStatRanks?.enemy?.defense, undefined);
+  const both = applyActionWithTeamTriggers(start(), { ...attack, selectedOutcomeIds: [offered[0]!.id, defense.id] }, team, [], [enemy()]);
+  assert.equal(both.opponentStatRanks?.enemy?.defense, -1);
+  assert.deepEqual(both.specChoices!.map((o) => o.id), offered.map((o) => o.id));
+  // A different random stat per target is not expressible: refuse rather than guess.
+  assert.throws(() => applyActionWithTeamTriggers(start(), { ...attack, selectedOutcomeIds: [offered[0]!.id, defense.id] }, team, [], [enemy('a'), enemy('b')]), /per target/);
+
+  // times: one pick per repetition; same stat for every ally when the text says so.
+  const twice = oneClause('Raises one of the following stats of all allied sync pairs by two stat ranks at random two times.', { kind: 'trigger',
+    on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true }, when: [],
+    effects: [{ kind: 'choose-one', times: { source: 'text', value: 2 }, sameForAllTargets: true,
+      options: statOptions('self').map((o) => ({ ...o, kind: 'raise-stat', target: 'all-allies', ranks: { source: 'text', value: 2 } })) }] });
+  assert.ok(validateMechanicSpec(twice).supported, JSON.stringify(validateMechanicSpec(twice)));
+  const team2 = new Map<string, readonly TypedMechanic[]>([['owner', compiled(twice, 7)], ['ally', []]]);
+  const offers = applyActionWithTeamTriggers({ ...initialBattleState(['owner', 'ally']), enforceGauge: false }, attack, team2, [], [enemy()]).specChoices!;
+  assert.equal(new Set(offers.map((o) => o.group)).size, 2);
+  const pick = (r: number, stat: RegExp) => offers.find((o) => o.group!.endsWith(`e0r${r}`) && stat.test(o.label))!.id;
+  const after = applyActionWithTeamTriggers({ ...initialBattleState(['owner', 'ally']), enforceGauge: false },
+    { ...attack, selectedOutcomeIds: [pick(0, /Speed/), pick(1, /accuracy/)] }, team2, [], [enemy()]);
+  for (const id of ['owner', 'ally']) assert.deepEqual([after.pairStates[id]!.speedRank, after.pairStates[id]!.accuracyRank], [2, 2]);
+
+  // The validator: no chance with a per-battle limit, no per-ally random picks, no nesting.
+  const rule = spec.clauses[0]!.rule as Record<string, unknown>;
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause(text, { ...rule, limit: { perBattle: 1 } }))), /per-battle limit/);
+  const perAlly = (twice.clauses[0]!.rule as { effects: Array<Record<string, unknown>> });
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause(text, { ...perAlly, effects: [{ ...perAlly.effects[0], sameForAllTargets: false }] }))), /sameForAllTargets/);
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause(text, { ...rule, effects: [{ kind: 'choose-one', sameForAllTargets: true,
+    options: [(rule.effects as unknown[])[0], (rule.effects as unknown[])[0]] }] }))), /nested/);
+});
+
+test('random picks on an enemy hit (Take Hit: Team Same Stat ↑2)', () => {
+  const spec = oneClause('Raises one of the following stats of all allied sync pairs by two stat ranks at random when the user is hit by an attack move.', {
+    kind: 'trigger', on: { kind: 'hit-by-opponent-attack', by: 'self' }, when: [], effects: [{ kind: 'choose-one', sameForAllTargets: true,
+      options: ['attack', 'defense'].map((stat) => ({ kind: 'raise-stat', stat, ranks: { source: 'text', value: 2 }, target: 'all-allies' })) }] });
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(spec, 7)], ['ally', []]]);
+  const hit = (ids: string[] = []) => applyOpponentAction(initialBattleState(['owner', 'ally']),
+    { actorTargetId: 'enemy', kind: 'move', damageCategory: 'special', targetPairId: 'owner', selectedOutcomeIds: ids }, team).state;
+  const offers = hit().specChoices!;
+  assert.equal(offers.length, 2);
+  assert.equal(hit().pairStates.ally!.attackRank, 0);
+  assert.equal(hit([offers[0]!.id]).pairStates.ally!.attackRank, 2);
+});
+
+test('small blocks: damage fields from passives, multi-kind field events, user status, buddy MP, sync buff, Next thresholds, all-of options', () => {
+  const run = (spec: MechanicSpec, action: PlannerAction, setup: (s: ReturnType<typeof initialBattleState>) => void = () => {}, ids: string[] = []) => {
+    assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+    const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(spec, 7)], ['ally', []]]);
+    const state = { ...initialBattleState(['owner', 'ally']), enforceGauge: false, syncCountdown: 0 };
+    setup(state);
+    return applyActionWithTeamTriggers(state, { ...action, selectedOutcomeIds: ids }, team, [], [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions: [] }]);
+  };
+  const attack: PlannerAction = { id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', targetsOpponents: true };
+  const sync: PlannerAction = { id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [] };
+  const grant = (next: string, ranks: number, target = 'self') => ({ kind: 'grant-next', next, ranks: { source: 'text', value: ranks }, target });
+  const trigger = (on: unknown, effects: unknown[], extra: Record<string, unknown> = {}) => ({ kind: 'trigger', on, when: [], effects, ...extra });
+
+  // S-Move: Fire DF.
+  const df = run(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'apply-field', field: 'damage-field', id: 'Fire Damage Field' }])), sync);
+  const field = df.fields.find((f) => f.kind === 'damage-field')!;
+  assert.deepEqual([field.id, field.side, field.remainingDurationSeconds], ['Fire Damage Field', 'opponents', 50]);
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'apply-field', field: 'damage-field', id: 'Fire' }])))), /Damage Field/);
+
+  // Ally Sets WTZ: weather, terrain or zone.
+  const wtz = oneClause('x.', trigger({ kind: 'field-applied', by: 'any-ally', field: ['weather', 'terrain', 'zone'], id: 'any' }, [grant('physical', 1, 'all-allies')]));
+  const zoneMove = { ...attack, effects: [{ kind: 'apply-field' as const, field: { kind: 'zone' as const, id: 'Fire Zone', side: 'allies' as const, remainingActions: null } }] };
+  assert.equal(run(wtz, zoneMove).pairStates.ally!.physicalMovesUpNext, 1);
+  const circleMove = { ...attack, effects: [{ kind: 'apply-field' as const, field: { kind: 'circle' as const, id: 'Kanto Circle', side: 'allies' as const, remainingActions: null } }] };
+  assert.equal(run(wtz, circleMove).pairStates.ally!.physicalMovesUpNext, 0);
+
+  // Asleep & Hit.
+  const asleep = oneClause('x.', { ...trigger({ kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true }, [grant('special', 1)]), when: [{ kind: 'user-status', statuses: ['asleep'] }] });
+  assert.equal(run(asleep, attack).pairStates.owner!.specialMovesUpNext, 0);
+  assert.equal(run(asleep, attack, (s) => { s.pairStates.owner!.statusConditions = ['Asleep']; }).pairStates.owner!.specialMovesUpNext, 1);
+
+  // B-Move MP 0 & Non-B-Move Hit.
+  const buddy = oneClause('x.', { ...trigger({ kind: 'move-used', by: 'self', category: 'attack', excludeBuddyMove: true, requiresSuccess: true }, [grant('physical', 1, 'all-allies')]),
+    when: [{ kind: 'buddy-move-mp-zero' }] });
+  const spent = (s: ReturnType<typeof initialBattleState>) => { s.pairStates.owner!.buddyMoveIds = ['20']; s.pairStates.owner!.remainingUses = { 20: 0 }; };
+  assert.equal(run(buddy, attack).pairStates.ally!.physicalMovesUpNext, 0, 'buddy move never used: MP left');
+  assert.equal(run(buddy, attack, spent).pairStates.ally!.physicalMovesUpNext, 1);
+  assert.equal(run(buddy, { ...attack, id: '21', buddyMove: true }, spent).pairStates.ally!.physicalMovesUpNext, 0, 'the buddy move itself does not count');
+
+  // Sync Buff 0 & Move; 1st S-Move: Sync Buff ↑ 1.
+  const noBuff = oneClause('x.', { ...trigger({ kind: 'move-used', by: 'self', requiresSuccess: true }, [grant('special', 2)]), when: [{ kind: 'team-sync-buff', max: 0 }] });
+  assert.equal(run(noBuff, attack).pairStates.owner!.specialMovesUpNext, 2);
+  assert.equal(run(noBuff, attack, (s) => { s.syncBuffRanks = 2; }).pairStates.owner!.specialMovesUpNext, 0);
+  const buff = run(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'raise-sync-buff', ranks: { source: 'text', value: 1 } }], { limit: { perBattle: 1 } })), sync);
+  assert.equal(buff.syncBuffRanks, 2, 'one from the sync, one from the passive');
+
+  // 1st Special Boost ≥ 6: Special Boost 3, once per battle and checked after the action.
+  const threshold = oneClause('x.', trigger({ kind: 'next-rank-reached', next: 'special', ranks: 6 }, [grant('special', 3)], { limit: { perBattle: 1 } }));
+  const raise: PlannerAction = { id: '11', label: 'r', actorPairId: 'owner', kind: 'move', gaugeCost: 0, pokemonStatusMove: true, effects: [{ kind: 'grant-next' as const, next: 'special' as const, ranks: 6, target: 'self' as const }] };
+  const reached = run(threshold, raise);
+  assert.equal(reached.pairStates.owner!.specialMovesUpNext, 9);
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause('x.', trigger({ kind: 'next-rank-reached', next: 'special', ranks: 6 }, [grant('special', 3)])))), /per-battle limit/);
+
+  // Sundering: Defense or Sp. Def — or both.
+  const lower = (stat: string) => ({ kind: 'lower-opponent-stat', stat, ranks: { source: 'text', value: 1 }, target: 'attack-targets' });
+  const sunder = oneClause('x.', trigger({ kind: 'move-used', by: 'self', targets: 'opponent', requiresSuccess: true }, [{ kind: 'choose-one', sameForAllTargets: false,
+    options: [lower('defense'), lower('specialDefense'), { kind: 'all-of', effects: [lower('defense'), lower('specialDefense')] }] }]));
+  const offers = run(sunder, attack).specChoices!;
+  const both = run(sunder, attack, () => {}, [offers.find((o) => /\+/.test(o.label))!.id]);
+  assert.deepEqual([both.opponentStatRanks?.enemy?.defense, both.opponentStatRanks?.enemy?.specialDefense], [-1, -1]);
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'all-of', effects: [lower('defense'), lower('speed')] }])))), /only a choose-one option/);
+});
+
+test('Sync Tera from a spec boosts ordinary moves of its type ×1.5; type shifts recolor Normal moves', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const original = data.pairs.find((p) => p.syncMove && p.moves.some((m) => m.basePower > 0 && m.category !== 'Status'))!;
+  const normal = { ...original.moves.find((m) => m.basePower > 0 && m.category !== 'Status')!, basePower: 100, description: null, typeId: 1, group: 'Move' };
+  const syncMove = { ...original.syncMove!, basePower: 100, description: null, typeId: 1 };
+  const shift = oneClause('Normal-type moves become Psychic-type moves.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'move-type-change', from: 'Normal', to: 'Psychic' } });
+  assert.ok(validateMechanicSpec(shift).supported, JSON.stringify(validateMechanicSpec(shift)));
+  const pair: StructuredPair = { ...original, passiveSkillIds: [7], teamSkills: [], grid: [], moves: [normal], syncMove };
+  delete pair.superawakening; delete pair.forms;
+  const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
+  const partner = (id: string): PairBuildSelection => ({ ...build, pair: { ...pair, id, passiveSkillIds: [] } });
+  const evaluate = (passives: Array<[number, TypedMechanic[]]>, moveId: number, extra: Partial<AttackScenario['state']> = {}) =>
+    evaluateAttack({ focal: build, partners: [partner('p1'), partner('p2')], moveId,
+      enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} },
+      state: { attackRank: 0, specialAttackRank: 0, critical: false, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
+        superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0,
+        targetCount: 1, ignoreAoeDecay: false, ...extra } }, { gridAbilities: new Map(), passives: new Map(passives) });
+  const env = (r: ReturnType<typeof evaluate>) => r.damage.environmentMultiplier;
+
+  // Sync Tera (Normal): ordinary Normal moves ×1.5, the sync move not.
+  assert.equal(evaluate([[7, []]], normal.id, { syncTeraTypeId: 1 }).damage.movePower, 150);
+  assert.equal(evaluate([[7, []]], syncMove.id, { syncTeraTypeId: 1 }).damage.movePower, 100);
+  assert.equal(evaluate([[7, []]], normal.id, { syncTeraTypeId: 10 }).damage.movePower, 100);
+
+  // Psychic Shift: weakness and zones follow the new type; no power change; it needs the weakness to know.
+  const shifted = compiled(shift, 7);
+  assert.equal(evaluate([[7, shifted]], normal.id, { weaknessTypeId: 11 }).damage.movePower, 100);
+  assert.equal(env(evaluate([[7, shifted]], normal.id, { weaknessTypeId: 11, superEffective: false })), 2, 'Psychic hits a Psychic weakness');
+  assert.equal(env(evaluate([[7, shifted]], normal.id, { weaknessTypeId: 1, superEffective: true })), 1, 'no longer Normal');
+  assert.equal(env(evaluate([[7, shifted]], normal.id, { weaknessTypeId: 6, zoneTypeId: 11 })), 1.5, 'Psychic Zone');
+  assert.throws(() => evaluate([[7, shifted]], normal.id), /weakness/);
+  // Tera follows the shifted type.
+  assert.equal(evaluate([[7, shifted]], normal.id, { weaknessTypeId: 6, syncTeraTypeId: 11 }).damage.movePower, 150);
+
+  // The effect sets battle state.
+  const tera = oneClause('x.', { kind: 'trigger', on: { kind: 'sync-used', by: 'self' }, when: [], limit: { perBattle: 1 },
+    effects: [{ kind: 'sync-terastallize', type: 'Grass' }] });
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(tera, 7)]]);
+  const state = applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false, syncCountdown: 0 },
+    { id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [] }, team, [], []);
+  assert.equal(state.pairStates.owner!.syncTeraTypeId, 5);
+});
+
+test('targeting changes: attacks hit every opponent without decay; self/ally moves reach every ally', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const original = data.pairs.find((p) => p.syncMove && p.moves.some((m) => m.basePower > 0 && m.category !== 'Status'))!;
+  const single = { ...original.moves.find((m) => m.basePower > 0 && m.category !== 'Status')!, basePower: 100, description: null, target: 'OpponentSingle', group: 'Move' };
+  const syncMove = { ...original.syncMove!, basePower: 100, description: null, target: 'OpponentSingle' };
+  const expansion = (moves: string, syncMoveToo: boolean) => compiled(oneClause('x.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'target-expansion', moves, syncMove: syncMoveToo, maxMove: false } }), 7);
+  const pair: StructuredPair = { ...original, passiveSkillIds: [7], teamSkills: [], grid: [], moves: [single], syncMove, roleId: 5 };
+  delete pair.superawakening; delete pair.forms;
+  const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
+  const partner = (id: string): PairBuildSelection => ({ ...build, pair: { ...pair, id, passiveSkillIds: [] } });
+  const hits = (mechanics: TypedMechanic[], moveId: number) => {
+    const r = evaluateAttack({ focal: build, partners: [partner('p1'), partner('p2')], moveId,
+      enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} },
+      state: { attackRank: 0, specialAttackRank: 0, critical: false, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
+        superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0,
+        targetCount: 3, ignoreAoeDecay: false } }, { gridAbilities: new Map(), passives: new Map([[7, mechanics]]) });
+    return [r.targetsHit, r.damage.environmentMultiplier];
+  };
+  assert.deepEqual(hits([], single.id), [1, 1]);
+  assert.deepEqual(hits(expansion('all', false), single.id), [3, 1], 'every opponent, no decay');
+  assert.deepEqual(hits(expansion('all', false), syncMove.id), [1, 1], 'Extend Range leaves the sync move alone');
+  assert.deepEqual(hits(expansion('none', true), syncMove.id), [3, 1], 'Expanded Sync');
+  assert.deepEqual(hits(expansion('none', true), single.id), [1, 1]);
+
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', expansion('all', false)], ['ally', []]]);
+  const xAttack: PlannerAction = { id: '30', label: 'Swords', actorPairId: 'owner', kind: 'move', gaugeCost: 0, moveTarget: 'Self', pokemonStatusMove: true,
+    effects: [{ kind: 'raise-stat', stat: 'attack', ranks: 2, target: 'self' }] };
+  const start = () => ({ ...initialBattleState(['owner', 'ally']), enforceGauge: false });
+  assert.equal(applyActionWithTeamTriggers(start(), xAttack, team, [], []).pairStates.ally!.attackRank, 2);
+  assert.equal(applyActionWithTeamTriggers(start(), xAttack, new Map([['owner', expansion('attack', false)], ['ally', []]]), [], []).pairStates.ally!.attackRank, 0,
+    'attack-moves-only expansion leaves status moves alone');
+  assert.equal(applyActionWithTeamTriggers(start(), { ...xAttack, successful: false }, team, [], []).pairStates.ally!.attackRank, 0);
+});
+
+test('guaranteed-critical sync-and-max validates', () => {
+  const spec = oneClause('x.', { kind: 'modifier', holder: 'self', while: [], modifier: { kind: 'guaranteed-critical', scope: 'sync-and-max' } });
+  assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+});
+
+test('On a Roll / Aggravation raise proc chances ×(1 + rank); certain sources make procs happen', () => {
+  const boost = (effects: string, extra: Record<string, unknown>) => compiled(oneClause('x.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'proc-chance-boost', effects, ...extra } }), 7);
+  const onARoll1 = boost('stat-lowering', { multiplier: { source: 'text', value: 2 } });
+  const onARoll2 = boost('stat-lowering', { multiplier: { source: 'text', value: 3 } });
+  assert.equal(effectiveProcChance(30, 'stat-lowering', onARoll1), 60);
+  assert.equal(effectiveProcChance(15, 'stat-lowering', [...onARoll1, ...onARoll2]), 60, 'ranks add: 1 + 1 + 2');
+  assert.equal(effectiveProcChance(30, 'stat-lowering', onARoll2), 90);
+  assert.equal(effectiveProcChance(50, 'stat-lowering', onARoll2), 100, 'capped');
+  assert.equal(effectiveProcChance(30, 'interference', onARoll2), 30, 'other kinds untouched');
+  assert.equal(effectiveProcChance(10, 'stat-lowering', boost('stat-lowering', { certain: true })), 100);
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause('x.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'proc-chance-boost', effects: 'stat-lowering', certain: true, multiplier: { source: 'text', value: 2 } } }))), /exactly one/);
+
+  // A passive proc (Discombobulate-like) with the owner's boosts: the label shows it; at 100% it simply happens.
+  const proc = compiled(oneClause('x.', { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true }, when: [],
+    chance: { source: 'text', value: 50 }, effects: [{ kind: 'lower-opponent-stat', stat: 'accuracy', ranks: { source: 'text', value: 1 }, target: 'attack-targets' }] }), 7);
+  const attack: PlannerAction = { id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', targetsOpponents: true };
+  const run = (mechanics: TypedMechanic[]) => applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, attack,
+    new Map([['owner', mechanics]]), [], [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions: [] }]);
+  assert.equal(run([...proc]).opponentStatRanks?.enemy?.accuracy, undefined);
+  const certain = run([...proc, ...onARoll1]);
+  assert.equal(certain.opponentStatRanks?.enemy?.accuracy, -1, '50% × 2 = 100%: applies without a pick');
+  assert.equal(certain.specChoices!.length, 0);
+  const partial = run([...proc, ...boost('stat-lowering', { multiplier: { source: 'text', value: 1.5 } })]);
+  assert.match(partial.specChoices![0]!.label, /50% → 75%/);
+});
+
+test('Lunge power (+200% to one move) and move stat-drop multipliers', async () => {
+  const mod = (modifier: Record<string, unknown>) => compiled(oneClause('x.', { kind: 'modifier', holder: 'self', while: [], modifier }), 7);
+  const lungeDrop = mod({ kind: 'move-stat-drop-multiplier', moveId: 641, multiplier: { source: 'text', value: 3 } });
+  const bridge = mod({ kind: 'move-stat-drop-multiplier', multiplier: { source: 'text', value: 6 } });
+  assert.equal(moveStatDropMultiplier(641, lungeDrop), 3);
+  assert.equal(moveStatDropMultiplier(539, lungeDrop), 1);
+  assert.equal(moveStatDropMultiplier(539, bridge), 6);
+
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const original = data.pairs.find((p) => p.syncMove && p.moves.some((m) => m.basePower > 0 && m.category !== 'Status'))!;
+  const lunge = { ...original.moves.find((m) => m.basePower > 0 && m.category !== 'Status')!, id: 641, basePower: 100, description: null, group: 'Move' };
+  const other = { ...lunge, id: 642 };
+  const pair: StructuredPair = { ...original, passiveSkillIds: [7], teamSkills: [], grid: [], moves: [lunge, other] };
+  delete pair.superawakening; delete pair.forms;
+  const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
+  const power = (moveId: number) => evaluateAttack({ focal: build, partners: [{ ...build, pair: { ...pair, id: 'a', passiveSkillIds: [] } }, { ...build, pair: { ...pair, id: 'b', passiveSkillIds: [] } }], moveId,
+    enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} },
+    state: { attackRank: 0, specialAttackRank: 0, critical: false, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
+      superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, targetCount: 1, ignoreAoeDecay: false } },
+    { gridAbilities: new Map(), passives: new Map([[7, mod({ kind: 'damage-boost', scope: 'move', moveIds: [641], amount: { source: 'text', value: 2 } })]]) }).damage.movePower;
+  assert.equal(power(641), 300);
+  assert.equal(power(642), 100);
+});
+
+test('HP threshold triggers fire when HP crosses down; Multistrike per-hit triggers fire per hit', () => {
+  const hp = compiled(oneClause('x.', { kind: 'trigger', on: { kind: 'hp-at-or-below', percent: 50 }, when: [], limit: { perBattle: 1 },
+    effects: [{ kind: 'grant-next', next: 'physical', ranks: { source: 'text', value: 2 }, target: 'self' }] }), 7);
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', hp], ['ally', []]]);
+  let state = applyHpChange(initialBattleState(['owner', 'ally']), 'owner', 70, team);
+  assert.equal(state.pairStates.owner!.physicalMovesUpNext, 0);
+  state = applyHpChange(state, 'owner', 50, team);
+  assert.equal(state.pairStates.owner!.physicalMovesUpNext, 2);
+  state = applyHpChange(applyHpChange(state, 'owner', 90, team), 'owner', 20, team);
+  assert.equal(state.pairStates.owner!.physicalMovesUpNext, 2, 'once per battle');
+  assert.equal(applyHpChange(initialBattleState(['owner', 'ally']), 'ally', 10, team).pairStates.owner!.physicalMovesUpNext, 0, 'own HP only');
+
+  const perHit = compiled(oneClause('x.', { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true, perHit: true }, when: [],
+    effects: [{ kind: 'grant-next', next: 'sync', ranks: { source: 'text', value: 1 }, target: 'self' }] }), 7);
+  const t2 = new Map<string, readonly TypedMechanic[]>([['owner', perHit]]);
+  const attack = (extra: Partial<PlannerAction>): PlannerAction => ({ id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', targetsOpponents: true, ...extra });
+  const run = (action: PlannerAction) => applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, action, t2, [], [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions: [] }]);
+  assert.equal(run(attack({})).pairStates.owner!.syncMoveUpNext, 1);
+  assert.equal(run(attack({ multistrike: { min: 3, max: 3 } })).pairStates.owner!.syncMoveUpNext, 3);
+  const ranged = run(attack({ multistrike: { min: 2, max: 5 } }));
+  assert.equal(ranged.pairStates.owner!.syncMoveUpNext, 2, 'unpicked: the certain minimum');
+  assert.deepEqual(ranged.specChoices!.map((o) => o.label), ['Hits: 2', 'Hits: 3', 'Hits: 4', 'Hits: 5']);
+  assert.equal(run(attack({ multistrike: { min: 2, max: 5 }, selectedOutcomeIds: ['hits:10:4'] })).pairStates.owner!.syncMoveUpNext, 4);
+});
+
+test('Multistrike hit ranges decode from every tagged move', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const seen = new Map<string, string>();
+  for (const pair of data.pairs) for (const move of pair.moves) {
+    const tags = String(move.tags);
+    if (tags !== 'Continues' && !(Number(tags) & 1024)) continue;
+    const action = decodeMoveBattleEffects(move, pair.id);
+    assert.ok(action.multistrike, move.name);
+    seen.set(move.name, `${action.multistrike!.min}-${action.multistrike!.max}`);
+  }
+  assert.equal(seen.get('Twineedle'), '2-2');
+  assert.equal(seen.get('Bullet Seed'), '2-5');
+  assert.equal(seen.get('Surging Strikes'), '3-3');
+});
+
+test('opponents-on-field gates triggers and needs the count', () => {
+  const spec = oneClause('x.', { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true },
+    when: [{ kind: 'opponents-on-field', count: 1 }], effects: [{ kind: 'grant-next', next: 'special', ranks: { source: 'text', value: 1 }, target: 'self' }] });
+  assert.ok(validateMechanicSpec(spec).supported);
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(spec, 7)]]);
+  const attack: PlannerAction = { id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', targetsOpponents: true };
+  const run = (count?: number) => applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false, ...(count ? { opponentsOnField: count } : {}) },
+    attack, team, [], [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions: [] }]).pairStates.owner!.specialMovesUpNext;
+  assert.equal(run(1), 1);
+  assert.equal(run(3), 0);
+  assert.throws(() => run(), /number of opponents/);
+});
+
+test('enemy critical-hit protection blocks crits unless the attacker ignores it', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const original = data.pairs.find((p) => p.syncMove && p.moves.some((m) => m.basePower > 0 && m.category !== 'Status'))!;
+  const move = { ...original.moves.find((m) => m.basePower > 0 && m.category !== 'Status')!, basePower: 100, description: null, group: 'Move' };
+  const pair: StructuredPair = { ...original, passiveSkillIds: [7], teamSkills: [], grid: [], moves: [move] };
+  delete pair.superawakening; delete pair.forms;
+  const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
+  const piercing = compiled(oneClause('x.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'bypass-target-protection', ignores: ['damage-reduction-passives', 'critical-protection', 'enduring'] } }), 7);
+  const crit = (mechanics: TypedMechanic[], criticalProtection: boolean) => evaluateAttack({ focal: build,
+    partners: [{ ...build, pair: { ...pair, id: 'a', passiveSkillIds: [] } }, { ...build, pair: { ...pair, id: 'b', passiveSkillIds: [] } }], moveId: move.id,
+    enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, ...(criticalProtection ? { criticalProtection } : {}) },
+    state: { attackRank: 0, specialAttackRank: 0, critical: true, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
+      superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, targetCount: 1, ignoreAoeDecay: false } },
+    { gridAbilities: new Map(), passives: new Map([[7, mechanics]]) }).damage.environmentMultiplier;
+  const normal = crit([], false);
+  assert.ok(crit([], true) < normal, 'protected: no crit');
+  assert.equal(crit(piercing, true), normal, 'Piercing Blows gets past it');
+  assert.match(JSON.stringify(validateMechanicSpec(oneClause('x.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'bypass-target-protection', ignores: ['miss', 'miss'] } }))), /distinct/);
+});
+
+test('Quick Move tag: decoded from bit 2, filters triggers, and its moves get MP back', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const moves = data.pairs.flatMap((p) => p.moves.map((m) => ({ pair: p.id, m })));
+  const tagged = (name: string) => decodeMoveBattleEffects(moves.find((x) => x.m.name === name)!.m, 'p').effectTags?.includes('QuickMove');
+  for (const name of ['Quick Attack', 'Aqua Jet', 'Fly', 'Phantom Force', 'Almighty Flash Bullet Punch']) assert.ok(tagged(name), name);
+  for (const name of ['Thunderbolt', 'Giga Impact']) assert.ok(!tagged(name), name);
+
+  const spec = oneClause('x.', { kind: 'trigger', on: { kind: 'sync-used', by: 'self' }, when: [],
+    effects: [{ kind: 'restore-mp', move: 'quick-moves', amount: { source: 'text', value: 1 } }] });
+  const onQuick = oneClause('x.', { kind: 'trigger', on: { kind: 'move-used', by: 'self', effectTag: 'quick-move', requiresSuccess: false }, when: [],
+    effects: [{ kind: 'grant-next', next: 'physical', ranks: { source: 'text', value: 1 }, target: 'self' }] });
+  for (const s of [spec, onQuick]) assert.ok(validateMechanicSpec(s).supported, JSON.stringify(validateMechanicSpec(s)));
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', [...compiled(spec, 7), ...compiled(onQuick, 7)]]]);
+  const quick: PlannerAction = { id: '98', label: 'Quick Attack', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', maximumUses: 3, effectTags: ['QuickMove'] };
+  const slow: PlannerAction = { ...quick, id: '99', label: 'Slam', effectTags: [] };
+  let state = applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, quick, team, [], []);
+  assert.equal(state.pairStates.owner!.physicalMovesUpNext, 1);
+  state = applyActionWithTeamTriggers(state, slow, team, [], []);
+  assert.equal(state.pairStates.owner!.physicalMovesUpNext, 0, 'the untagged attack uses up the Next and does not re-grant it');
+  state = applyActionWithTeamTriggers({ ...state, syncCountdown: 0 }, { id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [] }, team, [], []);
+  assert.equal(state.pairStates.owner!.remainingUses['98'], 3, 'Quick Attack back to full');
+  assert.equal(state.pairStates.owner!.remainingUses['99'], 2, 'the other move is not restored');
+});
+
+test('Multistrike damage: every hit is a full calculation, summed; Triple Axel escalates', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const original = data.pairs.find((p) => p.syncMove && p.moves.some((m) => m.basePower > 0 && m.category !== 'Status'))!;
+  const base = { ...original.moves.find((m) => m.basePower > 0 && m.category !== 'Status')!, basePower: 100, group: 'Move', target: 'OpponentSingle' };
+  const single = { ...base, id: 1, tags: 'none', description: null };
+  const twice = { ...base, id: 2, tags: 'Continues', description: 'Attacks twice in a row.' };
+  const ranged = { ...base, id: 3, tags: 'Continues', description: 'Attacks the target two to five times in a row.' };
+  const axel = { ...base, id: 4, tags: 'Continues', description: 'Attacks up to three times in a row.\nThis attack’s power increases for each hit.\n(The second attack is twice as powerful as the first attack, and the third attack is three times as powerful as the first attack.)' };
+  assert.deepEqual(multistrikeOf(axel), { min: 1, max: 3, escalating: true });
+  const pair: StructuredPair = { ...original, passiveSkillIds: [], teamSkills: [], grid: [], moves: [single, twice, ranged, axel] };
+  delete pair.superawakening; delete pair.forms;
+  const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
+  const top = (moveId: number, hits?: number) => evaluateAttack({ focal: build,
+    partners: [{ ...build, pair: { ...pair, id: 'a' } }, { ...build, pair: { ...pair, id: 'b' } }], moveId,
+    enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} },
+    state: { attackRank: 0, specialAttackRank: 0, critical: false, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
+      superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, targetCount: 1, ignoreAoeDecay: false,
+      ...(hits ? { hits } : {}) } }, { gridAbilities: new Map(), passives: new Map() }).scoreRolls.at(-1)!.damage;
+  const one = top(1);
+  assert.equal(top(2), 2 * one);
+  assert.equal(top(3), 2 * one, 'unpicked: the minimum two hits');
+  assert.equal(top(3, 5), 5 * one);
+  assert.throws(() => top(3, 6), /2–5 times/);
+  assert.equal(top(4), one, 'Triple Axel unpicked: one hit');
+  const axel3 = top(4, 3);
+  assert.ok(Math.abs(axel3 - 6 * one) <= 3, `×1 + ×2 + ×3 ≈ 6 hits' worth (${axel3} vs ${6 * one})`);
+});
+
+test('enemy damage-reduction passives multiply and are skipped by attackers that ignore them', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const original = data.pairs.find((p) => p.syncMove && p.moves.some((m) => m.basePower > 0 && m.category === 'Physical'))!;
+  const move = { ...original.moves.find((m) => m.basePower > 0 && m.category === 'Physical')!, basePower: 100, description: null, group: 'Move', tags: 'none' };
+  const pair: StructuredPair = { ...original, passiveSkillIds: [7], teamSkills: [], grid: [], moves: [move] };
+  delete pair.superawakening; delete pair.forms;
+  const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
+  const piercing = compiled(oneClause('x.', { kind: 'modifier', holder: 'self', while: [],
+    modifier: { kind: 'bypass-target-protection', ignores: ['damage-reduction-passives'] } }), 7);
+  const env = (mechanics: TypedMechanic[], damageReductions: Array<{ category: 'physical' | 'special' | 'all'; fraction: number }>) => evaluateAttack({ focal: build,
+    partners: [{ ...build, pair: { ...pair, id: 'a', passiveSkillIds: [] } }, { ...build, pair: { ...pair, id: 'b', passiveSkillIds: [] } }], moveId: move.id,
+    enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, damageReductions },
+    state: { attackRank: 0, specialAttackRank: 0, critical: false, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
+      superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0, targetCount: 1, ignoreAoeDecay: false } },
+    { gridAbilities: new Map(), passives: new Map([[7, mechanics]]) }).damage.environmentMultiplier;
+  assert.equal(env([], [{ category: 'physical', fraction: 0.7 }]), 0.30000000000000004);
+  assert.equal(env([], [{ category: 'special', fraction: 0.7 }]), 1, 'other category');
+  assert.ok(Math.abs(env([], [{ category: 'physical', fraction: 0.5 }, { category: 'all', fraction: 0.2 }]) - 0.4) < 1e-9, 'multiply');
+  assert.equal(env(piercing, [{ category: 'physical', fraction: 0.7 }]), 1, 'ignored');
+});
+
+test('auto-Potion passives fire each time HP drops to half while the Potion has MP', () => {
+  const spec = oneClause('x.', { kind: 'trigger', on: { kind: 'hp-at-or-below', percent: 50 }, when: [{ kind: 'move-mp-left', moveId: 19001 }], effects: [
+    { kind: 'reduce-mp', moveId: 19001, amount: { source: 'text', value: 1 } },
+    { kind: 'grant-next', next: 'special', ranks: { source: 'text', value: 3 }, target: 'self' }] });
+  assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+  const team = new Map<string, readonly TypedMechanic[]>([['owner', compiled(spec, 7)]]);
+  let state = initialBattleState(['owner']);
+  assert.throws(() => applyHpChange(state, 'owner', 40, team), /MP of move 19001 is unknown/);
+  recordMoveMaximums(state, [{ id: '19001', label: 'Potion', actorPairId: 'owner', kind: 'trainer-move', gaugeCost: 0, effects: [], maximumUses: 2 }]);
+  const cycle = (s: typeof state) => applyHpChange(applyHpChange(s, 'owner', 40, team), 'owner', 100, team);
+  state = cycle(state);
+  assert.deepEqual([state.pairStates.owner!.specialMovesUpNext, state.pairStates.owner!.remainingUses['19001']], [3, 1]);
+  state = cycle(state);
+  assert.deepEqual([state.pairStates.owner!.specialMovesUpNext, state.pairStates.owner!.remainingUses['19001']], [6, 0]);
+  state = cycle(state);
+  assert.equal(state.pairStates.owner!.specialMovesUpNext, 6, 'no MP left: nothing');
+});
+
+test('go-list blocks: MP 0 event, move/sync/max trigger, opponents hit, stat reset, opponent field effect, shared limit, No Evasion, first sync', () => {
+  const trig = (on: unknown, effects: unknown[], extra: Record<string, unknown> = {}) => oneClause('x.', { kind: 'trigger', on, when: [], effects, ...extra });
+  const next = (n: string, r = 1) => ({ kind: 'grant-next', next: n, ranks: { source: 'text', value: r }, target: 'self' });
+  const enemy = (conditions: string[] = []) => [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions }];
+  const run = (spec: MechanicSpec, action: PlannerAction, setup: (s: ReturnType<typeof initialBattleState>) => void = () => {}) => {
+    assert.ok(validateMechanicSpec(spec).supported, JSON.stringify(validateMechanicSpec(spec)));
+    const state = { ...initialBattleState(['owner']), enforceGauge: false, syncCountdown: 0, opponentsOnField: 3 };
+    setup(state);
+    return applyActionWithTeamTriggers(state, action, new Map([['owner', compiled(spec, 7)]]), [], enemy());
+  };
+  const move = (id: string, extra: Partial<PlannerAction> = {}): PlannerAction => ({ id, label: id, actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [],
+    damageCategory: 'special', targetsOpponents: true, moveTarget: 'OpponentSingle', ...extra });
+  const sync = (extra: Partial<PlannerAction> = {}): PlannerAction => ({ id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [], damageCategory: 'special', moveTarget: 'OpponentSingle', ...extra });
+
+  // 1st Almighty Aura Sphere MP 0: fires when its last MP is used.
+  const mp0 = trig({ kind: 'move-mp-depleted', moveId: 6185 }, [{ kind: 'apply-field', field: 'circle', id: 'Kalos Circle (Special)' }], { limit: { perBattle: 1 } });
+  const aura = move('6185', { maximumUses: 2 });
+  assert.ok(!run(mp0, aura).fields.some((f) => f.kind === 'circle'));
+  assert.ok(run(mp0, aura, (s) => { s.pairStates.owner!.remainingUses = { 6185: 1 }; }).fields.some((f) => f.id === 'Kalos Circle (Special)'));
+
+  // Hard Knocks: moves, sync moves and max moves.
+  const knocks = trig({ kind: 'move-used', by: 'self', targets: 'opponent', requiresSuccess: true, includeSyncAndMax: true }, [next('special')]);
+  assert.equal(run(knocks, sync()).pairStates.owner!.specialMovesUpNext, 1);
+  assert.equal(run(knocks, move('10')).pairStates.owner!.specialMovesUpNext, 1, 'ordinary moves count too');
+  assert.equal(run(knocks, sync({ moveTarget: 'AllyAll' })).pairStates.owner!.specialMovesUpNext, 0, 'not when the sync targets allies');
+
+  // Continuously Expel Energy: opponents the sync hit.
+  const one = oneClause('x.', { kind: 'trigger', on: { kind: 'sync-used', by: 'self' }, when: [{ kind: 'opponents-hit', count: 1 }], effects: [next('special', 3)] });
+  const three = oneClause('x.', { kind: 'trigger', on: { kind: 'sync-used', by: 'self' }, when: [{ kind: 'opponents-hit', count: 3 }], effects: [next('physical', 1)] });
+  assert.equal(run(one, sync()).pairStates.owner!.specialMovesUpNext, 3);
+  assert.equal(run(three, sync({ syncRoles: ['strike'] })).pairStates.owner!.physicalMovesUpNext, 1, 'EX strike sync hits all three');
+  assert.equal(run(one, sync({ moveTarget: 'OpponentAll' })).pairStates.owner!.specialMovesUpNext, 0);
+
+  // Sync Stat Reboot.
+  const reboot = run(trig({ kind: 'sync-used', by: 'self' }, [{ kind: 'reset-lowered-stats' }]), sync(),
+    (s) => Object.assign(s.pairStates.owner!, { attackRank: -2, defenseRank: 3, speedRank: -1 }));
+  assert.deepEqual([reboot.pairStates.owner!.attackRank, reboot.pairStates.owner!.defenseRank, reboot.pairStates.owner!.speedRank], [0, 3, 0]);
+
+  // No Stat Increases on the opponents' field.
+  const nsi = run(trig({ kind: 'sync-used', by: 'self' }, [{ kind: 'apply-opponent-field-effect', id: 'No Stat Increases' }]), sync());
+  assert.ok(nsi.fields.some((f) => f.kind === 'effect' && f.side === 'opponents' && f.id === 'No Stat Increases'));
+
+  // Dance of Yellow Tones: one shared activation.
+  const dance: MechanicSpec = { ...base(), family: 'dance', passives: [{ id: 7, name: 'Dance', text: 'A. B.' }], clauses: [
+    { quote: 'A.', rule: { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'physical', requiresSuccess: true }, when: [], limit: { perBattle: 1, group: 'break' },
+      effects: [{ kind: 'apply-opponent-break', category: 'physical', target: 'attack-targets' }] } as never },
+    { quote: 'B.', rule: { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'special', requiresSuccess: true }, when: [], limit: { perBattle: 1, group: 'break' },
+      effects: [{ kind: 'apply-opponent-break', category: 'special', target: 'attack-targets' }] } as never }] };
+  assert.ok(validateMechanicSpec(dance).supported, JSON.stringify(validateMechanicSpec(dance)));
+  const team = new Map([['owner', compiled(dance, 7)]]);
+  let state = applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, move('10', { damageCategory: 'physical' }), team, [], enemy());
+  state = applyActionWithTeamTriggers(state, move('11'), team, [], enemy());
+  assert.deepEqual(Object.keys(state.opponentBreaks?.enemy ?? {}), ['physical'], 'only one of the two ever activates');
+
+  // No Evasion target condition.
+  const easy = oneClause('x.', { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'attack', requiresSuccess: true },
+    when: [{ kind: 'target-condition', conditions: ['no evasion'] }], effects: [{ kind: 'raise-stat', stat: 'speed', ranks: { source: 'text', value: 1 }, target: 'all-allies' }] });
+  assert.ok(validateMechanicSpec(easy).supported);
+  const t2 = new Map([['owner', compiled(easy, 7)]]);
+  assert.equal(applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, move('10'), t2, [], enemy(['No Evasion'])).pairStates.owner!.speedRank, 1);
+  assert.equal(applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, move('10'), t2, [], enemy()).pairStates.owner!.speedRank, 0);
+});
+
+test('move-type filter and removing weather/terrain', () => {
+  const rock = oneClause('x.', { kind: 'trigger', on: { kind: 'move-used', by: 'self', category: 'attack', moveType: 'Rock', requiresSuccess: true }, when: [],
+    limit: { perBattle: 1 }, effects: [{ kind: 'apply-field', field: 'zone', id: 'Rock Zone' }] });
+  const clear = oneClause('x.', { kind: 'trigger', on: { kind: 'entry' }, when: [], limit: { perBattle: 1 }, effects: [{ kind: 'remove-fields', fields: ['weather', 'terrain'] }] });
+  for (const s of [rock, clear]) assert.ok(validateMechanicSpec(s).supported, JSON.stringify(validateMechanicSpec(s)));
+  const attack = (typeId: number): PlannerAction => ({ id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'physical', typeId });
+  const run = (typeId: number) => applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, attack(typeId), new Map([['owner', compiled(rock, 7)]]), [], []);
+  assert.ok(run(13).fields.some((f) => f.id === 'Rock Zone'));
+  assert.ok(!run(9).fields.some((f) => f.id === 'Rock Zone'));
+  const state = { ...initialBattleState(['owner']), fields: [{ kind: 'weather' as const, id: 'sun', side: 'allies' as const, remainingActions: null },
+    { kind: 'zone' as const, id: 'Fire Zone', side: 'allies' as const, remainingActions: null }] };
+  const after = applyTeamEntryMechanics(state, [{ pairId: 'owner', themes: [], mechanics: compiled(clear, 7) }], []);
+  assert.deepEqual(after.fields.map((f) => f.id), ['Fire Zone']);
+});
+
+test('Speed increases become Physical Next (Ancient Ogre Wingbeats); Shadow Force carries the shadow-presence tag', async () => {
+  const spec = oneClause('x.', { kind: 'trigger', on: { kind: 'sync-used', by: 'self' }, when: [], effects: [{ kind: 'convert-stat-raises-to-next', stat: 'speed', next: 'physical' }] });
+  assert.ok(validateMechanicSpec(spec).supported);
+  const run = (speed: number) => applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false, syncCountdown: 0,
+    pairStates: { owner: { ...initialBattleState(['owner']).pairStates.owner!, speedRank: speed, physicalMovesUpNext: 1 } } },
+    { id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [] }, new Map([['owner', compiled(spec, 7)]]), [], []).pairStates.owner!;
+  assert.deepEqual([run(4).speedRank, run(4).physicalMovesUpNext], [0, 5]);
+  assert.deepEqual([run(-2).speedRank, run(-2).physicalMovesUpNext], [-2, 1], 'lowered Speed is not an increase');
+  const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+  const shadowForce = data.pairs.flatMap((p) => p.moves).find((m) => m.name === 'Shadow Force')!;
+  assert.ok(decodeMoveBattleEffects(shadowForce, 'p').effectTags?.includes('ShadowPresence'));
 });

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "55aee37d00279e1f",
+  "passives": [
+    {
+      "id": 15014603,
+      "name": "1st Physical Boost ≧ 6: Sync CD ↓ 3",
+      "text": "Reduces the user’s sync move countdown by three the first time its Physical Moves ↑ Next effect is rank six or higher each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by three the first time its Physical Moves ↑ Next effect is rank six or higher each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "next-rank-reached",
+          "next": "physical",
+          "ranks": 6
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "91e5e988-4506-4ae6-8b75-4e6e55bd4396",
+    "createdAt": "2026-12-13"
+  }
+}

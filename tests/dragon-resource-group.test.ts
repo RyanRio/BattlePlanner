@@ -58,7 +58,7 @@ async function fixture() {
   const builds = ['10360000000', '10162900000', '10116900000'].map((id, index) => {
     const original = data.pairs.find(pair => pair.id === id); assert.ok(original);
     const pair = structuredClone(original);
-    pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening;
+    pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening; delete pair.forms;
     assert.ok(pair.syncMove); pair.syncMove.basePower = 100; pair.syncMove.description = null;
     const template = pair.moves[0]!;
     pair.moves = [

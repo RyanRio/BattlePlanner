@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c1f4810c77c27ae9",
+  "passives": [
+    {
+      "id": 18090101,
+      "name": "Pinpoint Entry 1",
+      "text": "Raises the user’s accuracy by one stat rank when it enters a battle."
+    },
+    {
+      "id": 18090102,
+      "name": "Pinpoint Entry 2",
+      "text": "Raises the user’s accuracy by two stat ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s accuracy by one stat rank when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a6c8b9c7-948a-45bc-8255-bc008c5a0eb2",
+    "createdAt": "2026-12-13"
+  }
+}

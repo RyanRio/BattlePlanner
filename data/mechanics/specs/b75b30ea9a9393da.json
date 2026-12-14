@@ -1,0 +1,64 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b75b30ea9a9393da",
+  "passives": [
+    {
+      "id": 18128003,
+      "name": "S-Tera: Sp. Atk ↑4 & Crit Rate ↑3",
+      "text": "Raises the user’s Sp. Atk by four stat ranks when it Sync Terastallizes. Raises the user’s critical-hit rate by three stat ranks when it Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Sp. Atk by four stat ranks when it Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks when it Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "a86d0c3b-d927-40fe-8a7a-9693f7fc2120",
+    "createdAt": "2026-12-13"
+  }
+}

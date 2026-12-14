@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "761821d559ed69f5",
+  "passives": [
+    {
+      "id": 17046101,
+      "name": "Super Shadow",
+      "text": "Applies the Supereffective ↑ Next effect to the user when it takes on a shadow presence."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when it takes on a shadow presence.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "effectTag": "shadow-presence",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ee68efe5-0e9b-40fb-aa37-f408832dcaae",
+    "createdAt": "2026-12-14"
+  }
+}

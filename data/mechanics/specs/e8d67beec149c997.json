@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e8d67beec149c997",
+  "passives": [
+    {
+      "id": 16013009,
+      "name": "Restraining Sync-Up 9",
+      "text": "Powers up the user’s sync move when the target is restrained."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target is restrained.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "restrained"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16013009 boost Sync 0.9",
+            "perPassive": {
+              "16013009": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "759c694d-2393-4ca9-a022-8d46cae96bad",
+    "createdAt": "2026-12-13"
+  }
+}

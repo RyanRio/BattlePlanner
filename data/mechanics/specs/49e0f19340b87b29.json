@@ -1,0 +1,68 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "49e0f19340b87b29",
+  "passives": [
+    {
+      "id": 99034101,
+      "name": "Dance of Yellow Tones",
+      "text": "Applies the Physical Move Break effect to the target when the user’s physical attack move against it is successful. Applies the Special Move Break effect to the target when the user’s special attack move against it is successful. Only one of these effects can activate once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Physical Move Break effect to the target when the user’s physical attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "physical",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1,
+          "group": "dance-of-yellow-tones"
+        },
+        "effects": [
+          {
+            "kind": "apply-opponent-break",
+            "category": "physical",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Applies the Special Move Break effect to the target when the user’s special attack move against it is successful. Only one of these effects can activate once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "special",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1,
+          "group": "dance-of-yellow-tones"
+        },
+        "effects": [
+          {
+            "kind": "apply-opponent-break",
+            "category": "special",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3cf5bebc-8848-4502-9727-b5562505b0a1",
+    "createdAt": "2026-12-13"
+  }
+}

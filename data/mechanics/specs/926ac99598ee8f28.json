@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "926ac99598ee8f28",
+  "passives": [
+    {
+      "id": 18020601,
+      "name": "Acuity",
+      "text": "Accuracy cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Accuracy cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops our own stats from being lowered (user policy, 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "user",
+    "model": "sonnet",
+    "session": "72c68fa0-a7e7-4ecf-a815-c4b810503252",
+    "createdAt": "2026-12-13"
+  }
+}

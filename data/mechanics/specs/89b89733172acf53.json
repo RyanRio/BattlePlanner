@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "89b89733172acf53",
+  "passives": [
+    {
+      "id": 18021001,
+      "name": "Sand Fortress",
+      "text": "The user’s stats cannot be lowered during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user’s stats cannot be lowered during a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only stops our own stats from being lowered (user policy, 2026-12-13)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "user",
+    "model": "sonnet",
+    "session": "70686fec-c6db-41b9-9c34-de1c3693c3d0",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4647d0a399066339",
+  "passives": [
+    {
+      "id": 17064204,
+      "name": "Easy Target Staggering Hit 4",
+      "text": "Has a chance (50%) of making the target flinch when the user’s attack move is successful against an opponent with the No Evasion effect applied."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of making the target flinch when the user’s attack move is successful against an opponent with the No Evasion effect applied.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "no evasion"
+            ]
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "flinching",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3cf5bebc-8848-4502-9727-b5562505b0a1",
+    "createdAt": "2026-12-13"
+  }
+}

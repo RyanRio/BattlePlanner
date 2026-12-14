@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e22eff700065261a",
+  "passives": [
+    {
+      "id": 19059503,
+      "name": "Rock DF Extension 3",
+      "text": "Extends the duration of Rock Damage Field when Rock Damage Field is applied to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of Rock Damage Field when Rock Damage Field is applied to the opponent’s field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "damage-field",
+          "id": "Rock Damage Field",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "f8f6d027-be51-4fd6-9c03-ce9e3e09374e",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -11,17 +11,30 @@
   "clauses": [
     {
       "quote": "Leaves the target confused when the user’s attack move against it is successful.",
-      "ignored": {
-        "category": "status",
-        "reason": "This clause only inflicts confusion, which is a standalone status effect; user policy ignores these."
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "confused",
+            "target": "attack-targets"
+          }
+        ]
       }
     }
   ],
   "questions": [],
   "provenance": {
     "author": "claude",
-    "model": "sonnet",
-    "session": "e87d873c-5bfd-4ae4-a15c-3a62423433c4",
-    "createdAt": "2026-12-05"
+    "model": "opus",
+    "session": "17828cc7-862a-4d6b-a238-5e77163b6d62",
+    "createdAt": "2026-12-14"
   }
 }

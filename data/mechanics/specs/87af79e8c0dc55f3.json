@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "87af79e8c0dc55f3",
+  "passives": [
+    {
+      "id": 17096309,
+      "name": "Ally Sets Electric Terrain: Physical Boost ↑3 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when an ally turns the field of play’s terrain into Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by three ranks when an ally turns the field of play’s terrain into Electric Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "terrain",
+          "id": "Electric Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "bcb142b2-c966-4ab8-b39b-b5fa8ccbedcf",
+    "createdAt": "2026-12-13"
+  }
+}

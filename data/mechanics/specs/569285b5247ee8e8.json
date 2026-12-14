@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "569285b5247ee8e8",
+  "passives": [
+    {
+      "id": 13021602,
+      "name": "Nerves of Steel 2",
+      "text": "Reduces damage when the user is hit by an attack move while the zone is a Steel Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while the zone is a Steel Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only reduces damage taken by our side (user policy)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "274f1c98-2261-46ab-90c8-81ca46b1a9e6",
+    "createdAt": "2026-12-13"
+  }
+}

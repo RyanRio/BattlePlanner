@@ -1,0 +1,109 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6be9353c123dab26",
+  "passives": [
+    {
+      "id": 18128601,
+      "name": "1st S-Move: Team Stat ↓ (10 Times)",
+      "text": "Grants the following effect 10 times the first time the user’s sync move is used each battle: Lowers one of the following stats of all opposing sync pairs by one stat rank at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants the following effect 10 times the first time the user’s sync move is used each battle: Lowers one of the following stats of all opposing sync pairs by one stat rank at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "choose-one",
+            "times": {
+              "source": "text",
+              "value": 10
+            },
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-opponents"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3839962c-637e-41d7-a1ae-2c95f0a61495",
+    "createdAt": "2026-12-13"
+  }
+}

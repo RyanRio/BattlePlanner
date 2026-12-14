@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9e12e1ff019ce4f8",
+  "passives": [
+    {
+      "id": 13086601,
+      "name": "“Lunge” Power ×3",
+      "text": "The power of the user’s Lunge is tripled."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user’s Lunge is tripled.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "moveIds": [
+            641
+          ],
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13086601 PowerBoost scope Specific (Lunge) value 2",
+            "perPassive": {
+              "13086601": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "8f7d7d6d-5387-4254-93ce-719638eef013",
+    "createdAt": "2026-12-13"
+  }
+}

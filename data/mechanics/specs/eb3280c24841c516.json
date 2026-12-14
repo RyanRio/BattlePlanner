@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eb3280c24841c516",
+  "passives": [
+    {
+      "id": 13051501,
+      "name": "Poison Shift",
+      "text": "Normal-type moves become Poison-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Poison-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Poison"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7dd3a85a-6c09-4ebc-846f-0bef35cd54ab",
+    "createdAt": "2026-12-13"
+  }
+}

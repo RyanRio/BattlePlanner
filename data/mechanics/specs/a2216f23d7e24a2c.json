@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a2216f23d7e24a2c",
+  "passives": [
+    {
+      "id": 18046901,
+      "name": "Precision Pals 1",
+      "text": "Raises the accuracy of all allied sync pairs by one stat rank when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the accuracy of all allied sync pairs by one stat rank when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "91e5e988-4506-4ae6-8b75-4e6e55bd4396",
+    "createdAt": "2026-12-13"
+  }
+}

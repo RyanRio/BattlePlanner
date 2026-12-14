@@ -30,11 +30,32 @@ export interface PlannerBattleState {
   fields: TimedField[];
   history: string[];
   teamThemeCounts?: Record<string, number>;
+  /** Pokémon on the opponents' field (the simulator's target count), for "while there is only one Pokémon on the opponent's field". */
+  opponentsOnField?: number;
+  /** Pairs that Sync Terastallized during the current step (transient; consumed by runFormChangedTriggers). */
+  pendingTeraEvents?: string[];
   opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
   opponentStatRanks?: Record<string, Partial<Record<RankStat, number>>>;
   /** Every field application in order (who applied what), read by field-applied spec triggers. */
   fieldApplications?: Array<{ pairId: string; kind: TimedField['kind']; id: string }>;
+  /**
+   * Conditions on each opponent (statuses, interference such as "Flinching"), seeded from the caller's target and
+   * changed by spec effects. They never expire on their own: the user clears them.
+   */
+  opponentConditions?: Record<string, string[]>;
+  /**
+   * Chance procs and random picks the last action's spec triggers reached (ids for PlannerAction.selectedOutcomeIds).
+   * Unpicked ones did not apply.
+   */
+  specChoices?: SpecChoiceOffer[];
   opponentBreaks?: Record<string, Partial<Record<'physical' | 'special', { multiplier: number; remainingMoves: number }>>>;
+}
+
+export interface SpecChoiceOffer {
+  id: string;
+  label: string;
+  /** Options of one random pick share a group: pick at most one. */
+  group?: string;
 }
 
 export interface PairBattleState {
@@ -45,6 +66,10 @@ export interface PairBattleState {
   entryStatsUsed?: string[];
   statLoweringImmunities?: RankStat[];
   typeMoveMultipliers?: Record<number, number>;
+  /** Type the pair Sync Terastallized into through a mechanic spec (×1.5 to its ordinary moves of that type). */
+  syncTeraTypeId?: number;
+  /** Current in-battle form (pair-forms.json name); omitted = the base form. */
+  form?: string;
   defenseRank?: number;
   specialDefenseRank?: number;
   firstStatusOpponentEffectsUsed?: string[];
@@ -56,6 +81,8 @@ export interface PairBattleState {
   moveMaximumUses?: Record<string, number>;
   /** Ids of the pair's buddy moves seen so far. */
   buddyMoveIds?: string[];
+  /** Ids of the pair's Quick Move-tagged moves seen so far. */
+  quickMoveIds?: string[];
   /** Ids of the pair's trainer moves seen so far. */
   trainerMoveIds?: string[];
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */
@@ -74,6 +101,7 @@ export interface PairBattleState {
   attackRank: number;
   specialAttackRank: number;
   speedRank: number;
+  accuracyRank?: number;
   evasivenessRank?: number;
   criticalRateRank: number;
   physicalMovesUpNext: number;
@@ -103,13 +131,15 @@ export interface OpponentAction {
   critical?: boolean;
   criticalDamage?: number;
   otherAdditiveReduction?: number;
+  /** Chance procs / random picks of passives triggered by this hit (ids from the state's specChoices). */
+  selectedOutcomeIds?: string[];
 }
 
 export type BattleEffect =
   | { kind: 'reduce-sync-countdown'; ranks: number }
   | { kind: 'grant-next'; next: 'physical' | 'special' | 'sync'; ranks: number; target: EffectTarget }
   | { kind: 'grant-super-effective-up-next'; target: EffectTarget }
-  | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'evasiveness' | 'criticalRate'; ranks: number; target: EffectTarget }
+  | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'accuracy' | 'evasiveness' | 'criticalRate'; ranks: number; target: EffectTarget }
   | { kind: 'raise-type-rebuff'; typeId: number; ranks: number; target: EffectTarget }
   | { kind: 'apply-field'; field: TimedField };
 
@@ -118,6 +148,12 @@ export interface PlannerAction {
   pokemonStatusMove?: boolean;
   /** The pair's buddy move. */
   buddyMove?: boolean;
+  /** The move's type id (for form swaps "just before using its Water-type moves"). */
+  typeId?: number;
+  /** The move's own target (Self, AllySingle, OpponentSingle, …), for targeting changes. */
+  moveTarget?: string;
+  /** Multistrike moves (effect tag Continues): hits per use, from "Attacks twice / two to five times in a row". */
+  multistrike?: { min: number; max: number; escalating?: true };
   targetsOpponents?: boolean;
   effectTags?: string[];
   id: string;

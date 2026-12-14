@@ -123,6 +123,7 @@ export function buildMechanicsQueue(
       families.set(familyId, family);
     };
     pair.passiveSkillIds.forEach((id) => visit(id, 'base-passive'));
+    for (const form of pair.forms ?? []) form.passiveSkillIds.forEach((id) => visit(id, 'base-passive'));
     if (pair.superawakening) {
       visit(pair.superawakening.passiveId, 'superawakening');
       pair.superawakening.passiveSkillIds.forEach((id) => visit(id, 'superawakening'));

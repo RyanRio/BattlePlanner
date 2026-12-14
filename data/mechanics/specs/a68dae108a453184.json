@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a68dae108a453184",
+  "passives": [
+    {
+      "id": 19057701,
+      "name": "User Sets Sunny W: Fighting Zone",
+      "text": "Turns the field of play’s zone into a Fighting Zone when the user turns the weather sunny. (A Fighting Zone powers up Fighting-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fighting Zone when the user turns the weather sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "weather",
+          "id": "sun"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "0b398270-bbfc-4c82-9bd4-1de4662e1276",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -37,6 +37,8 @@ const pairData = JSON.parse(await readFile(join(output, 'structured-pairs.json')
 
 const passiveIds = new Set<number>(pairData.pairs.flatMap((pair) => [
   ...pair.passiveSkillIds,
+  // In-battle forms bring their own passives (Mega Metagross, Terapagos's Terastal Form, …).
+  ...(pair.forms ?? []).flatMap((form) => form.passiveSkillIds),
   ...(pair.superawakening ? [pair.superawakening.passiveId, ...pair.superawakening.passiveSkillIds] : []),
 ]));
 for (const skill of LUCKY_SKILLS) passiveIds.add(skill.id);

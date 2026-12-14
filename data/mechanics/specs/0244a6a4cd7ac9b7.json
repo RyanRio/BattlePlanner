@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0244a6a4cd7ac9b7",
+  "passives": [
+    {
+      "id": 17041304,
+      "name": "Staggering 4",
+      "text": "Has a chance (50%) of making the target flinch when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of making the target flinch when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "flinching",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "9095f65b-80ae-41bf-892b-afb3e7dc34fd",
+    "createdAt": "2026-12-13"
+  }
+}

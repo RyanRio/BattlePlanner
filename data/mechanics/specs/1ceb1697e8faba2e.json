@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1ceb1697e8faba2e",
+  "passives": [
+    {
+      "id": 33010501,
+      "name": "Debut: Grass S-Tera",
+      "text": "The user Sync Terastallizes into Grass type the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user Sync Terastallizes into Grass type the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "sync-terastallize",
+            "type": "Grass"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3839962c-637e-41d7-a1ae-2c95f0a61495",
+    "createdAt": "2026-12-13"
+  }
+}

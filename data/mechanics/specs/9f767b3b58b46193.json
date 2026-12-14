@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9f767b3b58b46193",
+  "passives": [
+    {
+      "id": 13050101,
+      "name": "Fairy Shift",
+      "text": "Normal-type moves become Fairy-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Fairy-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Fairy"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7dd3a85a-6c09-4ebc-846f-0bef35cd54ab",
+    "createdAt": "2026-12-13"
+  }
+}

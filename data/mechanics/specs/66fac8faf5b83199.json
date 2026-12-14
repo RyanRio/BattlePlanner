@@ -1,0 +1,90 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "66fac8faf5b83199",
+  "passives": [
+    {
+      "id": 18121009,
+      "name": "Ally Sets WTZ: Team 1 of 5 Stats ↑2 9",
+      "text": "Raises one of the following stats of all allied sync pairs by two stat ranks at random when an ally activates a weather, terrain, or zone effect: Attack, Defense, Sp. Atk, Sp. Def, or Speed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises one of the following stats of all allied sync pairs by two stat ranks at random when an ally activates a weather, terrain, or zone effect: Attack, Defense, Sp. Atk, Sp. Def, or Speed.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": [
+            "weather",
+            "terrain",
+            "zone"
+          ],
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "3839962c-637e-41d7-a1ae-2c95f0a61495",
+    "createdAt": "2026-12-13"
+  }
+}

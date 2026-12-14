@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4e327e64f409fa1f",
+  "passives": [
+    {
+      "id": 99022501,
+      "name": "Desolate Land of Myths",
+      "text": "Grants all of the following effects when the user’s Groudon becomes Primal Groudon: Reduces the user’s sync move countdown by three. Makes the weather EX sunny. Raises the user’s Attack by six stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user’s Groudon becomes Primal Groudon: Reduces the user’s sync move countdown by three. Makes the weather EX sunny. Raises the user’s Attack by six stat ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "primal"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sun",
+            "variant": "ex"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "274f1c98-2261-46ab-90c8-81ca46b1a9e6",
+    "createdAt": "2026-12-13"
+  }
+}

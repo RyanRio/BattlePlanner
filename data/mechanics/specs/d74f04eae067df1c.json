@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d74f04eae067df1c",
+  "passives": [
+    {
+      "id": 17094509,
+      "name": "B-Move MP 0 & Non-B-Move Hit: Team Physical Boost ↑1 9",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s attack move (except its buddy move) is successful while the remaining MP for its buddy move is zero."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s attack move (except its buddy move) is successful while the remaining MP for its buddy move is zero.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "excludeBuddyMove": true,
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "buddy-move-mp-zero"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "5ab6f66c-f76c-4084-b778-3c568a87fe0a",
+    "createdAt": "2026-12-13"
+  }
+}

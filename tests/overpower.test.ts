@@ -53,7 +53,7 @@ test('relevant selected grids scale target Sp. Atk for physical and special move
         syncMove: { ...original.syncMove!, basePower: 100, description: null },
         grid: [{ cellId: 1, abilityId: 'center-fixture', energyCost: 0, orbCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 },
           { cellId: 2, abilityId: 'overpower-fixture', energyCost: 10, orbCost: 0, requiredMoveLevel: 1, x: 1, y: -1, z: 0 }] };
-      delete pair.superawakening;
+      delete pair.superawakening; delete pair.forms;
       const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [2], gear: { attack: 0, specialAttack: 0 } };
       const partner = (partnerId: string): PairBuildSelection => ({ ...build, pair: { ...pair, id: partnerId } });
       const builds: [PairBuildSelection, PairBuildSelection, PairBuildSelection] = [build, partner('partner-1'), partner('partner-2')];

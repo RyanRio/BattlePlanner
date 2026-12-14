@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3008a3fc261ee227",
+  "passives": [
+    {
+      "id": 99041501,
+      "name": "Relaxing Naptime",
+      "text": "Puts the target to sleep when the user’s attack move is successful while the user is asleep. Status conditions cannot be inflicted on any allied sync pairs besides the user when the user is asleep."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Puts the target to sleep when the user’s attack move is successful while the user is asleep.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "user-status",
+            "statuses": [
+              "asleep"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "asleep",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Status conditions cannot be inflicted on any allied sync pairs besides the user when the user is asleep.",
+      "ignored": {
+        "category": "status",
+        "reason": "Status immunity for our own side; does not affect damage dealt (user policy)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "17828cc7-862a-4d6b-a238-5e77163b6d62",
+    "createdAt": "2026-12-14"
+  }
+}

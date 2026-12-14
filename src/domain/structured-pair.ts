@@ -43,10 +43,15 @@ export interface StructuredPair {
     maxLevel: Stats;
     maxLevelFiveStarPlus: Stats;
     rawProgression: Record<keyof Stats, number[]>;
+    /** Set for a form whose stats are known only at max level (Mega forms): other levels are refused. */
+    formStatsAtMaxLevelOnly?: true;
   };
   moves: StructuredMove[];
   syncMove: StructuredMove | null;
   passiveSkillIds: number[];
+  /** In-battle forms (Mega, Primal, Tera, sync-move variants) and the starting one; see data/normalized/pair-forms.json. */
+  forms?: import('../importers/pair-forms.js').PairForm[];
+  baseForm?: string;
   teamSkillIds: number[];
   teamSkills: Array<{
     id: number;

@@ -81,7 +81,8 @@ function mapMove(moveId: number, dataset: Dataset): StructuredMove | null {
 export function normalizeStructuredPairs(
   dataset: Dataset,
   sourceVersion: string,
-  trackerIdsByActors: ReadonlyMap<string, string> = new Map(),
+  /** SyncPairsTracker canonical id (dexNumber|pokemonNumber, as GVGPlanner uses) by game trainer id. */
+  trackerIdsByTrainer: ReadonlyMap<string, string> = new Map(),
 ): StructuredPair[] {
   const trainers = asRecords(dataset, 'Trainer').filter((trainer) =>
     trainer.scheduleId !== 'NEVER_CHECK_DICTIONARY' && trainer.scheduleId !== 'NEVER' && Number(trainer.scoutMethod) !== 3);
@@ -123,7 +124,6 @@ export function normalizeStructuredPairs(
     });
     const trainerNumber = String(trainerBase.actorId ?? '').match(/^ch(\d{4})/)?.[1];
     const pokemonNumber = Number(monsterBase.dexNumber).toString().padStart(4, '0');
-    const actorKey = `${String(trainerBase.actorId)}|${String(monsterBase.actorId)}`;
     const grid = panels.filter((panel) => String(panel.trainerId) === trainerId && Number(panel.version) === 0).map((panel) => {
       const conditions = Array.isArray(panel.conditionIds) ? panel.conditionIds.map(Number) : [];
       const levels = conditions.map((conditionId) => releaseConditions.find((condition) => Number(condition.conditionId) === conditionId))
@@ -138,8 +138,9 @@ export function normalizeStructuredPairs(
       schemaVersion: 2,
       id: trainerId,
       trainerId,
-      trackerPairId: trackerIdsByActors.get(actorKey)
-        ?? (trainerNumber ? `${Number(trainerNumber).toString().padStart(3, '0')}|${pokemonNumber}` : `unmapped:${trainerId}`),
+      // Pair identity comes from SyncPairsTracker itself (matched on the game's trainer id), never derived from names or
+      // numbers: an unmatched or ambiguous pair is explicitly unmapped.
+      trackerPairId: trackerIdsByTrainer.get(trainerId) ?? `unmapped:${trainerId}`,
       trainerBaseId: Number(trainer.trainerBaseId),
       monsterId: String(trainer.monsterId),
       monsterBaseId: Number(monster.monsterBaseId),

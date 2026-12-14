@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9c2c7726fa60e923",
+  "passives": [
+    {
+      "id": 19053501,
+      "name": "S-Move: Fire DF",
+      "text": "Applies Fire Damage Field to the opponents’ field of play after using the user’s sync move. (Fire Damage Field: The sync pairs will take Fire-type damage whenever they take an action.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Fire Damage Field to the opponents’ field of play after using the user’s sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "damage-field",
+            "id": "Fire Damage Field"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7b37fb14-a5c2-42d0-8d59-600f835479d6",
+    "createdAt": "2026-12-13"
+  }
+}

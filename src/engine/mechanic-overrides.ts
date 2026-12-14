@@ -297,7 +297,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
           || typeof m.additive !== 'number' || !Number.isFinite(m.additive) || m.additive < 0
           || !Array.isArray(condition.conditions) || !condition.conditions.length
           || new Set(condition.conditions).size !== condition.conditions.length
-          || condition.conditions.some(value => !['flinching', 'confused', 'trapped'].includes(String(value)))
+          || condition.conditions.some(value => !['flinching', 'confused', 'trapped', 'restrained'].includes(String(value)))
           || Object.keys(condition).some(key => !['kind', 'conditions'].includes(key))
           || Object.keys(m).some(key => !['kind', 'scope', 'additive', 'condition', 'target'].includes(key))) {
           throw new Error(`Mechanic ${index + 1} has invalid any-of target condition parameters.`);

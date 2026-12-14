@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6e0beded84adad15",
+  "passives": [
+    {
+      "id": 99010501,
+      "name": "Piercing Blows",
+      "text": "Grants all of the following effects when the user is attacking: Ignores the target’s passive skills that would reduce the damage of attacks. Ignores the target’s passive skills that would protect the target against a critical hit. Ignores the target’s Enduring effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user is attacking: Ignores the target’s passive skills that would reduce the damage of attacks. Ignores the target’s passive skills that would protect the target against a critical hit. Ignores the target’s Enduring effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "damage-reduction-passives",
+            "critical-protection",
+            "enduring"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "1ad4f86a-d8d0-4bef-ad6c-75a4a764ce21",
+    "createdAt": "2026-12-13"
+  }
+}

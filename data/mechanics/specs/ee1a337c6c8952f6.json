@@ -11,17 +11,34 @@
   "clauses": [
     {
       "quote": "Has a chance (50%) of leaving the target paralyzed when the user’s attack move against it is successful.",
-      "ignored": {
-        "category": "status",
-        "reason": "This clause only inflicts paralysis on the target, which is a standalone status effect. User policy ignores these."
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "paralyzed",
+            "target": "attack-targets"
+          }
+        ]
       }
     }
   ],
   "questions": [],
   "provenance": {
     "author": "claude",
-    "model": "sonnet",
-    "session": "273f96fe-e9a6-41ac-a514-4b6ccd9f38a8",
-    "createdAt": "2026-12-05"
+    "model": "opus",
+    "session": "fe977b78-7595-444e-8c11-91dbf27db850",
+    "createdAt": "2026-12-14"
   }
 }

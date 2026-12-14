@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a1af2c0f0a6dc6e5",
+  "passives": [
+    {
+      "id": 17060709,
+      "name": "Infliction Freebie 9",
+      "text": "Applies the Free Move Next effect to the user when its Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its Pokémon uses a status move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next (the next move costs no gauge) is a move-gauge effect, ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "4b05bbbf-d9f8-4ec8-8954-f3c7041b4465",
+    "createdAt": "2026-12-13"
+  }
+}

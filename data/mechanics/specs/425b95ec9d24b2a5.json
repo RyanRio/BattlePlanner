@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "425b95ec9d24b2a5",
+  "passives": [
+    {
+      "id": 17084709,
+      "name": "1 on Opp Field & Hit: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while there is only one Pokémon on the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while there is only one Pokémon on the opponent’s field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "opponents-on-field",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "45a6caa6-85a9-4a9e-aaba-f43342d2db20",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -2,10 +2,12 @@ import type { AttackEvaluation, AttackScenario, ScenarioWarning } from '../domai
 import type { TypedMechanic } from '../domain/mechanics.js';
 import type { ModifierCondition } from '../domain/mechanic-spec.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
-import { POKEMON_TYPES } from '../domain/pokemon-types.js';
+import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 import { calculateDamage } from './damage.js';
 import { resolveMovePowerMultiplier } from './move-power-multiplier.js';
+import { targetProtectionBypasses } from './proc-chance.js';
+import { multistrikeOf } from './multistrike.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
 import { superawakeningBonuses } from './superawakening.js';
@@ -34,17 +36,17 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   }
   const warnings: ScenarioWarning[] = [];
   const team = [scenario.focal.pair, ...scenario.partners.map((partner) => partner.pair)];
-  const move = scenario.focal.pair.moves.find((candidate) => candidate.id === scenario.moveId)
+  const rawMove = scenario.focal.pair.moves.find((candidate) => candidate.id === scenario.moveId)
     ?? (scenario.focal.pair.syncMove?.id === scenario.moveId ? scenario.focal.pair.syncMove : null);
-  if (!move) throw new Error(`Move ${scenario.moveId} is not available to ${scenario.focal.pair.displayName}.`);
-  const isSync = scenario.focal.pair.syncMove?.id === move.id;
+  if (!rawMove) throw new Error(`Move ${scenario.moveId} is not available to ${scenario.focal.pair.displayName}.`);
+  const isSync = scenario.focal.pair.syncMove?.id === rawMove.id;
   const superawakening = superawakeningBonuses(scenario.focal);
   const hasTechSyncEffect = isSync && ((scenario.focal.isEx === true && scenario.focal.pair.roleId === 3)
     || (scenario.focal.exRoleUnlocked === true && scenario.focal.pair.exRoleId === 3));
-  const innateAoe = move.target === 'OpponentAll';
+  const innateAoe = rawMove.target === 'OpponentAll';
   const exStrikeAoe = isSync && scenario.focal.isEx === true && scenario.focal.pair.roleId <= 1;
-  const targetsHit = Math.min(scenario.state.targetCount, innateAoe || exStrikeAoe ? scenario.state.targetCount : 1);
-  const ignoresAoeDecay = scenario.state.ignoreAoeDecay || /power (?:of this move )?is not lowered even if there are multiple targets/i.test(move.description ?? '');
+  let targetsHit = Math.min(scenario.state.targetCount, innateAoe || exStrikeAoe ? scenario.state.targetCount : 1);
+  let ignoresAoeDecay = scenario.state.ignoreAoeDecay || /power (?:of this move )?is not lowered even if there are multiple targets/i.test(rawMove.description ?? '');
   const gridValidation = validateGridSelection(scenario.focal.pair, scenario.focal.selectedGridCellIds, scenario.focal.moveLevel);
   if (!gridValidation.valid) throw new Error(gridValidation.errors.join(' '));
 
@@ -55,7 +57,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     return [mechanic];
   });
   const selectedPassiveIds = gridMechanics.flatMap(effect => effect.kind === 'passive-reference'
-    || (effect.kind === 'additional-move-effect' && effect.moveId === move.id) ? [effect.passiveSkillId] : []);
+    || (effect.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : []);
   const passiveIds = [...scenario.focal.pair.passiveSkillIds, ...selectedPassiveIds, ...superawakening.passiveSkillIds,
     ...(scenario.focal.luckySkillId ? [scenario.focal.luckySkillId] : [])];
   const decodePassiveIds = (ids: number[]): TypedMechanic[] => ids.flatMap((id) => {
@@ -74,13 +76,34 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       .flatMap((cell) => {
         const effect = mechanics.gridAbilities.get(cell.abilityId);
         return effect?.kind === 'passive-reference'
-          || (effect?.kind === 'additional-move-effect' && effect.moveId === move.id) ? [effect.passiveSkillId] : [];
+          || (effect?.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : [];
       });
     return [...build.pair.passiveSkillIds, ...gridPassiveIds, ...superawakeningBonuses(build).passiveSkillIds]
       .flatMap((id) => mechanics.passives.get(id) ?? []);
   }).filter(effect => effect.kind === 'team-scaled-damage-boost'
     || (effect.kind === 'damage-boost' && effect.target === 'all-allies') || isTeamSpecModifier(effect));
   const passiveMechanics: TypedMechanic[] = [...personalMechanics, ...teamWideMechanics];
+  // "Normal-type moves become Psychic-type moves": the move counts as the new type everywhere below (no power change).
+  const typeChange = personalMechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+    && m.rule.modifier.kind === 'move-type-change' ? [m.rule.modifier] : [])
+    .find((change) => POKEMON_TYPES.some(([id, name]) => id === rawMove.typeId && name === change.from));
+  const shiftedTypeId = typeChange ? POKEMON_TYPES.find(([, name]) => name === typeChange.to)?.[0] : undefined;
+  if (typeChange && shiftedTypeId === undefined) throw new Error(`Unknown type ${typeChange.to} in move-type-change.`);
+  if (typeChange && scenario.state.weaknessTypeId === undefined) throw new Error('A move type change needs the opponent weakness type.');
+  const move = shiftedTypeId === undefined ? rawMove : { ...rawMove, typeId: shiftedTypeId };
+  // Targeting changes: the attack hits every opponent, with no multi-target decay.
+  const isMaxMove = /max/i.test(rawMove.group);
+  const expanded = personalMechanics.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'target-expansion'
+    && (isSync ? m.rule.modifier.syncMove : isMaxMove ? m.rule.modifier.maxMove
+      : m.rule.modifier.moves !== 'none' && rawMove.target === 'OpponentSingle' && (rawMove.category === 'Physical' || rawMove.category === 'Special')));
+  if (expanded) { targetsHit = scenario.state.targetCount; ignoresAoeDecay = true; }
+  const superEffective = shiftedTypeId === undefined ? scenario.state.superEffective : shiftedTypeId === scenario.state.weaknessTypeId;
+  // Sync Tera from battle state (spec passives); the legacy entry Tera multiplier is already in the passive mechanics.
+  // Stellar Tera (Terapagos): its ordinary moves are Stellar as well as their own type (user-confirmed): the Tera ×1.5 and
+  // the Stellar rebuff apply on top of everything their own type gets; Stellar is never super effective.
+  const stellar = !isSync && !/max/i.test(move.group) && scenario.state.syncTeraTypeId === STELLAR_TYPE_ID;
+  const syncTeraMultiplier = !isSync && !/max/i.test(move.group) && (scenario.state.syncTeraTypeId === move.typeId || stellar)
+    && !passiveMechanics.some((m) => m.kind === 'entry-type-move-multiplier' && m.typeId === move.typeId) ? 1.5 : 1;
   // Team Skill type names are localized names while moves use numeric IDs; use the focal pair's type theme as the bridge.
   const focalTypeTheme = scenario.focal.pair.teamSkills.find((skill) => skill.group === 'type' && scenario.focal.pair.typeId === move.typeId)?.theme;
   const resolvedTeamSkills = resolveTeamSkills(team, focalTypeTheme ?? '');
@@ -114,7 +137,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       .some(rank => typeof rank === 'number' && Number.isFinite(rank) && rank < 0);
     if (condition.kind === 'allied-circle-active') return scenario.state.alliedCircleActive === true;
     if (condition.kind === 'critical-hit') return critical;
-    if (condition.kind === 'super-effective') return scenario.state.superEffective;
+    if (condition.kind === 'super-effective') return superEffective;
     if (condition.kind === 'weather') return scenario.state.weather !== 'none'
       && (condition.weather === 'any' || condition.weather === scenario.state.weather);
     if (condition.kind === 'terrain') return scenario.state.terrainTypeId !== null
@@ -155,6 +178,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       stat: condition.stat as 'evasiveness', direction: condition.direction });
     if (condition.kind === 'allied-circle') return (scenario.state.alliedCircleIds ?? []).includes(condition.circle);
     if (condition.kind === 'opponent-damage-field') return (scenario.state.opponentDamageFields ?? []).includes(`${condition.type} Damage Field`);
+    if (condition.kind === 'first-sync-use') return (scenario.state.syncsUsed ?? 0) === 0;
     if (condition.kind !== 'target-stat-lowered') return conditionApplies(condition);
     const rank = scenario.enemy[`${condition.stat}Rank`] ?? 0;
     return Number.isFinite(rank) && rank < 0;
@@ -163,8 +187,11 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     && effect.rule.while.every(specConditionApplies) ? [{ family: effect.family, modifier: effect.rule.modifier }] : []);
   // Guarantees resolve before critical-hit conditions, as above.
   if (specModifiers.some(({ modifier }) => modifier.kind === 'guaranteed-critical'
-    && (modifier.scope === 'move-and-sync' ? !/max/i.test(move.group) : isSync ? modifier.scope === 'sync' : modifier.scope === 'move' && !/max/i.test(move.group))))
+    && (modifier.scope === 'sync-and-max' ? isSync || /max/i.test(move.group)
+      : modifier.scope === 'move-and-sync' ? !/max/i.test(move.group) : isSync ? modifier.scope === 'sync' : modifier.scope === 'move' && !/max/i.test(move.group))))
     critical = true;
+  // An enemy protected against critical hits takes none, unless the attacker ignores that protection.
+  if (critical && scenario.enemy.criticalProtection && !targetProtectionBypasses(personalMechanics).has('critical-protection')) critical = false;
   for (const effect of passiveMechanics) {
     if (effect.kind === 'total-stat-rank-scaled-damage-boost' && scopeApplies(effect.scope)) {
       const total = effect.stats.reduce((sum, stat) => {
@@ -191,7 +218,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (effect.kind === 'spec-rule' && effect.rule.kind === 'modifier' && effect.rule.modifier.kind === 'damage-boost'
       && scopeApplies(effect.rule.modifier.scope) && effect.rule.while.every(specConditionApplies)
       && (!effect.rule.modifier.moveTypes || POKEMON_TYPES.some(([id, name]) => id === move.typeId
-        && (effect.rule as { modifier: { moveTypes: string[] } }).modifier.moveTypes.includes(name)))) {
+        && (effect.rule as { modifier: { moveTypes: string[] } }).modifier.moveTypes.includes(name)))
+      && (!effect.rule.modifier.moveIds || effect.rule.modifier.moveIds.includes(rawMove.id))) {
       additivePowerBoosts.push({ label: `Spec ${effect.family}`, value: effect.rule.modifier.amount });
       appliedPassiveLabels.push(`Spec ${effect.family} +${Math.round(effect.rule.modifier.amount * 100)}%`);
     }
@@ -238,9 +266,21 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   }
   if (scenario.state.circleDamageBoost) environment.push({ label: 'Circle', value: 1 + scenario.state.circleDamageBoost });
   if (critical) environment.push({ label: 'Critical hit', value: 1.5 });
-  if (scenario.state.superEffective) environment.push({ label: 'Super effective', value: scenario.state.superEffectiveUpNext ? 3 : 2 });
+  if (superEffective) environment.push({ label: 'Super effective', value: scenario.state.superEffectiveUpNext ? 3 : 2 });
   if (totalRebuff < 0) environment.push({ label: 'Type rebuff', value: rebuffMultiplier(totalRebuff) });
+  // Both rebuffs multiply for a Stellar move (user-confirmed).
+  const stellarRebuff = stellar ? effectiveRebuffs[STELLAR_TYPE_ID] ?? 0 : 0;
+  if (stellarRebuff < 0) environment.push({ label: 'Stellar rebuff', value: rebuffMultiplier(stellarRebuff) });
   if (scenario.state.syncBuffRanks) environment.push({ label: 'Sync buff', value: 1 + scenario.state.syncBuffRanks * 0.5 });
+  // Enemy damage-reduction passives multiply; Piercing Blows-style attackers ignore them.
+  if (scenario.enemy.damageReductions?.length && !targetProtectionBypasses(personalMechanics).has('damage-reduction-passives')) {
+    const category = move.category === 'Physical' ? 'physical' : move.category === 'Special' ? 'special' : null;
+    for (const reduction of scenario.enemy.damageReductions) {
+      if (!Number.isFinite(reduction.fraction) || reduction.fraction < 0 || reduction.fraction >= 1) throw new Error('Enemy damage reduction must be a fraction from 0 to below 1.');
+      if (reduction.category === 'all' || reduction.category === category)
+        environment.push({ label: `Enemy ${reduction.category} damage reduction`, value: 1 - reduction.fraction });
+    }
+  }
   if (!isSync && targetsHit > 1 && !ignoresAoeDecay) {
     environment.push({ label: 'Multi-target decay', value: targetsHit === 2 ? 2 / 3 : 0.5 });
   }
@@ -253,14 +293,19 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     .some((status) => status.toLowerCase().includes(statusPower[2]!.toLowerCase().replace(/ed$/, '')))
     ? 1 + Number(statusPower[1]) / 100 : 1;
 
-  const damage = calculateDamage({
+  // Multistrike: every hit is a full damage calculation (user-confirmed), Triple Axel's hit n at n× power.
+  const multistrike = multistrikeOf(rawMove);
+  const hits = multistrike ? scenario.state.hits ?? multistrike.min : 1;
+  if (multistrike && (!Number.isInteger(hits) || hits < multistrike.min || hits > multistrike.max)) throw new Error(`${move.name} hits ${multistrike.min}–${multistrike.max} times, not ${hits}.`);
+  const hitDamage = (hitPower: number) => calculateDamage({
     basePower: move.basePower,
     moveLevel: scenario.focal.moveLevel,
     gridPower,
     additivePowerBoosts,
     conditionalMoveMultiplier: resolveMovePowerMultiplier(passiveMechanics, isSync, move.typeId, /max/i.test(move.group)) * (hasTechSyncEffect ? 1.5 : 1)
       * (isSync ? superawakening.syncPowerMultiplier : superawakening.movePowerMultiplier)
-      * (scenario.state.movePowerMultiplier ?? 1)
+      * (scenario.state.movePowerMultiplier ?? 1) * syncTeraMultiplier * hitPower
+
       * statusMoveMultiplier
       * (/power is doubled if both the Physical Damage Reduction effect and Special Damage Reduction effect apply/i.test(move.description ?? '')
         && scenario.state.physicalDamageReduction && scenario.state.specialDamageReduction ? 2 : 1),
@@ -278,19 +323,24 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     environmentMultipliers: environment,
     gearDamageMultiplier: 1 + gearDamagePercent / 100,
   });
+  const perHit = Array.from({ length: hits }, (_, h) => hitDamage(multistrike?.escalating ? h + 1 : 1));
+  const damage = perHit[0]!;
   return {
     exact: warnings.length === 0,
     pair: scenario.focal.pair.displayName,
     move: move.name,
     teamSkills: resolvedTeamSkills,
     damage,
-    scoreRolls: damage.rolls.map((roll) => ({ roll: roll.roll, damage: roll.damage * targetsHit })),
+    scoreRolls: damage.rolls.map((roll, r) => ({ roll: roll.roll, damage: perHit.reduce((sum, hit) => sum + hit.rolls[r]!.damage, 0) * targetsHit })),
     targetsHit,
+    hits,
     activeGridCellIds: selectedCells.map((cell) => cell.cellId),
     assumptions: [`Level ${scenario.focal.level ?? 200}`, `Potential ${scenario.focal.potential ?? 0}/20`,
       `${scenario.focal.isEx === true ? '6★ EX' : '5★'} stats`, `Team Skills level ${resolvedTeamSkills.level}`, `${scenario.focal.moveLevel}/5 move level`,
       `${gridValidation.energy}/${gridEnergyLimit(scenario.focal.moveLevel)} grid energy`,
-      `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`, ...appliedPassiveLabels],
+      `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`,
+      ...(multistrike ? [`${hits} hit${hits === 1 ? '' : 's'}${multistrike.max > multistrike.min && scenario.state.hits === undefined ? ' (minimum; pick the hit count)' : ''}`] : []),
+      ...appliedPassiveLabels],
     warnings,
   };
 }

@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f35b95d387bd5ffb",
+  "passives": [
+    {
+      "id": 13050201,
+      "name": "Flying Shift",
+      "text": "Normal-type moves become Flying-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Flying-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Flying"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "7dd3a85a-6c09-4ebc-846f-0bef35cd54ab",
+    "createdAt": "2026-12-13"
+  }
+}

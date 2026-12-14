@@ -13,7 +13,7 @@ export type MechanicCondition =
   | { kind: 'target-status'; status: string }
   | { kind: 'target-status-any' }
   | { kind: 'target-rebuff-lowered' }
-  | { kind: 'target-condition-any'; conditions: Array<'flinching' | 'confused' | 'trapped'> }
+  | { kind: 'target-condition-any'; conditions: Array<'flinching' | 'confused' | 'trapped' | 'restrained'> }
   | { kind: 'stat-rank'; subject: 'user' | 'target'; stat: CombatStat; direction: 'raised' | 'lowered' }
   | { kind: 'stat-rank'; subject: 'user'; stat: 'evasiveness'; direction: 'raised' | 'lowered' }
   | { kind: 'team-theme-count'; theme: string; minimum: number }
@@ -85,6 +85,8 @@ export type TypedMechanic =
   | { kind: 'circle-applies-damage-reduction'; circle: string; physical: boolean; special: boolean }
   /** A rule compiled from a mechanic spec (data/mechanics/specs); see docs/MECHANIC-SPEC.md. */
   | { kind: 'spec-rule'; family: string; rule: import('./mechanic-spec.js').ResolvedSpecRule }
+  /** Every in-battle form's mechanics for a pair with forms; the engine uses the pair's current form (engine/forms.ts). */
+  | { kind: 'form-mechanics'; baseForm: string; forms: Array<{ name: string; kind: string; mechanics: TypedMechanic[] }> }
   | { kind: 'unsupported'; sourceId: string; reason: string };
 
 export interface ResolvedPassiveText {

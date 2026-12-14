@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e87214ced28af16d",
+  "passives": [
+    {
+      "id": 18129503,
+      "name": "S-Tera: Crit Rate ↑ 3",
+      "text": "Raises the user’s critical-hit rate by three stat ranks when it Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks when it Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "33b64b86-e308-419f-8e7b-17e9aef2aa1b",
+    "createdAt": "2026-12-13"
+  }
+}

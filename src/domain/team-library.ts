@@ -34,7 +34,7 @@ export interface SavedTeam {
     initialFields?: TimedField[];
     moveGauge?: number;
     weaknessTypeId: number;
-    opponentCount: 1 | 3;
+    opponentCount: 1 | 2 | 3;
     syncCountdown: number;
     syncBuffRanks: number;
     enforceGauge: boolean;

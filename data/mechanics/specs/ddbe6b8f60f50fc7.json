@@ -1,0 +1,105 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ddbe6b8f60f50fc7",
+  "passives": [
+    {
+      "id": 18101809,
+      "name": "Hard Knocks 9",
+      "text": "Lowers one of the target’s following stats by one stat rank at random when a move, sync move, or max move used by the user’s Pokémon targeting that opponent is successful: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers one of the target’s following stats by one stat rank at random when a move, sync move, or max move used by the user’s Pokémon targeting that opponent is successful: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "requiresSuccess": true,
+          "includeSyncAndMax": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac16b05e-804d-4256-bc8e-ce4987e77e3b",
+    "createdAt": "2026-12-13"
+  }
+}

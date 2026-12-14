@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a861962c2210803d",
+  "passives": [
+    {
+      "id": 16020201,
+      "name": "Sync Quickening 1",
+      "text": "Restores one MP of the user’s moves that have the quick move effect tag after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s moves that have the quick move effect tag after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "quick-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "c7a289e8-ee16-45bc-96bc-b47efa44920e",
+    "createdAt": "2026-12-13"
+  }
+}

@@ -51,7 +51,7 @@ test('selected grid boosts activate only on super-effective moves and stack addi
   const pair = structuredClone(original);
   pair.passiveSkillIds = [];
   pair.teamSkills = [];
-  delete pair.superawakening;
+  delete pair.superawakening; delete pair.forms;
   pair.moves[0]!.basePower = 100;
   // Zero-energy cells activate automatically, so use a paid tile to test deselection.
   const center = { ...pair.grid[0]!, abilityId: 'fixture-center', energyCost: 0,

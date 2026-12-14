@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "176ac3015b8df6ef",
+  "passives": [
+    {
+      "id": 17096009,
+      "name": "Sync Buff 0 & Move: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when its move is successful while its team does not have a sync buff."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by two ranks when its move is successful while its team does not have a sync buff.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "team-sync-buff",
+            "max": 0
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "ac27dd62-05f9-4aa0-8172-6e4698abb47a",
+    "createdAt": "2026-12-13"
+  }
+}

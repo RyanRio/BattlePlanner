@@ -98,4 +98,5 @@ on-Tera effects come from his Tera-form passive). Rainbow Jewel Tera Starstorm i
 is Ancient Indigo Disk Tera Starstorm. In Stellar form Terapagos's moves are Stellar type and get bonuses from both the
 Normal and the Stellar rebuff: their multipliers multiply. Stellar moves also get the Tera ×1.5, still count as Normal
 for zones, Normal weakness and Normal-type boosts, and are never super effective as Stellar. Stellar rebuff is lowered by
-Stellar-form Terapagos's buddy move. A target with a status condition cannot get another until it is gone.`;
+Stellar-form Terapagos's buddy move. A target with a status condition cannot get another until it is gone.
+"Status change" in Hit: Team Apply Status Change means status conditions (burned, poisoned …), not stat changes.`;

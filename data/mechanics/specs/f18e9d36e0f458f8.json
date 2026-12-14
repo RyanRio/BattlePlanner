@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f18e9d36e0f458f8",
+  "passives": [
+    {
+      "id": 17066109,
+      "name": "Hit: Team Apply Status Change 9",
+      "text": "When the user inflicts a status change on an opponent with the additional effects of a move, inflicts the same status change on all opposing sync pairs."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user inflicts a status change on an opponent with the additional effects of a move, inflicts the same status change on all opposing sync pairs.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "spread-move-effects",
+          "effects": "status-conditions",
+          "moves": "all"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-14",
+    "note": "user answer 2026-12-14: status change = status conditions"
+  }
+}

@@ -17472,9 +17472,18 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17066109",
-          "reason": "Passive semantics not decoded: Hit: Team Apply Status Change 9"
+          "kind": "spec-rule",
+          "family": "f18e9d36e0f458f8",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "spread-move-effects",
+              "effects": "status-conditions",
+              "moves": "all"
+            }
+          }
         }
       ]
     },

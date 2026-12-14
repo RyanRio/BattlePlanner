@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5c23a49055d76a02",
+  "passives": [
+    {
+      "id": 18131009,
+      "name": "User Sets Circle: Team Sync Move Boost ↑5 9",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by five ranks when the user applies a circle to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Sync Move ↑ Next effect of all allied sync pairs by five ranks when the user applies a circle to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6990338e-0496-4943-8a76-c2a98fbd3cb5",
+    "createdAt": "2026-12-14"
+  }
+}

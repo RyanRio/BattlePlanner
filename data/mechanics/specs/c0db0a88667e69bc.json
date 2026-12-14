@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c0db0a88667e69bc",
+  "passives": [
+    {
+      "id": 17098809,
+      "name": "Ally Hits Burned Opp: User Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally’s attack move is successful against a burned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally’s attack move is successful against a burned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "any-ally",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "0a009305-7f7e-4308-95d0-ed9a0c4ee046",
+    "createdAt": "2026-12-14"
+  }
+}

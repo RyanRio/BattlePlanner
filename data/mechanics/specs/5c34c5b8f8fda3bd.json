@@ -1,0 +1,34 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5c34c5b8f8fda3bd",
+  "passives": [
+    {
+      "id": 23011401,
+      "name": "Targets Maxed",
+      "text": "When the user’s max move attacks an opponent, the target becomes all opposing sync pairs. The power of max moves affected by this passive skill is not lowered even if there are multiple targets."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user’s max move attacks an opponent, the target becomes all opposing sync pairs. The power of max moves affected by this passive skill is not lowered even if there are multiple targets.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "target-expansion",
+          "moves": "none",
+          "syncMove": false,
+          "maxMove": true
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "fc25dfa0-d106-4818-b54b-a25b84bf8636",
+    "createdAt": "2026-12-14"
+  }
+}

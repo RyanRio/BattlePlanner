@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0ff0c508203ef631",
+  "passives": [
+    {
+      "id": 17099801,
+      "name": "Ally Sets Rock Zone: Special Boost 1",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Rock Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Rock Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Rock Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "5be89c4a-e38b-4865-9a53-b43e22cd0e1b",
+    "createdAt": "2026-12-14"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1bf5efec4ed07a94",
+  "passives": [
+    {
+      "id": 99051601,
+      "name": "Kindred Bond",
+      "text": "Reduces the MP for the user’s Alola Passion by one and grants all of the following effects after your team’s sync pair uses their sync move: Reduces the user’s sync move countdown by one. Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks. Applies Alola Circle (Physical) to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user’s Alola Passion by one and grants all of the following effects after your team’s sync pair uses their sync move: Reduces the user’s sync move countdown by one. Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks. Applies Alola Circle (Physical) to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 8218
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 8218,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          },
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Alola Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "5be89c4a-e38b-4865-9a53-b43e22cd0e1b",
+    "createdAt": "2026-12-14"
+  }
+}

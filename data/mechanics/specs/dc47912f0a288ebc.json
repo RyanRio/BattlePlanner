@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dc47912f0a288ebc",
+  "passives": [
+    {
+      "id": 17047109,
+      "name": "Super Command 9",
+      "text": "Applies the Supereffective ↑ Next effect to the user when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "86b9e68e-d75e-45d8-a0ed-d03c5ca312a7",
+    "createdAt": "2026-12-14"
+  }
+}

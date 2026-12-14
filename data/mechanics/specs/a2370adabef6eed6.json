@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a2370adabef6eed6",
+  "passives": [
+    {
+      "id": 17065409,
+      "name": "Use Status P-Move: Team Physical Boost ↑1 9",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "fc25dfa0-d106-4818-b54b-a25b84bf8636",
+    "createdAt": "2026-12-14"
+  }
+}

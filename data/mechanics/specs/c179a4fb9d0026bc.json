@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c179a4fb9d0026bc",
+  "passives": [
+    {
+      "id": 17094801,
+      "name": "Debut: Endure",
+      "text": "Applies the Enduring effect to the user the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to the user the first time it enters a battle each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Enduring only lets the user survive an otherwise fatal hit; it protects our side and does not change outgoing damage, stats, rebuffs or fields (user policy 2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "fc25dfa0-d106-4818-b54b-a25b84bf8636",
+    "createdAt": "2026-12-14"
+  }
+}

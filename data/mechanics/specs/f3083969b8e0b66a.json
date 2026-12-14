@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f3083969b8e0b66a",
+  "passives": [
+    {
+      "id": 17099501,
+      "name": "1st Hit: Dark Rebuff ↓",
+      "text": "Lowers the target’s Dark Type Rebuff by one rank the first time the user’s attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Dark Type Rebuff by one rank the first time the user’s attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Dark",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "daa77a22-da5d-436a-b334-b9947c37bd89",
+    "createdAt": "2026-12-14"
+  }
+}

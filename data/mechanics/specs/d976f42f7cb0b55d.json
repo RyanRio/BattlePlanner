@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d976f42f7cb0b55d",
+  "passives": [
+    {
+      "id": 16021601,
+      "name": "Max Move: Restore “Galar Passion” MP 1",
+      "text": "Restores one MP of the user’s Galar Passion after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s Galar Passion after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 8221,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "b0286888-45d1-46f2-b1b6-83613ad5fcd8",
+    "createdAt": "2026-12-14"
+  }
+}

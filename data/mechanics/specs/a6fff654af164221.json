@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a6fff654af164221",
+  "passives": [
+    {
+      "id": 18099209,
+      "name": "Stupefy 9",
+      "text": "Lowers the target’s Sp. Def by one stat rank when a move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Sp. Def by one stat rank when a move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "0a009305-7f7e-4308-95d0-ed9a0c4ee046",
+    "createdAt": "2026-12-14"
+  }
+}

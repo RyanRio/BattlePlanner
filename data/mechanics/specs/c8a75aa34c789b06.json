@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c8a75aa34c789b06",
+  "passives": [
+    {
+      "id": 17049709,
+      "name": "Numbing Blow 9",
+      "text": "Leaves the target paralyzed when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target paralyzed when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "paralyzed",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "86b9e68e-d75e-45d8-a0ed-d03c5ca312a7",
+    "createdAt": "2026-12-14"
+  }
+}

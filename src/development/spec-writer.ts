@@ -133,6 +133,9 @@ Correctness beats coverage: an honest gap is always better than a plausible gues
 - "Only one Pokémon on the opponent's field" is the trigger condition opponents-on-field count 1. "For each hit" of a
   Multistrike move is move-used perHit (the first clause, "when the user's attack move … hits", is the same trigger).
 - "When its HP drops to half or below" is the event hp-at-or-below 50.
+- "Restores one MP of the user's move the first time the remaining MP for that move is zero each battle" is
+  move-mp-depleted without moveId, restore-mp used-move, limit perBattle 1 perMove. "Restores one MP of the user's
+  <move>" for a named move is restore-mp move-id with that moveId.
 - "The first time the remaining MP for the user's <move> is zero each battle" is move-mp-depleted (moveId) with limit 1.
   "A move, sync move, or max move used by the user's Pokémon" is move-used with includeSyncAndMax. "Depending on how many
   opponents were hit after using the user's sync move" is one sync-used trigger per count with opponents-hit. "Returns

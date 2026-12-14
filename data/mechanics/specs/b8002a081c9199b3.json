@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b8002a081c9199b3",
+  "passives": [
+    {
+      "id": 19069601,
+      "name": "1st S-Move: Dark Zone",
+      "text": "Turns the field of play’s zone into a Dark Zone the first time the user’s sync move is used each battle. (A Dark Zone powers up Dark-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Dark Zone the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Dark Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "daa77a22-da5d-436a-b334-b9947c37bd89",
+    "createdAt": "2026-12-14"
+  }
+}

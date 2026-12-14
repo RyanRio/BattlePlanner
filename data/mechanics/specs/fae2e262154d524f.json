@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fae2e262154d524f",
+  "passives": [
+    {
+      "id": 18040202,
+      "name": "Trip Wire 2",
+      "text": "Lowers the Speed of all opposing sync pairs by two stat ranks when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Speed of all opposing sync pairs by two stat ranks when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "abb2519a-dfc3-4104-bcb0-bbfa38b99358",
+    "createdAt": "2026-12-14"
+  }
+}

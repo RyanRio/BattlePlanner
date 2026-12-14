@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "15f95021c2886a87",
+  "passives": [
+    {
+      "id": 17100101,
+      "name": "Entry: Team Physical Boost 1",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7be62541-1b08-4425-a512-457a20dcc9f8",
+    "createdAt": "2026-12-14"
+  }
+}

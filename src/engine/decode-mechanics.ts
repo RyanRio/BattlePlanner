@@ -43,7 +43,18 @@ export function decodeMpRefresh(passive: ResolvedPassiveText): TypedMechanic[] |
   return [{ kind: 'mp-refresh', trigger: 'move-success', target: 'self', chance, amount: 1 }];
 }
 
-export function decodeKnownDamagePassive(passive: ResolvedPassiveText): TypedMechanic[] {
+/**
+ * Game text 2.75.0 rewords one sentence used by Adrenaline and several composite passives. The decoders were written
+ * against the earlier wording, which says the same thing; map the new sentence back so both versions decode alike.
+ */
+function withEarlierWording(passive: ResolvedPassiveText): ResolvedPassiveText {
+  const description = passive.description.replace(/Reduces the user([\u2019'])s sync move countdown by (\w+) the first time its sync move is used each battle\./g,
+    'Reduces the sync move countdown by $2 the first time the user$1s sync move is used each battle.');
+  return description === passive.description ? passive : { ...passive, description };
+}
+
+export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMechanic[] {
+  const passive = withEarlierWording(input);
   if (!passive.childIds.length && passive.name === 'Supreme Entry'
     && /^Applies the Supereffective \u2191 Next effect to the user when it enters a battle\.$/i.test(passive.description.trim())) {
     return [{ kind: 'entry-super-effective-next' }];

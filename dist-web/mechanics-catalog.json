@@ -8091,9 +8091,22 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "13085302",
-          "reason": "Passive semantics not decoded: 1st Use S-Move: S-Moves ×3"
+          "kind": "spec-rule",
+          "family": "0278395e1b062c29",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "first-sync-use"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 2
+            }
+          }
         }
       ]
     },
@@ -8201,6 +8214,32 @@
       ]
     },
     {
+      "id": 13087102,
+      "name": "Circle: Team P-Moves & S-Moves ↑ 2",
+      "description": "Powers up the moves and sync moves of all allied sync pairs when a circle applies to the allied field of play.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "73bb8a08e5331b23",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "allied-circle-active"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "move-and-sync",
+              "amount": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 13088005,
       "name": "Dark Zone: P-Moves & S-Moves ↑ 5",
       "description": "Powers up the user’s moves and sync move when the zone is a Dark Zone.",
@@ -8210,6 +8249,19 @@
           "kind": "unsupported",
           "sourceId": "13088005",
           "reason": "Passive semantics not decoded: Dark Zone: P-Moves & S-Moves ↑ 5"
+        }
+      ]
+    },
+    {
+      "id": 13089004,
+      "name": "Electric Terrain: Team P-Moves & S-Moves ↑ 4",
+      "description": "Powers up the moves and sync moves of all allied sync pairs when the terrain is Electric Terrain.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13089004",
+          "reason": "Passive semantics not decoded: Electric Terrain: Team P-Moves & S-Moves ↑ 4"
         }
       ]
     },
@@ -8336,7 +8388,7 @@
     {
       "id": 15010301,
       "name": "Adrenaline 1",
-      "description": "Reduces the sync move countdown by one the first time the user’s sync move is used each battle.",
+      "description": "Reduces the user’s sync move countdown by one the first time its sync move is used each battle.",
       "childIds": [],
       "mechanics": [
         {
@@ -8350,7 +8402,7 @@
     {
       "id": 15010302,
       "name": "Adrenaline 2",
-      "description": "Reduces the sync move countdown by two the first time the user’s sync move is used each battle.",
+      "description": "Reduces the user’s sync move countdown by two the first time its sync move is used each battle.",
       "childIds": [],
       "mechanics": [
         {
@@ -8364,7 +8416,7 @@
     {
       "id": 15010303,
       "name": "Adrenaline 3",
-      "description": "Reduces the sync move countdown by three the first time the user’s sync move is used each battle.",
+      "description": "Reduces the user’s sync move countdown by three the first time its sync move is used each battle.",
       "childIds": [],
       "mechanics": [
         {
@@ -8851,9 +8903,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "15012401",
-          "reason": "Passive semantics not decoded: Initial Propulsion 1"
+          "kind": "spec-rule",
+          "family": "58eef549f511aa2c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ]
+          }
         }
       ]
     },
@@ -9199,7 +9268,7 @@
     {
       "id": 15014502,
       "name": "Debut or 1st S-Move: Sync CD ↓ 2",
-      "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. Reduces the sync move countdown by two the first time the user’s sync move is used each battle.",
+      "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. Reduces the user’s sync move countdown by two the first time its sync move is used each battle.",
       "childIds": [
         15010102,
         15010302
@@ -9315,9 +9384,21 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "15015201",
-          "reason": "Passive semantics not decoded: Entry: Sync CD ↓ 1"
+          "kind": "spec-rule",
+          "family": "6f80c589485eaee8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ]
+          }
         }
       ]
     },
@@ -9328,9 +9409,21 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "15015203",
-          "reason": "Passive semantics not decoded: Entry: Sync CD ↓ 3"
+          "kind": "spec-rule",
+          "family": "6f80c589485eaee8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 3
+              }
+            ]
+          }
         }
       ]
     },
@@ -9476,9 +9569,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "15015901",
-          "reason": "Passive semantics not decoded: User Sets Circle: Sync CD ↓ 1"
+          "kind": "spec-rule",
+          "family": "fda0d47e7866c00f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "circle",
+              "id": "any"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ]
+          }
         }
       ]
     },
@@ -9588,6 +9696,67 @@
           "kind": "unsupported",
           "sourceId": "15016609",
           "reason": "Passive semantics not decoded: Use “Rain Dance”: Sync CD ↓ 9"
+        }
+      ]
+    },
+    {
+      "id": 15016703,
+      "name": "1st Hit: Sync CD ↓ 3",
+      "description": "Reduces the user’s sync move countdown by three the first time its attack move is successful each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "3d0a491e2fe09aec",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 15016801,
+      "name": "1st P-Move: Sync CD ↓ 1",
+      "description": "Reduces the user’s sync move countdown by one the first time its Pokémon uses a move each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "89bb7615afbad647",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": false
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ]
+          }
         }
       ]
     },
@@ -9961,9 +10130,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "16011105",
-          "reason": "Passive semantics not decoded: Fuzzy Strike 5"
+          "kind": "spec-rule",
+          "family": "9d5e48aa9be531e1",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-condition-any",
+                "conditions": [
+                  "confused"
+                ]
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.5
+            }
+          }
         }
       ]
     },
@@ -11517,9 +11702,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "16016805",
-          "reason": "Passive semantics not decoded: Dark Zone: S-Moves ↑ 5"
+          "kind": "spec-rule",
+          "family": "8114cdaf100b3724",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "zone",
+                "zone": "Dark"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.5
+            }
+          }
         }
       ]
     },
@@ -12421,9 +12620,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "16021601",
-          "reason": "Passive semantics not decoded: Max Move: Restore “Galar Passion” MP 1"
+          "kind": "spec-rule",
+          "family": "d976f42f7cb0b55d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "restore-mp",
+                "move": "move-id",
+                "moveId": 8221,
+                "amount": 1
+              }
+            ]
+          }
         }
       ]
     },
@@ -12434,9 +12648,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "16021701",
-          "reason": "Passive semantics not decoded: 1st MP 0: Restore MP 1"
+          "kind": "spec-rule",
+          "family": "50d9f478aa76405b",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-mp-depleted"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1,
+              "perMove": true
+            },
+            "effects": [
+              {
+                "kind": "restore-mp",
+                "move": "used-move",
+                "amount": 1
+              }
+            ]
+          }
         }
       ]
     },
@@ -14526,9 +14757,9 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17043909",
-          "reason": "Passive semantics not decoded: Critical Freebie 9"
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Free Move Next only makes the next move cost no gauge (user policy: ignored as move-gauge)."
         }
       ]
     },
@@ -15207,9 +15438,22 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17047109",
-          "reason": "Passive semantics not decoded: Super Command 9"
+          "kind": "spec-rule",
+          "family": "dc47912f0a288ebc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "trainer-move-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-super-effective-next",
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -15968,9 +16212,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17049709",
-          "reason": "Passive semantics not decoded: Numbing Blow 9"
+          "kind": "spec-rule",
+          "family": "c8a75aa34c789b06",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "paralyzed",
+                "target": "attack-targets"
+              }
+            ]
+          }
         }
       ]
     },
@@ -17089,9 +17349,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17065409",
-          "reason": "Passive semantics not decoded: Use Status P-Move: Team Physical Boost ↑1 9"
+          "kind": "spec-rule",
+          "family": "a2370adabef6eed6",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "status",
+              "requiresSuccess": false
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -20472,9 +20749,31 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17083009",
-          "reason": "Passive semantics not decoded: Move: Physical Boost ↑2 & Special Boost ↑2 9"
+          "kind": "spec-rule",
+          "family": "4079205d12ce0ad0",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -22382,9 +22681,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17092909",
-          "reason": "Passive semantics not decoded: Team S-Move: Special Boost ↑2 9"
+          "kind": "spec-rule",
+          "family": "85afa4c7cd33c3be",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "any-ally"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -22687,6 +23001,19 @@
           "kind": "ignored-passive",
           "category": "move-gauge",
           "reason": "Free Move Next only makes the next move cost no gauge; ignored as a move-gauge effect (user rule 2026-12-13)."
+        }
+      ]
+    },
+    {
+      "id": 17094801,
+      "name": "Debut: Endure",
+      "description": "Applies the Enduring effect to the user the first time it enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Enduring only lets the user survive an otherwise fatal hit; it protects our side and does not change outgoing damage, stats, rebuffs or fields (user policy 2026-12-04)."
         }
       ]
     },
@@ -23344,6 +23671,102 @@
       ]
     },
     {
+      "id": 17098701,
+      "name": "Entry: Team Special Break",
+      "description": "Applies the Special Move Break effect to all opposing sync pairs when the user enters a battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "ff4a730d081142ac",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-opponent-break",
+                "category": "special",
+                "target": "all-opponents"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 17098809,
+      "name": "Ally Hits Burned Opp: User Special Boost ↑1 9",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally’s attack move is successful against a burned opponent.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "c0db0a88667e69bc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "any-ally",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "target-condition",
+                "conditions": [
+                  "burned"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 17098901,
+      "name": "1st Hit: Rock Rebuff ↓ 1",
+      "description": "Lowers the target’s Rock Type Rebuff by one rank the first time the user’s attack move is successful each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "d39f8b0b57933683",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Rock",
+                "ranks": 1,
+                "target": "attack-targets"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 17099109,
       "name": "Ally Sets Circle: Team Special Boost ↑1 9",
       "description": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when an ally applies a circle to the allied field of play.",
@@ -23363,9 +23786,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17099209",
-          "reason": "Passive semantics not decoded: Ally Sets Fighting Zone: Special Boost ↑2 9"
+          "kind": "spec-rule",
+          "family": "0bb8f8752bfd364e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "any-ally",
+              "field": "zone",
+              "id": "Fighting Zone"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -23402,9 +23842,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17099501",
-          "reason": "Passive semantics not decoded: 1st Hit: Dark Rebuff ↓"
+          "kind": "spec-rule",
+          "family": "f3083969b8e0b66a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Dark",
+                "ranks": 1,
+                "target": "attack-targets"
+              }
+            ]
+          }
         }
       ]
     },
@@ -23415,9 +23875,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17099601",
-          "reason": "Passive semantics not decoded: User Sets Electric Terrain: Physical Boost 1"
+          "kind": "spec-rule",
+          "family": "bc59a532f753645d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "terrain",
+              "id": "Electric Terrain"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -23433,6 +23910,93 @@
           "next": "physical",
           "ranks": 1,
           "target": "all-allies"
+        }
+      ]
+    },
+    {
+      "id": 17099801,
+      "name": "Ally Sets Rock Zone: Special Boost 1",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Rock Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "0ff0c508203ef631",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "any-ally",
+              "field": "zone",
+              "id": "Rock Zone"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 17099903,
+      "name": "Ally Sets Rock Zone: Sync Move Boost 3",
+      "description": "Increases the user’s Sync Move ↑ Next effect by three ranks when an ally turns the field of play’s zone into a Rock Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "66815756a40b3d07",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "any-ally",
+              "field": "zone",
+              "id": "Rock Zone"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "sync",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 17100101,
+      "name": "Entry: Team Physical Boost 1",
+      "description": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "15f95021c2886a87",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -23586,9 +24150,9 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18020701",
-          "reason": "Passive semantics not decoded: Fast Runner"
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only stops our own stat from being lowered, which is protection for our side (user policy)."
         }
       ]
     },
@@ -23828,7 +24392,7 @@
     },
     {
       "id": 18022601,
-      "name": "All Stats ↓ Immunity | P-Moves & S-Moves Crit",
+      "name": "All Stats ↓ Immunity ｜ P-Moves & S-Moves Crit",
       "description": "The user’s stats cannot be lowered. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
       "childIds": [
         18020901,
@@ -23939,9 +24503,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18040202",
-          "reason": "Passive semantics not decoded: Trip Wire 2"
+          "kind": "spec-rule",
+          "family": "fae2e262154d524f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "speed",
+                "ranks": 2,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -24677,9 +25255,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18041702",
-          "reason": "Passive semantics not decoded: Agile Entry 2"
+          "kind": "spec-rule",
+          "family": "11b39eaccde6dd2f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -27732,9 +28324,22 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18080109",
-          "reason": "Passive semantics not decoded: Stat’s Quo 9"
+          "kind": "spec-rule",
+          "family": "37bdad849d61b0a4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reset-lowered-stats"
+              }
+            ]
+          }
         }
       ]
     },
@@ -29535,9 +30140,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18099209",
-          "reason": "Passive semantics not decoded: Stupefy 9"
+          "kind": "spec-rule",
+          "family": "a6fff654af164221",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "targets": "opponent",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "attack-targets"
+              }
+            ]
+          }
         }
       ]
     },
@@ -31603,6 +32225,86 @@
       ]
     },
     {
+      "id": 18110104,
+      "name": "Hit Burned Opp: Stat ↓ 4",
+      "description": "Has a chance (50%) of lowering one of the target’s following stats by one stat rank at random when the user’s attack move is successful against a burned opponent: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "ffff16afe6c2821b",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "target-condition",
+                "conditions": [
+                  "burned"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "kind": "choose-one",
+                "sameForAllTargets": false,
+                "options": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "attack",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "defense",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialAttack",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialDefense",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "speed",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "accuracy",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "evasiveness",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  }
+                ]
+              }
+            ],
+            "chance": 50
+          }
+        }
+      ]
+    },
+    {
       "id": 18110109,
       "name": "Hit Burned Opp: Stat ↓ 9",
       "description": "Lowers one of the target’s following stats by one stat rank at random when the user’s attack move is successful against a burned opponent: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
@@ -32138,9 +32840,31 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18112809",
-          "reason": "Passive semantics not decoded: Move: Team Def ↑ & Sp. Def ↑ 9"
+          "kind": "spec-rule",
+          "family": "38c613f930d51e2d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -32185,9 +32909,31 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18113009",
-          "reason": "Passive semantics not decoded: Move: Attack ↑2 & Sp. Atk ↑2 9"
+          "kind": "spec-rule",
+          "family": "3f8275b906cb4dab",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -36136,9 +36882,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18131009",
-          "reason": "Passive semantics not decoded: User Sets Circle: Team Sync Move Boost ↑5 9"
+          "kind": "spec-rule",
+          "family": "5c23a49055d76a02",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "circle",
+              "id": "any"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "sync",
+                "ranks": 5,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -36178,9 +36941,107 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18131909",
-          "reason": "Attack/status-use/exhaustion description not fully matched"
+          "kind": "spec-rule",
+          "family": "6d8791b4c3d08a6f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "target-condition",
+                "conditions": [
+                  "confused"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": 1,
+                "target": "attack-targets"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 18132009,
+      "name": "Hit Burned Opp: Attack ↓2 9",
+      "description": "Lowers the target’s Attack by two stat ranks when the user’s attack move is successful against a burned opponent.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "effee65f55a46720",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "target-condition",
+                "conditions": [
+                  "burned"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "attack-targets"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 18132109,
+      "name": "Hit Confused Opp: Sp. Atk ↓2 9",
+      "description": "Lowers the target’s Sp. Atk by two stat ranks when the user’s attack move is successful against a confused opponent.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "4664ae22cc2c8f74",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "target-condition",
+                "conditions": [
+                  "confused"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": 2,
+                "target": "attack-targets"
+              }
+            ]
+          }
         }
       ]
     },
@@ -37458,9 +38319,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19027601",
-          "reason": "Passive semantics not decoded: Debut: Rock Zone"
+          "kind": "spec-rule",
+          "family": "f778a047bdb3f173",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Rock Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -40956,9 +41833,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19069601",
-          "reason": "Passive semantics not decoded: 1st S-Move: Dark Zone"
+          "kind": "spec-rule",
+          "family": "b8002a081c9199b3",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Dark Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -40982,9 +41876,28 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19069801",
-          "reason": "Passive semantics not decoded: 1st Hit: Dark Zone"
+          "kind": "spec-rule",
+          "family": "f9c1ec05ee3799da",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Dark Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -41038,9 +41951,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19070209",
-          "reason": "Passive semantics not decoded: Team S-Move: Special Boost ↑1 9"
+          "kind": "spec-rule",
+          "family": "85afa4c7cd33c3be",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "any-ally"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -41192,9 +42120,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19071301",
-          "reason": "Passive semantics not decoded: Max Move: Fighting Zone"
+          "kind": "spec-rule",
+          "family": "69cf1c40d5d6cc05",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fighting Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -41367,9 +42309,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19073101",
-          "reason": "Passive semantics not fully decoded: 1st T-Move: Normal Zone"
+          "kind": "spec-rule",
+          "family": "053962a3160448e0",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "trainer-move-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Normal Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -41409,9 +42368,104 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "56142d8a04ed7b44",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "trainer-move-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fighting Zone"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 19073501,
+      "name": "1st Use Status P-Move: Psychic Terrain",
+      "description": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s Pokémon uses a status move each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "095172c8cc07ec75",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "status",
+              "requiresSuccess": false
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Psychic Terrain"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 19073601,
+      "name": "Sure Hit ｜ 1st Use Status P-Move: Psychic Terrain & Extension 3",
+      "description": "The user’s moves never miss. Turns the field of play’s terrain into Psychic Terrain the first time the user’s Pokémon uses a status move each battle. Extends the duration of Psychic Terrain when the terrain turns into Psychic Terrain while the user is on the field.",
+      "childIds": [
+        19073501,
+        19051703,
+        13030101
+      ],
+      "mechanics": [
+        {
+          "kind": "field-duration-extension",
+          "field": "Psychic Terrain",
+          "seconds": 30
+        }
+      ]
+    },
+    {
+      "id": 19073703,
+      "name": "Sun & Kalos C (Phys) Extension 3",
+      "description": "Extends the duration of sunny weather when the weather turns sunny while the user is on the field. Extends the duration of Kalos Circle (Physical) when Kalos Circle (Physical) is applied to the allied field of play.",
+      "childIds": [
+        19020803,
+        19067603
+      ],
+      "mechanics": [
+        {
+          "kind": "field-duration-extension",
+          "field": "sunny weather",
+          "seconds": 30
+        }
+      ]
+    },
+    {
+      "id": 19073801,
+      "name": "1st T-Move: Electric Terrain",
+      "description": "Turns the field of play’s terrain into Electric Terrain the first time the user’s Trainer uses a move each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
           "kind": "unsupported",
-          "sourceId": "19073401",
-          "reason": "Passive semantics not decoded: 1st T-Move: Fighting Zone"
+          "sourceId": "19073801",
+          "reason": "Passive semantics not decoded: 1st T-Move: Electric Terrain"
         }
       ]
     },
@@ -42208,9 +43262,19 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "23011401",
-          "reason": "Passive semantics not decoded: Targets Maxed"
+          "kind": "spec-rule",
+          "family": "5c34c5b8f8fda3bd",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "target-expansion",
+              "moves": "none",
+              "syncMove": false,
+              "maxMove": true
+            }
+          }
         }
       ]
     },
@@ -42774,6 +43838,19 @@
           "kind": "unsupported",
           "sourceId": "25010601",
           "reason": "Passive semantics not decoded: Treads of the Future"
+        }
+      ]
+    },
+    {
+      "id": 25010701,
+      "name": "Presents of the Future",
+      "description": "Grants all of the following effects when the user uses Booster Energy or an ally turns the field of play’s terrain into Electric Terrain: Reduces the user’s sync move countdown by one. Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "25010701",
+          "reason": "Passive semantics not decoded: Presents of the Future"
         }
       ]
     },
@@ -43526,6 +44603,19 @@
       ]
     },
     {
+      "id": 28030701,
+      "name": "Passive 28030701",
+      "description": "",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "28030701",
+          "reason": "Passive semantics not decoded: Passive 28030701"
+        }
+      ]
+    },
+    {
       "id": 28030801,
       "name": "Passive 28030801",
       "description": "",
@@ -43906,6 +44996,52 @@
           "base": 0.2,
           "perAdditionalPair": 0.15,
           "maximum": 0.5
+        }
+      ]
+    },
+    {
+      "id": 28041801,
+      "name": "Kalos’s Parallel Passion",
+      "description": "Powers up the moves and sync moves of all allied sync pairs by 20%. Reduces attack move and sync move damage taken by all allied sync pairs by 25%. The more allied sync pairs with the Kalos theme you have on your team, the higher these percentages are. (Each additional sync pair powers up moves and sync moves by 15% and reduces damage by 3%. The maximum power-up is 50%, and the maximum damage reduction is 31%.) Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
+      "childIds": [
+        28030601,
+        18051501
+      ],
+      "mechanics": [
+        {
+          "kind": "team-scaled-damage-boost",
+          "scope": "all",
+          "theme": "Kalos",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
+        },
+        {
+          "kind": "guaranteed-critical",
+          "scope": "move-and-sync"
+        }
+      ]
+    },
+    {
+      "id": 28041901,
+      "name": "Alola’s Immeasurable Love",
+      "description": "Powers up the moves and sync moves of all allied sync pairs by 20%. Reduces attack move and sync move damage taken by all allied sync pairs by 25%. The more allied sync pairs with the Alola theme you have on your team, the higher these percentages are. (Each additional sync pair powers up moves and sync moves by 15% and reduces damage by 3%. The maximum power-up is 50%, and the maximum damage reduction is 31%.) Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
+      "childIds": [
+        28030701,
+        18051501
+      ],
+      "mechanics": [
+        {
+          "kind": "team-scaled-damage-boost",
+          "scope": "all",
+          "theme": "Alola",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
+        },
+        {
+          "kind": "guaranteed-critical",
+          "scope": "move-and-sync"
         }
       ]
     },
@@ -44610,9 +45746,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32010301",
-          "reason": "Passive semantics not decoded: Great Detective of Lumiose City"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Great Detective of Lumiose City"
         }
       ]
     },
@@ -44725,7 +45862,7 @@
     {
       "id": 32011001,
       "name": "Twinkling Star",
-      "description": "Reduces the sync move countdown by three the first time the user’s sync move is used each battle. Reduces attack move damage taken by allies when the Type Rebuff of an opponent that attacked them is lowered.",
+      "description": "Reduces the user’s sync move countdown by three the first time its sync move is used each battle. Reduces attack move damage taken by allies when the Type Rebuff of an opponent that attacked them is lowered.",
       "childIds": [
         15010303,
         13023202
@@ -44784,9 +45921,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32011301",
-          "reason": "Passive semantics not decoded: Hisui’s Business Smile"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 2,
+          "sourceName": "Hisui’s Business Smile"
         }
       ]
     },
@@ -44827,7 +45965,7 @@
     {
       "id": 32011601,
       "name": "Superior and Righteous Heart",
-      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the sync move countdown by one the first time the user’s sync move is used each battle. Powers up the user’s sync move when its Sp. Atk is raised.",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle. Powers up the user’s sync move when its Sp. Atk is raised.",
       "childIds": [
         15010101,
         15010301,
@@ -44957,7 +46095,7 @@
       "mechanics": [
         {
           "kind": "countdown-reduction",
-          "trigger": "entry",
+          "trigger": "first-sync",
           "ranks": 1,
           "sourceName": "The Girl Who Knows the Hearts of Dragons"
         }
@@ -45058,9 +46196,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32012901",
-          "reason": "Passive semantics not decoded: Shadow Fighter"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 3,
+          "sourceName": "Shadow Fighter"
         }
       ]
     },
@@ -45478,7 +46617,7 @@
     {
       "id": 32015401,
       "name": "An Equation to Change the World",
-      "description": "Reduces the sync move countdown by three the first time the user’s sync move is used each battle. Powers up the moves of all allied sync pairs when attacking a target that is affected by a status condition.",
+      "description": "Reduces the user’s sync move countdown by three the first time its sync move is used each battle. Powers up the moves of all allied sync pairs when attacking a target that is affected by a status condition.",
       "childIds": [
         15010303,
         13081902
@@ -45590,9 +46729,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32016001",
-          "reason": "Passive semantics not decoded: I Might as Well Test My Skills"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 2,
+          "sourceName": "I Might as Well Test My Skills"
         }
       ]
     },
@@ -45747,7 +46887,7 @@
       "mechanics": [
         {
           "kind": "countdown-reduction",
-          "trigger": "entry",
+          "trigger": "first-sync",
           "ranks": 1,
           "sourceName": "Mysterious Gym Leader’s True Identity"
         }
@@ -45884,9 +47024,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32017701",
-          "reason": "Passive semantics not decoded: Dedication, Trust, and Love for Pokémon"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 2,
+          "sourceName": "Dedication, Trust, and Love for Pokémon"
         }
       ]
     },
@@ -45977,7 +47118,7 @@
     {
       "id": 32018301,
       "name": "Former Researcher’s Technique",
-      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Raises the user’s Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness by one stat rank the first time it enters a battle each battle. Reduces the sync move countdown by one the first time the user’s sync move is used each battle.",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Raises the user’s Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness by one stat rank the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle.",
       "childIds": [
         15010101,
         18119001,
@@ -46234,9 +47375,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32019701",
-          "reason": "Passive semantics not decoded: He Who Overcame the Challenge"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "He Who Overcame the Challenge"
         }
       ]
     },
@@ -46356,9 +47498,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32020501",
-          "reason": "Passive semantics not decoded: Cool and Natural Charm"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Cool and Natural Charm"
         }
       ]
     },
@@ -46419,7 +47562,7 @@
     {
       "id": 32020901,
       "name": "Team Bonder",
-      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its Trainer uses a move each battle. Reduces the sync move countdown by one the first time the user’s sync move is used each battle.",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its Trainer uses a move each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle.",
       "childIds": [
         15013601,
         15010301,
@@ -46445,9 +47588,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32021001",
-          "reason": "Passive semantics not decoded: Traveler with a Thing for Photography"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Traveler with a Thing for Photography"
         }
       ]
     },
@@ -46474,7 +47618,7 @@
     {
       "id": 32021201,
       "name": "Warden of the Obsidian Fieldlands",
-      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the sync move countdown by one the first time the user’s sync move is used each battle. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank after your team’s sync pair uses their sync move.",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank after your team’s sync pair uses their sync move.",
       "childIds": [
         15010101,
         15010301,
@@ -46553,7 +47697,7 @@
       "mechanics": [
         {
           "kind": "countdown-reduction",
-          "trigger": "entry",
+          "trigger": "first-sync",
           "ranks": 1,
           "sourceName": "Heartwarming Handcrafted Ball"
         }
@@ -46562,7 +47706,7 @@
     {
       "id": 32022001,
       "name": "Reviving Old Passion",
-      "description": "Reduces the sync move countdown by one the first time the user’s sync move is used each battle. Reduces the user’s sync move countdown by two after using its max move. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank after your team’s sync pair uses their sync move.",
+      "description": "Reduces the user’s sync move countdown by one the first time its sync move is used each battle. Reduces the user’s sync move countdown by two after using its max move. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank after your team’s sync pair uses their sync move.",
       "childIds": [
         15010301,
         15011702,
@@ -46622,16 +47766,17 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32022401",
-          "reason": "Passive semantics not decoded: Carefree Clairvoyance"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Carefree Clairvoyance"
         }
       ]
     },
     {
       "id": 32022501,
       "name": "The Explorer of Antiquity",
-      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the sync move countdown by one the first time the user’s sync move is used each battle. Powers up the moves of all allied sync pairs when attacking a target that is poisoned or badly poisoned.",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle. Powers up the moves of all allied sync pairs when attacking a target that is poisoned or badly poisoned.",
       "childIds": [
         15010101,
         15010301,
@@ -46657,9 +47802,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32022601",
-          "reason": "Passive semantics not decoded: Ogre Balloon–Busting Champion"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Ogre Balloon–Busting Champion"
         }
       ]
     },
@@ -46751,6 +47897,24 @@
       ]
     },
     {
+      "id": 32023201,
+      "name": "Z-A Royale Conqueror",
+      "description": "Reduces the user’s sync move countdown by one the first time its Trainer uses a move each battle. Reduces the user’s sync move countdown by one the first time its Pokémon uses a move each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle.",
+      "childIds": [
+        15013601,
+        15016801,
+        15010301
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Z-A Royale Conqueror"
+        }
+      ]
+    },
+    {
       "id": 32023301,
       "name": "Galar Karate Prodigy",
       "description": "Powers up the sync moves of all allied sync pairs when a circle applies to the allied field of play. Increases the user’s Physical Moves ↑ Next effect by two ranks when its Trainer uses a move.",
@@ -46776,9 +47940,10 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "32023401",
-          "reason": "Passive semantics not decoded: Hot-Blooded Battle Studies"
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Hot-Blooded Battle Studies"
         }
       ]
     },
@@ -50788,7 +51953,7 @@
       "mechanics": [
         {
           "kind": "countdown-reduction",
-          "trigger": "entry",
+          "trigger": "first-sync",
           "ranks": 1,
           "sourceName": "Hero in White’s Roaring Thunder"
         }
@@ -50806,7 +51971,7 @@
       "mechanics": [
         {
           "kind": "countdown-reduction",
-          "trigger": "entry",
+          "trigger": "first-sync",
           "ranks": 1,
           "sourceName": "Hero in Black’s Bountiful Harvest"
         }
@@ -53314,9 +54479,46 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99051301",
-          "reason": "Passive semantics not decoded: Osu It Up and Smash Your Limits!"
+          "kind": "spec-rule",
+          "family": "c9147848dfd29dd5",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "zone",
+              "id": "Fighting Zone"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "c9147848dfd29dd5",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "zone",
+              "id": "Fighting Zone"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53363,9 +54565,43 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99051601",
-          "reason": "Passive semantics not decoded: Kindred Bond"
+          "kind": "spec-rule",
+          "family": "1bf5efec4ed07a94",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "any-ally"
+            },
+            "when": [
+              {
+                "kind": "move-mp-left",
+                "moveId": 8218
+              }
+            ],
+            "effects": [
+              {
+                "kind": "reduce-mp",
+                "moveId": 8218,
+                "amount": 1
+              },
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              },
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Alola Circle (Physical)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53424,9 +54660,54 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99052001",
-          "reason": "Passive semantics not decoded: Happy-Go-Lucky Hodad"
+          "kind": "spec-rule",
+          "family": "5d254efc55364d5c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "terrain",
+              "id": "Electric Terrain"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "5d254efc55364d5c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "terrain",
+              "id": "Electric Terrain"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53512,6 +54793,104 @@
       ]
     },
     {
+      "id": 99052501,
+      "name": "Calmly Burning Competitive Spirit",
+      "description": "Grants all of the following effects when the user enters a battle: Reduces the user’s sync move countdown by three. Raises the user’s Sp. Atk by six stat ranks. Applies the Special Move Break effect to all opposing sync pairs.",
+      "childIds": [
+        15015203,
+        18045106,
+        17098701
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99052501",
+          "reason": "Passive semantics not decoded: Calmly Burning Competitive Spirit"
+        }
+      ]
+    },
+    {
+      "id": 99052601,
+      "name": "Mastery of Bewitching Fire",
+      "description": "When the user’s status move is used and inflicted a status condition on an opponent, inflicts the same status condition on all opposing sync pairs. Increases the user’s Special Moves ↑ Next effect by one rank when an ally’s attack move is successful against a burned opponent.",
+      "childIds": [
+        17041109,
+        17098809
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99052601",
+          "reason": "Passive semantics not decoded: Mastery of Bewitching Fire"
+        }
+      ]
+    },
+    {
+      "id": 99052701,
+      "name": "Love as Deep as the Sea",
+      "description": "Grants all of the following effects the first time the user enters a battle each battle: Raises the user’s Sp. Atk by six stat ranks. Applies the Enduring effect to the user. Turns the field of play’s zone into a Rock Zone. (A Rock Zone powers up Rock-type attacks.)",
+      "childIds": [
+        18120506,
+        17094801,
+        19027601
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99052701",
+          "reason": "Passive semantics not decoded: Love as Deep as the Sea"
+        }
+      ]
+    },
+    {
+      "id": 99052801,
+      "name": "Turbulent Toxicity of Love",
+      "description": "Lowers the target’s Rock Type Rebuff by one rank the first time the user’s attack move is successful each battle. Reduces the user’s sync move countdown by three the first time its attack move is successful each battle.",
+      "childIds": [
+        17098901,
+        15016703
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99052801",
+          "reason": "Passive semantics not decoded: Turbulent Toxicity of Love"
+        }
+      ]
+    },
+    {
+      "id": 99052901,
+      "name": "Ally-Rescuing Spear of Flames",
+      "description": "Reduces the user’s sync move countdown by one when it enters a battle. Raises the user’s Attack by four stat ranks when it enters a battle. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
+      "childIds": [
+        15015201,
+        18045904,
+        18051501
+      ],
+      "mechanics": [
+        {
+          "kind": "guaranteed-critical",
+          "scope": "move-and-sync"
+        }
+      ]
+    },
+    {
+      "id": 99053001,
+      "name": "Cool Blaze of Kindness",
+      "description": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Trainer uses a move. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a status move.",
+      "childIds": [
+        17073709,
+        17065409
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053001",
+          "reason": "Passive semantics not decoded: Cool Blaze of Kindness"
+        }
+      ]
+    },
+    {
       "id": 99053601,
       "name": "Dragon King of Ancient Skies",
       "description": "Applies Kanto Circle (Special) to the allied field of play the first time the user enters a battle each battle. Applies Kanto Circle (Special) to the allied field of play the first time the user’s sync move is used each battle. Applies the Free Move Next effect to the user when its attack move is successful while a circle applies to the allied field of play.",
@@ -53528,6 +54907,38 @@
             "id": "Kanto Circle (Special)"
           },
           "extensionSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": 99054201,
+      "name": "Supply Unit’s Arrival",
+      "description": "Powers up the moves and sync moves of all allied sync pairs when the terrain is Electric Terrain. Extends the duration of Electric Terrain when the terrain turns into Electric Terrain while the user is on the field.",
+      "childIds": [
+        13089004,
+        19026605
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054201",
+          "reason": "Passive semantics not decoded: Supply Unit’s Arrival"
+        }
+      ]
+    },
+    {
+      "id": 99054801,
+      "name": "Wishing for an Ultra Coexistence",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Rock Zone. Increases the user’s Sync Move ↑ Next effect by three ranks when an ally turns the field of play’s zone into a Rock Zone.",
+      "childIds": [
+        17099801,
+        17099903
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054801",
+          "reason": "Passive semantics not decoded: Wishing for an Ultra Coexistence"
         }
       ]
     }
@@ -59590,6 +61001,54 @@
       }
     },
     {
+      "abilityId": "2106246002",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6246,
+        "value": 2
+      }
+    },
+    {
+      "abilityId": "2106247002",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6247,
+        "value": 2
+      }
+    },
+    {
+      "abilityId": "2106248002",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6248,
+        "value": 2
+      }
+    },
+    {
+      "abilityId": "2106249002",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6249,
+        "value": 2
+      }
+    },
+    {
+      "abilityId": "2106250004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6250,
+        "value": 4
+      }
+    },
+    {
+      "abilityId": "2106251004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6251,
+        "value": 4
+      }
+    },
+    {
       "abilityId": "2106252003",
       "mechanic": {
         "kind": "move-power-add",
@@ -61034,6 +62493,38 @@
       "mechanic": {
         "kind": "move-power-add",
         "moveId": 65600,
+        "value": 30
+      }
+    },
+    {
+      "abilityId": "2165800025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 65800,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "2165800030",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 65800,
+        "value": 30
+      }
+    },
+    {
+      "abilityId": "2165900025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 65900,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "2165900030",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 65900,
         "value": 30
       }
     },
@@ -66963,6 +68454,14 @@
       }
     },
     {
+      "abilityId": "21128100025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 128100,
+        "value": 25
+      }
+    },
+    {
       "abilityId": "21128400025",
       "mechanic": {
         "kind": "move-power-add",
@@ -67115,10 +68614,34 @@
       }
     },
     {
+      "abilityId": "21131200025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 131200,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "21131300025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 131300,
+        "value": 25
+      }
+    },
+    {
       "abilityId": "21131500025",
       "mechanic": {
         "kind": "move-power-add",
         "moveId": 131500,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "21132200025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 132200,
         "value": 25
       }
     },
@@ -73186,6 +74709,54 @@
       }
     },
     {
+      "abilityId": "1202010306246",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6246,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306247",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6247,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306248",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6248,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306249",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6249,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306250",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6250,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306251",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6251,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
       "abilityId": "1202010306252",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -73518,6 +75089,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 12590,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010313369",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13369,
         "passiveSkillId": 12020103
       }
     },
@@ -78484,6 +80063,14 @@
       }
     },
     {
+      "abilityId": "1306020210031",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 10031,
+        "passiveSkillId": 13060202
+      }
+    },
+    {
       "abilityId": "1306020210037",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -80372,6 +81959,14 @@
       }
     },
     {
+      "abilityId": "1306020211368",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11368,
+        "passiveSkillId": 13060202
+      }
+    },
+    {
       "abilityId": "1306020211369",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -81640,6 +83235,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 12911,
+        "passiveSkillId": 13060202
+      }
+    },
+    {
+      "abilityId": "1306020212934",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 12934,
         "passiveSkillId": 13060202
       }
     },
@@ -84185,6 +85788,13 @@
       }
     },
     {
+      "abilityId": "1308710200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 13087102
+      }
+    },
+    {
       "abilityId": "1308800500000",
       "mechanic": {
         "kind": "passive-reference",
@@ -84890,6 +86500,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 8213,
+        "passiveSkillId": 15013601
+      }
+    },
+    {
+      "abilityId": "1501360111202",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11202,
         "passiveSkillId": 15013601
       }
     },
@@ -86070,6 +87688,14 @@
       }
     },
     {
+      "abilityId": "1602120100241",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 241,
+        "passiveSkillId": 16021201
+      }
+    },
+    {
       "abilityId": "1602120100368",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -86162,6 +87788,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 6236,
+        "passiveSkillId": 16021201
+      }
+    },
+    {
+      "abilityId": "1602120108215",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 8215,
         "passiveSkillId": 16021201
       }
     },
@@ -86272,6 +87906,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 19570,
+        "passiveSkillId": 16021701
+      }
+    },
+    {
+      "abilityId": "1602170119630",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 19630,
         "passiveSkillId": 16021701
       }
     },
@@ -88101,6 +89743,14 @@
       }
     },
     {
+      "abilityId": "1704260912934",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 12934,
+        "passiveSkillId": 17042609
+      }
+    },
+    {
       "abilityId": "1704260912939",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -88169,6 +89819,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 13580,
+        "passiveSkillId": 17042609
+      }
+    },
+    {
+      "abilityId": "1704260913680",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13680,
         "passiveSkillId": 17042609
       }
     },
@@ -88529,6 +90187,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 11188,
+        "passiveSkillId": 17043509
+      }
+    },
+    {
+      "abilityId": "1704350911202",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11202,
         "passiveSkillId": 17043509
       }
     },
@@ -89372,6 +91038,14 @@
       "abilityId": "1704710900000",
       "mechanic": {
         "kind": "passive-reference",
+        "passiveSkillId": 17047109
+      }
+    },
+    {
+      "abilityId": "1704710910031",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 10031,
         "passiveSkillId": 17047109
       }
     },
@@ -92971,6 +94645,13 @@
       }
     },
     {
+      "abilityId": "1710010100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17100101
+      }
+    },
+    {
       "abilityId": "1710050200000",
       "mechanic": {
         "kind": "passive-reference",
@@ -94462,6 +96143,14 @@
       }
     },
     {
+      "abilityId": "1804380900182",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 182,
+        "passiveSkillId": 18043809
+      }
+    },
+    {
       "abilityId": "1804390110039",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -95353,6 +97042,13 @@
       }
     },
     {
+      "abilityId": "1804510400000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18045104
+      }
+    },
+    {
       "abilityId": "1804520100000",
       "mechanic": {
         "kind": "passive-reference",
@@ -96085,6 +97781,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 10970,
+        "passiveSkillId": 18045801
+      }
+    },
+    {
+      "abilityId": "1804580111101",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11101,
         "passiveSkillId": 18045801
       }
     },
@@ -100018,6 +101722,14 @@
       }
     },
     {
+      "abilityId": "1810280913369",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13369,
+        "passiveSkillId": 18102809
+      }
+    },
+    {
       "abilityId": "1810280913561",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -100667,6 +102379,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 18109809
+      }
+    },
+    {
+      "abilityId": "1811010400000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18110104
       }
     },
     {
@@ -101869,6 +103588,20 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 18131909
+      }
+    },
+    {
+      "abilityId": "1813200900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18132009
+      }
+    },
+    {
+      "abilityId": "1813210900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18132109
       }
     },
     {
@@ -103484,6 +105217,27 @@
       }
     },
     {
+      "abilityId": "1907360100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19073601
+      }
+    },
+    {
+      "abilityId": "1907370300000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19073703
+      }
+    },
+    {
+      "abilityId": "1907380100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19073801
+      }
+    },
+    {
       "abilityId": "2001010100000",
       "mechanic": {
         "kind": "passive-reference",
@@ -105052,6 +106806,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 99052401
+      }
+    },
+    {
+      "abilityId": "9905480100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 99054801
       }
     }
   ]

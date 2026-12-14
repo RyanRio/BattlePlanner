@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "56142d8a04ed7b44",
+  "passives": [
+    {
+      "id": 19073401,
+      "name": "1st T-Move: Fighting Zone",
+      "text": "Turns the field of play’s zone into a Fighting Zone the first time the user’s Trainer uses a move each battle. (A Fighting Zone powers up Fighting-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fighting Zone the first time the user’s Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3845582a-c5c8-45b9-98ba-a619bb8eb81e",
+    "createdAt": "2026-12-14"
+  }
+}

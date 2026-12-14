@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "053962a3160448e0",
+  "passives": [
+    {
+      "id": 19073101,
+      "name": "1st T-Move: Normal Zone",
+      "text": "Turns the field of play’s zone into a Normal Zone the first time the user’s Trainer uses a move each battle. (A Normal Zone powers up Normal-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Normal Zone the first time the user’s Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Normal Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3845582a-c5c8-45b9-98ba-a619bb8eb81e",
+    "createdAt": "2026-12-14"
+  }
+}

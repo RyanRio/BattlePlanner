@@ -21,3 +21,4 @@ await writeFile(join(root, 'data/normalized/pair-forms.json'), `${JSON.stringify
 await writeFile(structuredPath, `${JSON.stringify({ ...structured, pairs: withPairForms(structured.pairs, forms) }, null, 2)}\n`);
 const values = Object.values(forms.pairs);
 console.log(`${values.length} pairs with forms (${values.filter((v) => v.baseStats).length} evolved-stat fixes; ${forms.reworded?.length ?? 0} passives matched by name only, text reworded since the sheet snapshot).`);
+if (forms.skippedPairs?.length) console.log(`Forms left out (unidentified passives): ${forms.unresolved!.join('; ')}`);

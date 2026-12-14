@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "69cf1c40d5d6cc05",
+  "passives": [
+    {
+      "id": 19071301,
+      "name": "Max Move: Fighting Zone",
+      "text": "Turns the field of play’s zone into a Fighting Zone after using the user’s max move. (A Fighting Zone powers up Fighting-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fighting Zone after using the user’s max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3845582a-c5c8-45b9-98ba-a619bb8eb81e",
+    "createdAt": "2026-12-14"
+  }
+}

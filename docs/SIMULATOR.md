@@ -13,11 +13,22 @@ Open the local URL printed by Vite, normally `http://localhost:5173`.
 
 1. Choose three different sync pairs.
 2. Set move levels, Superawakening rank, EX/EX Role state, flat gear stats, move/sync gear boosts, and optional PoMaTools grid links.
-3. Set enemy defenses, ranks, Grass rebuff, target count, weakness, initial sync countdown/buffs, and terrain.
-4. Start the battle and select an action from any team member.
-5. Review its damage range and choose which chance-based outcomes proc.
+3. Set the enemies: 1–3 opponents sharing defenses, ranks, rebuffs, weakness, starting conditions and protections
+   (critical-hit protection, damage reduction %, Enduring, "can make our moves miss"), each with an optional max HP.
+   Also set the initial sync countdown/buffs and terrain.
+4. Start the battle, pick the **Target** enemy, and select an action from any team member.
+5. Review its damage range and choose which chance-based outcomes proc. Single-target moves hit the target; all-target
+   moves, EX strike syncs and expanded targeting hit every enemy on the field, each with its own damage calculation and
+   roll (the preview lists each enemy's range). Move effects are listed per enemy hit; passive procs and random picks
+   are listed as "Passive …" choices.
 6. Commit the action. The next action uses the resulting countdown, buffs, Next effects, MP, fields, WTZ duration ledger, enemy debuffs, and conditions.
 7. Use Undo to restore the complete prior allied and enemy state.
+
+Each enemy card shows its rebuffs, conditions (click one to clear it: conditions never expire on their own), Move
+Breaks and the damage dealt so far against its HP. **Fainted / left the field** takes an enemy out of targeting and of
+the opponents-on-field count. Each ally card records HP changes (passives with HP thresholds react), form changes the
+passives do not cover, statuses and interference. The enemy actions card records enemy attacks on an ally and lists
+which of your pairs bypass the enemy's protections.
 
 Each action preview also accepts optional observed damage, measured duration in seconds, and a free-form note. Duration advances the battle clock and decrements active WTZ timers. The browser autosaves every committed turn and offers **Resume autosaved battle** on the setup screen.
 
@@ -25,7 +36,7 @@ Choose **GVG tickets** in setup or in the live **Battle** card: 1 ticket starts 
 
 The battle log displays calculated damage as its main value and shows any observed damage separately, so measured results do not hide ticket comparisons.
 
-Use **Export reference** to download a versioned JSON fixture. It contains stable pair/action IDs, builds and grids, selected proc outcomes, predicted and observed damage, duration, notes, and complete before/after snapshots. This is the preferred format for sharing a real battle back for optimizer calibration.
+Use **Export reference** to download a versioned JSON fixture (version 2; version 1 files still load). It contains stable pair/action IDs, builds and grids, selected proc outcomes, the target enemy and damage per enemy, predicted and observed damage, duration, notes, and complete before/after snapshots of the battle and every enemy. This is the preferred format for sharing a real battle back for optimizer calibration.
 
 ## Teambuilder and shared sync pair builds
 
@@ -42,6 +53,12 @@ Libraries stay in this browser. **Export library** backs up all builds, teams, a
 Damage previews show all eleven discrete rolls from 90% through 100%. Entering observed damage highlights an exact matching roll in green, or the nearest calculated roll in gold. The complete roll table is retained in exported fixtures.
 
 The battle log currently scores the maximum damage roll, matching the optimizer reports. A roll-policy selector and real animation-time consumption are planned.
+
+## Battle session module
+
+All battle logic (start, preview, commit, explicit events, undo, ticket changes, references) lives in
+`src/engine/battle-session.ts` as pure functions over a `BattleSession`; the browser UI in `src/ui/main.ts` only renders
+and calls it. Other front ends (GVGPlanner) drive the same module.
 
 ## Exactness boundary
 

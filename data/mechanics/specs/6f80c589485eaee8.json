@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6f80c589485eaee8",
+  "passives": [
+    {
+      "id": 15015201,
+      "name": "Entry: Sync CD ↓ 1",
+      "text": "Reduces the user’s sync move countdown by one when it enters a battle."
+    },
+    {
+      "id": 15015203,
+      "name": "Entry: Sync CD ↓ 3",
+      "text": "Reduces the user’s sync move countdown by three when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d83a8495-77b9-4ba2-9f26-df7cbccccfb6",
+    "createdAt": "2026-12-14"
+  }
+}

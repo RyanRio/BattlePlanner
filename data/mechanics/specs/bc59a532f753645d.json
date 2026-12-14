@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bc59a532f753645d",
+  "passives": [
+    {
+      "id": 17099601,
+      "name": "User Sets Electric Terrain: Physical Boost 1",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when it turns the field of play’s terrain into Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Physical Moves ↑ Next effect by one rank when it turns the field of play’s terrain into Electric Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "terrain",
+          "id": "Electric Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "0a009305-7f7e-4308-95d0-ed9a0c4ee046",
+    "createdAt": "2026-12-14"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0bb8f8752bfd364e",
+  "passives": [
+    {
+      "id": 17099209,
+      "name": "Ally Sets Fighting Zone: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when an ally turns the field of play’s zone into a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Special Moves ↑ Next effect by two ranks when an ally turns the field of play’s zone into a Fighting Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Fighting Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d83a8495-77b9-4ba2-9f26-df7cbccccfb6",
+    "createdAt": "2026-12-14"
+  }
+}

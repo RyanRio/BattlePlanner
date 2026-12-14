@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9d5e48aa9be531e1",
+  "passives": [
+    {
+      "id": 16011105,
+      "name": "Fuzzy Strike 5",
+      "text": "Powers up the user’s sync move when the target is confused."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target is confused.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16011105 boost Sync 0.5",
+            "perPassive": {
+              "16011105": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "daa77a22-da5d-436a-b334-b9947c37bd89",
+    "createdAt": "2026-12-14"
+  }
+}

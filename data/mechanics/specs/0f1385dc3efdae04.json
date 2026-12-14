@@ -1,0 +1,27 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0f1385dc3efdae04",
+  "passives": [
+    {
+      "id": 17043909,
+      "name": "Critical Freebie 9",
+      "text": "Applies the Free Move Next effect to the user when it lands a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when it lands a critical hit.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only makes the next move cost no gauge (user policy: ignored as move-gauge)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7be62541-1b08-4425-a512-457a20dcc9f8",
+    "createdAt": "2026-12-14"
+  }
+}

@@ -1028,8 +1028,9 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
   if (on.kind === 'entry' || event.kind === 'entry') return on.kind === 'entry' && event.kind === 'entry';
   if (on.kind === 'move-mp-depleted') {
     // Triggers run after the action is applied: its last MP was just used.
+    const used = event.kind === 'action' ? event.action.id.split('@')[0]! : '';
     return event.kind === 'action' && event.action.actorPairId === ownerPairId && event.action.successful !== false
-      && Number(event.action.id.split('@')[0]) === on.moveId && state.pairStates[ownerPairId]?.remainingUses[String(on.moveId)] === 0;
+      && (on.moveId === undefined || Number(used) === on.moveId) && state.pairStates[ownerPairId]?.remainingUses[used] === 0;
   }
   const actorOk = (actorPairId: string) => on.by === 'any-ally' || (on.by === 'self') === (actorPairId === ownerPairId);
   if (on.kind === 'field-applied' || event.kind === 'field-applied') {
@@ -1270,6 +1271,7 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       const owner = pairState(state, ownerPairId);
       const trainer = new Set(owner.trainerMoveIds ?? []);
       const keys = effect.move === 'buddy' ? owner.buddyMoveIds ?? [] : effect.move === 'quick-moves' ? owner.quickMoveIds ?? []
+        : effect.move === 'move-id' ? [String(effect.moveId)]
         : effect.move === 'all-moves' ? Object.keys(owner.moveMaximumUses ?? {}).filter((key) => !trainer.has(key))
         : effect.move === 'trainer-moves' ? [...trainer]
         : event.kind === 'action' && event.action.actorPairId === ownerPairId ? [event.action.id.split('@')[0]!] : [];
@@ -1321,7 +1323,8 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     const reached = specTriggerOpponents(state, rule.when, opponents, ownerPairId, event, mechanicsByPair);
     if (!reached) continue;
     const owner = pairState(state, ownerPairId);
-    const key = rule.limit?.group ? `${mechanic.family}#${rule.limit.group}` : `${mechanic.family}#${index}`;
+    const baseKey = rule.limit?.group ? `${mechanic.family}#${rule.limit.group}` : `${mechanic.family}#${index}`;
+    const key = rule.limit?.perMove && event.kind === 'action' ? `${baseKey}@${event.action.id.split('@')[0]}` : baseKey;
     const used = owner.specTriggerUses?.[key] ?? 0;
     if (rule.limit && used >= rule.limit.perBattle) continue;
     // Stable ids: the same action replayed reaches the same triggers in the same order.

@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "73bb8a08e5331b23",
+  "passives": [
+    {
+      "id": 13087102,
+      "name": "Circle: Team P-Moves & S-Moves ↑ 2",
+      "text": "Powers up the moves and sync moves of all allied sync pairs when a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves and sync moves of all allied sync pairs when a circle applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-circle-active"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "rank-rule",
+            "perRank": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "3845582a-c5c8-45b9-98ba-a619bb8eb81e",
+    "createdAt": "2026-12-14"
+  }
+}

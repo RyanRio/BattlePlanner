@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0278395e1b062c29",
+  "passives": [
+    {
+      "id": 13085302,
+      "name": "1st Use S-Move: S-Moves ×3",
+      "text": "The power of the user’s sync move is tripled the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user’s sync move is tripled the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "first-sync-use"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13085302 boost Sync 2",
+            "perPassive": {
+              "13085302": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "abb2519a-dfc3-4104-bcb0-bbfa38b99358",
+    "createdAt": "2026-12-14"
+  }
+}

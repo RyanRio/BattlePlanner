@@ -15,8 +15,11 @@ export interface PairForm {
 export interface PairFormsFile {
   schemaVersion: 1;
   pairs: Record<string, { baseForm: string; forms: PairForm[]; baseStats?: PairForm['stats'] }>;
-  /** Form passives matched by name only: the game reworded them after the sheet snapshot. */
+  /** Form passives matched by name only (reworded) or by text only (renamed) since the sheet snapshot. */
   reworded?: string[];
+  /** Form passives no id matches, and the pairs whose forms are therefore left out. */
+  unresolved?: string[];
+  skippedPairs?: string[];
 }
 
 interface SheetPair { displayName: string; forms?: Array<{ name: string; stats?: { fiveStar?: StatBlock }; passiveSkills?: Array<{ name: string; description?: string }> }> }
@@ -50,9 +53,13 @@ export function buildPairForms(sheetPairs: readonly SheetPair[], structured: rea
     if (rows.length !== 1) return undefined;
     return Object.fromEntries(STATS.map((k) => [k, rows[0]![MONSTER_FIELDS[k]] as number[]])) as Progression;
   };
+  const byText_ = new Map<string, Array<{ id: number; description: string }>>();
+  for (const list of byName.values()) for (const c of list) byText_.set(c.description, [...(byText_.get(c.description) ?? []), c]);
   const structuredByName = new Map(structured.map((p) => [p.displayName, p]));
   const pairs: PairFormsFile['pairs'] = {};
   const reworded: string[] = [];
+  const unresolved: string[] = [];
+  const skippedPairs: string[] = [];
   for (const sheet of sheetPairs) {
     const pair = structuredByName.get(sheet.displayName);
     if (!pair || !sheet.forms?.length) continue;
@@ -63,8 +70,11 @@ export function buildPairForms(sheetPairs: readonly SheetPair[], structured: rea
         const named = byName.get(norm(skill.name)) ?? [];
         const ids = new Set(named.map((c) => c.id));
         const byText = named.filter((c) => c.description === norm(skill.description ?? ''));
-        const matches = ids.size === 1 ? named : byText;
-        if (!matches.length) throw new Error(`${sheet.displayName} / ${form.name}: passive "${skill.name}" has no id with that name${named.length ? ' and text' : ''}.`);
+        // Renamed since the snapshot: the exact text alone, when exactly one passive has it.
+        const byDescription = named.length ? [] : (byText_.get(norm(skill.description ?? '')) ?? []);
+        const matches = ids.size === 1 ? named : byText.length ? byText : new Set(byDescription.map((c) => c.id)).size === 1 ? byDescription : [];
+        if (!matches.length) { unresolved.push(`${sheet.displayName} / ${form.name}: ${skill.name}`); return -1; }
+        if (byDescription.length) reworded.push(`${sheet.displayName} / ${form.name}: ${skill.name} (renamed)`);
         if (ids.size === 1 && !byText.length) reworded.push(`${sheet.displayName} / ${form.name}: ${skill.name}`);
         return (matches.find((m) => pair.passiveSkillIds.includes(m.id)) ?? [...matches].sort((a, b) => a.id - b.id)[0]!).id;
       });
@@ -73,6 +83,8 @@ export function buildPairForms(sheetPairs: readonly SheetPair[], structured: rea
         ? { maxLevel: listed, ...(progressionFor(listed) ? { rawProgression: progressionFor(listed)! } : {}) } : undefined;
       return { name: form.name, kind: formKind(form.name), passiveSkillIds, ...(stats ? { stats } : {}) };
     });
+    // A form passive we cannot identify: leave the whole pair's forms out (listed) rather than apply them partly.
+    if (forms.some((form) => form.passiveSkillIds.includes(-1))) { skippedPairs.push(sheet.displayName); continue; }
     // Same-species forms (Mimikyu Disguised/Busted, Deoxys Attack/Speed…) switch in battle; different species are an
     // evolution chain, whose last stage is the battle form (Sceptile, not Treecko or Mega Sceptile).
     const others = forms.filter((form) => form.kind === 'other');
@@ -91,7 +103,7 @@ export function buildPairForms(sheetPairs: readonly SheetPair[], structured: rea
     pairs[pair.id] = { baseForm: base?.name ?? '(base)', forms: kept.map((form) => form === base ? { ...form, passiveSkillIds: form.passiveSkillIds.length ? form.passiveSkillIds : pair.passiveSkillIds } : form),
       ...(baseStats ? { baseStats } : {}) };
   }
-  return { schemaVersion: 1, pairs, reworded };
+  return { schemaVersion: 1, pairs, reworded, unresolved, skippedPairs };
 }
 const same = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((id) => b.includes(id));
 

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "66815756a40b3d07",
+  "passives": [
+    {
+      "id": 17099903,
+      "name": "Ally Sets Rock Zone: Sync Move Boost 3",
+      "text": "Increases the user’s Sync Move ↑ Next effect by three ranks when an ally turns the field of play’s zone into a Rock Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user’s Sync Move ↑ Next effect by three ranks when an ally turns the field of play’s zone into a Rock Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Rock Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6990338e-0496-4943-8a76-c2a98fbd3cb5",
+    "createdAt": "2026-12-14"
+  }
+}

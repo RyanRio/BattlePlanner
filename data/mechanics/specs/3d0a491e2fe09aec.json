@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3d0a491e2fe09aec",
+  "passives": [
+    {
+      "id": 15016703,
+      "name": "1st Hit: Sync CD ↓ 3",
+      "text": "Reduces the user’s sync move countdown by three the first time its attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by three the first time its attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "5be89c4a-e38b-4865-9a53-b43e22cd0e1b",
+    "createdAt": "2026-12-14"
+  }
+}

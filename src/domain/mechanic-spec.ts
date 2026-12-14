@@ -50,8 +50,11 @@ export type BattleEventSpec =
    * (mega / primal / tera / sync-variant / alternate). Its new form's passives are the ones that react.
    */
   | { kind: 'form-changed'; to?: 'mega' | 'primal' | 'tera' | 'sync-variant' | 'alternate' }
-  /** The owner's move `moveId` has just used its last MP ("the first time the remaining MP for <move> is zero"). */
-  | { kind: 'move-mp-depleted'; moveId: number }
+  /**
+   * The owner's move `moveId` (or any of its moves when omitted: "that move") has just used its last MP ("the first time
+   * the remaining MP for <move> is zero").
+   */
+  | { kind: 'move-mp-depleted'; moveId?: number }
   | { kind: 'sync-used'; by: EventActor }
   | { kind: 'max-used'; by: EventActor }
   /** moveId: one trainer move, e.g. Booster Energy. */
@@ -120,7 +123,7 @@ export type SpecEffect<A = Amount> =
    * whose use fired the trigger (move-used by self only); `all-moves` = every move of its Pokémon ("restores MP for the
    * user"); `trainer-moves` = every move of its Trainer ("restores MP for the user's Trainer").
    */
-  | { kind: 'restore-mp'; move: 'buddy' | 'used-move' | 'all-moves' | 'trainer-moves' | 'quick-moves'; amount: A }
+  | { kind: 'restore-mp'; move: 'buddy' | 'used-move' | 'all-moves' | 'trainer-moves' | 'quick-moves' | 'move-id'; moveId?: number; amount: A }
   /**
    * "One of the following … at random": the user picks which option happened (the simulator offers each), `times`
    * times ("grants the following effect three times"). Nothing applies until it is picked. `sameForAllTargets`: the
@@ -225,8 +228,11 @@ export type SpecModifier<A = Amount> =
 export type SpecRule<A = Amount> =
   | { kind: 'modifier'; holder: SpecHolder; while: ModifierCondition[]; modifier: SpecModifier<A> }
   /** chance: "Has a chance (50%) of …" in percent; the effects apply only when the user picks the proc. */
-  /** limit.group: clauses with the same group share one count ("Only one of these effects can activate once per battle"). */
-  | { kind: 'trigger'; on: BattleEventSpec; when: TriggerCondition[]; limit?: { perBattle: number; group?: string }; chance?: A; effects: SpecEffect<A>[] };
+  /**
+   * limit.group: clauses with the same group share one count ("Only one of these effects can activate once per battle").
+   * limit.perMove: counted per move that fired it ("the first time the remaining MP for that move is zero").
+   */
+  | { kind: 'trigger'; on: BattleEventSpec; when: TriggerCondition[]; limit?: { perBattle: number; group?: string; perMove?: true }; chance?: A; effects: SpecEffect<A>[] };
 /** A rule compiled for one passive: every amount is a concrete number. */
 export type ResolvedSpecRule = SpecRule<number>;
 
@@ -375,7 +381,7 @@ function checkEvent(c: Checker, v: unknown, path: string): void {
   }
   if (v.kind === 'move-mp-depleted') {
     c.keys(v, path, ['kind', 'moveId']);
-    if (!(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
+    if (v.moveId !== undefined && !(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
     return;
   }
   if (v.kind === 'hp-at-or-below') {
@@ -506,10 +512,12 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
       c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
     case 'raise-sync-buff': c.keys(v, path, ['kind', 'ranks']); c.amount(v.ranks, `${path}.ranks`, { integer: true, min: 1, max: 5 }); break;
     case 'restore-mp':
-      c.keys(v, path, ['kind', 'move', 'amount']);
-      if (!['buddy', 'used-move', 'all-moves', 'trainer-moves', 'quick-moves'].includes(String(v.move))) c.fail(path, 'move must be buddy/used-move/all-moves/trainer-moves/quick-moves');
-      if (v.move === 'used-move' && !(event?.kind === 'move-used' && event.by === 'self'))
-        c.fail(path, 'used-move needs a move-used event by self');
+      c.keys(v, path, ['kind', 'move', 'moveId', 'amount']);
+      if (!['buddy', 'used-move', 'all-moves', 'trainer-moves', 'quick-moves', 'move-id'].includes(String(v.move))) c.fail(path, 'move must be buddy/used-move/all-moves/trainer-moves/quick-moves/move-id');
+      if (v.move === 'used-move' && !((event?.kind === 'move-used' && event.by === 'self') || event?.kind === 'move-mp-depleted'))
+        c.fail(path, 'used-move needs a move-used event by self or move-mp-depleted');
+      if ((v.move === 'move-id') !== (v.moveId !== undefined)) c.fail(path, 'moveId goes with move move-id (and only with it)');
+      if (v.moveId !== undefined && !(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
       c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
     default: c.fail(path, `unknown effect kind ${JSON.stringify(v.kind)}`);
   }
@@ -666,7 +674,8 @@ function checkRule(c: Checker, v: unknown, path: string): void {
     if (v.limit !== undefined) {
       if (!isObj(v.limit) || !Number.isInteger(v.limit.perBattle) || (v.limit.perBattle as number) < 1) c.fail(`${path}.limit`, 'perBattle must be a positive integer');
       else {
-        c.keys(v.limit, `${path}.limit`, ['perBattle', 'group']);
+        c.keys(v.limit, `${path}.limit`, ['perBattle', 'group', 'perMove']);
+        if (v.limit.perMove !== undefined && v.limit.perMove !== true) c.fail(`${path}.limit`, 'perMove must be true when present');
         if (v.limit.group !== undefined && (typeof v.limit.group !== 'string' || !v.limit.group)) c.fail(`${path}.limit`, 'group must be a non-empty string');
       }
     }

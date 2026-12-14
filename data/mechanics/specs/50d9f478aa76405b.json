@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "50d9f478aa76405b",
+  "passives": [
+    {
+      "id": 16021701,
+      "name": "1st MP 0: Restore MP 1",
+      "text": "Restores one MP of the user’s move the first time the remaining MP for that move is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s move the first time the remaining MP for that move is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1,
+          "perMove": true
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "used-move",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "b0286888-45d1-46f2-b1b6-83613ad5fcd8",
+    "createdAt": "2026-12-14"
+  }
+}

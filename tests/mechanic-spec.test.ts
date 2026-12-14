@@ -928,3 +928,24 @@ test('Speed increases become Physical Next (Ancient Ogre Wingbeats); Shadow Forc
   const shadowForce = data.pairs.flatMap((p) => p.moves).find((m) => m.name === 'Shadow Force')!;
   assert.ok(decodeMoveBattleEffects(shadowForce, 'p').effectTags?.includes('ShadowPresence'));
 });
+
+test('MP 0 on any move restores that move once per move; restore-mp of one named move', () => {
+  const anyMove = oneClause('x.', { kind: 'trigger', on: { kind: 'move-mp-depleted' }, when: [], limit: { perBattle: 1, perMove: true },
+    effects: [{ kind: 'restore-mp', move: 'used-move', amount: { source: 'text', value: 1 } }] });
+  const named = oneClause('x.', { kind: 'trigger', on: { kind: 'max-used', by: 'self' }, when: [],
+    effects: [{ kind: 'restore-mp', move: 'move-id', moveId: 8210, amount: { source: 'text', value: 1 } }] });
+  for (const s of [anyMove, named]) assert.ok(validateMechanicSpec(s).supported, JSON.stringify(validateMechanicSpec(s)));
+  const team = new Map([['owner', compiled(anyMove, 7)]]);
+  const use = (id: string): PlannerAction => ({ id, label: id, actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], maximumUses: 1 });
+  let state = applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false }, use('1'), team, [], []);
+  assert.equal(state.pairStates.owner!.remainingUses['1'], 1, 'MP 0 → restored to 1');
+  state = applyActionWithTeamTriggers(state, use('1'), team, [], []);
+  assert.equal(state.pairStates.owner!.remainingUses['1'], 0, 'only the first time for that move');
+  state = applyActionWithTeamTriggers(state, use('2'), team, [], []);
+  assert.equal(state.pairStates.owner!.remainingUses['2'], 1, 'another move has its own first time');
+  const t2 = new Map([['owner', compiled(named, 7)]]);
+  let s2 = { ...initialBattleState(['owner']), enforceGauge: false };
+  s2.pairStates.owner!.remainingUses = { 8210: 0 }; s2.pairStates.owner!.moveMaximumUses = { 8210: 2 };
+  s2 = applyActionWithTeamTriggers(s2, { id: 'm', label: 'max', actorPairId: 'owner', kind: 'max', gaugeCost: 0, effects: [] }, t2, [], []);
+  assert.equal(s2.pairStates.owner!.remainingUses['8210'], 1);
+});

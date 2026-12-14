@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "37bdad849d61b0a4",
+  "passives": [
+    {
+      "id": 18080109,
+      "name": "Stat’s Quo 9",
+      "text": "Returns the user’s lowered stats to normal when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Returns the user’s lowered stats to normal when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reset-lowered-stats"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "7be62541-1b08-4425-a512-457a20dcc9f8",
+    "createdAt": "2026-12-14"
+  }
+}

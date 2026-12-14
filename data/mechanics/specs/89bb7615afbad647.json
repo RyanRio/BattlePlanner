@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "89bb7615afbad647",
+  "passives": [
+    {
+      "id": 15016801,
+      "name": "1st P-Move: Sync CD ↓ 1",
+      "text": "Reduces the user’s sync move countdown by one the first time its Pokémon uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one the first time its Pokémon uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "0a009305-7f7e-4308-95d0-ed9a0c4ee046",
+    "createdAt": "2026-12-14"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ff4a730d081142ac",
+  "passives": [
+    {
+      "id": 17098701,
+      "name": "Entry: Team Special Break",
+      "text": "Applies the Special Move Break effect to all opposing sync pairs when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Special Move Break effect to all opposing sync pairs when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-opponent-break",
+            "category": "special",
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "fc25dfa0-d106-4818-b54b-a25b84bf8636",
+    "createdAt": "2026-12-14"
+  }
+}

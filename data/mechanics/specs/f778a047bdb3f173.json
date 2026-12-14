@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f778a047bdb3f173",
+  "passives": [
+    {
+      "id": 19027601,
+      "name": "Debut: Rock Zone",
+      "text": "Turns the field of play’s zone into a Rock Zone the first time the user enters a battle each battle. (A Rock Zone powers up Rock-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Rock Zone the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Rock Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "daa77a22-da5d-436a-b334-b9947c37bd89",
+    "createdAt": "2026-12-14"
+  }
+}

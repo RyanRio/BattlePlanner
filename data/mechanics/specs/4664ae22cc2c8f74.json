@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4664ae22cc2c8f74",
+  "passives": [
+    {
+      "id": 18132109,
+      "name": "Hit Confused Opp: Sp. Atk ↓2 9",
+      "text": "Lowers the target’s Sp. Atk by two stat ranks when the user’s attack move is successful against a confused opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target’s Sp. Atk by two stat ranks when the user’s attack move is successful against a confused opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6990338e-0496-4943-8a76-c2a98fbd3cb5",
+    "createdAt": "2026-12-14"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5d254efc55364d5c",
+  "passives": [
+    {
+      "id": 99052001,
+      "name": "Happy-Go-Lucky Hodad",
+      "text": "Raises the Speed and evasiveness of all allied sync pairs by two stat ranks when the user turns the field of play’s terrain into Electric Terrain. Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks when the user turns the field of play’s terrain into Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed and evasiveness of all allied sync pairs by two stat ranks when the user turns the field of play’s terrain into Electric Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "terrain",
+          "id": "Electric Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks when the user turns the field of play’s terrain into Electric Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "terrain",
+          "id": "Electric Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "6990338e-0496-4943-8a76-c2a98fbd3cb5",
+    "createdAt": "2026-12-14"
+  }
+}

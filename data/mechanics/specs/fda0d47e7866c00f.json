@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fda0d47e7866c00f",
+  "passives": [
+    {
+      "id": 15015901,
+      "name": "User Sets Circle: Sync CD ↓ 1",
+      "text": "Reduces the user’s sync move countdown by one when it applies a circle to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by one when it applies a circle to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "abb2519a-dfc3-4104-bcb0-bbfa38b99358",
+    "createdAt": "2026-12-14"
+  }
+}

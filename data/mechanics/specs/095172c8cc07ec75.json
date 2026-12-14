@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "095172c8cc07ec75",
+  "passives": [
+    {
+      "id": 19073501,
+      "name": "1st Use Status P-Move: Psychic Terrain",
+      "text": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "sonnet",
+    "session": "d83a8495-77b9-4ba2-9f26-df7cbccccfb6",
+    "createdAt": "2026-12-14"
+  }
+}

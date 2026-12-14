@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-14T07:43:04.511Z",
+  "sourceVersion": "2.75.0",
+  "pairCount": 684,
+  "moveCount": 2706,
+  "syncMoveCount": 684,
+  "missingMoveNames": 0,
+  "missingPokemonNames": 0,
+  "unmappedPairs": [
+    "Trainer (Scottie/Bettie) & Alcremie (18000020871)",
+    "Trainer (Scottie/Bettie) & Alcremie (18000020881)",
+    "Trainer (Scottie/Bettie) & Alcremie (18000020891)",
+    "Trainer (Scottie/Bettie) & Alcremie (18000020901)",
+    "Trainer (Scottie/Bettie) & Alcremie (18000020911)",
+    "Trainer (Scottie/Bettie) & Alcremie (18000020921)",
+    "Trainer (Scottie/Bettie) & Alcremie (18000020981)"
+  ],
+  "trackerPairsWithoutData": []
+}

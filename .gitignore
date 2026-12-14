@@ -8,6 +8,10 @@ coverage/
 .vite/
 data/normalized/*
 !data/normalized/.gitkeep
+# Committed so GVGPlanner (vendor/battleplanner submodule) can build its damage check
+!data/normalized/structured-pairs.json
+!data/normalized/structured-import-report.json
+!data/normalized/mechanics-catalog.json
 data/raw/brybry-duos/*
 !data/raw/brybry-duos/.gitkeep
 data/raw/upstream/*

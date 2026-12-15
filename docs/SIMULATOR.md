@@ -12,7 +12,7 @@ Open the local URL printed by Vite, normally `http://localhost:5173`.
 ## Current workflow
 
 1. Choose three different sync pairs.
-2. Set move levels, Superawakening rank, EX/EX Role state, flat gear stats, move/sync gear boosts, and optional PoMaTools grid links.
+2. Set move levels, Superawakening rank, EX/EX Role state, flat gear stats, move/sync gear boosts (manual numbers; builds may instead carry a resolved team gear set whose conditional effects are checked on every action, see GEAR.md), and optional PoMaTools grid links.
 3. Set the enemies: 1–3 opponents sharing defenses, ranks, rebuffs, weakness, starting conditions and protections
    (critical-hit protection, damage reduction %, Enduring, "can make our moves miss"), each with an optional max HP.
    Also set the initial sync countdown/buffs and terrain.

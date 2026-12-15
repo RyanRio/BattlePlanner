@@ -29,7 +29,9 @@
     "preview": "vite preview",
     "test": "tsx --test tests/**/*.test.ts",
     "check": "npm run build && npm test",
-    "import:forms": "tsx src/importers/import-forms.ts"
+    "import:forms": "tsx src/importers/import-forms.ts",
+    "fetch:gear": "tsx src/importers/fetch-gear.ts",
+    "import:gear": "python -I scripts/gear/build_catalog.py data/raw/brybry-gear data/gear/gear-catalog.json && tsx src/importers/check-gear-catalog.ts"
   },
   "devDependencies": {
     "@openai/codex-sdk": "^0.160.0",

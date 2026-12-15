@@ -141,6 +141,7 @@ export function evaluateActionDamage(
       targetMoveBreaks: Object.fromEntries(Object.entries(before.opponentBreaks?.[context.targetId ?? 'enemy'] ?? {})
         .filter(([, effect]) => effect && effect.remainingMoves > 0).map(([category, effect]) => [category, effect!.multiplier])),
       currentHPPercent: pairState?.currentHPPercent ?? 100,
+      userStatusConditions: [...(pairState?.statusConditions ?? [])],
       attackRank: pairState?.attackRank ?? 0,
       specialAttackRank: pairState?.specialAttackRank ?? 0,
       defenseRank: pairState?.defenseRank ?? 0,

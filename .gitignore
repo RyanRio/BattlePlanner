@@ -19,3 +19,4 @@ data/raw/upstream/*
 data/raw/brybry-structured/*
 !data/raw/brybry-structured/.gitkeep
 research-manifest.json
+data/raw/brybry-gear/*

@@ -37,3 +37,29 @@ export const BRYBRY_FILES = [
 export function localStructuredFilename(remotePath: string): string {
   return remotePath.replaceAll('/', '__');
 }
+
+/** Files the gear catalog is built from: local name (as scripts/gear/build_catalog.py reads it) -> path under BRYBRY_BASE_URL. */
+export const GEAR_FILES: Readonly<Record<string, string>> = {
+  'DeckItem.json': 'data/proto/DeckItem.json',
+  'DeckItemParam.json': 'data/proto/DeckItemParam.json',
+  'DeckItemConfig.json': 'data/proto/DeckItemConfig.json',
+  'SkillDeckItemSkillFeatherItem.json': 'data/proto/SkillDeckItemSkillFeatherItem.json',
+  'SkillDeckItemParamLot.json': 'data/proto/SkillDeckItemParamLot.json',
+  'SkillDeckItemLotParamCoefficient.json': 'data/proto/SkillDeckItemLotParamCoefficient.json',
+  'SkillDeckItemNumLot.json': 'data/proto/SkillDeckItemNumLot.json',
+  'SkillDeckItemConditionTeamSkillTagLot.json': 'data/proto/SkillDeckItemConditionTeamSkillTagLot.json',
+  'SkillDeckItemEffect.json': 'data/proto/SkillDeckItemEffect.json',
+  'SkillDeckItemEffectLot.json': 'data/proto/SkillDeckItemEffectLot.json',
+  'lsd_deck_item_name.json': 'data/lsd/deck_item_name_en.json',
+  'lsd_skill_deck_item_skill_feather_item_name.json': 'data/lsd/skill_deck_item_skill_feather_item_name_en.json',
+  'lsd_team_skill_tag.json': 'data/lsd/team_skill_tag_en.json',
+  'lsd_passive_skill_name.json': 'data/lsd/passive_skill_name_en.json',
+  'lsd_passive_skill_name_parts.json': 'data/lsd/passive_skill_name_parts_en.json',
+  'lsd_passive_skill_description.json': 'data/lsd/passive_skill_description_en.json',
+  'lsd_passive_skill_description_parts.json': 'data/lsd/passive_skill_description_parts_en.json',
+  'lsd_passive_skill_and_move_number.json': 'data/lsd/passive_skill_and_move_number_en.json',
+  'lsd_tag_name_with_prepositions.json': 'data/lsd/tag_name_with_prepositions_en.json',
+  'lsd_move_name.json': 'data/lsd/move_name_en.json',
+  'slim_digit.json': 'data-slim/move-and-passive-skill-digit.json',
+  'version_release_dates.json': 'data/custom/version_release_dates.json',
+};

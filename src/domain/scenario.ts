@@ -1,6 +1,7 @@
 import type { DamageResult } from '../engine/damage.js';
 import type { TeamSkillResolution } from '../engine/team-skills.js';
 import type { StructuredPair } from './structured-pair.js';
+import type { ResolvedPairGear } from './gear.js';
 
 export interface PairBuildSelection {
   pair: StructuredPair;
@@ -19,6 +20,11 @@ export interface PairBuildSelection {
     moveDamagePercent?: number;
     syncDamagePercent?: number;
   };
+  /**
+   * The pair's share of its team's gear set (engine/gear.ts resolvePairGear). When present it replaces `gear`: its
+   * stats are added and its damage effects are evaluated per action. `gear` stays the manual / older input.
+   */
+  resolvedGear?: ResolvedPairGear;
   isEx?: boolean;
   exRoleUnlocked?: boolean;
 }
@@ -52,6 +58,8 @@ export interface EnemyState {
 export interface AttackState {
   /** Explicit user HP percentage; omitted means full HP. */
   currentHPPercent?: number;
+  /** The attacker's own status conditions (battle state); omitted means none. Read by gear effects. */
+  userStatusConditions?: string[];
   attackRank: number;
   specialAttackRank: number;
   defenseRank?: number;
@@ -121,6 +129,16 @@ export interface AttackEvaluation {
   /** Hits of a Multistrike move; each is a full damage calculation, summed in scoreRolls. */
   hits: number;
   activeGridCellIds: number[];
+  /** Where the gear numbers came from and, for a gear set, which damage effects applied to this action. */
+  gear: {
+    source: 'gear-set' | 'manual';
+    /** Flat bonus to the offensive stat used. */
+    stat: number;
+    /** Move or sync damage gear % used for this action. */
+    damagePercent: number;
+    applied: string[];
+    notApplied: string[];
+  };
   assumptions: string[];
   warnings: ScenarioWarning[];
 }

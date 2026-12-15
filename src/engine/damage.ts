@@ -18,6 +18,8 @@ export interface DamageInput {
   critical: boolean;
   environmentMultipliers: Array<{ label: string; value: number }>;
   gearDamageMultiplier: number;
+  /** What makes up the gear damage multiplier (e.g. gear-set effects that applied); shown in the trace. */
+  gearDamageSources?: string[];
 }
 
 export interface DamageTraceStep {
@@ -84,7 +86,8 @@ export function calculateDamage(input: DamageInput): DamageResult {
   trace.push({ label: 'Defense rank', operation: `floor(stat × ${defenseMultiplier})`, input: input.defenseStat, output: defense });
   const environmentMultiplier = input.environmentMultipliers.reduce((product, modifier) => product * modifier.value, 1);
   trace.push({ label: 'Environment', operation: input.environmentMultipliers.map((modifier) => `${modifier.label} ×${modifier.value}`).join(' · ') || 'none', input: 1, output: environmentMultiplier });
-  trace.push({ label: 'Gear damage', operation: `× ${input.gearDamageMultiplier}`, input: 1, output: input.gearDamageMultiplier });
+  trace.push({ label: 'Gear damage', operation: `× ${input.gearDamageMultiplier}${input.gearDamageSources?.length ? ` (${input.gearDamageSources.join(' + ')})` : ''}`,
+    input: 1, output: input.gearDamageMultiplier });
   const rolls = DAMAGE_ROLLS.map((roll) => ({
     roll,
     damage: Math.floor(movePower * (attack * 0.5 / defense * environmentMultiplier * input.gearDamageMultiplier * roll)),

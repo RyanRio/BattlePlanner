@@ -12,6 +12,7 @@ import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.
 import { resolveTeamSkills } from './team-skills.js';
 import { superawakeningBonuses } from './superawakening.js';
 import { buildStats } from './stats.js';
+import { GEAR_STAT_LABELS, gearForAction } from './gear.js';
 
 export interface MechanicsLookup {
   gridAbilities: ReadonlyMap<string, TypedMechanic>;
@@ -253,7 +254,11 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const resolvedStats = buildStats(scenario.focal.pair, scenario.focal.level ?? 200,
     scenario.focal.potential ?? 0, scenario.focal.isEx === true);
   const baseStat = resolvedStats[offensiveStat];
-  const gearStat = offensiveStat === 'attack' ? scenario.focal.gear.attack : scenario.focal.gear.specialAttack;
+  // Gear: the team gear set's share for this pair when given (its effects are checked against this action below), else
+  // the manual numbers.
+  const gearSet = scenario.focal.resolvedGear;
+  const gearStat = gearSet ? gearSet[offensiveStat]
+    : offensiveStat === 'attack' ? scenario.focal.gear.attack : scenario.focal.gear.specialAttack;
   const teamStat = resolvedTeamSkills.bonus[offensiveStat];
   const enemyStat = move.category === 'Physical' ? scenario.enemy.defense : scenario.enemy.specialDefense;
   const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
@@ -287,7 +292,19 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const nextBoost = isSync ? scenario.state.syncMoveUpNext * 0.1
     : (move.category === 'Physical' ? scenario.state.physicalMovesUpNext : scenario.state.specialMovesUpNext) * 0.4;
   if (nextBoost) additivePowerBoosts.push({ label: isSync ? 'Sync Move ↑ Next' : 'Moves ↑ Next', value: nextBoost });
-  const gearDamagePercent = isSync ? (scenario.focal.gear.syncDamagePercent ?? 0) : (scenario.focal.gear.moveDamagePercent ?? 0);
+  const gearAction = gearSet ? gearForAction(gearSet, {
+    kind: isSync ? 'sync' : isMaxMove ? 'max' : 'move', category: move.category, moveTypeId: move.typeId, critical,
+    targetConditions: scenario.enemy.conditions ?? [], weather: scenario.state.weather, terrainTypeId: scenario.state.terrainTypeId,
+    zoneTypeId: scenario.state.zoneTypeId, userHpPercent: currentHPPercent, userStatusConditions: scenario.state.userStatusConditions ?? [],
+  }) : null;
+  const gearDamagePercent = gearAction ? gearAction.percent
+    : isSync ? (scenario.focal.gear.syncDamagePercent ?? 0) : isMaxMove ? 0 : (scenario.focal.gear.moveDamagePercent ?? 0);
+  const gearScope = isSync ? 'sync damage gear' : isMaxMove ? 'max move damage gear' : 'move damage gear';
+  const gearAssumption = gearSet
+    ? `Gear set: ${GEAR_STAT_LABELS[offensiveStat]} +${gearStat}; ${gearScope} +${gearDamagePercent}%${gearAction!.applied.length
+      ? ` (${gearAction!.applied.map((e) => `${e.slot} ${e.name}`).join(' + ')})` : ''}${gearAction!.notApplied.length
+      ? `; not applied: ${gearAction!.notApplied.map((n) => `${n.effect.name} (${n.reason})`).join('; ')}` : ''}`
+    : `Gear (manual numbers): ${GEAR_STAT_LABELS[offensiveStat]} +${gearStat}; ${gearScope} +${gearDamagePercent}%`;
   const statusPower = move.description?.match(/power increases (\d+)% when the target is (paralyzed|asleep|poisoned|burned)/i);
   const statusMoveMultiplier = statusPower && (scenario.enemy.conditions ?? [])
     .some((status) => status.toLowerCase().includes(statusPower[2]!.toLowerCase().replace(/ed$/, '')))
@@ -311,7 +328,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
         && scenario.state.physicalDamageReduction && scenario.state.specialDamageReduction ? 2 : 1),
     attackStat: baseStat,
     additiveAttack: gearStat + teamStat + gridStat,
-    additiveAttackSources: [{ label: 'Gear', value: gearStat }, { label: 'Team Skills', value: teamStat },
+    additiveAttackSources: [{ label: gearSet ? 'Gear set' : 'Gear', value: gearStat }, { label: 'Team Skills', value: teamStat },
       { label: 'Grid', value: gridStat }],
     attackRank: offensiveStat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank,
     attackStatMultipliers: superawakening.statMultiplier === 1 ? []
@@ -322,6 +339,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     critical,
     environmentMultipliers: environment,
     gearDamageMultiplier: 1 + gearDamagePercent / 100,
+    ...(gearAction?.applied.length ? { gearDamageSources: gearAction.applied.map((e) => `${e.name}`) } : {}),
   });
   const perHit = Array.from({ length: hits }, (_, h) => hitDamage(multistrike?.escalating ? h + 1 : 1));
   const damage = perHit[0]!;
@@ -335,12 +353,15 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     targetsHit,
     hits,
     activeGridCellIds: selectedCells.map((cell) => cell.cellId),
+    gear: { source: gearSet ? 'gear-set' : 'manual', stat: gearStat, damagePercent: gearDamagePercent,
+      applied: gearAction?.applied.map((e) => `${e.slot}: ${e.name}`) ?? [],
+      notApplied: gearAction?.notApplied.map((n) => `${n.effect.slot}: ${n.effect.name} (${n.reason})`) ?? [] },
     assumptions: [`Level ${scenario.focal.level ?? 200}`, `Potential ${scenario.focal.potential ?? 0}/20`,
       `${scenario.focal.isEx === true ? '6★ EX' : '5★'} stats`, `Team Skills level ${resolvedTeamSkills.level}`, `${scenario.focal.moveLevel}/5 move level`,
       `${gridValidation.energy}/${gridEnergyLimit(scenario.focal.moveLevel)} grid energy`,
       `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`,
       ...(multistrike ? [`${hits} hit${hits === 1 ? '' : 's'}${multistrike.max > multistrike.min && scenario.state.hits === undefined ? ' (minimum; pick the hit count)' : ''}`] : []),
-      ...appliedPassiveLabels],
+      ...appliedPassiveLabels, gearAssumption],
     warnings,
   };
 }

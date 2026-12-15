@@ -1,5 +1,6 @@
 import type { PairBattleState, PlannerBattleState } from './battle-state.js';
 import type { EnemyState } from './scenario.js';
+import type { ResolvedPairGear } from './gear.js';
 
 export interface BattleReferenceEnemy extends EnemyState {
   /** 'enemy' for the first enemy (also every single-enemy battle), 'enemy-2', 'enemy-3'. */
@@ -25,6 +26,8 @@ export interface BattleReferenceBuild {
   exRoleUnlocked: boolean;
   selectedGridCellIds: number[];
   gear: { attack: number; specialAttack: number; moveDamagePercent: number; syncDamagePercent: number };
+  /** The pair's share of a team gear set, when the battle used one (replaces `gear`). */
+  resolvedGear?: ResolvedPairGear;
   initialPairState: PairBattleState;
 }
 

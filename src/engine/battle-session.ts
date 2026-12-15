@@ -396,7 +396,7 @@ export function toReference(s: BattleSession): BattleReference {
       luckySkillId: build.luckySkillId ?? null, isEx: build.isEx === true, exRoleUnlocked: build.exRoleUnlocked === true,
       selectedGridCellIds: [...build.selectedGridCellIds],
       gear: { attack: build.gear.attack, specialAttack: build.gear.specialAttack, moveDamagePercent: build.gear.moveDamagePercent ?? 0,
-        syncDamagePercent: build.gear.syncDamagePercent ?? 0 }, initialPairState: clone(s.initialBattle.pairStates[build.pair.id]!) })) as BattleReference['builds'],
+        syncDamagePercent: build.gear.syncDamagePercent ?? 0 }, ...(build.resolvedGear ? { resolvedGear: clone(build.resolvedGear) } : {}), initialPairState: clone(s.initialBattle.pairStates[build.pair.id]!) })) as BattleReference['builds'],
     initial: { battle: clone(s.initialBattle), enemies: clone(s.initialEnemies) },
     turns: s.history.map((turn, index) => ({ turn: index + 1, actorPairId: turn.action.actorPairId, actionId: turn.action.id,
       actionLabel: turn.action.label, targetPairId: turn.action.targetPairId ?? null, targetEnemyId: turn.targetId,
@@ -417,7 +417,8 @@ export function fromReference(raw: BattleReference | BattleReferenceV1, catalog:
     if (!pair) throw new Error(`Saved pair ${saved.pairId} is not in the current catalog.`);
     return { pair, level: saved.level ?? 200, potential: saved.potential ?? 0, moveLevel: saved.moveLevel as 1 | 2 | 3 | 4 | 5,
       superawakeningLevel: (saved.superawakeningLevel ?? 0) as 0 | 1 | 2 | 3 | 4 | 5, selectedGridCellIds: saved.selectedGridCellIds,
-      luckySkillId: saved.luckySkillId ?? null, gear: saved.gear, isEx: saved.isEx, exRoleUnlocked: saved.exRoleUnlocked };
+      luckySkillId: saved.luckySkillId ?? null, gear: saved.gear, ...(saved.resolvedGear ? { resolvedGear: saved.resolvedGear } : {}),
+      isEx: saved.isEx, exRoleUnlocked: saved.exRoleUnlocked };
   }) as Builds;
   const mechanicsByPair = mechanicsByTeam(builds, lookup);
   const actions = actionsForBuilds(builds);

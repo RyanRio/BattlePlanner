@@ -21,6 +21,8 @@ floor(movePower × (effectiveAttack × 0.5 / effectiveDefense)
       × environment × gearDamageMultiplier × randomRoll)
 ```
 
+`gearDamageMultiplier` is `1 + percent/100`: with a team gear set (`PairBuildSelection.resolvedGear`) the percent is the sum of the gear effects whose conditions hold for this action, else the build's manual move / sync gear %; see [GEAR.md](GEAR.md) "How it's computed".
+
 This is an implementation hypothesis until golden cases cover each modifier family. The engine exposes every intermediate value so a disagreement identifies a stage instead of only producing a different final number.
 
 ### Displayed power versus pre-passive power

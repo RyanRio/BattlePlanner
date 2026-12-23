@@ -60,6 +60,25 @@ All battle logic (start, preview, commit, explicit events, undo, ticket changes,
 `src/engine/battle-session.ts` as pure functions over a `BattleSession`; the browser UI in `src/ui/main.ts` only renders
 and calls it. Other front ends (GVGPlanner) drive the same module.
 
+## Rotation search
+
+`searchRotation(session, options)` in `src/search/rotation-search.ts` looks for the move order with the most damage. It plays the
+same battle session as the simulator, so passives, move effects per enemy, in-battle moves, circles and sync buffs all count.
+
+1. A beam search adds one action at a time. It keeps states with different sync orders side by side, because a rotation that syncs
+   another pair first often looks worse until the end.
+2. The best few are then improved by many small changes (replace, insert, remove or move an action).
+
+It only uses moves that are possible at that point: activation conditions (`src/engine/move-activation.ts`), remaining uses, sync
+countdown and, if the session enforces it, gauge. A condition the battle state can't answer counts as not met. Damage is the average
+roll with the 9,999,999 cap per hit, optionally limited to each enemy's HP. Chance effects never happen.
+
+The result is a strong rotation, not a proven best one. There is no clock: `maxActions` and `maxGauge` stand for how long the team
+survives and how much gauge it gets, and both are the caller's assumptions. All single-target attacks go to the session's target.
+
+`tests/rotation-search.test.ts` replays the two electric rotations Ryan typed out (2026-12-23) and checks Glorious Thunder against
+the damage seen in game.
+
 ## Exactness boundary
 
 The GUI shares the existing engine with reports and search. Mechanics already decoded by the engine carry forward automatically. The initial optional-outcome adapter recognizes move-text stat drops plus paralysis, sleep, trapping, and flinching. Unsupported passive and grid outcome families still need typed decoders; the interface should not be read as claiming those mechanics are complete.

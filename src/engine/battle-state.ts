@@ -12,6 +12,9 @@ export interface CombatantMechanics {
   mechanics: TypedMechanic[];
 }
 
+/** Move Break on an opponent, from any source (docs/dragon-resource-mechanics.md). */
+export const MOVE_BREAK = { multiplier: 1.5, opponentMoves: 2 } as const;
+
 const blankPairState = (): PairBattleState => ({
   confused: false, trapped: false, interferenceCleanseUsed: false,
   flinching: false,
@@ -267,7 +270,23 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
   }
 }
 
+/** The action with the effects its text gives in the user's current form ("If the user is in Stellar Form, also …"). */
+function withFormEffects(state: PlannerBattleState, action: PlannerAction): PlannerAction {
+  const { formEffects, ...rest } = action;
+  if (!formEffects || !state.pairStates[action.actorPairId]?.form?.endsWith(formEffects.form)) return rest;
+  return { ...rest, effects: formEffects.effects, firstUseEffects: formEffects.firstUseEffects };
+}
+
+/** Whether the pair has this move now: its form's moves, and moves that turn into another one. MP and activation are separate. */
+export function hasMove(state: PlannerBattleState, action: PlannerAction): boolean {
+  const pair = state.pairStates[action.actorPairId];
+  if (action.onlyInForms && !action.onlyInForms.includes(pair?.form ?? '')) return false;
+  if (action.notInForms?.includes(pair?.form ?? '')) return false;
+  return action.replacesMoveId === undefined || (pair?.actionUses[action.replacesMoveId] ?? 0) > 0;
+}
+
 export function applyAction(current: PlannerBattleState, action: PlannerAction): PlannerBattleState {
+  action = withFormEffects(current, action);
   const freeMove = action.kind === 'move' && current.pairStates[action.actorPairId]?.freeMoveNext === true;
   const gaugeCost = effectiveAttackGaugeCost(action, [], current);
   if (current.enforceGauge && gaugeCost > current.moveGauge) throw new Error(`${action.label} needs ${gaugeCost} gauge; only ${current.moveGauge} is available.`);
@@ -291,6 +310,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
   if (freeMove) actor.freeMoveNext = false;
   const usageKey = action.id.split('@')[0]!;
   if ((action.requiresPriorActions ?? 0) > actor.actionsTaken) throw new Error(`${action.label} requires the user to act first.`);
+  if (!hasMove(current, action)) throw new Error(`${action.label} is not available in the user's current form or at this point of the battle.`);
   const requiredFieldPrefix = action.requiresFieldPrefix;
   if (requiredFieldPrefix && !current.fields.some((field) => field.id.startsWith(requiredFieldPrefix))) {
     throw new Error(`${action.label} requires ${requiredFieldPrefix}.`);
@@ -755,7 +775,8 @@ export function applyActionWithTeamTriggers(
   if (swapTo) current = { ...current, pairStates: { ...current.pairStates, [action.actorPairId]: { ...current.pairStates[action.actorPairId]!, form: swapTo } },
     history: [...current.history, `form:${action.actorPairId}:${swapTo}`] };
   mechanicsByPair = activeMechanics(current, union);
-  action = expandAllyTargets(action, mechanicsByPair);
+  // Resolved here because the steps below add to and widen the action's effects.
+  action = expandAllyTargets(withFormEffects(current, action), mechanicsByPair);
   const rebuffMechanics = (mechanicsByPair.get(action.actorPairId) ?? [])
     .filter((m): m is Extract<TypedMechanic, { kind: 'first-attack-target-rebuff' }> => m.kind === 'first-attack-target-rebuff');
   const rebuffOwner = rebuffMechanics.length > 0;
@@ -866,6 +887,11 @@ export function applyActionWithTeamTriggers(
     for (const target of targets) state.opponentRebuffRanks[target.targetId] = {
       ...(current.opponentRebuffRanks?.[target.targetId] ?? target.typeRebuffRanks),
     };
+  }
+  // Multi EX (Arc Suits): the first sync move lowers its type's rebuff on the opponents it hits, after its own damage.
+  if (isFirstSync && action.syncRoles?.includes('multi') && action.typeId) for (const target of hitTargets) {
+    const ranks = state.opponentRebuffRanks![target.targetId]!;
+    ranks[action.typeId] = Math.max(-3, (ranks[action.typeId] ?? 0) - 1);
   }
   const firstSyncFieldsApplied = new Set<string>();
   const maxMoveFieldsApplied = new Set<string>();
@@ -1254,10 +1280,9 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
     case 'apply-opponent-break': {
       if (!opponents.all.length) throw new Error('Opponent effects from mechanic specs require an explicit opponent target.');
       state.opponentBreaks = { ...state.opponentBreaks };
-      // Same values as the engine's other Move Break sources (docs/dragon-resource-mechanics.md).
       for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit)
         state.opponentBreaks[target.targetId] = { ...state.opponentBreaks[target.targetId],
-          [effect.category]: { multiplier: 1.5, remainingMoves: 2 } };
+          [effect.category]: { multiplier: MOVE_BREAK.multiplier, remainingMoves: MOVE_BREAK.opponentMoves } };
       return;
     }
     case 'inflict-opponent-condition': {
@@ -1405,6 +1430,11 @@ export function runFormChangedTriggers(state: PlannerBattleState, formsBefore: R
       const families = new Set(now.flatMap((m) => m.kind === 'spec-rule' ? [m.family] : []));
       const carried = tera.has(pairId) ? (previous.get(pairId) ?? []).filter((m) => m.kind === 'spec-rule' && !families.has(m.family)
         && m.rule.kind === 'trigger' && m.rule.on.kind === 'form-changed') : [];
+      // "The first time the user enters a battle" on a passive only the new form has means entering as that form: the pair
+      // is never in it at the start (Terapagos Stellar Form, some Megas).
+      const had = new Set((previous.get(pairId) ?? []).flatMap((m) => m.kind === 'spec-rule' ? [m.family] : []));
+      runSpecTriggers(state, { kind: 'entry' }, new Map([[pairId, now.filter((m) => m.kind === 'spec-rule' && m.rule.kind === 'trigger'
+        && m.rule.on.kind === 'entry' && !had.has(m.family))]]), opponents, extendField, choices);
       runSpecTriggers(state, { kind: 'form-changed', pairId,
         formKind: tera.has(pairId) ? 'tera' : formKindOf(union, pairId, state.pairStates[pairId]!.form ?? '') },
         new Map([...active].map(([id, list]) => [id, id === pairId ? [...list, ...carried] : list])), opponents, extendField, choices);

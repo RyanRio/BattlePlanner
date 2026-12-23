@@ -166,18 +166,27 @@ export interface PlannerAction {
   variableGauge?: {
     minimum: number;
     maximum: number;
-    scaledEffects: Array<{ kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'criticalRate';
+    scaledEffects: Array<{ kind: 'raise-stat'; stat: RankStat;
       ranksPerGauge: number; target: EffectTarget }>;
   };
   targetPairId?: string;
   damageCategory?: 'physical' | 'special';
   maximumUses?: number;
   firstUseEffects?: BattleEffect[];
+  /** Replaces effects and firstUseEffects while the user's in-battle form ends with this name ("Stellar Form"). */
+  formEffects?: { form: string; effects: BattleEffect[]; firstUseEffects: BattleEffect[] };
+  /** Sentences of the move's text about stats, Next effects, countdown or fields that the engine does not apply. */
+  unreadText?: string[];
+  /** A move that takes another one's place once that one has been used (Glorious Thunder: The Original Thunder's id). */
+  replacesMoveId?: number;
+  /** In-battle forms the user must be in, or must not be in, to have this move. */
+  onlyInForms?: string[];
+  notInForms?: string[];
   requiresPriorActions?: number;
   requiresFieldPrefix?: string;
   transformsActor?: boolean;
   guaranteedCritical?: boolean;
-  syncRoles?: Array<'strike' | 'support' | 'tech' | 'sprint' | 'field'>;
+  syncRoles?: Array<'strike' | 'support' | 'tech' | 'sprint' | 'field' | 'multi'>;
   syncField?: { kind: 'terrain' | 'zone' | 'weather'; id: string; side: Side; remainingActions: number | null };
   effects: BattleEffect[];
 }

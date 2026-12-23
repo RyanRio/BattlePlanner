@@ -111,7 +111,7 @@ test('only these attacks still have text about their power that is not calculate
       enemy: { ...enemy, syncBuffRanks: 0, currentHPPercent: 100 }, rebuffRanks: {}, superEffective: false, escalatingMultistrike: move.name.endsWith('Triple Axel') });
     if (result.unsupported.length) left.add(move.id);
   }
-  // Fury Cutter, Mirror Coat, Metal Burst, Avalanche, Stomping Tantrum, Tera Starstorm, Ceaseless Edge, Absolute Zero Ice Avalanche,
-  // Fighting Spirit Icicle Crash, Rage Fist of Friendship, Kaleidoscopic Tera Starstorm.
-  assert.deepEqual([...left].sort((a, b) => a - b), [210, 243, 368, 419, 660, 906, 6031, 6043, 6047, 6090, 6184]);
+  // Fury Cutter, Mirror Coat, Metal Burst, Avalanche, Stomping Tantrum, Ceaseless Edge, Absolute Zero Ice Avalanche,
+  // Fighting Spirit Icicle Crash, Rage Fist of Friendship.
+  assert.deepEqual([...left].sort((a, b) => a - b), [210, 243, 368, 419, 660, 6031, 6043, 6047, 6090]);
 });

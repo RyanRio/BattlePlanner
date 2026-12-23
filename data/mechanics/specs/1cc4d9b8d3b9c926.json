@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1cc4d9b8d3b9c926",
+  "passives": [
+    {
+      "id": 19054101,
+      "name": "1st S-Move: Paldea C (Spec) on Field",
+      "text": "Applies Paldea Circle (Special) to the allied field of play the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Paldea Circle (Special) to the allied field of play the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Paldea Circle (Special)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "conga-rotations",
+    "createdAt": "2026-12-23"
+  }
+}

@@ -224,6 +224,13 @@ export function resolveMoveTextPower(input: MoveTextPowerInput): MoveTextPower {
       else if (holds) add(size, match[3]!);
       continue;
     }
+    // "… the following when it is in Stellar Form. … This attack's power becomes double that of when the user is in Normal Form …"
+    if (/^This attack's power becomes double that of when the user is in /.test(sentence)) {
+      const form = move.description?.replace(/\s+/g, ' ').match(/when it is in (.+?)\. /)?.[1];
+      if (!form) unsupported.push(`"${sentence}" names no form`);
+      else if (pair.currentForm?.endsWith(form)) add(100, form);
+      continue;
+    }
     unsupported.push(`"${sentence}" is not understood`);
   }
   return { multiplier: percent / 100, applied, unsupported };

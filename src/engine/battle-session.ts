@@ -4,13 +4,16 @@ import type { OpponentAction, PairBattleState, PlannerAction, PlannerBattleState
 import { upgradeBattleReference, type BattleReference, type BattleReferenceV1 } from '../domain/battle-reference.js';
 import type { RankStat, TypedMechanic } from '../domain/mechanics.js';
 import type { EnemyState, PairBuildSelection } from '../domain/scenario.js';
+import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
 import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, enemyWithBattleRanks, evaluateActionDamageAcross,
   type ActionDamageContext, type EnemyTarget } from './action-damage.js';
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
-  applyOpponentAction, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
+  applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
   mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
-import { effectiveProcChance, moveStatDropMultiplier, type ProcEffectKind } from './proc-chance.js';
+import { effectiveProcChance, moveStatDropMultiplier } from './proc-chance.js';
+import { readMoveText, textInForm } from './move-text.js';
+import { findPairMove } from './pair-moves.js';
 import { mechanicsByTeam } from './pair-mechanics.js';
 import { recalculateStartingSyncBuffs } from './recalculate-sync-buffs.js';
 import type { MechanicsLookup } from './scenario.js';
@@ -93,10 +96,14 @@ export interface OutcomeOption {
   group?: string;
   /** The enemy a move effect lands on. */
   enemyId?: string;
-  effect?: 'stat-drop' | 'status-condition' | 'interference';
+  effect?: 'stat-drop' | 'rebuff-drop' | 'move-break' | 'status-condition' | 'interference';
   /** What it does to that enemy; none for engine-applied choices (passive procs, gauge/MP procs). */
-  apply?: { kind: 'enemy-stat'; key: 'defenseRank' | 'specialDefenseRank' | 'attackRank' | 'specialAttackRank'; ranks: number }
+  apply?: { kind: 'enemy-stat'; key: `${RankStat}Rank`; ranks: number }
+    | { kind: 'enemy-rebuff'; typeId: number; ranks: number }
+    | { kind: 'enemy-break'; category: 'physical' | 'special' }
     | { kind: 'enemy-condition'; condition: string };
+  /** The move's text gives it only for the move's first use each battle. */
+  firstUseOnly?: boolean;
 }
 
 export interface ActionPreview {
@@ -109,8 +116,9 @@ export interface ActionPreview {
 }
 
 const clone = <T>(value: T): T => structuredClone(value);
-const numberWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
-const count = (value: string) => Number(value) || numberWords[value.toLowerCase()] || 0;
+const STAT_NAMES: Record<RankStat, string> = { attack: 'Attack', defense: 'Defense', specialAttack: 'Sp. Atk', specialDefense: 'Sp. Def', speed: 'Speed',
+  accuracy: 'accuracy', evasiveness: 'evasiveness', criticalRate: 'critical-hit rate' };
+const INTERFERENCE = ['Flinching', 'Confused', 'Trapped', 'Restrained'];
 
 /* ---------- enemies ---------- */
 
@@ -190,44 +198,37 @@ export function startSession(setup: SessionSetup): BattleSession {
 
 export function moveForAction(action: PlannerAction, build: PairBuildSelection): StructuredMove | null {
   const id = Number(action.id.split('@')[0]);
-  return build.pair.moves.find((move) => move.id === id) ?? (build.pair.syncMove?.id === id ? build.pair.syncMove : null);
+  return findPairMove(build.pair, id);
 }
 
 /** A move's own effects from its description (stat drops, conditions, gauge/MP procs), before targets are known. */
 export function moveOutcomes(action: PlannerAction, builds: readonly PairBuildSelection[],
-  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): OutcomeOption[] {
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>, form?: string): OutcomeOption[] {
   const build = builds.find((entry) => entry.pair.id === action.actorPairId);
   const move = build ? moveForAction(action, build) : null;
-  const description = move?.description ?? '';
   const outcomes: OutcomeOption[] = [];
   const actorMechanics = mechanicsByPair.get(action.actorPairId) ?? [];
-  // "Has a chance (30%) of …": the base chance, raised by the user's On a Roll / Aggravation passives.
-  const procChance = (text: string, kind: ProcEffectKind | null): number | null => {
-    const base = text.match(/chance \((\d+)%\)/i);
-    return base ? effectiveProcChance(Number(base[1]), kind, actorMechanics) : null;
-  };
-  const procLabel = (chance: number | null) => chance === null ? 'Proc: ' : `Proc (${Math.round(chance * 100) / 100}%): `;
-  const statPattern = /(Has a chance \(\d+%\) of lowering|Lowers) the target.s (Defense|Sp\.\s*Def|Attack|Sp\.\s*Atk) by (\w+) stat ranks?/gi;
-  for (const match of description.matchAll(statPattern)) {
-    const chance = /^Has a chance/i.test(match[1]!) ? procChance(match[1]!, 'stat-lowering') : 100;
-    const optional = chance === null || chance < 100;
-    const stat = match[2]!.replace(/\s/g, '').toLowerCase();
-    // The Bridge Between Pokémon and Humans (×6) / "Lunge" Stat ↓×3 multiply drops from the user's own move effects.
-    const ranks = count(match[3]!) * (move && action.kind !== 'trainer-move' ? moveStatDropMultiplier(move.id, actorMechanics) : 1);
-    const key = stat === 'defense' ? 'defenseRank' : stat === 'sp.def' ? 'specialDefenseRank' : stat === 'attack' ? 'attackRank' : 'specialAttackRank';
-    outcomes.push({ id: `${action.id}:${key}:${outcomes.length}`, optional, effect: 'stat-drop',
-      label: `${optional ? procLabel(chance) : ''}enemy ${match[2]} −${ranks}`, apply: { kind: 'enemy-stat', key, ranks } });
-  }
-  for (const [pattern, condition] of [
-    [/Leaves the target paralyzed/i, 'Paralyzed'], [/Puts the target to sleep/i, 'Asleep'],
-    [/Leaves the target trapped/i, 'Trapped'], [/making the target flinch/i, 'Flinching'],
-  ] as const) if (pattern.test(description)) {
-    const around = description.slice(Math.max(0, description.search(pattern) - 80), description.search(pattern) + 30);
-    const interference = condition === 'Trapped' || condition === 'Flinching';
-    const chance = /chance/i.test(around) ? procChance(around, interference ? 'interference' : null) : 100;
-    const optional = chance === null || chance < 100;
-    outcomes.push({ id: `${action.id}:condition:${condition}`, optional, effect: interference ? 'interference' : 'status-condition',
-      label: `${optional ? procLabel(chance) : ''}${condition}`, apply: { kind: 'enemy-condition', condition } });
+  // The Bridge Between Pokémon and Humans (×6) / "Lunge" Stat ↓×3 multiply drops from the user's own move effects.
+  const dropMultiplier = move && action.kind !== 'trainer-move' ? moveStatDropMultiplier(move.id, actorMechanics) : 1;
+  for (const effect of textInForm(readMoveText(move?.description ?? null), form).enemy) {
+    const interference = effect.kind === 'condition' && INTERFERENCE.includes(effect.condition);
+    // The base chance, raised by the user's On a Roll / Aggravation passives.
+    const chance = effect.chance === 100 ? 100 : effectiveProcChance(effect.chance, effect.kind === 'stat' ? 'stat-lowering' : interference ? 'interference' : null, actorMechanics);
+    const optional = chance < 100;
+    const proc = optional ? `Proc (${Math.round(chance * 100) / 100}%): ` : '';
+    const common = { optional, ...(effect.firstUseOnly ? { firstUseOnly: true } : {}) };
+    if (effect.kind === 'stat') {
+      const key = `${effect.stat}Rank` as const, ranks = effect.ranks * dropMultiplier;
+      outcomes.push({ ...common, id: `${action.id}:${key}:${outcomes.length}`, effect: 'stat-drop',
+        label: `${proc}enemy ${STAT_NAMES[effect.stat]} −${ranks}`, apply: { kind: 'enemy-stat', key, ranks } });
+    } else if (effect.kind === 'rebuff') {
+      const type = effect.typeId === STELLAR_TYPE_ID ? 'Stellar' : POKEMON_TYPES.find(([id]) => id === effect.typeId)?.[1];
+      outcomes.push({ ...common, id: `${action.id}:rebuff:${effect.typeId}`, effect: 'rebuff-drop', label: `${proc}enemy ${type} Type Rebuff −${effect.ranks}`,
+        apply: { kind: 'enemy-rebuff', typeId: effect.typeId, ranks: effect.ranks } });
+    } else if (effect.kind === 'break') outcomes.push({ ...common, id: `${action.id}:break:${effect.category}`, effect: 'move-break',
+      label: `${proc}${effect.category} Move Break`, apply: { kind: 'enemy-break', category: effect.category } });
+    else outcomes.push({ ...common, id: `${action.id}:condition:${effect.condition}`, effect: interference ? 'interference' : 'status-condition',
+      label: `${proc}${effect.condition}`, apply: { kind: 'enemy-condition', condition: effect.condition } });
   }
   for (const outcome of moveGaugeRefreshOutcomes(action, actorMechanics)) {
     if (outcome.chance === 1) continue; // Guaranteed restoration executes automatically.
@@ -259,7 +260,9 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
   const spread = (outcome: OutcomeOption) => spreads.some((m) => (m.effects === 'stat-drops' ? outcome.effect === 'stat-drop' : outcome.effect === 'status-condition')
     && (m.moves === 'all' || action.pokemonStatusMove === true));
   const allIds = aliveEnemies(s).map((enemy) => enemy.id);
-  const own = moveOutcomes(action, s.builds, s.mechanicsByPair);
+  const actor = s.battle.pairStates[action.actorPairId];
+  const own = moveOutcomes(action, s.builds, s.mechanicsByPair, actor?.form)
+    .filter((outcome) => !outcome.firstUseOnly || !actor?.actionUses[action.id.split('@')[0]!]);
   const procs = own.flatMap((outcome): OutcomeOption[] => spread(outcome)
     ? allIds.map((id) => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label} (spread)`, enemyId: id }))
     : [outcome]);
@@ -272,6 +275,7 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     const enemy = s.enemies.find((e) => e.id === outcome.enemyId);
     if (!enemy || !outcome.apply) return true;
     if (outcome.apply.kind === 'enemy-condition') return !enemy.conditionImmunities?.includes(outcome.apply.condition.toLowerCase());
+    if (outcome.apply.kind !== 'enemy-stat') return true;
     return !enemy.statDropImmunities?.includes(outcome.apply.key.replace(/Rank$/, '') as RankStat);
   };
   // Passive chance procs and random picks: applied by the engine only when ticked.
@@ -301,6 +305,10 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
     if (!outcome.apply) continue;
     const enemy = s.enemies.find((e) => e.id === outcome.enemyId) ?? selectedEnemy(s);
     if (outcome.apply.kind === 'enemy-stat') enemy[outcome.apply.key] = Math.max(-6, (enemy[outcome.apply.key] ?? 0) - outcome.apply.ranks);
+    else if (outcome.apply.kind === 'enemy-rebuff') enemy.typeRebuffRanks = { ...enemy.typeRebuffRanks,
+      [outcome.apply.typeId]: Math.max(-3, (enemy.typeRebuffRanks[outcome.apply.typeId] ?? 0) - outcome.apply.ranks) };
+    else if (outcome.apply.kind === 'enemy-break') s.battle.opponentBreaks = { ...s.battle.opponentBreaks, [enemy.id]: {
+      ...s.battle.opponentBreaks?.[enemy.id], [outcome.apply.category]: { multiplier: MOVE_BREAK.multiplier, remainingMoves: MOVE_BREAK.opponentMoves } } };
     else if (!enemy.conditions.includes(outcome.apply.condition)) enemy.conditions.push(outcome.apply.condition);
   }
   writeEnemies(s);

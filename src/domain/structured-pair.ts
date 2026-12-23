@@ -16,6 +16,15 @@ export interface StructuredMove {
   parameters: Array<string | null>;
 }
 
+/** A move the pair gets during battle (another form's move, a Tera Terastal move, a move that turns into another one). */
+export interface InBattleMove {
+  move: StructuredMove;
+  /** Move or sync move whose place it takes; null for an additional move (Tera moves). */
+  replaces: number | null;
+  /** In-battle forms that have it; null = every form, once the replaced move has been used ("Replaces this move with …"). */
+  forms: string[] | null;
+}
+
 export interface StructuredPair {
   schemaVersion: 2;
   id: string;
@@ -51,6 +60,7 @@ export interface StructuredPair {
   };
   moves: StructuredMove[];
   syncMove: StructuredMove | null;
+  inBattleMoves?: InBattleMove[];
   passiveSkillIds: number[];
   /** In-battle forms (Mega, Primal, Tera, sync-move variants) and the starting one; see data/normalized/pair-forms.json. */
   forms?: import('../importers/pair-forms.js').PairForm[];

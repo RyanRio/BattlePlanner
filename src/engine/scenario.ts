@@ -8,6 +8,7 @@ import { calculateDamage } from './damage.js';
 import { resolveMovePowerMultipliers } from './move-power-multiplier.js';
 import { targetProtectionBypasses } from './proc-chance.js';
 import { multistrikeOf } from './multistrike.js';
+import { findPairMove, isSyncMove } from './pair-moves.js';
 import { resolveMoveTextPower } from './move-text-power.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
@@ -73,14 +74,16 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   }
   const warnings: ScenarioWarning[] = [];
   const team = [scenario.focal.pair, ...scenario.partners.map((partner) => partner.pair)];
-  const rawMove = scenario.focal.pair.moves.find((candidate) => candidate.id === scenario.moveId)
-    ?? (scenario.focal.pair.syncMove?.id === scenario.moveId ? scenario.focal.pair.syncMove : null);
+  const rawMove = findPairMove(scenario.focal.pair, scenario.moveId);
   if (!rawMove) throw new Error(`Move ${scenario.moveId} is not available to ${scenario.focal.pair.displayName}.`);
-  const isSync = scenario.focal.pair.syncMove?.id === rawMove.id;
+  const isSync = isSyncMove(scenario.focal.pair, rawMove);
   const superawakening = superawakeningBonuses(scenario.focal);
   const hasTechSyncEffect = isSync && ((scenario.focal.isEx === true && scenario.focal.pair.roleId === 3)
     || (scenario.focal.exRoleUnlocked === true && scenario.focal.pair.exRoleId === 3));
-  const innateAoe = rawMove.target === 'OpponentAll';
+  // "Replaces the effects … when it is in Stellar Form … The target becomes all opposing sync pairs."
+  const formText = rawMove.description?.replace(/\s+/g, ' ').match(/when it is in (.+?)\. (.*)$/);
+  const formAoe = !!formText && scenario.focal.pair.currentForm?.endsWith(formText[1]!) === true && /The target becomes all opposing sync pairs/.test(formText[2]!);
+  const innateAoe = rawMove.target === 'OpponentAll' || formAoe;
   const exStrikeAoe = isSync && scenario.focal.isEx === true && (scenario.focal.pair.roleId <= 1
     || (scenario.focal.exRoleUnlocked === true && scenario.focal.pair.exRoleId !== null && scenario.focal.pair.exRoleId <= 1));
   let targetsHit = Math.min(scenario.state.targetCount, innateAoe || exStrikeAoe ? scenario.state.targetCount : 1);

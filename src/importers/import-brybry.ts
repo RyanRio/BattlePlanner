@@ -8,8 +8,8 @@ import type { StructuredPair } from '../domain/structured-pair.js';
 import { BRYBRY_FILES, localStructuredFilename } from './brybry-sources.js';
 import { buildGameForms } from './game-forms.js';
 import { assertStableIds, assignTrackerIds, buildPairCatalog, type CatalogTables, type TrackerPair } from './pair-catalog.js';
-import { withPairForms } from './pair-forms.js';
-import { normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
+import { withInBattleMoves, withPairForms } from './pair-forms.js';
+import { mapMove, normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const input = join(root, 'data/raw/brybry-structured');
@@ -46,7 +46,7 @@ assertStableIds(previous, ids);
 const named = found.map((pair) => ({ ...pair, trackerPairId: ids.get(pair.id) ?? pair.trackerPairId }))
   .sort((a, b) => a.displayName.localeCompare(b.displayName));
 const forms = buildGameForms(named, { ...tables, variations: rows('MonsterVariation'), enhancements: rows('MonsterEnhancement'), formNames: names('monster_form') });
-const pairs = withPairForms(named, forms);
+const pairs = withInBattleMoves(withPairForms(named, forms), forms, (id) => mapMove(id, dataset));
 const catalog = buildPairCatalog(pairs, tables);
 
 const imported = new Set(pairs.map((pair) => pair.trainerId));

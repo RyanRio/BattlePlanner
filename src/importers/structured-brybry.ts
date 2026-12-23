@@ -79,28 +79,14 @@ function mapMove(moveId: number, dataset: Dataset): StructuredMove | null {
 }
 
 /**
- * Add hand-written ids (config/early-tracker-ids.json, trainer id -> tracker id) for pairs SyncPairsTracker does not list yet.
- * Changes `trackerIds` and returns the trainer ids it added. Throws if the tracker lists the pair under another id, or uses
- * the id for another pair: GVGPlanner's saved teams would point at the wrong pair.
+ * Grid cell ids as saved builds have them. Until 2.76 Brybry listed ids above 32 bits (cells 100+ of the Academy pairs) wrapped
+ * to 32 bits; it now gives them in full, which would drop those cells from every saved build.
  */
-export function addEarlyTrackerIds(trackerIds: Map<string, string>, early: Readonly<Record<string, string>>): string[] {
-  const added: string[] = [];
-  for (const [trainerId, id] of Object.entries(early)) {
-    const listed = trackerIds.get(trainerId);
-    if (listed === id) continue;
-    if (listed) throw new Error(`Trainer ${trainerId} has early id ${id}, but SyncPairsTracker uses ${listed}. Fix config/early-tracker-ids.json.`);
-    if ([...trackerIds.values()].includes(id)) throw new Error(`Early id ${id} (trainer ${trainerId}) already belongs to another pair.`);
-    trackerIds.set(trainerId, id);
-    added.push(trainerId);
-  }
-  return added;
-}
+export const savedCellId = (cellId: unknown): number => Number(cellId) % 2 ** 32;
 
 export function normalizeStructuredPairs(
   dataset: Dataset,
   sourceVersion: string,
-  /** SyncPairsTracker canonical id (dexNumber|pokemonNumber, as GVGPlanner uses) by game trainer id. */
-  trackerIdsByTrainer: ReadonlyMap<string, string> = new Map(),
 ): StructuredPair[] {
   const trainers = asRecords(dataset, 'Trainer').filter((trainer) =>
     trainer.scheduleId !== 'NEVER_CHECK_DICTIONARY' && trainer.scheduleId !== 'NEVER' && Number(trainer.scoutMethod) !== 3);
@@ -113,6 +99,8 @@ export function normalizeStructuredPairs(
   const teamSkillRows = asRecords(dataset, 'TeamSkill');
   const teamSkillTags = asNames(dataset, 'team_skill_tag');
   const monsterNames = asNames(dataset, 'monster_name');
+  const superawakenings = new Map(asRecords(dataset, 'TrainerSpecialAwaking').map((row) => [String(row.trainerId), Number(row.passiveSkillId)]));
+  const childPassives = new Map(asRecords(dataset, 'PassiveSkillChild').map((row) => [Number(row.passiveSkillId), numericArray(row.passiveSkillChildIds)]));
 
   return trainers.flatMap((trainer): StructuredPair[] => {
     const trainerId = String(trainer.trainerId);
@@ -140,14 +128,13 @@ export function normalizeStructuredPairs(
         group: (groupNumber === 2001 ? 'type' : groupNumber < 2004 ? 'category' : 'description') as 'type' | 'category' | 'description',
       }];
     });
-    const trainerNumber = String(trainerBase.actorId ?? '').match(/^ch(\d{4})/)?.[1];
-    const pokemonNumber = Number(monsterBase.dexNumber).toString().padStart(4, '0');
+    const superawakening = superawakenings.get(trainerId);
     const grid = panels.filter((panel) => String(panel.trainerId) === trainerId && Number(panel.version) === 0).map((panel) => {
       const conditions = Array.isArray(panel.conditionIds) ? panel.conditionIds.map(Number) : [];
       const levels = conditions.map((conditionId) => releaseConditions.find((condition) => Number(condition.conditionId) === conditionId))
         .filter((condition) => condition && [6, 7].includes(Number(condition.type))).map((condition) => Number(condition!.parameter));
       return {
-        cellId: Number(panel.cellId), abilityId: String(panel.abilityId),
+        cellId: savedCellId(panel.cellId), abilityId: String(panel.abilityId),
         energyCost: Number(panel.energyCost), orbCost: Number(panel.orbCost), requiredMoveLevel: Math.max(1, ...levels),
         x: Number(panel.x), y: Number(panel.y), z: Number(panel.z),
       };
@@ -156,9 +143,8 @@ export function normalizeStructuredPairs(
       schemaVersion: 2,
       id: trainerId,
       trainerId,
-      // Pair identity comes from SyncPairsTracker itself (matched on the game's trainer id), never derived from names or
-      // numbers: an unmatched or ambiguous pair is explicitly unmapped, unless config/early-tracker-ids.json names its id.
-      trackerPairId: trackerIdsByTrainer.get(trainerId) ?? `unmapped:${trainerId}`,
+      // import-brybry puts the SyncPairsTracker id here (see pair-catalog.ts); a pair without one stays explicitly unmapped.
+      trackerPairId: `unmapped:${trainerId}`,
       trainerBaseId: Number(trainer.trainerBaseId),
       monsterId: String(trainer.monsterId),
       monsterBaseId: Number(monster.monsterBaseId),
@@ -173,6 +159,7 @@ export function normalizeStructuredPairs(
       exAvailable: trainer.exScheduleId !== 'NEVER',
       exRoleId: Number(exRoles.find((role) => String(role.trainerId) === trainerId)?.role ?? -1) >= 0
         ? Number(exRoles.find((role) => String(role.trainerId) === trainerId)!.role) : null,
+      ...(superawakening ? { superawakening: { maxLevel: 5 as const, passiveId: superawakening, passiveSkillIds: childPassives.get(superawakening) ?? [] } } : {}),
       stats: {
         maxLevel: buildStats(monster, 6),
         maxLevelFiveStarPlus: addPotential(buildStats(monster, 6)),

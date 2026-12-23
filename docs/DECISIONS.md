@@ -29,3 +29,9 @@
 **Decision:** validate individual state transitions and damage traces before implementing team and move-sequence search.
 
 **Why:** an optimizer magnifies engine errors and can exploit omissions. A replayable, tested simulator is the correctness boundary.
+
+## ADR-005: Brybry is the source for pair data
+
+**Decision:** pairs, their Superawakening, in-battle forms and new pair ids come from Brybry's copy of the game tables. SyncPairsTracker keeps the pair ids already in use, and supplies icons and tags to GVGPlanner. The absolutelypm datamine supplies Gym Battles and is GVGPlanner's cross-check for new pairs. (Ryan, 2026-12-22.)
+
+**Why:** it is the only source with every pair and the game's own ids, and it had 2.76 within an hour of release. It replaced a PoMaTools download (Superawakening) and a sheet snapshot saved on one PC (forms), which new pairs were missing from. The datamine lists only pairs new since 2.71, as text without ids.

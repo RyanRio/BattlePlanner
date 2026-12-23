@@ -1,8 +1,15 @@
+// npm.cmd run import:brybry — the sync pairs, from Brybry's copy of the game data (npm.cmd run fetch:brybry downloads it).
+// Writes data/normalized/structured-pairs.json (moves, passives, stats, Superawakening, in-battle forms), pair-forms.json,
+// pair-catalog.json (the pair list GVGPlanner's catalog is built from) and structured-import-report.json.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { StructuredPair } from '../domain/structured-pair.js';
 import { BRYBRY_FILES, localStructuredFilename } from './brybry-sources.js';
-import { addEarlyTrackerIds, normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
+import { buildGameForms } from './game-forms.js';
+import { assertStableIds, assignTrackerIds, buildPairCatalog, type CatalogTables, type TrackerPair } from './pair-catalog.js';
+import { withPairForms } from './pair-forms.js';
+import { normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const input = join(root, 'data/raw/brybry-structured');
@@ -10,40 +17,58 @@ const output = join(root, 'data/normalized');
 const dataset: Dataset = {};
 
 for (const remotePath of BRYBRY_FILES) {
-  const json = JSON.parse(await readFile(join(input, localStructuredFilename(remotePath)), 'utf8')) as { entries?: Record<string, unknown>[] } | Record<string, string>;
+  const text = await readFile(join(input, localStructuredFilename(remotePath)), 'utf8').catch(() => {
+    throw new Error(`Missing ${remotePath}. Run npm.cmd run fetch:brybry first.`);
+  });
+  const json = JSON.parse(text) as { entries?: Record<string, unknown>[] } | Record<string, string>;
   const key = remotePath.split('/').at(-1)!.replace(/_en\.json$|\.json$/g, '');
   dataset[key] = 'entries' in json && Array.isArray(json.entries) ? json.entries : json as Record<string, string>;
 }
+const rows = (name: string) => dataset[name] as Record<string, unknown>[];
+const names = (name: string) => dataset[name] as Record<string, string>;
 
-const versions = dataset.version_release_dates as Record<string, unknown>[];
-const sourceVersion = String(versions[0]?.version ?? 'unknown');
+const sourceVersion = String(rows('version_release_dates')[0]?.version ?? 'unknown');
 const trackerDataPath = resolve(root, '../GauntletPlanner/SyncPairsTracker/js/syncpairs.json');
-const trackerModule = JSON.parse(await readFile(trackerDataPath, 'utf8')) as {
-  SYNCPAIRS: Array<{ trainerId: string; dexNumber: string; pokemonNumber: string; trainerName: string; trainerAlt?: string; pokemonName: string }>;
+const tracker = (JSON.parse(await readFile(trackerDataPath, 'utf8')) as {
+  SYNCPAIRS: Array<TrackerPair & { trainerName: string; trainerAlt?: string; pokemonName: string }>;
+}).SYNCPAIRS;
+
+const tables: CatalogTables = {
+  trainers: rows('Trainer'), trainerBases: rows('TrainerBase'), monsters: rows('Monster'), monsterBases: rows('MonsterBase'),
+  evolutions: rows('MonsterEvolution'), schedules: rows('Schedule'), monsterNames: names('monster_name'), trainerNames: names('trainer_name'),
 };
-// SyncPairsTracker's canonical id (GVGPlanner's pair identity) by game trainer id; a trainer id with several tracker
-// entries (player pairs) stays unmapped rather than guessed.
-const trackerByTrainer = new Map<string, string[]>();
-for (const pair of trackerModule.SYNCPAIRS) trackerByTrainer.set(pair.trainerId, [...(trackerByTrainer.get(pair.trainerId) ?? []), `${pair.dexNumber}|${pair.pokemonNumber}`]);
-const trackerIdsByTrainer = new Map([...trackerByTrainer].filter(([, ids]) => ids.length === 1).map(([trainerId, ids]) => [trainerId, ids[0]!]));
-// Datamined pairs SyncPairsTracker does not list yet, with the id its numbering gives. Its own entry wins once it exists.
-const early = JSON.parse(await readFile(join(root, 'config/early-tracker-ids.json'), 'utf8')) as Record<string, string>;
-const earlyTrackerIds = addEarlyTrackerIds(trackerIdsByTrainer, early);
-const pairs = normalizeStructuredPairs(dataset, sourceVersion, trackerIdsByTrainer).sort((a, b) => a.displayName.localeCompare(b.displayName));
+const found = normalizeStructuredPairs(dataset, sourceVersion);
+const { ids, derived } = assignTrackerIds(tracker, new Set(found.map((pair) => pair.id)), tables);
+const previous = await readFile(join(output, 'structured-pairs.json'), 'utf8')
+  .then((text) => (JSON.parse(text) as { pairs: StructuredPair[] }).pairs, () => []);
+assertStableIds(previous, ids);
+
+const named = found.map((pair) => ({ ...pair, trackerPairId: ids.get(pair.id) ?? pair.trackerPairId }))
+  .sort((a, b) => a.displayName.localeCompare(b.displayName));
+const forms = buildGameForms(named, { ...tables, variations: rows('MonsterVariation'), enhancements: rows('MonsterEnhancement'), formNames: names('monster_form') });
+const pairs = withPairForms(named, forms);
+const catalog = buildPairCatalog(pairs, tables);
+
 const imported = new Set(pairs.map((pair) => pair.trainerId));
 const report = {
   generatedAt: new Date().toISOString(), sourceVersion, pairCount: pairs.length,
   moveCount: pairs.reduce((sum, pair) => sum + pair.moves.length, 0),
   syncMoveCount: pairs.filter((pair) => pair.syncMove).length,
+  superawakeningCount: pairs.filter((pair) => pair.superawakening).length,
+  formPairCount: Object.keys(forms.pairs).length,
   missingMoveNames: pairs.flatMap((pair) => pair.moves).filter((move) => move.name === `Move ${move.id}`).length,
   missingPokemonNames: pairs.filter((pair) => pair.pokemonName.startsWith('Monster ')).length,
-  // Identity: pairs with no single SyncPairsTracker entry, and tracker pairs our source data does not have yet.
+  // Identity: pairs whose id is worked out because SyncPairsTracker does not list them yet, pairs with no single tracker
+  // entry, and tracker pairs our source data does not have yet.
+  derivedTrackerIds: pairs.filter((pair) => derived.includes(pair.id)).map((pair) => `${pair.trackerPairId} ${pair.displayName} (${pair.trainerId})`),
   unmappedPairs: pairs.filter((pair) => pair.trackerPairId.startsWith('unmapped:')).map((pair) => `${pair.displayName} (${pair.trainerId})`),
-  earlyTrackerIds: pairs.filter((pair) => earlyTrackerIds.includes(pair.trainerId)).map((pair) => `${pair.trackerPairId} ${pair.displayName} (${pair.trainerId})`),
-  trackerPairsWithoutData: trackerModule.SYNCPAIRS.filter((pair) => !imported.has(pair.trainerId))
+  trackerPairsWithoutData: tracker.filter((pair) => !imported.has(pair.trainerId))
     .map((pair) => `${pair.dexNumber}|${pair.pokemonNumber} ${pair.trainerName}${pair.trainerAlt ? ` (${pair.trainerAlt})` : ''} & ${pair.pokemonName}`),
 };
 await mkdir(output, { recursive: true });
 await writeFile(join(output, 'structured-pairs.json'), `${JSON.stringify({ schemaVersion: 2, pairs }, null, 2)}\n`);
+await writeFile(join(output, 'pair-forms.json'), `${JSON.stringify(forms, null, 2)}\n`);
+await writeFile(join(output, 'pair-catalog.json'), `${JSON.stringify({ schemaVersion: 1, sourceVersion })
+  .slice(0, -1)},"pairs":[\n${catalog.map((pair) => JSON.stringify(pair)).join(',\n')}\n]}\n`);
 await writeFile(join(output, 'structured-import-report.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report, null, 2));

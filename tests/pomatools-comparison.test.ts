@@ -11,7 +11,10 @@ import { evaluateAttack } from '../src/engine/scenario.js';
 const json = async (path: string) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const cases = await json('./fixtures/pomatools-attacks.json') as RecordedCase[];
 const moveTextCases = await json('./fixtures/pomatools-move-text-attacks.json') as RecordedCase[];
-const pairs = new Map((await json('../data/normalized/structured-pairs.json') as { pairs: StructuredPair[] }).pairs.map((pair) => [pair.id, pair]));
+// Recorded with game data 2.75: a grid is stored as positions, and 2.76 put these new cells before the end of this pair's grid.
+const ADDED_SINCE: Record<string, readonly number[]> = { '10303400000': [1030340051, 1030340052, 1030340053, 1030340054, 1030340055, 1030340056] };
+const pairs = new Map((await json('../data/normalized/structured-pairs.json') as { pairs: StructuredPair[] }).pairs
+  .map((pair) => [pair.id, { ...pair, grid: pair.grid.filter((cell) => !ADDED_SINCE[pair.id]?.includes(cell.cellId)) }]));
 const mechanics = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
 
 test('base damage formula matches attacks recorded from PoMaTools exactly', () => {

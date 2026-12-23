@@ -4,3 +4,7 @@ export const TERRAIN_TYPE_IDS: Readonly<Record<string, number>> = {
   'Grassy Terrain': 5,
   'Psychic Terrain': 11,
 };
+
+/** Type id of a terrain a condition names: decoded passives say "Grassy Terrain", mechanic specs say its type, "Grass". */
+export const namedTerrainTypeId = (name: string): number | undefined => TERRAIN_TYPE_IDS[name]
+  ?? { Electric: 4, Grass: 5, Psychic: 11 }[name];

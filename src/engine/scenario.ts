@@ -3,7 +3,7 @@ import type { TypedMechanic } from '../domain/mechanics.js';
 import type { ModifierCondition } from '../domain/mechanic-spec.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
-import { TERRAIN_TYPE_IDS } from './terrain.js';
+import { namedTerrainTypeId } from './terrain.js';
 import { calculateDamage } from './damage.js';
 import { resolveMovePowerMultipliers } from './move-power-multiplier.js';
 import { targetProtectionBypasses } from './proc-chance.js';
@@ -181,8 +181,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (condition.kind === 'weather') return scenario.state.weather !== 'none'
       && (condition.weather === 'any' || condition.weather === scenario.state.weather);
     if (condition.kind === 'terrain') return scenario.state.terrainTypeId !== null
-      && (condition.terrain === 'any' || (TERRAIN_TYPE_IDS[condition.terrain] !== undefined
-        && TERRAIN_TYPE_IDS[condition.terrain] === scenario.state.terrainTypeId));
+      && (condition.terrain === 'any' || namedTerrainTypeId(condition.terrain) === scenario.state.terrainTypeId);
     if (condition.kind === 'zone') return scenario.state.zoneTypeId !== null
       && (condition.zone === 'any' || POKEMON_TYPES.some(([id, name]) =>
         id === scenario.state.zoneTypeId && name === condition.zone));

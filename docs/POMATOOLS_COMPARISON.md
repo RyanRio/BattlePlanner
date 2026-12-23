@@ -57,6 +57,6 @@ similar) below full HP, and anything that needs the target's sync buffs or remai
 - Only circles on the allies' side that are still running count. Before, an expired circle or one on the opponents' side could also boost our damage,
   which was a mistake. Skills that need an allied circle already followed this rule.
 - Arc Suit Kieran's "Big Attack Snack" is +200% sync power while the Sitrus Berry has uses left, PoMaTools's model for it.
-- PoMaTools has no model for the grid skill "Grassy Terrain: P-Moves & S-Moves ↑3" (13087203). We use the usual 10% per rank, so 30%.
+- PoMaTools has no model for the grid skill "Grassy Terrain: P-Moves & S-Moves ↑3" (13087203). We use the usual 10% per rank, so 30%. Until 2026-12-23 the engine ignored it (and 12 other passives for one terrain), because specs name a terrain by its type ("Grass").
 
 None of these has been checked in game.

@@ -49,3 +49,12 @@ None of these sizes has been checked in game. Where PoMaTools and the text disag
 Still not calculated, with an `unsupported-move-power` warning: power that depends on earlier moves or on damage taken (Fury Cutter, Ceaseless Edge,
 Fighting Spirit Icicle Crash, Stomping Tantrum, Rage Fist of Friendship, the counterattacks), Terapagos's Tera Starstorm, HP-scaled moves (Eruption and
 similar) below full HP, and anything that needs the target's sync buffs or remaining HP when the scenario does not give them.
+
+## Circles and Big Attack Snack (2026-12-23)
+
+- Several allied circles multiply, each by its own number of matching pairs (`circleMultiplier` in `action-damage.ts`), as PoMaTools does. Before,
+  only the first active circle counted.
+- Arc Suit Kieran's "Big Attack Snack" is +200% sync power while the Sitrus Berry has uses left, PoMaTools's model for it.
+- PoMaTools has no model for the grid skill "Grassy Terrain: P-Moves & S-Moves ↑3" (13087203). We use the usual 10% per rank, so 30%.
+
+None of these has been checked in game.

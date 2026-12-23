@@ -913,6 +913,12 @@ function decodeDragonResourcePassive(passive: ResolvedPassiveText): TypedMechani
       return [{ kind: 'sync-mp-power', moveName: 'Lum Berry', amount: 1, additive: 2 }];
     return unsupported();
   }
+  // Same calculator model (LogicType.Berry, +2 additive sync power), read 2026-12-23 from index-D73CEXkh.js. The healing is ignored.
+  if (passive.id === 99053401 || /^Big Attack Snack$/i.test(passive.name)) {
+    if (!passive.childIds.length && /^Reduces the MP for the user['\u2019]s Sitrus Berry by one and grants all of the following effects when it uses its sync move: Powers up the user['\u2019]s sync move\. Restores the user['\u2019]s HP by approximately 30% of its maximum HP\.$/.test(text))
+      return [{ kind: 'sync-mp-power', moveName: 'Sitrus Berry', amount: 1, additive: 2 }];
+    return unsupported();
+  }
   if (passive.id === 13022402 || /^Circle: Attack Move DR\b/i.test(passive.name)) {
     // Other ranks require their own coefficient evidence.
     if (passive.id === 13022402 && passive.name === 'Circle: Attack Move DR 2' && !passive.childIds.length

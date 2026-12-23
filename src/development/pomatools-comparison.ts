@@ -76,10 +76,10 @@ export function evaluateRecordedAttack(recorded: RecordedCase, attack: RecordedA
   return evaluateAttack({
     focal: buildOf(pairInForm(base, mega), recorded.b, st), partners: [partners[0]!, partners[1]!], moveId,
     enemy: { defense: st.d, specialDefense: st.d, defenseRank: st.td, specialDefenseRank: st.ts,
-      typeRebuffRanks: st.rb ? { [st.rbT]: st.rb } : {}, statReductionMitigation: st.slr / 10, conditions: st.ab ? [STATUS[st.ab]!] : [] },
+      typeRebuffRanks: st.rb ? { [st.rbT]: st.rb } : {}, currentHPPercent: 100, syncBuffRanks: 0, statReductionMitigation: st.slr / 10, conditions: st.ab ? [STATUS[st.ab]!] : [] },
     state: {
       currentHPPercent: st.hp, attackRank: st.ra, specialAttackRank: st.rs, defenseRank: st.rd, specialDefenseRank: st.rsd,
-      speedRank: st.rsp, critical: st.cr === 1, syncBuffRanks: st.sb,
+      speedRank: st.rsp, criticalRateRank: 3, moveGaugeUsed: 6, critical: st.cr === 1, syncBuffRanks: st.sb,
       weather: field?.k === 'w' ? field.b as 'sun' | 'rain' : 'none', weatherVariant: variant,
       terrainTypeId: field?.k === 't' ? field.b as number : null, terrainVariant: variant,
       zoneTypeId: field?.k === 'z' ? field.b as number : null, zoneVariant: variant,

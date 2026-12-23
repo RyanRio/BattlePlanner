@@ -8,6 +8,7 @@ import { calculateDamage } from './damage.js';
 import { resolveMovePowerMultipliers } from './move-power-multiplier.js';
 import { targetProtectionBypasses } from './proc-chance.js';
 import { multistrikeOf } from './multistrike.js';
+import { resolveMoveTextPower } from './move-text-power.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
 import { superawakeningBonuses } from './superawakening.js';
@@ -48,17 +49,6 @@ function battleRuleMultipliers(rules: readonly EnemyDamageRule[], attack: { cate
 }
 
 const rebuffMultiplier = (ranks: number): number => [1, 1.3, 1.5, 1.6][Math.max(0, Math.min(3, -ranks))] ?? 1;
-
-const CONDITIONAL_POWER = /the (?:greater|lower) the power of this attack|this (?:attack|move)[’']s power (?:increases|is doubled|becomes double)|(?:doubles|increases) this attack[’']s power|double the power of this attack/i;
-
-/** Whether the attack's own text changes its power in a way the engine does not calculate, so its damage is understated. */
-function hasUnsupportedMovePower(move: StructuredMove, statusPowerApplies: boolean): boolean {
-  const text = move.description ?? '';
-  return CONDITIONAL_POWER.test(text) && !statusPowerApplies
-    // Handled below, by the caller's movePowerMultiplier (Lush Ivy Cudgel), or by multistrikeOf.
-    && !/Physical Damage Reduction effect and Special Damage Reduction effect apply/i.test(text) && move.id !== 6183
-    && !multistrikeOf(move)?.escalating;
-}
 
 function fieldMultiplier(move: StructuredMove, scenario: AttackScenario): Array<{ label: string; value: number }> {
   const result: Array<{ label: string; value: number }> = [];
@@ -356,17 +346,14 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       ? ` (${gearAction!.applied.map((e) => `${e.slot} ${e.name}`).join(' + ')})` : ''}${gearAction!.notApplied.length
       ? `; not applied: ${gearAction!.notApplied.map((n) => `${n.effect.name} (${n.reason})`).join('; ')}` : ''}`
     : `Gear (manual numbers): ${GEAR_STAT_LABELS[offensiveStat]} +${gearStat}; ${gearScope} +${gearDamagePercent}%`;
-  const statusPower = move.description?.match(/power increases (\d+)% when the target is (paralyzed|asleep|poisoned|burned)/i);
-  const statusMoveMultiplier = statusPower && (scenario.enemy.conditions ?? [])
-    .some((status) => status.toLowerCase().includes(statusPower[2]!.toLowerCase().replace(/ed$/, '')))
-    ? 1 + Number(statusPower[1]) / 100 : 1;
-  if (hasUnsupportedMovePower(rawMove, statusPower != null)) warnings.push({ code: 'unsupported-move-power',
-    message: `${move.name}'s own conditional power increase is not calculated.`, sourceId: String(rawMove.id) });
-
   // Multistrike: every hit is a full damage calculation (user-confirmed), Triple Axel's hit n at n× power.
   const multistrike = multistrikeOf(rawMove);
   const hits = multistrike ? scenario.state.hits ?? multistrike.min : 1;
   if (multistrike && (!Number.isInteger(hits) || hits < multistrike.min || hits > multistrike.max)) throw new Error(`${move.name} hits ${multistrike.min}–${multistrike.max} times, not ${hits}.`);
+  const textPower = resolveMoveTextPower({ move: rawMove, isSync, pair: scenario.focal.pair, state: { ...scenario.state, currentHPPercent },
+    enemy: scenario.enemy, rebuffRanks: effectiveRebuffs, superEffective, escalatingMultistrike: multistrike?.escalating === true });
+  for (const reason of textPower.unsupported) warnings.push({ code: 'unsupported-move-power',
+    message: `${move.name}'s own power change is not calculated: ${reason}.`, sourceId: String(rawMove.id) });
   const powerMultipliers = resolveMovePowerMultipliers(passiveMechanics, isSync, move.typeId, isMaxMove);
   const superawakeningPowerPercent = isSync || isMaxMove ? superawakening.syncPowerPercent : superawakening.movePowerPercent;
   const hitDamage = (hitPower: number) => calculateDamage({
@@ -380,11 +367,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     gridPower,
     additivePowerBoosts,
     conditionalMoveMultiplier: powerMultipliers.type
-      * (scenario.state.movePowerMultiplier ?? 1) * syncTeraMultiplier * hitPower
-
-      * statusMoveMultiplier
-      * (/power is doubled if both the Physical Damage Reduction effect and Special Damage Reduction effect apply/i.test(move.description ?? '')
-        && scenario.state.physicalDamageReduction && scenario.state.specialDamageReduction ? 2 : 1),
+      * (scenario.state.movePowerMultiplier ?? 1) * syncTeraMultiplier * hitPower * textPower.multiplier,
     attackStat: baseStat,
     additiveAttack: gearStat + formStat + teamStat + gridStat,
     additiveAttackSources: [{ label: gearSet ? 'Gear set' : 'Gear', value: gearStat },
@@ -420,7 +403,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       `${gridValidation.energy}/${gridEnergyLimit(scenario.focal.moveLevel)} grid energy`,
       `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`,
       ...(multistrike ? [`${hits} hit${hits === 1 ? '' : 's'}${multistrike.max > multistrike.min && scenario.state.hits === undefined ? ' (minimum; pick the hit count)' : ''}`] : []),
-      ...ruleMultipliers.map((rule) => `${rule.label} ×${rule.value}`), ...appliedPassiveLabels, gearAssumption],
+      ...ruleMultipliers.map((rule) => `${rule.label} ×${rule.value}`), ...textPower.applied.map((label) => `${move.name}'s own text: ${label}`), ...appliedPassiveLabels, gearAssumption],
     warnings,
   };
 }

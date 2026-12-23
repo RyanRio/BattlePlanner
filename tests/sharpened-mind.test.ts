@@ -56,7 +56,7 @@ test('Sharpened Mind selected grid effects use only current user Sp. Atk, with f
       // Synthetic categories isolate scope from damage category; no pair-specific rules.
       const pair: StructuredPair = { ...original, passiveSkillIds: [], teamSkills: [],
         moves: [{ ...originalMove, category, basePower: 100, description: null }],
-        syncMove: { ...original.syncMove, basePower: 100 },
+        syncMove: { ...original.syncMove, basePower: 100, description: null },
         grid: [{ cellId: 1, abilityId: 'center-fixture', energyCost: 0, orbCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 },
           { cellId: 2, abilityId: 'sharpened-mind-fixture', energyCost: 5, orbCost: 0, requiredMoveLevel: 1, x: 1, y: -1, z: 0 }] };
       delete pair.superawakening; delete pair.forms;

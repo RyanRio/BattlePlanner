@@ -33,7 +33,7 @@ export function pairInForm(pair: StructuredPair, form: string | undefined): Stru
   const stats = data.stats
     ? { ...pair.stats, maxLevel: data.stats.maxLevel, formScale: formScaleOf(pair, data.name, data.stats.maxLevel) }
     : pair.stats;
-  return { ...pair, passiveSkillIds: data.passiveSkillIds, stats };
+  return { ...pair, passiveSkillIds: data.passiveSkillIds, stats, currentForm: data.name };
 }
 
 /** Each pair's mechanics for its current form (the union carries every form's mechanics in a form-mechanics entry). */

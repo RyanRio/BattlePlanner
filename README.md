@@ -18,11 +18,13 @@ Grass reports read editable build and gear preconditions from `config/grass-3v3.
 
 Run `npm.cmd run dev` for the local stateful battle simulator. It supports a Teambuilder with reusable sync pair builds and teams that follow shared build updates, PoMaTools grid links, action-by-action damage previews, explicit chance-proc choices, persistent battle state, a cumulative timeline, and undo. See `docs/SIMULATOR.md`.
 
-Refresh pair data, enrich Superawakening metadata, regenerate the supported mechanics catalog, and run compilation plus tests from PowerShell:
+Refresh pair data, regenerate the supported mechanics catalog, and run compilation plus tests from PowerShell:
 
 ```powershell
 npm.cmd run update:data
 ```
+
+Pair data comes from Brybry's copy of the game data: moves, passives, stats, grids, Superawakening and in-battle forms. Pair ids stay SyncPairsTracker's; a pair it does not list yet gets the id its numbering gives, and the import stops if any pair's id would change. `data/normalized/pair-catalog.json` is the pair list GVGPlanner builds its catalog from.
 
 The command stops if any step fails and does not start the dev server. New mechanic families still require decoder/engine support; review `data/normalized/structured-import-report.json` and `data/normalized/mechanics-import-report.json` after refreshing. Run `npm.cmd run dev` separately when ready to use the simulator.
 

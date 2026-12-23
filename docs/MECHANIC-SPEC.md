@@ -193,9 +193,9 @@ Kinds with unusual behavior (`team-sync-follow-up`, `first-status-opponent-effec
 
 ## Forms
 
-In-battle forms come from `npm.cmd run import:forms` (`src/importers/pair-forms.ts`; part of `update:data`), which writes
-`data/normalized/pair-forms.json` and puts `forms` / `baseForm` on the structured pairs. Each form's passives are matched
-to passive ids by name and text (the import fails on any it cannot match). Kinds: `mega`, `primal`, `tera`,
+In-battle forms come from the game's own tables (`src/importers/game-forms.ts`; part of `import:brybry`), which writes
+`data/normalized/pair-forms.json` and puts `forms` / `baseForm` on the structured pairs. A form lists the passives it
+replaces and its stats as percentages of the base form's (the import fails on a kind of form it does not know). Kinds: `mega`, `primal`, `tera`,
 `sync-variant` (Greninja/Cinderace), `alternate` (same-species forms such as Aegislash Blade Forme), and `other` for
 evolution stages: pairs that evolve outside battle always fight fully evolved, so their stats are the final stage's
 (full level curve from the game data). Forms without their own level curve (Megas) have exact stats at level 200 only;

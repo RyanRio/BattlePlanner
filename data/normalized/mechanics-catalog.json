@@ -2565,6 +2565,19 @@
       ]
     },
     {
+      "id": 12023101,
+      "name": "Use “Poison Jab”: MG ↑3",
+      "description": "Charges the user’s move gauge by three when it uses Poison Jab.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Standalone non-damage effect intentionally ignored by user policy; no simulated effect."
+        }
+      ]
+    },
+    {
       "id": 13010102,
       "name": "Power Reserves 2",
       "description": "Powers up the user’s moves when it is in a pinch.",
@@ -7177,6 +7190,19 @@
       ]
     },
     {
+      "id": 13025203,
+      "name": "Hail: Team P-Move & S-Move DR 3",
+      "description": "Reduces damage when an ally is hit by an attack move or sync move during a hailstorm.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13025203",
+          "reason": "Passive semantics not decoded: Hail: Team P-Move & S-Move DR 3"
+        }
+      ]
+    },
+    {
       "id": 13030101,
       "name": "Piercing Gaze",
       "description": "Moves never miss.",
@@ -8140,6 +8166,22 @@
           "kind": "unsupported",
           "sourceId": "13070204",
           "reason": "Passive semantics not decoded: Recoil Removal 4"
+        }
+      ]
+    },
+    {
+      "id": 13070401,
+      "name": "Move: Free Move Next & Recoil Removal 9",
+      "description": "Applies the Free Move Next effect to the user when its move is successful. Negates recoil damage when using moves that have the Recoil effect tag.",
+      "childIds": [
+        13070101,
+        17046509
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13070401",
+          "reason": "Passive semantics not decoded: Move: Free Move Next & Recoil Removal 9"
         }
       ]
     },
@@ -9130,6 +9172,32 @@
       ]
     },
     {
+      "id": 13086401,
+      "name": "Passive 13086401",
+      "description": "",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13086401",
+          "reason": "Passive semantics not decoded: Passive 13086401"
+        }
+      ]
+    },
+    {
+      "id": 13086501,
+      "name": "Passive 13086501",
+      "description": "",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13086501",
+          "reason": "Passive semantics not decoded: Passive 13086501"
+        }
+      ]
+    },
+    {
       "id": 13086601,
       "name": "“Lunge” Power ×3",
       "description": "The power of the user’s Lunge is tripled.",
@@ -9180,6 +9248,32 @@
       ]
     },
     {
+      "id": 13086801,
+      "name": "Take Hit: Team Reduce Physical P-, S-, Max Moves",
+      "description": "Reduces the damage opponents deal with physical attack moves, physical sync moves, and physical max moves.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13086801",
+          "reason": "Passive semantics not decoded: Take Hit: Team Reduce Physical P-, S-, Max Moves"
+        }
+      ]
+    },
+    {
+      "id": 13086901,
+      "name": "Take Hit: Team Reduce Special P-, S-, Max Moves",
+      "description": "Reduces the damage opponents deal with special attack moves, special sync moves, and special max moves.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13086901",
+          "reason": "Passive semantics not decoded: Take Hit: Team Reduce Special P-, S-, Max Moves"
+        }
+      ]
+    },
+    {
       "id": 13087102,
       "name": "Circle: Team P-Moves & S-Moves ↑ 2",
       "description": "Powers up the moves and sync moves of all allied sync pairs when a circle applies to the allied field of play.",
@@ -9206,6 +9300,19 @@
       ]
     },
     {
+      "id": 13087203,
+      "name": "Grassy Terrain: P-Moves & S-Moves ↑ 3",
+      "description": "Powers up the user’s moves and sync move when the terrain is Grassy Terrain.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13087203",
+          "reason": "Passive semantics not decoded: Grassy Terrain: P-Moves & S-Moves ↑ 3"
+        }
+      ]
+    },
+    {
       "id": 13088005,
       "name": "Dark Zone: P-Moves & S-Moves ↑ 5",
       "description": "Powers up the user’s moves and sync move when the zone is a Dark Zone.",
@@ -9228,6 +9335,19 @@
           "kind": "unsupported",
           "sourceId": "13089004",
           "reason": "Passive semantics not decoded: Electric Terrain: Team P-Moves & S-Moves ↑ 4"
+        }
+      ]
+    },
+    {
+      "id": 13090001,
+      "name": "“Poison Jab” Power ×3",
+      "description": "The power of the user’s Poison Jab is tripled.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "13090001",
+          "reason": "Passive semantics not decoded: “Poison Jab” Power ×3"
         }
       ]
     },
@@ -10134,6 +10254,19 @@
       ]
     },
     {
+      "id": 15013302,
+      "name": "1st “Berry” MP 0: Sync CD ↓ 2",
+      "description": "Reduces the user’s sync move countdown by two the first time the remaining MP for its moves that have the Berry effect tag is zero each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "15013302",
+          "reason": "Passive semantics not decoded: 1st “Berry” MP 0: Sync CD ↓ 2"
+        }
+      ]
+    },
+    {
       "id": 15013303,
       "name": "1st “Berry” MP 0: Sync CD ↓ 3",
       "description": "Reduces the user’s sync move countdown by three the first time the remaining MP for its moves that have the Berry effect tag is zero each battle.",
@@ -10417,6 +10550,19 @@
           "kind": "unsupported",
           "sourceId": "15014909",
           "reason": "Passive semantics not decoded: Use Unova Passion: Sync CD ↓ 9"
+        }
+      ]
+    },
+    {
+      "id": 15015001,
+      "name": "Faint: Sync CD ↓ 1",
+      "description": "Reduces the user’s sync move countdown by one just before it faints. When used in a co-op battle, reduces the sync move countdown of a player other than the user by one instead.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "15015001",
+          "reason": "Passive semantics not decoded: Faint: Sync CD ↓ 1"
         }
       ]
     },
@@ -13962,6 +14108,19 @@
           "kind": "unsupported",
           "sourceId": "16018503",
           "reason": "Passive semantics not decoded: Hail: Team S-Moves ↑ 3"
+        }
+      ]
+    },
+    {
+      "id": 16018505,
+      "name": "Hail: Team S-Moves ↑ 5",
+      "description": "Powers up the sync moves of all allied sync pairs during a hailstorm.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "16018505",
+          "reason": "Passive semantics not decoded: Hail: Team S-Moves ↑ 5"
         }
       ]
     },
@@ -19017,6 +19176,19 @@
       ]
     },
     {
+      "id": 17062409,
+      "name": "Super Toxic 9",
+      "description": "Applies the Supereffective ↑ Next effect to the user when the user’s attack move is successful against a poisoned or badly poisoned opponent.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17062409",
+          "reason": "Passive semantics not decoded: Super Toxic 9"
+        }
+      ]
+    },
+    {
       "id": 17062509,
       "name": "Team MAX/Sync Boost (Physical) 9",
       "description": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move or max move.",
@@ -22087,6 +22259,19 @@
       ]
     },
     {
+      "id": 17076209,
+      "name": "Opp Fail: Team Phys & Spec Boost ↑1 9",
+      "description": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank when an opponent’s attack move targeting the user misses.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17076209",
+          "reason": "Passive semantics not decoded: Opp Fail: Team Phys & Spec Boost ↑1 9"
+        }
+      ]
+    },
+    {
       "id": 17076309,
       "name": "Steel Zone Hit: Free Move Next 9",
       "description": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Steel Zone.",
@@ -23782,6 +23967,19 @@
       ]
     },
     {
+      "id": 17085602,
+      "name": "Debut: Sync Move Boost 2",
+      "description": "Increases the user’s Sync Move ↑ Next effect by two ranks the first time it enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "entry-next",
+          "next": "sync",
+          "ranks": 2
+        }
+      ]
+    },
+    {
       "id": 17085603,
       "name": "Debut: Sync Move Boost 3",
       "description": "Increases the user’s Sync Move ↑ Next effect by three ranks the first time it enters a battle each battle.",
@@ -23893,6 +24091,19 @@
               }
             ]
           }
+        }
+      ]
+    },
+    {
+      "id": 17085902,
+      "name": "1st S-Move: Team Physical & Special Boost 2",
+      "description": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by two ranks the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17085902",
+          "reason": "Passive semantics not decoded: 1st S-Move: Team Physical & Special Boost 2"
         }
       ]
     },
@@ -24221,6 +24432,19 @@
           "kind": "unsupported",
           "sourceId": "17087009",
           "reason": "Passive semantics not decoded: P-Move: Team Sync Move Boost ↑1 9"
+        }
+      ]
+    },
+    {
+      "id": 17087305,
+      "name": "Debut: Team Sync Move Boost 5",
+      "description": "Increases the Sync Move ↑ Next effect of all allied sync pairs by five ranks the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17087305",
+          "reason": "Passive semantics not decoded: Debut: Team Sync Move Boost 5"
         }
       ]
     },
@@ -25913,6 +26137,19 @@
       ]
     },
     {
+      "id": 17096404,
+      "name": "S-Move: Special Boost ↑5 4",
+      "description": "Has a chance (50%) of increasing the user’s Special Moves ↑ Next effect by five ranks after using its sync move.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17096404",
+          "reason": "Passive semantics not decoded: S-Move: Special Boost ↑5 4"
+        }
+      ]
+    },
+    {
       "id": 17096409,
       "name": "S-Move: Special Boost ↑5 9",
       "description": "Increases the user’s Special Moves ↑ Next effect by five ranks after using its sync move.",
@@ -26432,6 +26669,19 @@
       ]
     },
     {
+      "id": 17099001,
+      "name": "1st S-Move: Team Special Break",
+      "description": "Applies the Special Move Break effect to all opposing sync pairs the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17099001",
+          "reason": "Passive semantics not decoded: 1st S-Move: Team Special Break"
+        }
+      ]
+    },
+    {
       "id": 17099109,
       "name": "Ally Sets Circle: Team Special Boost ↑1 9",
       "description": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when an ally applies a circle to the allied field of play.",
@@ -26689,6 +26939,19 @@
       ]
     },
     {
+      "id": 17100102,
+      "name": "Entry: Team Physical Boost 2",
+      "description": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks when the user enters a battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17100102",
+          "reason": "Passive semantics not decoded: Entry: Team Physical Boost 2"
+        }
+      ]
+    },
+    {
       "id": 17100502,
       "name": "1st Use Status P-Move: Team Physical & Special Boost 2",
       "description": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by two ranks the first time the user’s Pokémon uses a status move each battle.",
@@ -26698,6 +26961,45 @@
           "kind": "unsupported",
           "sourceId": "17100502",
           "reason": "Passive semantics not decoded: 1st Use Status P-Move: Team Physical & Special Boost 2"
+        }
+      ]
+    },
+    {
+      "id": 17101101,
+      "name": "1st S-Move: Take Next “All” Move",
+      "description": "Applies the Take Next \"All\" Move effect to the user the first time its sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17101101",
+          "reason": "Passive semantics not decoded: 1st S-Move: Take Next “All” Move"
+        }
+      ]
+    },
+    {
+      "id": 17101209,
+      "name": "P-Move: Team Sync Move Boost ↑2 9",
+      "description": "Increases the Sync Move ↑ Next effect of all allied sync pairs by two ranks when the user’s Pokémon uses a move.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17101209",
+          "reason": "Passive semantics not decoded: P-Move: Team Sync Move Boost ↑2 9"
+        }
+      ]
+    },
+    {
+      "id": 17101309,
+      "name": "Move: Special Boost ↑5 9",
+      "description": "Increases the user’s Special Moves ↑ Next effect by five ranks when its move is successful.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "17101309",
+          "reason": "Passive semantics not decoded: Move: Special Boost ↑5 9"
         }
       ]
     },
@@ -33689,6 +33991,19 @@
       ]
     },
     {
+      "id": 18097209,
+      "name": "Sharp Teamwork 9",
+      "description": "Raises the critical-hit rate of all allied sync pairs by one stat rank when the user’s attack move is successful.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18097209",
+          "reason": "Passive semantics not fully decoded: Sharp Teamwork 9"
+        }
+      ]
+    },
+    {
       "id": 18097402,
       "name": "MAX Barricade Buddies 2",
       "description": "Raises the Sp. Def of all allied sync pairs by two stat ranks after using the user’s max move.",
@@ -38178,6 +38493,19 @@
       ]
     },
     {
+      "id": 18119002,
+      "name": "Debut: 7 Stats ↑ 2",
+      "description": "Raises the user’s Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness by two stat ranks the first time it enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18119002",
+          "reason": "Passive semantics not decoded: Debut: 7 Stats ↑ 2"
+        }
+      ]
+    },
+    {
       "id": 18119109,
       "name": "Take Hit: Opp Speed ↓2 9",
       "description": "Lowers the Speed of an opponent that attacked the user by two stat ranks when the user is hit by an attack move.",
@@ -38343,6 +38671,19 @@
           "kind": "unsupported",
           "sourceId": "18120301",
           "reason": "Passive semantics not decoded: Speed ↓ Flip"
+        }
+      ]
+    },
+    {
+      "id": 18120402,
+      "name": "Debut: Attack ↑ 2",
+      "description": "Raises the user’s Attack by two stat ranks the first time it enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18120402",
+          "reason": "Passive semantics not decoded: Debut: Attack ↑ 2"
         }
       ]
     },
@@ -39172,6 +39513,19 @@
       ]
     },
     {
+      "id": 18123601,
+      "name": "Debut: Team 7 Stats ↑ 1",
+      "description": "Raises the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all allied sync pairs by one stat rank the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18123601",
+          "reason": "Passive semantics not decoded: Debut: Team 7 Stats ↑ 1"
+        }
+      ]
+    },
+    {
       "id": 18123701,
       "name": "Close Combat: Attack ↓ & Sp. Atk ↓ 1",
       "description": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s Close Combat is successful.",
@@ -39979,6 +40333,19 @@
           "kind": "entry-team-stat",
           "stat": "specialDefense",
           "ranks": 2
+        }
+      ]
+    },
+    {
+      "id": 18126703,
+      "name": "Debut: Team Defense ↑ & Sp. Def ↑ 3",
+      "description": "Raises the Defense and Sp. Def of all allied sync pairs by three stat ranks the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18126703",
+          "reason": "Passive semantics not decoded: Debut: Team Defense ↑ & Sp. Def ↑ 3"
         }
       ]
     },
@@ -40970,6 +41337,32 @@
       ]
     },
     {
+      "id": 18129904,
+      "name": "S-Tera: Team Defense ↓ 4",
+      "description": "Lowers the Defense of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18129904",
+          "reason": "Passive semantics not decoded: S-Tera: Team Defense ↓ 4"
+        }
+      ]
+    },
+    {
+      "id": 18130104,
+      "name": "S-Tera: Team Sp. Def ↓ 4",
+      "description": "Lowers the Sp. Def of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18130104",
+          "reason": "Passive semantics not decoded: S-Tera: Team Sp. Def ↓ 4"
+        }
+      ]
+    },
+    {
       "id": 18130209,
       "name": "Use Status P-Move: Team Sp. Def ↓3 9",
       "description": "Lowers the Sp. Def of all opposing sync pairs by three stat ranks when the user’s Pokémon uses a status move.",
@@ -40979,6 +41372,32 @@
           "kind": "unsupported",
           "sourceId": "18130209",
           "reason": "Passive semantics not decoded: Use Status P-Move: Team Sp. Def ↓3 9"
+        }
+      ]
+    },
+    {
+      "id": 18130304,
+      "name": "S-Tera: Team Attack ↓ 4",
+      "description": "Lowers the Attack of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18130304",
+          "reason": "Passive semantics not decoded: S-Tera: Team Attack ↓ 4"
+        }
+      ]
+    },
+    {
+      "id": 18130404,
+      "name": "S-Tera: Team Sp. Atk ↓ 4",
+      "description": "Lowers the Sp. Atk of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18130404",
+          "reason": "Passive semantics not decoded: S-Tera: Team Sp. Atk ↓ 4"
         }
       ]
     },
@@ -46343,6 +46762,19 @@
       ]
     },
     {
+      "id": 19071201,
+      "name": "1st Hit: Psychic Terrain",
+      "description": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s attack move is successful each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "19071201",
+          "reason": "Passive semantics not decoded: 1st Hit: Psychic Terrain"
+        }
+      ]
+    },
+    {
       "id": 19071301,
       "name": "Max Move: Fighting Zone",
       "description": "Turns the field of play’s zone into a Fighting Zone after using the user’s max move. (A Fighting Zone powers up Fighting-type attacks.)",
@@ -46512,6 +46944,35 @@
             "id": "Kalos Circle (Special)"
           },
           "extensionSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": 19072401,
+      "name": "Hail & Ice Zone Extension 3",
+      "description": "Extends the duration of a hailstorm when a hailstorm is caused while the user is on the field. Extends the duration of the Ice Zone when the zone turns into an Ice Zone while the user is on the field.",
+      "childIds": [
+        19025203,
+        19025303
+      ],
+      "mechanics": [
+        {
+          "kind": "field-duration-extension",
+          "field": "a hailstorm when a hailstorm is caused while the user is on the field. Extends the duration of the Ice Zone",
+          "seconds": 30
+        }
+      ]
+    },
+    {
+      "id": 19072501,
+      "name": "Ally Sets Ice Zone: Hail",
+      "description": "Causes a hailstorm when an ally turns the field of play’s zone into an Ice Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "19072501",
+          "reason": "Passive semantics not decoded: Ally Sets Ice Zone: Hail"
         }
       ]
     },
@@ -46695,6 +47156,66 @@
           "kind": "unsupported",
           "sourceId": "19073801",
           "reason": "Passive semantics not decoded: 1st T-Move: Electric Terrain"
+        }
+      ]
+    },
+    {
+      "id": 19074701,
+      "name": "1st S-Move: Sync CD ↓3 & Ice Zone",
+      "description": "Reduces the user’s sync move countdown by three the first time its sync move is used each battle. Turns the field of play’s zone into an Ice Zone the first time the user’s sync move is used each battle. (An Ice Zone powers up Ice-type attacks.)",
+      "childIds": [
+        15010303,
+        19050601
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 3,
+          "sourceName": "1st S-Move: Sync CD ↓3 & Ice Zone"
+        }
+      ]
+    },
+    {
+      "id": 19074801,
+      "name": "1st S-Move: Sync CD ↓3 & Paldea C (Spec) on Field",
+      "description": "Reduces the user’s sync move countdown by three the first time its sync move is used each battle. Applies Paldea Circle (Special) to the allied field of play the first time the user’s sync move is used each battle.",
+      "childIds": [
+        15010303,
+        19054101
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 3,
+          "sourceName": "1st S-Move: Sync CD ↓3 & Paldea C (Spec) on Field"
+        }
+      ]
+    },
+    {
+      "id": 19074901,
+      "name": "1st S-Move: Kalos C (Phys) on Field",
+      "description": "Applies Kalos Circle (Physical) to the allied field of play the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "19074901",
+          "reason": "Passive semantics not decoded: 1st S-Move: Kalos C (Phys) on Field"
+        }
+      ]
+    },
+    {
+      "id": 19075001,
+      "name": "1st Hit: Steel Zone",
+      "description": "Turns the field of play’s zone into a Steel Zone the first time the user’s attack move is successful each battle. (A Steel Zone powers up Steel-type attacks.)",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "19075001",
+          "reason": "Passive semantics not decoded: 1st Hit: Steel Zone"
         }
       ]
     },
@@ -47473,6 +47994,19 @@
       ]
     },
     {
+      "id": 23010801,
+      "name": "Expand Reach",
+      "description": "After using the user’s sync move, when a move used by its Pokémon that targets itself or an ally is successful, the target becomes all allied sync pairs. After using the user’s sync move, when a move used by its Pokémon that targets an opponent is successful, the target becomes all opposing sync pairs. The power and chance of applying additional effects of moves affected by this passive skill are not lowered even if there are multiple targets.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "23010801",
+          "reason": "Passive semantics not decoded: Expand Reach"
+        }
+      ]
+    },
+    {
       "id": 23010903,
       "name": "Fortify 3",
       "description": "The user’s Defense and Sp. Def increase 30% when its remaining HP is at half or below.",
@@ -47704,6 +48238,19 @@
               "maxMove": false
             }
           }
+        }
+      ]
+    },
+    {
+      "id": 23012301,
+      "name": "While S-Tera: 5 Stats ↑ 1",
+      "description": "The user’s Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 10% while it is Sync Terastallized.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "23012301",
+          "reason": "Passive semantics not decoded: While S-Tera: 5 Stats ↑ 1"
         }
       ]
     },
@@ -49596,6 +50143,38 @@
       ]
     },
     {
+      "id": 29011601,
+      "name": "Meadow Myth",
+      "description": "Powers up the moves of all allied sync pairs by 10%. Reduces attack move damage taken by all allied sync pairs by 20%. The more allied sync pairs with the Grass theme you have on your team, the higher these percentages are. (Each additional sync pair powers up moves by 10% and reduces damage by 3%. The maximum power-up is 30%, and the maximum damage reduction is 26%.)",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "team-scaled-damage-boost",
+          "scope": "move",
+          "theme": "Grass",
+          "base": 0.1,
+          "perAdditionalPair": 0.1,
+          "maximum": 0.3
+        }
+      ]
+    },
+    {
+      "id": 29011701,
+      "name": "Icicle Myth",
+      "description": "Powers up the moves of all allied sync pairs by 10%. Reduces attack move damage taken by all allied sync pairs by 20%. The more allied sync pairs with the Ice theme you have on your team, the higher these percentages are. (Each additional sync pair powers up moves by 10% and reduces damage by 3%. The maximum power-up is 30%, and the maximum damage reduction is 26%.)",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "team-scaled-damage-boost",
+          "scope": "move",
+          "theme": "Ice",
+          "base": 0.1,
+          "perAdditionalPair": 0.1,
+          "maximum": 0.3
+        }
+      ]
+    },
+    {
       "id": 29020101,
       "name": "Iron Judgment",
       "description": "Raises the Steel Type Rebuff of all allied sync pairs by one rank the first time the user enters a battle each battle. Lowers the Steel Type Rebuff of all opposing sync pairs by one rank the first time the user enters a battle each battle.",
@@ -49920,6 +50499,50 @@
           "kind": "type-rebuff-change",
           "target": "opponents",
           "type": "Electric",
+          "ranks": -1,
+          "trigger": "entry"
+        }
+      ]
+    },
+    {
+      "id": 29021601,
+      "name": "Meadow Judgment",
+      "description": "Raises the Grass Type Rebuff of all allied sync pairs by one rank the first time the user enters a battle each battle. Lowers the Grass Type Rebuff of all opposing sync pairs by one rank the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "type-rebuff-change",
+          "target": "allies",
+          "type": "Grass",
+          "ranks": 1,
+          "trigger": "entry"
+        },
+        {
+          "kind": "type-rebuff-change",
+          "target": "opponents",
+          "type": "Grass",
+          "ranks": -1,
+          "trigger": "entry"
+        }
+      ]
+    },
+    {
+      "id": 29021701,
+      "name": "Icicle Judgment",
+      "description": "Raises the Ice Type Rebuff of all allied sync pairs by one rank the first time the user enters a battle each battle. Lowers the Ice Type Rebuff of all opposing sync pairs by one rank the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "type-rebuff-change",
+          "target": "allies",
+          "type": "Ice",
+          "ranks": 1,
+          "trigger": "entry"
+        },
+        {
+          "kind": "type-rebuff-change",
+          "target": "opponents",
+          "type": "Ice",
           "ranks": -1,
           "trigger": "entry"
         }
@@ -52254,6 +52877,24 @@
           "trigger": "first-sync",
           "ranks": 1,
           "sourceName": "Hot-Blooded Battle Studies"
+        }
+      ]
+    },
+    {
+      "id": 32023501,
+      "name": "Outlaw Hero for the Masses",
+      "description": "Powers up the sync moves of all allied sync pairs when a circle applies to the allied field of play. Reduces the user’s sync move countdown by one the first time its sync move is used each battle. Applies Kalos Circle (Physical) to the allied field of play the first time the user’s sync move is used each battle.",
+      "childIds": [
+        16017302,
+        15010301,
+        19074901
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Outlaw Hero for the Masses"
         }
       ]
     },
@@ -58613,6 +59254,22 @@
       ]
     },
     {
+      "id": 99049101,
+      "name": "Sword Clad in Hatred and Snow",
+      "description": "Increases the amount of damage an opponent takes from physical attack moves, physical sync moves, and physical max moves. Lowers the Defense of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [
+        13086401,
+        18129904
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99049101",
+          "reason": "Passive semantics not decoded: Sword Clad in Hatred and Snow"
+        }
+      ]
+    },
+    {
       "id": 99049201,
       "name": "Vindictiveness of a Coldhearted Loser",
       "description": "Reduces the MP for the user’s X Evasion by one and grants all of the following effects after your team’s sync pair uses their sync move: Raises the user’s evasiveness by two stat ranks. Increases the user’s Physical Moves ↑ Next effect by two ranks.",
@@ -58622,6 +59279,22 @@
           "kind": "unsupported",
           "sourceId": "99049201",
           "reason": "Passive semantics not decoded: Vindictiveness of a Coldhearted Loser"
+        }
+      ]
+    },
+    {
+      "id": 99049301,
+      "name": "Curved Beads of Fiery Envy",
+      "description": "Increases the amount of damage an opponent takes from special attack moves, special sync moves, and special max moves. Lowers the Sp. Def of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [
+        13086501,
+        18130104
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99049301",
+          "reason": "Passive semantics not decoded: Curved Beads of Fiery Envy"
         }
       ]
     },
@@ -58652,6 +59325,38 @@
           "kind": "unsupported",
           "sourceId": "99049501",
           "reason": "Passive semantics not decoded: Burning Flames of Conviction"
+        }
+      ]
+    },
+    {
+      "id": 99049601,
+      "name": "Wooden Tablets of a Wrongdoer’s Grudge",
+      "description": "Reduces the damage opponents deal with physical attack moves, physical sync moves, and physical max moves. Lowers the Attack of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [
+        13086801,
+        18130304
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99049601",
+          "reason": "Passive semantics not decoded: Wooden Tablets of a Wrongdoer’s Grudge"
+        }
+      ]
+    },
+    {
+      "id": 99049701,
+      "name": "Ancient Vessel of Inpoured Fear",
+      "description": "Reduces the damage opponents deal with special attack moves, special sync moves, and special max moves. Lowers the Sp. Atk of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "childIds": [
+        13086901,
+        18130404
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99049701",
+          "reason": "Passive semantics not decoded: Ancient Vessel of Inpoured Fear"
         }
       ]
     },
@@ -58802,6 +59507,19 @@
           "kind": "unsupported",
           "sourceId": "99051101",
           "reason": "Passive semantics not decoded: Let’s Just Destroy Everything!"
+        }
+      ]
+    },
+    {
+      "id": 99051201,
+      "name": "Let’s Get to It!",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Fighting Zone. Restores one MP of the user’s buddy move when an ally turns the field of play’s zone into a Fighting Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99051201",
+          "reason": "Passive semantics not decoded: Let’s Get to It!"
         }
       ]
     },
@@ -59224,6 +59942,83 @@
       ]
     },
     {
+      "id": 99053101,
+      "name": "Burning Passion for the Future",
+      "description": "Powers up the sync moves of all allied sync pairs during a hailstorm. Reduces damage when an ally is hit by an attack move or sync move during a hailstorm. Protects all allied sync pairs from damage from a hailstorm.",
+      "childIds": [
+        16018505,
+        13025203,
+        17013901
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053101",
+          "reason": "Passive semantics not decoded: Burning Passion for the Future"
+        }
+      ]
+    },
+    {
+      "id": 99053201,
+      "name": "Snow Falling and Piling Up",
+      "description": "Causes a hailstorm when an ally turns the field of play’s zone into an Ice Zone. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank when an ally activates a weather, terrain, or zone effect.",
+      "childIds": [
+        19072501,
+        17085009
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053201",
+          "reason": "Passive semantics not decoded: Snow Falling and Piling Up"
+        }
+      ]
+    },
+    {
+      "id": 99053301,
+      "name": "Seven Moods Aligned",
+      "description": "Raises the user’s Sp. Atk by six stat ranks the first time it enters a battle each battle. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
+      "childIds": [
+        18120506,
+        18051501
+      ],
+      "mechanics": [
+        {
+          "kind": "guaranteed-critical",
+          "scope": "move-and-sync"
+        }
+      ]
+    },
+    {
+      "id": 99053401,
+      "name": "Big Attack Snack",
+      "description": "Reduces the MP for the user’s Sitrus Berry by one and grants all of the following effects when it uses its sync move: Powers up the user’s sync move. Restores the user’s HP by approximately 30% of its maximum HP.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053401",
+          "reason": "Passive semantics not decoded: Big Attack Snack"
+        }
+      ]
+    },
+    {
+      "id": 99053501,
+      "name": "Hometown Apple Memories",
+      "description": "Applies the Special Move Break effect to all opposing sync pairs the first time the user’s sync move is used each battle. Turns the field of play’s terrain into Grassy Terrain the first time the user’s sync move is used each battle.",
+      "childIds": [
+        17099001,
+        19053101
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053501",
+          "reason": "Passive semantics not decoded: Hometown Apple Memories"
+        }
+      ]
+    },
+    {
       "id": 99053601,
       "name": "Dragon King of Ancient Skies",
       "description": "Applies Kanto Circle (Special) to the allied field of play the first time the user enters a battle each battle. Applies Kanto Circle (Special) to the allied field of play the first time the user’s sync move is used each battle. Applies the Free Move Next effect to the user when its attack move is successful while a circle applies to the allied field of play.",
@@ -59240,6 +60035,65 @@
             "id": "Kanto Circle (Special)"
           },
           "extensionSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": 99053701,
+      "name": "Repaying Lumiose with Protection",
+      "description": "Extends the duration of Kalos Circle (Physical) when Kalos Circle (Physical) is applied to the allied field of play. Raises the user’s Attack by six stat ranks when it enters a battle. Raises the user’s critical-hit rate by three stat ranks when it enters a battle.",
+      "childIds": [
+        18045906,
+        18041903,
+        19067603
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053701",
+          "reason": "Passive semantics not fully decoded: Repaying Lumiose with Protection"
+        }
+      ]
+    },
+    {
+      "id": 99053801,
+      "name": "Face Any Pinch with a Smile!",
+      "description": "Reduces the user’s sync move countdown by three the first time it applies Kalos Circle (Physical) to the allied field of play each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053801",
+          "reason": "Passive semantics not decoded: Face Any Pinch with a Smile!"
+        }
+      ]
+    },
+    {
+      "id": 99053901,
+      "name": "The Best Part of Battle",
+      "description": "The power of the user’s Poison Jab is tripled. Charges the user’s move gauge by three when it uses Poison Jab.",
+      "childIds": [
+        13090001,
+        12023101
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99053901",
+          "reason": "Passive semantics not decoded: The Best Part of Battle"
+        }
+      ]
+    },
+    {
+      "id": 99054001,
+      "name": "The True Start of Our Adventure!",
+      "description": "Reduces the MP for the user’s Move Gauge Boost by one and grants all of the following effects after your team’s sync pair uses their sync move: Reduces the user’s sync move countdown by three. Charges the user’s move gauge by six.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054001",
+          "reason": "Passive semantics not decoded: The True Start of Our Adventure!"
         }
       ]
     },
@@ -61734,6 +62588,14 @@
       }
     },
     {
+      "abilityId": "2100416025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 416,
+        "value": 25
+      }
+    },
+    {
       "abilityId": "2100419003",
       "mechanic": {
         "kind": "move-power-add",
@@ -61939,6 +62801,14 @@
         "kind": "move-power-add",
         "moveId": 441,
         "value": 1
+      }
+    },
+    {
+      "abilityId": "2100441002",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 441,
+        "value": 2
       }
     },
     {
@@ -65390,6 +66260,62 @@
       }
     },
     {
+      "abilityId": "2106253004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6253,
+        "value": 4
+      }
+    },
+    {
+      "abilityId": "2106254004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6254,
+        "value": 4
+      }
+    },
+    {
+      "abilityId": "2106255004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6255,
+        "value": 4
+      }
+    },
+    {
+      "abilityId": "2106256003",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6256,
+        "value": 3
+      }
+    },
+    {
+      "abilityId": "2106256250",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6256,
+        "value": 250
+      }
+    },
+    {
+      "abilityId": "2106257004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6257,
+        "value": 4
+      }
+    },
+    {
+      "abilityId": "2106258004",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 6258,
+        "value": 4
+      }
+    },
+    {
       "abilityId": "2107000100",
       "mechanic": {
         "kind": "move-power-add",
@@ -66858,6 +67784,22 @@
       "mechanic": {
         "kind": "move-power-add",
         "moveId": 65900,
+        "value": 30
+      }
+    },
+    {
+      "abilityId": "2166000025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 66000,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "2166000030",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 66000,
         "value": 30
       }
     },
@@ -68747,6 +69689,14 @@
         "kind": "move-power-add",
         "moveId": 95200,
         "value": 25
+      }
+    },
+    {
+      "abilityId": "2195200050",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 95200,
+        "value": 50
       }
     },
     {
@@ -72739,6 +73689,22 @@
       }
     },
     {
+      "abilityId": "21127300025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 127300,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "21127300050",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 127300,
+        "value": 50
+      }
+    },
+    {
       "abilityId": "21127500025",
       "mechanic": {
         "kind": "move-power-add",
@@ -72792,6 +73758,22 @@
         "kind": "move-power-add",
         "moveId": 128100,
         "value": 25
+      }
+    },
+    {
+      "abilityId": "21128200025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 128200,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "21128200050",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 128200,
+        "value": 50
       }
     },
     {
@@ -72971,10 +73953,34 @@
       }
     },
     {
+      "abilityId": "21131700025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 131700,
+        "value": 25
+      }
+    },
+    {
       "abilityId": "21132200025",
       "mechanic": {
         "kind": "move-power-add",
         "moveId": 132200,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "21132300025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 132300,
+        "value": 25
+      }
+    },
+    {
+      "abilityId": "21132700025",
+      "mechanic": {
+        "kind": "move-power-add",
+        "moveId": 132700,
         "value": 25
       }
     },
@@ -76914,6 +77920,14 @@
       }
     },
     {
+      "abilityId": "1202010300441",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 441,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
       "abilityId": "1202010300442",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -79098,6 +80112,54 @@
       }
     },
     {
+      "abilityId": "1202010306253",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6253,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306254",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6254,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306255",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6255,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306256",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6256,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306257",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6257,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
+      "abilityId": "1202010306258",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6258,
+        "passiveSkillId": 12020103
+      }
+    },
+    {
       "abilityId": "1202010310079",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -80573,6 +81635,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 416,
+        "passiveSkillId": 12020109
+      }
+    },
+    {
+      "abilityId": "1202010900441",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 441,
         "passiveSkillId": 12020109
       }
     },
@@ -85844,6 +86914,14 @@
       }
     },
     {
+      "abilityId": "1306020211136",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11136,
+        "passiveSkillId": 13060202
+      }
+    },
+    {
       "abilityId": "1306020211137",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -87040,6 +88118,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 12438,
+        "passiveSkillId": 13060202
+      }
+    },
+    {
+      "abilityId": "1306020212445",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 12445,
         "passiveSkillId": 13060202
       }
     },
@@ -90009,6 +91095,13 @@
       }
     },
     {
+      "abilityId": "1308260200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 13082602
+      }
+    },
+    {
       "abilityId": "1308280300000",
       "mechanic": {
         "kind": "passive-reference",
@@ -90125,6 +91218,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 13087102
+      }
+    },
+    {
+      "abilityId": "1308720300000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 13087203
       }
     },
     {
@@ -90806,6 +91906,13 @@
       }
     },
     {
+      "abilityId": "1501330200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 15013302
+      }
+    },
+    {
       "abilityId": "1501340900241",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -90919,6 +92026,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 15014502
+      }
+    },
+    {
+      "abilityId": "1501500100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 15015001
       }
     },
     {
@@ -92125,6 +93239,22 @@
       }
     },
     {
+      "abilityId": "1602120106254",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6254,
+        "passiveSkillId": 16021201
+      }
+    },
+    {
+      "abilityId": "1602120106256",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6256,
+        "passiveSkillId": 16021201
+      }
+    },
+    {
       "abilityId": "1602120108215",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -92181,6 +93311,14 @@
       }
     },
     {
+      "abilityId": "1602120112949",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 12949,
+        "passiveSkillId": 16021201
+      }
+    },
+    {
       "abilityId": "1602120113659",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -92231,6 +93369,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 8218,
+        "passiveSkillId": 16021701
+      }
+    },
+    {
+      "abilityId": "1602170119100",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 19100,
         "passiveSkillId": 16021701
       }
     },
@@ -94036,6 +95182,14 @@
       }
     },
     {
+      "abilityId": "1704260912445",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 12445,
+        "passiveSkillId": 17042609
+      }
+    },
+    {
       "abilityId": "1704260912466",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -94853,6 +96007,13 @@
       }
     },
     {
+      "abilityId": "1704480900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17044809
+      }
+    },
+    {
       "abilityId": "1704480900038",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -95544,6 +96705,14 @@
       }
     },
     {
+      "abilityId": "1704740406255",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6255,
+        "passiveSkillId": 17047404
+      }
+    },
+    {
       "abilityId": "1704740900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -95926,6 +97095,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 12950,
+        "passiveSkillId": 17048809
+      }
+    },
+    {
+      "abilityId": "1704880913690",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13690,
         "passiveSkillId": 17048809
       }
     },
@@ -96648,6 +97825,13 @@
       }
     },
     {
+      "abilityId": "1706240900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17062409
+      }
+    },
+    {
       "abilityId": "1706250900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -97053,6 +98237,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 12967,
+        "passiveSkillId": 17066409
+      }
+    },
+    {
+      "abilityId": "1706640913579",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13579,
         "passiveSkillId": 17066409
       }
     },
@@ -97779,6 +98971,13 @@
       }
     },
     {
+      "abilityId": "1707430200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17074302
+      }
+    },
+    {
       "abilityId": "1707430300000",
       "mechanic": {
         "kind": "passive-reference",
@@ -97838,6 +99037,14 @@
       }
     },
     {
+      "abilityId": "1707560913690",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13690,
+        "passiveSkillId": 17075609
+      }
+    },
+    {
       "abilityId": "1707560919160",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -97873,6 +99080,13 @@
         "kind": "additional-move-effect",
         "moveId": 12150,
         "passiveSkillId": 17076009
+      }
+    },
+    {
+      "abilityId": "1707620900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17076209
       }
     },
     {
@@ -98187,6 +99401,13 @@
       }
     },
     {
+      "abilityId": "1707970900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17079709
+      }
+    },
+    {
       "abilityId": "1708010200000",
       "mechanic": {
         "kind": "passive-reference",
@@ -98466,6 +99687,13 @@
       }
     },
     {
+      "abilityId": "1708560200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17085602
+      }
+    },
+    {
       "abilityId": "1708560300000",
       "mechanic": {
         "kind": "passive-reference",
@@ -98509,6 +99737,13 @@
       }
     },
     {
+      "abilityId": "1708590200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17085902
+      }
+    },
+    {
       "abilityId": "1708660900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -98521,6 +99756,13 @@
         "kind": "additional-move-effect",
         "moveId": 43,
         "passiveSkillId": 17087009
+      }
+    },
+    {
+      "abilityId": "1708730500000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17087305
       }
     },
     {
@@ -98869,6 +100111,13 @@
       }
     },
     {
+      "abilityId": "1709640400000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17096404
+      }
+    },
+    {
       "abilityId": "1709640900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -98894,6 +100143,14 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 17096909
+      }
+    },
+    {
+      "abilityId": "1709730913579",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 13579,
+        "passiveSkillId": 17097309
       }
     },
     {
@@ -98985,10 +100242,39 @@
       }
     },
     {
+      "abilityId": "1710010200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17100102
+      }
+    },
+    {
       "abilityId": "1710050200000",
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 17100502
+      }
+    },
+    {
+      "abilityId": "1710110100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17101101
+      }
+    },
+    {
+      "abilityId": "1710120900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 17101209
+      }
+    },
+    {
+      "abilityId": "1710130911114",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11114,
+        "passiveSkillId": 17101309
       }
     },
     {
@@ -100552,6 +101838,14 @@
       "mechanic": {
         "kind": "additional-move-effect",
         "moveId": 11481,
+        "passiveSkillId": 18043901
+      }
+    },
+    {
+      "abilityId": "1804390111490",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11490,
         "passiveSkillId": 18043901
       }
     },
@@ -103767,6 +105061,14 @@
       }
     },
     {
+      "abilityId": "1804870219021",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 19021,
+        "passiveSkillId": 18048702
+      }
+    },
+    {
       "abilityId": "1804870417506",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -104827,6 +106129,13 @@
       }
     },
     {
+      "abilityId": "1809410200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18094102
+      }
+    },
+    {
       "abilityId": "1809420900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -105395,6 +106704,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 18097101
+      }
+    },
+    {
+      "abilityId": "1809720900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18097209
       }
     },
     {
@@ -106862,6 +108178,14 @@
       }
     },
     {
+      "abilityId": "1811200911490",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11490,
+        "passiveSkillId": 18112009
+      }
+    },
+    {
       "abilityId": "1811200912690",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -106999,6 +108323,14 @@
       }
     },
     {
+      "abilityId": "1811300911114",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 11114,
+        "passiveSkillId": 18113009
+      }
+    },
+    {
       "abilityId": "1811300917504",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -107011,6 +108343,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 18113109
+      }
+    },
+    {
+      "abilityId": "1811340900000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18113409
       }
     },
     {
@@ -107432,6 +108771,13 @@
       }
     },
     {
+      "abilityId": "1811900200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18119002
+      }
+    },
+    {
       "abilityId": "1811920900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -107503,6 +108849,13 @@
         "kind": "additional-move-effect",
         "moveId": 13034,
         "passiveSkillId": 18120102
+      }
+    },
+    {
+      "abilityId": "1812040200000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18120402
       }
     },
     {
@@ -107664,6 +109017,13 @@
       }
     },
     {
+      "abilityId": "1812360100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18123601
+      }
+    },
+    {
       "abilityId": "1812380900000",
       "mechanic": {
         "kind": "passive-reference",
@@ -107784,6 +109144,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 18126702
+      }
+    },
+    {
+      "abilityId": "1812670300000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 18126703
       }
     },
     {
@@ -109084,6 +110451,13 @@
       }
     },
     {
+      "abilityId": "1905740100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19057401
+      }
+    },
+    {
       "abilityId": "1905750300000",
       "mechanic": {
         "kind": "passive-reference",
@@ -109116,6 +110490,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 19058001
+      }
+    },
+    {
+      "abilityId": "1905820100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19058201
       }
     },
     {
@@ -109253,6 +110634,13 @@
       }
     },
     {
+      "abilityId": "1906370100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19063701
+      }
+    },
+    {
       "abilityId": "1906390300000",
       "mechanic": {
         "kind": "passive-reference",
@@ -109307,6 +110695,13 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 19066303
+      }
+    },
+    {
+      "abilityId": "1906640100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19066401
       }
     },
     {
@@ -109497,6 +110892,13 @@
       }
     },
     {
+      "abilityId": "1907120100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19071201
+      }
+    },
+    {
       "abilityId": "1907200106222",
       "mechanic": {
         "kind": "additional-move-effect",
@@ -109568,6 +110970,27 @@
       "mechanic": {
         "kind": "passive-reference",
         "passiveSkillId": 19073801
+      }
+    },
+    {
+      "abilityId": "1907470100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19074701
+      }
+    },
+    {
+      "abilityId": "1907480100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19074801
+      }
+    },
+    {
+      "abilityId": "1907500100000",
+      "mechanic": {
+        "kind": "passive-reference",
+        "passiveSkillId": 19075001
       }
     },
     {
@@ -110807,6 +112230,14 @@
       "abilityId": "2201060200000",
       "mechanic": {
         "kind": "passive-reference",
+        "passiveSkillId": 22010602
+      }
+    },
+    {
+      "abilityId": "2201060206253",
+      "mechanic": {
+        "kind": "additional-move-effect",
+        "moveId": 6253,
         "passiveSkillId": 22010602
       }
     },

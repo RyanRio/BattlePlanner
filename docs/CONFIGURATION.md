@@ -55,4 +55,4 @@ PoMaTools links also contain calculator settings and flat gear stats, but Battle
 
 Grid validation and automatic grid search use `60 + 2 × min(5, moveLevel)` energy: 62 at move level 1 through 70 at move level 5.
 
-Set `superawakeningLevel` from 0 through 5 in a pair override (PoMaTools displays these as total bonus levels 5 through 10). The GUI exposes the same field only for pairs marked as eligible by the downloaded PoMaTools metadata. Role-specific stat, move, and sync/max milestones are applied separately; rank 5 also activates the pair-specific passive components available in the mechanics catalog.
+Set `superawakeningLevel` from 0 through 5 in a pair override (PoMaTools displays these as total bonus levels 5 through 10). The GUI exposes the same field only for pairs that have Superawakening in the game data. Role-specific stat, move, and sync/max milestones are applied separately; rank 5 also activates the pair-specific passive components available in the mechanics catalog.

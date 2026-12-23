@@ -1,11 +1,21 @@
 {
-  "generatedAt": "2026-12-15T02:31:31.832Z",
-  "sourceVersion": "2.75.0",
-  "pairCount": 684,
-  "moveCount": 2706,
-  "syncMoveCount": 684,
+  "generatedAt": "2026-12-23T06:21:48.837Z",
+  "sourceVersion": "2.76.0",
+  "pairCount": 690,
+  "moveCount": 2730,
+  "syncMoveCount": 690,
+  "superawakeningCount": 130,
+  "formPairCount": 125,
   "missingMoveNames": 0,
   "missingPokemonNames": 0,
+  "derivedTrackerIds": [
+    "192|0975|2 Arc Suit Grusha & Cetitan (10294900000)",
+    "234|1019|2 Arc Suit Kieran & Hydrapple (10357900000)",
+    "259|0569 Corbeau & Garbodor (10369000001)",
+    "259|0545 Corbeau & Scolipede (10369000000)",
+    "141|0832 Hop  (New Year's 2027) & Dubwool (10244400000)",
+    "093|0179 Jasmine & Mareep (10113000002)"
+  ],
   "unmappedPairs": [
     "Trainer (Scottie/Bettie) & Alcremie (18000020871)",
     "Trainer (Scottie/Bettie) & Alcremie (18000020881)",

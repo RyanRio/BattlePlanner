@@ -39,11 +39,18 @@ function battleRuleMultipliers(rules: readonly EnemyDamageRule[], attack: { cate
       case 'no-damage-unless-affected':
         return targetConditions.some((condition) => STATUS_OR_INTERFERENCE.has(condition.trim().toLowerCase())) ? []
           : [{ label: 'Battle rule: no damage while the target has no status condition or interference', value: 0 }];
-      case 'super-effective-damage-bonus':
-        if (!Number.isFinite(rule.fraction) || rule.fraction <= 0) throw new Error('A super-effective damage bonus must be a positive fraction.');
-        return attack.superEffective ? [{ label: 'Battle rule: super-effective damage', value: 1 + rule.fraction }] : [];
+      case 'super-effective-power-bonus': return []; // additive: battleRulePowerBoosts
       default: throw new Error(`Unknown battle rule ${JSON.stringify(rule)}.`);
     }
+  });
+}
+
+/** Power boosts from battle rules; they add to the attack's other boosts. */
+function battleRulePowerBoosts(rules: readonly EnemyDamageRule[], superEffective: boolean): Array<{ label: string; value: number }> {
+  return rules.flatMap((rule) => {
+    if (rule.kind !== 'super-effective-power-bonus') return [];
+    if (!Number.isFinite(rule.additive) || rule.additive <= 0) throw new Error('A super-effective power bonus must be a positive fraction.');
+    return superEffective ? [{ label: 'Battle rule: super-effective power', value: rule.additive }] : [];
   });
 }
 
@@ -306,6 +313,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const formStat = formStatBonus(scenario.focal.pair, offensiveStat, baseStat + gearStat);
   const teamStat = resolvedTeamSkills.bonus[offensiveStat];
   const enemyStat = move.category === 'Physical' ? scenario.enemy.defense : scenario.enemy.specialDefense;
+  const defenseMitigation = scenario.enemy.statReductionMitigations?.[move.category === 'Physical' ? 'defense' : 'specialDefense']
+    ?? scenario.enemy.statReductionMitigation;
   const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
   const totalRebuff = effectiveRebuffs[move.typeId] ?? 0;
   const environment = fieldMultiplier(move, scenario);
@@ -330,6 +339,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     for (const reduction of scenario.enemy.damageReductions) {
       if (!Number.isFinite(reduction.fraction) || reduction.fraction < 0 || reduction.fraction >= 1) throw new Error('Enemy damage reduction must be a fraction from 0 to below 1.');
       if (bypasses.has(reduction.source === 'field' ? 'damage-reduction-fields' : 'damage-reduction-passives')) continue;
+      if ((reduction.scope === 'move' && isSync) || (reduction.weather && reduction.weather !== scenario.state.weather)) continue;
       if (reduction.category === 'all' || reduction.category === category)
         environment.push({ label: `Enemy ${reduction.category} damage reduction${reduction.source === 'field' ? ' (field)' : ''}`, value: 1 - reduction.fraction });
     }
@@ -337,6 +347,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const ruleMultipliers = battleRuleMultipliers(scenario.enemy.damageRules ?? [], { category: move.category, typeId: move.typeId, superEffective },
     scenario.enemy.conditions ?? []);
   environment.push(...ruleMultipliers);
+  const rulePowerBoosts = battleRulePowerBoosts(scenario.enemy.damageRules ?? [], superEffective);
+  additivePowerBoosts.push(...rulePowerBoosts);
   if (!isSync && targetsHit > 1 && !ignoresAoeDecay) {
     environment.push({ label: 'Multi-target decay', value: targetsHit === 2 ? 2 / 3 : 0.5 });
   }
@@ -394,7 +406,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     attackStatMultipliers: [],
     defenseStat: enemyStat,
     defenseRank: enemyRank,
-    ...(scenario.enemy.statReductionMitigation === undefined ? {} : { defenseStatReductionMitigation: scenario.enemy.statReductionMitigation }),
+    ...(defenseMitigation === undefined ? {} : { defenseStatReductionMitigation: defenseMitigation }),
     critical,
     environmentMultipliers: environment,
     gearDamageMultiplier: 1 + gearDamagePercent / 100,
@@ -420,7 +432,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       `${gridValidation.energy}/${gridEnergyLimit(scenario.focal.moveLevel)} grid energy`,
       `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`,
       ...(multistrike ? [`${hits} hit${hits === 1 ? '' : 's'}${multistrike.max > multistrike.min && scenario.state.hits === undefined ? ' (minimum; pick the hit count)' : ''}`] : []),
-      ...ruleMultipliers.map((rule) => `${rule.label} ×${rule.value}`), ...appliedPassiveLabels, gearAssumption],
+      ...ruleMultipliers.map((rule) => `${rule.label} ×${rule.value}`), ...rulePowerBoosts.map((rule) => `${rule.label} +${Math.round(rule.value * 100)}%`), ...appliedPassiveLabels, gearAssumption],
     warnings,
   };
 }

@@ -6,6 +6,11 @@
       "id": 99017401,
       "name": "Touch at Your Own Peril",
       "text": "Lowers the Attack and Sp. Atk of an opponent that attacked the user by two stat ranks when the user is hit by an attack move."
+    },
+    {
+      "id": 18116809,
+      "name": "Take Hit: Opp Attack ↓ & Sp. Atk ↓ 9",
+      "text": "Lowers the Attack and Sp. Atk of an opponent that attacked the user by one stat rank when the user is hit by an attack move."
     }
   ],
   "clauses": [

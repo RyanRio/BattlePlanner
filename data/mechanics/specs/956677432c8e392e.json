@@ -11,6 +11,11 @@
       "id": 17074303,
       "name": "1st S-Move: Physical Boost 3",
       "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks the first time its sync move is used each battle."
+    },
+    {
+      "id": 17074301,
+      "name": "1st S-Move: Physical Boost 1",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank the first time its sync move is used each battle."
     }
   ],
   "clauses": [

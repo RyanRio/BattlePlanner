@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3a91b5826c700412",
+  "passives": [
+    {
+      "id": 16014903,
+      "name": "Tough Sync 3",
+      "text": "Powers up the user’s sync move when its Defense is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when its Defense is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "stat-rank",
+            "subject": "user",
+            "stat": "defense",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16014903",
+            "perPassive": {
+              "16014903": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

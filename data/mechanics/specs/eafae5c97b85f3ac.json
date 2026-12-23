@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eafae5c97b85f3ac",
+  "passives": [
+    {
+      "id": 13014801,
+      "name": "Hold Hostage 1",
+      "text": "Powers up the user’s moves when the target is restrained."
+    },
+    {
+      "id": 13014802,
+      "name": "Hold Hostage 2",
+      "text": "Powers up the user’s moves when the target is restrained."
+    },
+    {
+      "id": 13014803,
+      "name": "Hold Hostage 3",
+      "text": "Powers up the user’s moves when the target is restrained."
+    },
+    {
+      "id": 13014805,
+      "name": "Hold Hostage 5",
+      "text": "Powers up the user’s moves when the target is restrained."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is restrained.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "restrained"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13014801; passive-models.json#13014802; passive-models.json#13014803; passive-models.json#13014805",
+            "perPassive": {
+              "13014801": 0.1,
+              "13014802": 0.2,
+              "13014803": 0.3,
+              "13014805": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

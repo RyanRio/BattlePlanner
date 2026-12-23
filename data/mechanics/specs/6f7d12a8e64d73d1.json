@@ -6,6 +6,11 @@
       "id": 17077809,
       "name": "Hit: Sync Move Boost ↑2 9",
       "text": "Increases the user’s Sync Move ↑ Next effect by two ranks when its attack move is successful."
+    },
+    {
+      "id": 17075209,
+      "name": "Hit: Sync Move Boost ↑1 9",
+      "text": "Increases the user’s Sync Move ↑ Next effect by one rank when its attack move is successful."
     }
   ],
   "clauses": [

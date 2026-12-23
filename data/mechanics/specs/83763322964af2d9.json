@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "83763322964af2d9",
+  "passives": [
+    {
+      "id": 13011401,
+      "name": "Invigorating Hail 1",
+      "text": "Powers up the user’s moves during a hailstorm."
+    },
+    {
+      "id": 13011402,
+      "name": "Invigorating Hail 2",
+      "text": "Powers up the user’s moves during a hailstorm."
+    },
+    {
+      "id": 13011403,
+      "name": "Invigorating Hail 3",
+      "text": "Powers up the user’s moves during a hailstorm."
+    },
+    {
+      "id": 13011405,
+      "name": "Invigorating Hail 5",
+      "text": "Powers up the user’s moves during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011401; passive-models.json#13011402; passive-models.json#13011403; passive-models.json#13011405",
+            "perPassive": {
+              "13011401": 0.1,
+              "13011402": 0.2,
+              "13011403": 0.3,
+              "13011405": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

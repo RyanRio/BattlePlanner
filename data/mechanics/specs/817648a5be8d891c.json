@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "817648a5be8d891c",
+  "passives": [
+    {
+      "id": 16010902,
+      "name": "Heavy Hail 2",
+      "text": "Powers up the user’s sync move during a hailstorm."
+    },
+    {
+      "id": 16010905,
+      "name": "Heavy Hail 5",
+      "text": "Powers up the user’s sync move during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16010902; passive-models.json#16010905",
+            "perPassive": {
+              "16010902": 0.2,
+              "16010905": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

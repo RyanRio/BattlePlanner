@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3194dae55ad340b4",
+  "passives": [
+    {
+      "id": 21010101,
+      "name": "Vigilance",
+      "text": "Protects the user against critical hits."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user against critical hits.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side from critical hits; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

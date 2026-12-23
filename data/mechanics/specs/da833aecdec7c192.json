@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "da833aecdec7c192",
+  "passives": [
+    {
+      "id": 13012502,
+      "name": "Harry 2",
+      "text": "Powers up the user’s moves against targets that are flinching."
+    },
+    {
+      "id": 13012503,
+      "name": "Harry 3",
+      "text": "Powers up the user’s moves against targets that are flinching."
+    },
+    {
+      "id": 13012505,
+      "name": "Harry 5",
+      "text": "Powers up the user’s moves against targets that are flinching."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves against targets that are flinching.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "flinching"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13012502; passive-models.json#13012503; passive-models.json#13012505",
+            "perPassive": {
+              "13012502": 0.2,
+              "13012503": 0.3,
+              "13012505": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

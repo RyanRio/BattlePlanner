@@ -6,6 +6,16 @@
       "id": 17061704,
       "name": "Attack Trap 4",
       "text": "Has a chance (50%) of leaving the target trapped when the user’s attack move against it is successful."
+    },
+    {
+      "id": 17061702,
+      "name": "Attack Trap 2",
+      "text": "Has a chance (30%) of leaving the target trapped when the user’s attack move against it is successful."
+    },
+    {
+      "id": 17061703,
+      "name": "Attack Trap 3",
+      "text": "Has a chance (40%) of leaving the target trapped when the user’s attack move against it is successful."
     }
   ],
   "clauses": [

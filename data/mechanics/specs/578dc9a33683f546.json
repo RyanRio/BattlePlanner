@@ -11,6 +11,16 @@
       "id": 18046202,
       "name": "Fleet Feet 2",
       "text": "Raises the user’s Speed by two stat ranks when its move is successful."
+    },
+    {
+      "id": 18046201,
+      "name": "Fleet Feet 1",
+      "text": "Raises the user’s Speed by one stat rank when its move is successful."
+    },
+    {
+      "id": 18046204,
+      "name": "Fleet Feet 4",
+      "text": "Raises the user’s Speed by four stat ranks when its move is successful."
     }
   ],
   "clauses": [

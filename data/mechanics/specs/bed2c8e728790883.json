@@ -6,6 +6,11 @@
       "id": 13018902,
       "name": "Team Power Induction 2",
       "text": "Powers up the moves of all allied sync pairs when the terrain is Electric Terrain."
+    },
+    {
+      "id": 13018903,
+      "name": "Team Power Induction 3",
+      "text": "Powers up the moves of all allied sync pairs when the terrain is Electric Terrain."
     }
   ],
   "clauses": [
@@ -25,9 +30,10 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13018902 boost Move 0.2",
+            "ref": "passive-models.json#13018902 boost Move 0.2; passive-models.json#13018903",
             "perPassive": {
-              "13018902": 0.2
+              "13018902": 0.2,
+              "13018903": 0.3
             }
           }
         }

@@ -6,6 +6,11 @@
       "id": 18128509,
       "name": "Hit: Team Sp. Atk ↑2 9",
       "text": "Raises the Sp. Atk of all allied sync pairs by two stat ranks when the user’s attack move is successful."
+    },
+    {
+      "id": 18111609,
+      "name": "Hit: Team Sp. Atk ↑ 9",
+      "text": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user’s attack move is successful."
     }
   ],
   "clauses": [

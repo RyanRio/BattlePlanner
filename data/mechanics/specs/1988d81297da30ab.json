@@ -6,6 +6,11 @@
       "id": 18043902,
       "name": "Critical Squad 2",
       "text": "Raises the critical-hit rate of all allied sync pairs by two stat ranks when the user’s move is successful."
+    },
+    {
+      "id": 18043901,
+      "name": "Critical Squad 1",
+      "text": "Raises the critical-hit rate of all allied sync pairs by one stat rank when the user’s move is successful."
     }
   ],
   "clauses": [

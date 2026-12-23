@@ -6,6 +6,11 @@
       "id": 13024103,
       "name": "Take SE Hit: P-Move DR & S-Move DR 3",
       "text": "Reduces damage taken by the user from super effective moves and super effective sync moves."
+    },
+    {
+      "id": 13024105,
+      "name": "Take SE Hit: P-Move DR & S-Move DR 5",
+      "text": "Reduces damage taken by the user from super effective moves and super effective sync moves."
     }
   ],
   "clauses": [

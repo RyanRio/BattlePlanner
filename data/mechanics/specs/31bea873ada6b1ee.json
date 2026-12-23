@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "31bea873ada6b1ee",
+  "passives": [
+    {
+      "id": 13011102,
+      "name": "Charging Sun 2",
+      "text": "Powers up the user’s moves when the weather is sunny."
+    },
+    {
+      "id": 13011103,
+      "name": "Charging Sun 3",
+      "text": "Powers up the user’s moves when the weather is sunny."
+    },
+    {
+      "id": 13011105,
+      "name": "Charging Sun 5",
+      "text": "Powers up the user’s moves when the weather is sunny."
+    },
+    {
+      "id": 13011106,
+      "name": "Charging Sun 6",
+      "text": "Powers up the user’s moves when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011102; passive-models.json#13011103; passive-models.json#13011105; passive-models.json#13011106",
+            "perPassive": {
+              "13011102": 0.2,
+              "13011103": 0.3,
+              "13011105": 0.5,
+              "13011106": 0.6
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

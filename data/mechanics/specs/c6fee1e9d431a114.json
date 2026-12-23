@@ -6,6 +6,11 @@
       "id": 17070509,
       "name": "S-Move: Physical Boost ↑2 & Special Boost ↑2 9",
       "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by two ranks after using its sync move."
+    },
+    {
+      "id": 17070909,
+      "name": "S-Move: Physical Boost ↑1 & Special Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank after using its sync move."
     }
   ],
   "clauses": [

@@ -34,8 +34,8 @@ export function procEffectKind(effects: readonly SpecEffect<number>[]): ProcEffe
   return same(effects.map(kindOf));
 }
 
-export type TargetProtection = 'damage-reduction-passives' | 'critical-protection' | 'enduring' | 'miss';
-/** Enemy protections the pair's attacks get past (Piercing Blows, Working Man's Methods, Piercing Gaze, …). */
+export type TargetProtection = 'damage-reduction-passives' | 'damage-reduction-fields' | 'critical-protection' | 'enduring' | 'miss';
+/** Enemy protections the pair's attacks get past (Piercing Blows, Working Man's Methods, Piercing Gaze, Unhindered, …). */
 export function targetProtectionBypasses(mechanics: readonly TypedMechanic[]): Set<TargetProtection> {
   return new Set(mechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'bypass-target-protection'
     ? m.rule.modifier.ignores : []));

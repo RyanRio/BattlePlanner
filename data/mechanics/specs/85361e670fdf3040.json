@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "85361e670fdf3040",
+  "passives": [
+    {
+      "id": 16011703,
+      "name": "Rude Awakening 3",
+      "text": "Powers up the user’s sync move when the target is asleep."
+    },
+    {
+      "id": 16011705,
+      "name": "Rude Awakening 5",
+      "text": "Powers up the user’s sync move when the target is asleep."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target is asleep.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "asleep"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16011703; passive-models.json#16011705",
+            "perPassive": {
+              "16011703": 0.3,
+              "16011705": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

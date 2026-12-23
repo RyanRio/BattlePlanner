@@ -11,6 +11,11 @@
       "id": 17064709,
       "name": "Brawn Gain 9",
       "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its move is successful."
+    },
+    {
+      "id": 17064909,
+      "name": "Move: Physical Boost ↑3 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when its move is successful."
     }
   ],
   "clauses": [

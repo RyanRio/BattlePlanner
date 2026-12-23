@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d28e1677eadd3d45",
+  "passives": [
+    {
+      "id": 17046901,
+      "name": "Sync Damage Guard",
+      "text": "Applies the Damage Guard Next effect to the user the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user the first time its sync move is used each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage Guard Next only reduces damage the user takes; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

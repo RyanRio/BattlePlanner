@@ -6,6 +6,21 @@
       "id": 16011105,
       "name": "Fuzzy Strike 5",
       "text": "Powers up the user’s sync move when the target is confused."
+    },
+    {
+      "id": 16011102,
+      "name": "Fuzzy Strike 2",
+      "text": "Powers up the user’s sync move when the target is confused."
+    },
+    {
+      "id": 16011103,
+      "name": "Fuzzy Strike 3",
+      "text": "Powers up the user’s sync move when the target is confused."
+    },
+    {
+      "id": 16011109,
+      "name": "Fuzzy Strike 9",
+      "text": "Powers up the user’s sync move when the target is confused."
     }
   ],
   "clauses": [
@@ -27,9 +42,12 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16011105 boost Sync 0.5",
+            "ref": "passive-models.json#16011105 boost Sync 0.5; passive-models.json#16011102; passive-models.json#16011103; passive-models.json#16011109",
             "perPassive": {
-              "16011105": 0.5
+              "16011102": 0.2,
+              "16011103": 0.3,
+              "16011105": 0.5,
+              "16011109": 0.9
             }
           }
         }

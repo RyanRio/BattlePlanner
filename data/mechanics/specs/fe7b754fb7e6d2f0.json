@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fe7b754fb7e6d2f0",
+  "passives": [
+    {
+      "id": 13020202,
+      "name": "On the Ropes 2",
+      "text": "Reduces damage when the user is hit by a physical attack move while it is in a pinch."
+    },
+    {
+      "id": 13020203,
+      "name": "On the Ropes 3",
+      "text": "Reduces damage when the user is hit by a physical attack move while it is in a pinch."
+    },
+    {
+      "id": 13020205,
+      "name": "On the Ropes 5",
+      "text": "Reduces damage when the user is hit by a physical attack move while it is in a pinch."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by a physical attack move while it is in a pinch.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only reduces damage taken by our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

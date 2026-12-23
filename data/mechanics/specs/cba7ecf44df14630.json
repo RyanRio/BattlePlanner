@@ -6,6 +6,11 @@
       "id": 16017609,
       "name": "Unova C (Defensive): S-Moves ↑ 9",
       "text": "Powers up the user’s sync move when Unova Circle (Defensive) applies to the allied field of play."
+    },
+    {
+      "id": 16017605,
+      "name": "Unova C (Defensive): S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when Unova Circle (Defensive) applies to the allied field of play."
     }
   ],
   "clauses": [
@@ -25,8 +30,9 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16017609 boost Sync 0.9",
+            "ref": "passive-models.json#16017609 boost Sync 0.9; passive-models.json#16017605",
             "perPassive": {
+              "16017605": 0.5,
               "16017609": 0.9
             }
           }

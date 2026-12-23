@@ -6,6 +6,16 @@
       "id": 17068709,
       "name": "T-Move: Special Boost ↑1 9",
       "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its Trainer uses a move."
+    },
+    {
+      "id": 17088009,
+      "name": "T-Move: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when its Trainer uses a move."
+    },
+    {
+      "id": 17097209,
+      "name": "T-Move: Special Boost ↑3 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks when its Trainer uses a move."
     }
   ],
   "clauses": [

@@ -6,6 +6,10 @@ export type MechanicCondition =
   | { kind: 'allied-circle-active' }
   | { kind: 'always' }
   | { kind: 'user-hp-below-full' }
+  /** "In a pinch": the user's HP is at or below 25% (user-confirmed). */
+  | { kind: 'user-hp-in-pinch' }
+  /** "None of the target's stats are raised". */
+  | { kind: 'target-no-raised-stats' }
   | { kind: 'critical-hit' }
   | { kind: 'weather'; weather: string }
   | { kind: 'terrain'; terrain: string }

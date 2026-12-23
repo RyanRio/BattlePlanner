@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "430453d9f7aa0404",
+  "passives": [
+    {
+      "id": 16015605,
+      "name": "Dirty Sync 5",
+      "text": "Powers up the user’s sync move against targets that are affected by a status condition."
+    },
+    {
+      "id": 16015606,
+      "name": "Dirty Sync 6",
+      "text": "Powers up the user’s sync move against targets that are affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move against targets that are affected by a status condition.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status-any"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16015605; passive-models.json#16015606",
+            "perPassive": {
+              "16015605": 0.5,
+              "16015606": 0.6
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

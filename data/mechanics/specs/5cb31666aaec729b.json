@@ -1,0 +1,60 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5cb31666aaec729b",
+  "passives": [
+    {
+      "id": 16010302,
+      "name": "Double Down 2",
+      "text": "Powers up the user’s sync moves that are super effective."
+    },
+    {
+      "id": 16010303,
+      "name": "Double Down 3",
+      "text": "Powers up the user’s sync moves that are super effective."
+    },
+    {
+      "id": 16010305,
+      "name": "Double Down 5",
+      "text": "Powers up the user’s sync moves that are super effective."
+    },
+    {
+      "id": 16010309,
+      "name": "Double Down 9",
+      "text": "Powers up the user’s sync moves that are super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync moves that are super effective.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16010302; passive-models.json#16010303; passive-models.json#16010305; passive-models.json#16010309",
+            "perPassive": {
+              "16010302": 0.2,
+              "16010303": 0.3,
+              "16010305": 0.5,
+              "16010309": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

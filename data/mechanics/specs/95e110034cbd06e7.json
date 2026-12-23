@@ -6,6 +6,11 @@
       "id": 18125602,
       "name": "Debut: Team Attack & Sp. Atk ↓ 2",
       "text": "Lowers the Attack and Sp. Atk of all opposing sync pairs by two stat ranks the first time the user enters a battle each battle."
+    },
+    {
+      "id": 99013401,
+      "name": "Ariana’s Coercion",
+      "text": "Lowers the Attack and Sp. Atk of all opposing sync pairs by two stat ranks the first time the user enters a battle each battle."
     }
   ],
   "clauses": [

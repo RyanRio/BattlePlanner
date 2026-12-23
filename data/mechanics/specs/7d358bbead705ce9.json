@@ -6,6 +6,11 @@
       "id": 17078509,
       "name": "Move on Ally: Sync Move Boost ↑4 9",
       "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, increases the Sync Move ↑ Next effect of the allied sync pair affected by the move by four ranks."
+    },
+    {
+      "id": 17075609,
+      "name": "Move on Ally: Sync Move Boost ↑2 9",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, increases the Sync Move ↑ Next effect of the allied sync pair affected by the move by two ranks."
     }
   ],
   "clauses": [

@@ -26,6 +26,11 @@
       "id": 22010103,
       "name": "Hostile Environment 3",
       "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
+    },
+    {
+      "id": 22010105,
+      "name": "Hostile Environment 5",
+      "text": "Raises the chance of inflicting status conditions with the additional effects of moves."
     }
   ],
   "clauses": [

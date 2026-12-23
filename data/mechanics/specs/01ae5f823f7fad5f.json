@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "01ae5f823f7fad5f",
+  "passives": [
+    {
+      "id": 17041601,
+      "name": "Healthy Healing",
+      "text": "Applies the Gradual Healing effect to the user if its HP is full when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Gradual Healing effect to the user if its HP is full when it enters a battle.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; user policy ignores it."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

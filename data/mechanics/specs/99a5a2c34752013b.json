@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "99a5a2c34752013b",
+  "passives": [
+    {
+      "id": 16011203,
+      "name": "Shower Power 3",
+      "text": "Powers up the user’s sync move when the weather is rainy."
+    },
+    {
+      "id": 16011205,
+      "name": "Shower Power 5",
+      "text": "Powers up the user’s sync move when the weather is rainy."
+    },
+    {
+      "id": 16011209,
+      "name": "Shower Power 9",
+      "text": "Powers up the user’s sync move when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the weather is rainy.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "rain"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16011203; passive-models.json#16011205; passive-models.json#16011209",
+            "perPassive": {
+              "16011203": 0.3,
+              "16011205": 0.5,
+              "16011209": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

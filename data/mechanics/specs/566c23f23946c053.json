@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "566c23f23946c053",
+  "passives": [
+    {
+      "id": 16015005,
+      "name": "Trap and Sync 5",
+      "text": "Powers up the user’s sync move against targets that are trapped."
+    },
+    {
+      "id": 16015009,
+      "name": "Trap and Sync 9",
+      "text": "Powers up the user’s sync move against targets that are trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move against targets that are trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16015005; passive-models.json#16015009",
+            "perPassive": {
+              "16015005": 0.5,
+              "16015009": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

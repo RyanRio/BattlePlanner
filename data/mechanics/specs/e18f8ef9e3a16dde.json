@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e18f8ef9e3a16dde",
+  "passives": [
+    {
+      "id": 18040502,
+      "name": "Fast-Track 2",
+      "text": "Has a chance (30%) of raising the user’s Speed by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18040503,
+      "name": "Fast-Track 3",
+      "text": "Has a chance (40%) of raising the user’s Speed by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18040504,
+      "name": "Fast-Track 4",
+      "text": "Has a chance (50%) of raising the user’s Speed by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18040506,
+      "name": "Fast-Track 6",
+      "text": "Has a chance (70%) of raising the user’s Speed by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of raising the user’s Speed by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

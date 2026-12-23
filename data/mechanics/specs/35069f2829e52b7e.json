@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "35069f2829e52b7e",
+  "passives": [
+    {
+      "id": 19010101,
+      "name": "Unhindered",
+      "text": "When the user attacks, ignores damage-reducing effects on the target’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user attacks, ignores damage-reducing effects on the target’s field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "damage-reduction-fields"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

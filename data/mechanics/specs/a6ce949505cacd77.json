@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a6ce949505cacd77",
+  "passives": [
+    {
+      "id": 17043101,
+      "name": "Entry Freebie",
+      "text": "Applies the Free Move Next effect to the user when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when it enters a battle.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only removes the move-gauge cost of the next move; ignored by user policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

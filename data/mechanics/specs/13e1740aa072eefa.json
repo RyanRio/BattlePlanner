@@ -6,6 +6,11 @@
       "id": 17047909,
       "name": "Mighty Affliction 9",
       "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move."
+    },
+    {
+      "id": 17065009,
+      "name": "Use Status P-Move: Physical Boost ↑2 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when its Pokémon uses a status move."
     }
   ],
   "clauses": [

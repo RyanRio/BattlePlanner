@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0ec43d639a2834be",
+  "passives": [
+    {
+      "id": 19021903,
+      "name": "Sand Alert 3",
+      "text": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field."
+    },
+    {
+      "id": 19021905,
+      "name": "Sand Alert 5",
+      "text": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "sandstorm",
+          "seconds": {
+            "source": "rank-rule",
+            "ref": "docs/USER_CONFIRMED_RANK_RULES.md: extension = rank x 10 seconds; confirmed for Hail Alert 5 (2026-12-13)",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

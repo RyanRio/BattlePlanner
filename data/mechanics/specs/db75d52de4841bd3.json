@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "db75d52de4841bd3",
+  "passives": [
+    {
+      "id": 17040401,
+      "name": "Unyielding 1",
+      "text": "Except in certain circumstances, when the user’s Enduring effect activates and the user has 1 HP remaining, has a chance (20%) of applying the Enduring effect to the user again."
+    },
+    {
+      "id": 17040402,
+      "name": "Unyielding 2",
+      "text": "Except in certain circumstances, when the user’s Enduring effect activates and the user has 1 HP remaining, has a chance (30%) of applying the Enduring effect to the user again."
+    },
+    {
+      "id": 17040403,
+      "name": "Unyielding 3",
+      "text": "Except in certain circumstances, when the user’s Enduring effect activates and the user has 1 HP remaining, has a chance (40%) of applying the Enduring effect to the user again."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, when the user’s Enduring effect activates and the user has 1 HP remaining, has a chance (20%) of applying the Enduring effect to the user again.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Enduring only lets the user survive a hit; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

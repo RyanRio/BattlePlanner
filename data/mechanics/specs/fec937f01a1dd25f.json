@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fec937f01a1dd25f",
+  "passives": [
+    {
+      "id": 13013301,
+      "name": "Bob and Weave",
+      "text": "The more the user’s evasiveness is raised, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user’s evasiveness is raised, the more it powers up the user’s moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "rank-scaled-damage-boost",
+          "scope": "move",
+          "subject": "attacker",
+          "stat": "evasiveness",
+          "direction": "raised",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13013301 SingleStatScaling; SINGLE_STAT_MOVE_MULTIPLIERS 0%-30% in 5% steps (docs/POMATOOLS_MECHANIC_REFERENCE.md)",
+            "value": 0.05
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

@@ -6,6 +6,11 @@
       "id": 18124306,
       "name": "1st Time User Sets Rock DF: Attack ↑ 6",
       "text": "Raises the user’s Attack by six stat ranks the first time it applies Rock Damage Field to the opponent's field of play each battle."
+    },
+    {
+      "id": 18124304,
+      "name": "1st Time User Sets Rock DF: Attack ↑ 4",
+      "text": "Raises the user’s Attack by four stat ranks the first time it applies Rock Damage Field to the opponent's field of play each battle."
     }
   ],
   "clauses": [

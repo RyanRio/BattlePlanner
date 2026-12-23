@@ -6,6 +6,11 @@
       "id": 18128409,
       "name": "Hit: Team Attack ↑2 9",
       "text": "Raises the Attack of all allied sync pairs by two stat ranks when the user’s attack move is successful."
+    },
+    {
+      "id": 18111509,
+      "name": "Hit: Team Attack ↑ 9",
+      "text": "Raises the Attack of all allied sync pairs by one stat rank when the user’s attack move is successful."
     }
   ],
   "clauses": [

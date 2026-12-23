@@ -6,6 +6,16 @@
       "id": 18051102,
       "name": "Enfeeble 2",
       "text": "Lowers the Defense of all opposing sync pairs by two stat ranks when the user enters a battle."
+    },
+    {
+      "id": 18051101,
+      "name": "Enfeeble 1",
+      "text": "Lowers the Defense of all opposing sync pairs by one stat rank when the user enters a battle."
+    },
+    {
+      "id": 18051103,
+      "name": "Enfeeble 3",
+      "text": "Lowers the Defense of all opposing sync pairs by three stat ranks when the user enters a battle."
     }
   ],
   "clauses": [

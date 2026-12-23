@@ -6,6 +6,11 @@
       "id": 16020201,
       "name": "Sync Quickening 1",
       "text": "Restores one MP of the user’s moves that have the quick move effect tag after using its sync move."
+    },
+    {
+      "id": 16020203,
+      "name": "Sync Quickening 3",
+      "text": "Restores three MP of the user’s moves that have the quick move effect tag after using its sync move."
     }
   ],
   "clauses": [

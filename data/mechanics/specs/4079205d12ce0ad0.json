@@ -6,6 +6,11 @@
       "id": 17083009,
       "name": "Move: Physical Boost ↑2 & Special Boost ↑2 9",
       "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by two ranks when its move is successful."
+    },
+    {
+      "id": 17049209,
+      "name": "Power Combo 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its move is successful."
     }
   ],
   "clauses": [

@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6c0158f23fb5d8a6",
+  "passives": [
+    {
+      "id": 18040101,
+      "name": "Terrify 1",
+      "text": "Lowers the Attack of all opposing sync pairs by one stat rank when the user enters a battle."
+    },
+    {
+      "id": 18040102,
+      "name": "Terrify 2",
+      "text": "Lowers the Attack of all opposing sync pairs by two stat ranks when the user enters a battle."
+    },
+    {
+      "id": 18040103,
+      "name": "Terrify 3",
+      "text": "Lowers the Attack of all opposing sync pairs by three stat ranks when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack of all opposing sync pairs by one stat rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

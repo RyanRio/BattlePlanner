@@ -1,6 +1,7 @@
 import type { DamageResult } from '../engine/damage.js';
 import type { TeamSkillResolution } from '../engine/team-skills.js';
 import type { StructuredPair } from './structured-pair.js';
+import type { RankStat } from './mechanics.js';
 import type { ResolvedPairGear } from './gear.js';
 
 export interface PairBuildSelection {
@@ -29,6 +30,23 @@ export interface PairBuildSelection {
   exRoleUnlocked?: boolean;
 }
 
+/**
+ * A battle rule that changes the damage opponents take (Pasio Gym Battle rules), typed from the rule's text by the caller.
+ * "Attacks" are moves, sync moves and max moves alike.
+ */
+export type EnemyDamageRule =
+  /** "Opponents take zero damage from special attacks." */
+  | { kind: 'no-damage-from-category'; category: 'physical' | 'special' }
+  /**
+   * "Opponents only take damage from Normal-type attacks or supereffective attacks" (exceptTypeIds [1]) / "Opponents take
+   * zero damage from attacks that are not supereffective" (no exceptTypeIds).
+   */
+  | { kind: 'super-effective-only'; exceptTypeIds?: number[] }
+  /** "Opponents take zero damage from attacks when they are unaffected by a status condition or interference." */
+  | { kind: 'no-damage-unless-affected' }
+  /** "Increases the damage allies deal with supereffective attacks by 50%" (fraction 0.5): multiplies the damage. */
+  | { kind: 'super-effective-damage-bonus'; fraction: number };
+
 export interface EnemyState {
   attackRank?: number;
   specialAttackRank?: number;
@@ -49,7 +67,18 @@ export interface EnemyState {
    * Enemy passives that reduce damage taken (Sterner Stuff: physical, 10% per rank). Several multiply (user decision);
    * attackers that ignore damage-reduction passives skip them all.
    */
-  damageReductions?: Array<{ category: 'physical' | 'special' | 'all'; fraction: number }>;
+  damageReductions?: Array<{ category: 'physical' | 'special' | 'all'; fraction: number;
+    /**
+     * `field`: a Physical/Special Damage Reduction effect on the opponents' field of play. Attackers that ignore
+     * damage-reduction passives (Piercing Blows) do not get past it; Unhindered does. Omitted = a passive.
+     */
+    source?: 'passive' | 'field' }>;
+  /** Battle rules on the damage this enemy takes. */
+  damageRules?: EnemyDamageRule[];
+  /** Stats of this enemy that cannot be lowered ("Defense cannot be lowered": Unbending). */
+  statDropImmunities?: RankStat[];
+  /** Conditions this enemy cannot get, lower case ("paralyzed": Lithe; "flinching": Unflappable). */
+  conditionImmunities?: string[];
   /** Recorded only (no enemy HP / accuracy model): the simulator lists which pairs get past them. */
   enduring?: boolean;
   canMakeMovesMiss?: boolean;

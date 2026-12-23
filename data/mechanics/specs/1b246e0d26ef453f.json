@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1b246e0d26ef453f",
+  "passives": [
+    {
+      "id": 16015805,
+      "name": "Speedster’s Sync 5",
+      "text": "Powers up the user’s sync move when its Speed is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when its Speed is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "stat-rank",
+            "subject": "user",
+            "stat": "speed",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16015805",
+            "perPassive": {
+              "16015805": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

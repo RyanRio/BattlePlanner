@@ -6,6 +6,11 @@
       "id": 16018109,
       "name": "Opp Sp. Def ↓: S-Moves ↑ 9",
       "text": "Powers up the user’s sync move when the target’s Sp. Def is lowered."
+    },
+    {
+      "id": 16018105,
+      "name": "Opp Sp. Def ↓: S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when the target’s Sp. Def is lowered."
     }
   ],
   "clauses": [
@@ -25,8 +30,9 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16018109 boost Sync 0.9",
+            "ref": "passive-models.json#16018109 boost Sync 0.9; passive-models.json#16018105",
             "perPassive": {
+              "16018105": 0.5,
               "16018109": 0.9
             }
           }

@@ -1,0 +1,67 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e4b7a81aabfc1c54",
+  "passives": [
+    {
+      "id": 13010201,
+      "name": "Surging Sand 1",
+      "text": "Powers up the user’s moves during a sandstorm."
+    },
+    {
+      "id": 13010202,
+      "name": "Surging Sand 2",
+      "text": "Powers up the user’s moves during a sandstorm."
+    },
+    {
+      "id": 13010203,
+      "name": "Surging Sand 3",
+      "text": "Powers up the user’s moves during a sandstorm."
+    },
+    {
+      "id": 13010205,
+      "name": "Surging Sand 5",
+      "text": "Powers up the user’s moves during a sandstorm."
+    },
+    {
+      "id": 13010209,
+      "name": "Surging Sand 9",
+      "text": "Powers up the user’s moves during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13010201; passive-models.json#13010202; passive-models.json#13010203; passive-models.json#13010205; passive-models.json#13010209",
+            "perPassive": {
+              "13010201": 0.1,
+              "13010202": 0.2,
+              "13010203": 0.3,
+              "13010205": 0.5,
+              "13010209": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

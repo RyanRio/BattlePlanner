@@ -1,4 +1,4 @@
-import type { AttackEvaluation, AttackScenario, ScenarioWarning } from '../domain/scenario.js';
+import type { AttackEvaluation, AttackScenario, EnemyDamageRule, ScenarioWarning } from '../domain/scenario.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 import type { ModifierCondition } from '../domain/mechanic-spec.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
@@ -17,6 +17,34 @@ import { GEAR_STAT_LABELS, gearForAction } from './gear.js';
 export interface MechanicsLookup {
   gridAbilities: ReadonlyMap<string, TypedMechanic>;
   passives: ReadonlyMap<number, TypedMechanic[]>;
+}
+
+/** "In a pinch" is HP at or below 25% (user-confirmed, December 14, 2026). */
+const PINCH_HP_PERCENT = 25;
+const ENEMY_RANK_KEYS = ['attackRank', 'defenseRank', 'specialAttackRank', 'specialDefenseRank', 'speedRank', 'accuracyRank',
+  'evasivenessRank', 'criticalRateRank'] as const;
+/** Status conditions and interference; "restrained" is its own condition (user-confirmed), so it is not in the list. */
+const STATUS_OR_INTERFERENCE = new Set(['poisoned', 'badly poisoned', 'burned', 'paralyzed', 'asleep', 'frozen', 'flinching', 'confused', 'trapped']);
+
+/** Multipliers from battle rules on the damage the enemy takes; ×0 when a rule negates the attack. */
+function battleRuleMultipliers(rules: readonly EnemyDamageRule[], attack: { category: string; typeId: number; superEffective: boolean },
+  targetConditions: readonly string[]): Array<{ label: string; value: number }> {
+  return rules.flatMap((rule) => {
+    switch (rule.kind) {
+      case 'no-damage-from-category':
+        return attack.category.toLowerCase() === rule.category ? [{ label: `Battle rule: no damage from ${rule.category} attacks`, value: 0 }] : [];
+      case 'super-effective-only':
+        return attack.superEffective || rule.exceptTypeIds?.includes(attack.typeId) ? []
+          : [{ label: 'Battle rule: no damage from attacks that are not super effective', value: 0 }];
+      case 'no-damage-unless-affected':
+        return targetConditions.some((condition) => STATUS_OR_INTERFERENCE.has(condition.trim().toLowerCase())) ? []
+          : [{ label: 'Battle rule: no damage while the target has no status condition or interference', value: 0 }];
+      case 'super-effective-damage-bonus':
+        if (!Number.isFinite(rule.fraction) || rule.fraction <= 0) throw new Error('A super-effective damage bonus must be a positive fraction.');
+        return attack.superEffective ? [{ label: 'Battle rule: super-effective damage', value: 1 + rule.fraction }] : [];
+      default: throw new Error(`Unknown battle rule ${JSON.stringify(rule)}.`);
+    }
+  });
 }
 
 const rebuffMultiplier = (ranks: number): number => [1, 1.3, 1.5, 1.6][Math.max(0, Math.min(3, -ranks))] ?? 1;
@@ -134,6 +162,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
     if (condition.kind === 'always') return true;
     if (condition.kind === 'user-hp-below-full') return currentHPPercent < 100;
+    if (condition.kind === 'user-hp-in-pinch') return currentHPPercent <= PINCH_HP_PERCENT;
+    if (condition.kind === 'target-no-raised-stats') return !ENEMY_RANK_KEYS.some((key) => (scenario.enemy[key] ?? 0) > 0);
     if (condition.kind === 'target-rebuff-lowered') return Object.values(effectiveRebuffs)
       .some(rank => typeof rank === 'number' && Number.isFinite(rank) && rank < 0);
     if (condition.kind === 'allied-circle-active') return scenario.state.alliedCircleActive === true;
@@ -277,15 +307,21 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const stellarRebuff = stellar ? effectiveRebuffs[STELLAR_TYPE_ID] ?? 0 : 0;
   if (stellarRebuff < 0) environment.push({ label: 'Stellar rebuff', value: rebuffMultiplier(stellarRebuff) });
   if (scenario.state.syncBuffRanks) environment.push({ label: 'Sync buff', value: 1 + scenario.state.syncBuffRanks * 0.5 });
-  // Enemy damage-reduction passives multiply; Piercing Blows-style attackers ignore them.
-  if (scenario.enemy.damageReductions?.length && !targetProtectionBypasses(personalMechanics).has('damage-reduction-passives')) {
+  // Enemy damage reductions multiply. Piercing Blows-style attackers ignore the ones from passives, Unhindered the ones
+  // from the opponents' field of play.
+  if (scenario.enemy.damageReductions?.length) {
+    const bypasses = targetProtectionBypasses(personalMechanics);
     const category = move.category === 'Physical' ? 'physical' : move.category === 'Special' ? 'special' : null;
     for (const reduction of scenario.enemy.damageReductions) {
       if (!Number.isFinite(reduction.fraction) || reduction.fraction < 0 || reduction.fraction >= 1) throw new Error('Enemy damage reduction must be a fraction from 0 to below 1.');
+      if (bypasses.has(reduction.source === 'field' ? 'damage-reduction-fields' : 'damage-reduction-passives')) continue;
       if (reduction.category === 'all' || reduction.category === category)
-        environment.push({ label: `Enemy ${reduction.category} damage reduction`, value: 1 - reduction.fraction });
+        environment.push({ label: `Enemy ${reduction.category} damage reduction${reduction.source === 'field' ? ' (field)' : ''}`, value: 1 - reduction.fraction });
     }
   }
+  const ruleMultipliers = battleRuleMultipliers(scenario.enemy.damageRules ?? [], { category: move.category, typeId: move.typeId, superEffective },
+    scenario.enemy.conditions ?? []);
+  environment.push(...ruleMultipliers);
   if (!isSync && targetsHit > 1 && !ignoresAoeDecay) {
     environment.push({ label: 'Multi-target decay', value: targetsHit === 2 ? 2 / 3 : 0.5 });
   }
@@ -361,7 +397,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       `${gridValidation.energy}/${gridEnergyLimit(scenario.focal.moveLevel)} grid energy`,
       `Superawakening ${scenario.focal.superawakeningLevel ?? 0}/5`,
       ...(multistrike ? [`${hits} hit${hits === 1 ? '' : 's'}${multistrike.max > multistrike.min && scenario.state.hits === undefined ? ' (minimum; pick the hit count)' : ''}`] : []),
-      ...appliedPassiveLabels, gearAssumption],
+      ...ruleMultipliers.map((rule) => `${rule.label} ×${rule.value}`), ...appliedPassiveLabels, gearAssumption],
     warnings,
   };
 }

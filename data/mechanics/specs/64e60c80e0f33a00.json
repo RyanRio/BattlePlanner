@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "64e60c80e0f33a00",
+  "passives": [
+    {
+      "id": 13011602,
+      "name": "Raging Rain 2",
+      "text": "Powers up the user’s moves when the weather is rainy."
+    },
+    {
+      "id": 13011603,
+      "name": "Raging Rain 3",
+      "text": "Powers up the user’s moves when the weather is rainy."
+    },
+    {
+      "id": 13011605,
+      "name": "Raging Rain 5",
+      "text": "Powers up the user’s moves when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the weather is rainy.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "rain"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011602; passive-models.json#13011603; passive-models.json#13011605",
+            "perPassive": {
+              "13011602": 0.2,
+              "13011603": 0.3,
+              "13011605": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

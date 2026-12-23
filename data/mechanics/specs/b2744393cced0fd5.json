@@ -6,6 +6,11 @@
       "id": 18093202,
       "name": "Team Grand Entry 2",
       "text": "Raises the Sp. Atk of all allied sync pairs by two stat ranks when the user enters a battle."
+    },
+    {
+      "id": 18093201,
+      "name": "Team Grand Entry 1",
+      "text": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user enters a battle."
     }
   ],
   "clauses": [

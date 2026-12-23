@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e5c727f9d9bbb33f",
+  "passives": [
+    {
+      "id": 16016905,
+      "name": "Grassy Terrain: S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when the terrain is Grassy Terrain."
+    },
+    {
+      "id": 16016909,
+      "name": "Grassy Terrain: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the terrain is Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the terrain is Grassy Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Grass"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16016905; passive-models.json#16016909",
+            "perPassive": {
+              "16016905": 0.5,
+              "16016909": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

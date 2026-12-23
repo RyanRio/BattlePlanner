@@ -6,6 +6,11 @@
       "id": 13013705,
       "name": "Power Induction 5",
       "text": "Powers up the user’s moves when the terrain is Electric Terrain."
+    },
+    {
+      "id": 13013703,
+      "name": "Power Induction 3",
+      "text": "Powers up the user’s moves when the terrain is Electric Terrain."
     }
   ],
   "clauses": [
@@ -25,8 +30,9 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13013705 boost Move 0.5",
+            "ref": "passive-models.json#13013705 boost Move 0.5; passive-models.json#13013703",
             "perPassive": {
+              "13013703": 0.3,
               "13013705": 0.5
             }
           }

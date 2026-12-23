@@ -6,6 +6,11 @@
       "id": 18102602,
       "name": "Full-Bracing Command 2",
       "text": "Has a chance (30%) of raising the user’s Defense and Sp. Def by one stat rank when its Trainer uses a move."
+    },
+    {
+      "id": 18102605,
+      "name": "Full-Bracing Command 5",
+      "text": "Has a chance (60%) of raising the user’s Defense and Sp. Def by one stat rank when its Trainer uses a move."
     }
   ],
   "clauses": [

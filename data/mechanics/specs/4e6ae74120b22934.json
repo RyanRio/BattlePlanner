@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4e6ae74120b22934",
+  "passives": [
+    {
+      "id": 16013202,
+      "name": "Dominating Sync 2",
+      "text": "Powers up the user’s sync move when the target’s Attack is lowered."
+    },
+    {
+      "id": 16013205,
+      "name": "Dominating Sync 5",
+      "text": "Powers up the user’s sync move when the target’s Attack is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target’s Attack is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "attack"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16013202; passive-models.json#16013205",
+            "perPassive": {
+              "16013202": 0.2,
+              "16013205": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

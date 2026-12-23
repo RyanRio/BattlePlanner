@@ -6,6 +6,11 @@
       "id": 13021302,
       "name": "Sunscreen 2",
       "text": "Reduces damage when the user is hit by an attack move while the weather is sunny."
+    },
+    {
+      "id": 13021301,
+      "name": "Sunscreen 1",
+      "text": "Reduces damage when the user is hit by an attack move while the weather is sunny."
     }
   ],
   "clauses": [

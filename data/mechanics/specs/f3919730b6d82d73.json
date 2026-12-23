@@ -11,6 +11,11 @@
       "id": 17086009,
       "name": "S-Move: Physical Boost ↑3 9",
       "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks after using its sync move."
+    },
+    {
+      "id": 17046609,
+      "name": "Mighty Rush 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank after using its sync move."
     }
   ],
   "clauses": [

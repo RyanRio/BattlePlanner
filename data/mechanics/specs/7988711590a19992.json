@@ -6,6 +6,11 @@
       "id": 18101101,
       "name": "Team Debut Dash 1",
       "text": "Raises the Speed of all allied sync pairs by one stat rank the first time the user enters a battle each battle."
+    },
+    {
+      "id": 18101102,
+      "name": "Team Debut Dash 2",
+      "text": "Raises the Speed of all allied sync pairs by two stat ranks the first time the user enters a battle each battle."
     }
   ],
   "clauses": [

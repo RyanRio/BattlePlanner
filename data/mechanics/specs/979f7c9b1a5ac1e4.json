@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "979f7c9b1a5ac1e4",
+  "passives": [
+    {
+      "id": 19020903,
+      "name": "Flood Alert 3",
+      "text": "Extends the duration of rainy weather when the weather turns rainy while the user is on the field."
+    },
+    {
+      "id": 19020905,
+      "name": "Flood Alert 5",
+      "text": "Extends the duration of rainy weather when the weather turns rainy while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of rainy weather when the weather turns rainy while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "rain",
+          "seconds": {
+            "source": "rank-rule",
+            "ref": "docs/USER_CONFIRMED_RANK_RULES.md: extension = rank x 10 seconds; confirmed for Hail Alert 5 (2026-12-13)",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

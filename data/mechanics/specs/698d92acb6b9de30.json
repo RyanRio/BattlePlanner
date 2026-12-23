@@ -6,6 +6,26 @@
       "id": 16013305,
       "name": "Brain Sync 5",
       "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    },
+    {
+      "id": 16013302,
+      "name": "Brain Sync 2",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    },
+    {
+      "id": 16013303,
+      "name": "Brain Sync 3",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    },
+    {
+      "id": 16013308,
+      "name": "Brain Sync 8",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    },
+    {
+      "id": 16013309,
+      "name": "Brain Sync 9",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
     }
   ],
   "clauses": [
@@ -27,9 +47,13 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16013305 boost Sync 0.5",
+            "ref": "passive-models.json#16013305 boost Sync 0.5; passive-models.json#16013302; passive-models.json#16013303; passive-models.json#16013308; passive-models.json#16013309",
             "perPassive": {
-              "16013305": 0.5
+              "16013302": 0.2,
+              "16013303": 0.3,
+              "16013305": 0.5,
+              "16013308": 0.8,
+              "16013309": 0.9
             }
           }
         }

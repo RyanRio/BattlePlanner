@@ -6,6 +6,16 @@
       "id": 13012603,
       "name": "Good Night-mare 3",
       "text": "Powers up the user’s moves when the target is asleep."
+    },
+    {
+      "id": 13012602,
+      "name": "Good Night-mare 2",
+      "text": "Powers up the user’s moves when the target is asleep."
+    },
+    {
+      "id": 13012605,
+      "name": "Good Night-mare 5",
+      "text": "Powers up the user’s moves when the target is asleep."
     }
   ],
   "clauses": [
@@ -25,9 +35,11 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13012603 boost Move 0.3",
+            "ref": "passive-models.json#13012603 boost Move 0.3; passive-models.json#13012602; passive-models.json#13012605",
             "perPassive": {
-              "13012603": 0.3
+              "13012602": 0.2,
+              "13012603": 0.3,
+              "13012605": 0.5
             }
           }
         }

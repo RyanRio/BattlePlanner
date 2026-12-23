@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cd84a4a4bb233942",
+  "passives": [
+    {
+      "id": 18040801,
+      "name": "Stoic 1",
+      "text": "Has a chance (20%) of raising the user’s Defense by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18040802,
+      "name": "Stoic 2",
+      "text": "Has a chance (30%) of raising the user’s Defense by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18040803,
+      "name": "Stoic 3",
+      "text": "Has a chance (40%) of raising the user’s Defense by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18040804,
+      "name": "Stoic 4",
+      "text": "Has a chance (50%) of raising the user’s Defense by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the user’s Defense by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

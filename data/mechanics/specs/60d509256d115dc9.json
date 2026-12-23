@@ -11,6 +11,16 @@
       "id": 18045901,
       "name": "Fierce Entry 1",
       "text": "Raises the user’s Attack by one stat rank when it enters a battle."
+    },
+    {
+      "id": 18045904,
+      "name": "Fierce Entry 4",
+      "text": "Raises the user’s Attack by four stat ranks when it enters a battle."
+    },
+    {
+      "id": 18045906,
+      "name": "Fierce Entry 6",
+      "text": "Raises the user’s Attack by six stat ranks when it enters a battle."
     }
   ],
   "clauses": [

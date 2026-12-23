@@ -200,9 +200,10 @@ export type SpecModifier<A = Amount> =
   | { kind: 'move-stat-drop-multiplier'; multiplier: A; moveId?: number }
   /**
    * What the user's attacks get past ("Ignores the target's passive skills that would reduce the damage of attacks / …
-   * protect the target against a critical hit / Ignores the target's Enduring effect", "Moves never miss"). holder self.
+   * protect the target against a critical hit / Ignores the target's Enduring effect", "Moves never miss");
+   * `damage-reduction-fields`: "ignores damage-reducing effects on the target's field of play" (Unhindered). holder self.
    */
-  | { kind: 'bypass-target-protection'; ignores: Array<'damage-reduction-passives' | 'critical-protection' | 'enduring' | 'miss'> }
+  | { kind: 'bypass-target-protection'; ignores: Array<'damage-reduction-passives' | 'damage-reduction-fields' | 'critical-protection' | 'enduring' | 'miss'> }
   /**
    * "Replaces some of the user's passive skills and sync move with different passive skills and a sync move just before
    * using its Water-type moves": the pair switches to its sync-move variant form "<…> Sync Move: Water" before such a
@@ -311,14 +312,15 @@ class Checker {
 
 function mentionsUser(v: unknown): boolean {
   if (!isObj(v)) return false;
-  if (v.kind === 'stat-rank' || v.kind === 'user-hp-below-full') return true;
+  if (v.kind === 'stat-rank' || v.kind === 'user-hp-below-full' || v.kind === 'user-hp-in-pinch') return true;
   return v.kind === 'any-of' && Array.isArray(v.conditions) && v.conditions.some(mentionsUser);
 }
 
 function checkCondition(c: Checker, v: unknown, path: string): void {
   if (!isObj(v)) return c.fail(path, 'condition must be an object');
   switch (v.kind) {
-    case 'always': case 'allied-circle-active': case 'user-hp-below-full': case 'critical-hit':
+    case 'always': case 'allied-circle-active': case 'user-hp-below-full': case 'user-hp-in-pinch':
+    case 'target-no-raised-stats': case 'critical-hit':
     case 'super-effective': case 'target-status-any': case 'target-rebuff-lowered':
       return c.keys(v, path, ['kind']);
     case 'weather': c.keys(v, path, ['kind', 'weather']); if (!WEATHERS.has(String(v.weather))) c.fail(path, 'unknown weather'); return;
@@ -538,7 +540,7 @@ function checkRule(c: Checker, v: unknown, path: string): void {
     else v.while.forEach((x, i) => checkCondition(c, x, `${path}.while[${i}]`));
     // Damage is evaluated for the attacking ally, so "user" conditions on a team modifier would silently mean the attacker.
     if (v.holder === 'all-allies' && Array.isArray(v.while) && v.while.some(mentionsUser))
-      c.fail(`${path}.while`, 'all-allies modifiers cannot use user conditions (stat-rank, user-hp-below-full); use attacker-stat-rank for the attacking ally');
+      c.fail(`${path}.while`, 'all-allies modifiers cannot use user conditions (stat-rank, user-hp-below-full, user-hp-in-pinch); use attacker-stat-rank for the attacking ally');
     const m = v.modifier;
     if (!isObj(m)) return c.fail(`${path}.modifier`, 'required');
     if (m.kind === 'damage-boost') {
@@ -590,7 +592,7 @@ function checkRule(c: Checker, v: unknown, path: string): void {
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, `${m.kind} takes no conditions`);
     } else if (m.kind === 'bypass-target-protection') {
       c.keys(m, `${path}.modifier`, ['kind', 'ignores']);
-      const allowed = ['damage-reduction-passives', 'critical-protection', 'enduring', 'miss'];
+      const allowed = ['damage-reduction-passives', 'damage-reduction-fields', 'critical-protection', 'enduring', 'miss'];
       if (!Array.isArray(m.ignores) || !m.ignores.length || m.ignores.some((x) => !allowed.includes(String(x))) || new Set(m.ignores).size !== m.ignores.length)
         c.fail(`${path}.modifier`, `ignores must list distinct values of ${allowed.join('/')}`);
       if (v.holder !== 'self') c.fail(path, 'bypass-target-protection holder must be self');

@@ -939,7 +939,11 @@ function opponentHitChoices(state: PlannerBattleState): Array<{ id: string; labe
 function enemyProtectionSummary(enemy: EnemyState): string {
   const rows: Array<[string, TargetProtection]> = [];
   if (enemy.criticalProtection) rows.push(['Protected against critical hits', 'critical-protection']);
-  if (enemy.damageReductions?.length) rows.push([`Damage reduction ${enemy.damageReductions.map((r) => `${r.category} ${Math.round(r.fraction * 100)}%`).join(', ')}`, 'damage-reduction-passives']);
+  for (const source of ['passive', 'field'] as const) {
+    const reductions = (enemy.damageReductions ?? []).filter((r) => (r.source ?? 'passive') === source);
+    if (reductions.length) rows.push([`Damage reduction${source === 'field' ? ' field' : ''} ${reductions.map((r) => `${r.category} ${Math.round(r.fraction * 100)}%`).join(', ')}`,
+      source === 'field' ? 'damage-reduction-fields' : 'damage-reduction-passives']);
+  }
   if (enemy.enduring) rows.push(['Enduring', 'enduring']);
   if (enemy.canMakeMovesMiss) rows.push(['Can make our moves miss', 'miss']);
   return rows.map(([label, protection]) => {
@@ -985,6 +989,7 @@ function stateCards(state: PlannerBattleState): string {
     ${opponentHitChoices(state).map((choice) => `<label class="outcome"><input type="checkbox" data-opponent-choice="${escape(choice.id)}" ${choice.group ? `data-outcome-group="${escape(choice.group)}"` : ''}> Passive on hit ${escape(choice.label)}</label>`).join('')}
     <button id="record-opponent">Record enemy action</button><span id="opponent-result" role="status"></span></div>`;
   const bypassLabels: Record<string, string> = { 'damage-reduction-passives': 'ignores damage-reduction passives',
+    'damage-reduction-fields': 'ignores damage-reduction fields',
     'critical-protection': 'ignores critical-hit protection', enduring: 'ignores Enduring', miss: 'never misses' };
   const allies = session!.builds.map(build => `<div class="state-card"><strong>${escape(build.pair.displayName)}</strong>${(() => {
     const bypasses = [...targetProtectionBypasses(session!.mechanicsByPair.get(build.pair.id) ?? [])];

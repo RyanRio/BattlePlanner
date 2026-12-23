@@ -6,6 +6,16 @@
       "id": 18044002,
       "name": "Ramp Up 2",
       "text": "Raises the user’s Sp. Atk by two stat ranks when its move is successful."
+    },
+    {
+      "id": 18044001,
+      "name": "Ramp Up 1",
+      "text": "Raises the user’s Sp. Atk by one stat rank when its move is successful."
+    },
+    {
+      "id": 18044003,
+      "name": "Ramp Up 3",
+      "text": "Raises the user’s Sp. Atk by three stat ranks when its move is successful."
     }
   ],
   "clauses": [

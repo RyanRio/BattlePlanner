@@ -6,6 +6,11 @@
       "id": 17061309,
       "name": "Clever Friend 9",
       "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, increases the Special Moves ↑ Next effect of the allied sync pair affected by the move by one rank."
+    },
+    {
+      "id": 17096109,
+      "name": "Move on Ally: Special Boost ↑2 9",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, increases the Special Moves ↑ Next effect of the allied sync pair affected by the move by two ranks."
     }
   ],
   "clauses": [

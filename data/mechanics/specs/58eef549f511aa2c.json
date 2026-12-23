@@ -6,6 +6,11 @@
       "id": 15012401,
       "name": "Initial Propulsion 1",
       "text": "Reduces the user’s sync move countdown by one the first time its move is successful each battle."
+    },
+    {
+      "id": 15012402,
+      "name": "Initial Propulsion 2",
+      "text": "Reduces the user’s sync move countdown by two the first time its move is successful each battle."
     }
   ],
   "clauses": [

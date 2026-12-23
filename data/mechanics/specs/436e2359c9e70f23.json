@@ -6,6 +6,16 @@
       "id": 18048701,
       "name": "Barricade Buddies 1",
       "text": "Raises the Sp. Def of all allied sync pairs by one stat rank when the user’s move is successful."
+    },
+    {
+      "id": 18048702,
+      "name": "Barricade Buddies 2",
+      "text": "Raises the Sp. Def of all allied sync pairs by two stat ranks when the user’s move is successful."
+    },
+    {
+      "id": 18048704,
+      "name": "Barricade Buddies 4",
+      "text": "Raises the Sp. Def of all allied sync pairs by four stat ranks when the user’s move is successful."
     }
   ],
   "clauses": [

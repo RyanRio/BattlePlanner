@@ -6,6 +6,11 @@
       "id": 17092509,
       "name": "Ally Sets WTZ: Team Physical Boost ↑1 9",
       "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when an ally activates a weather, terrain, or zone effect."
+    },
+    {
+      "id": 17063509,
+      "name": "Ula’ula Ocean Breeze",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when an ally activates a weather, terrain, or zone effect."
     }
   ],
   "clauses": [

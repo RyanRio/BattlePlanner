@@ -6,6 +6,11 @@
       "id": 17070702,
       "name": "Max Move: Special Boost 2",
       "text": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its max move."
+    },
+    {
+      "id": 17070703,
+      "name": "Max Move: Special Boost 3",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks after using its max move."
     }
   ],
   "clauses": [

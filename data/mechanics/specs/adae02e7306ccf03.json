@@ -6,6 +6,11 @@
       "id": 17049809,
       "name": "Team Brain Gain 9",
       "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s move is successful."
+    },
+    {
+      "id": 17079109,
+      "name": "Move: Team Special Boost ↑2 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by two ranks when the user’s move is successful."
     }
   ],
   "clauses": [

@@ -11,6 +11,11 @@
       "id": 17069802,
       "name": "Entry: Physical Boost 2",
       "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when it enters a battle."
+    },
+    {
+      "id": 17069803,
+      "name": "Entry: Physical Boost 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when it enters a battle."
     }
   ],
   "clauses": [

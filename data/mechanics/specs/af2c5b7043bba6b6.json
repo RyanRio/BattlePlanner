@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "af2c5b7043bba6b6",
+  "passives": [
+    {
+      "id": 17011201,
+      "name": "Interference Immunity",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone interference immunity for the user; user policy ignores it."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

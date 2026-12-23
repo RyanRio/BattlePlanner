@@ -71,12 +71,13 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   recorded up front with `recordMoveMaximums`), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions;
   `attack-targets` effects then reach only those targets).
 - **Modifier conditions**: the engine's `MechanicCondition` set (weather, terrain, zone, circle active, HP below full,
+  HP in a pinch (at or below 25%), none of the target's stats raised,
   critical hit, super-effective, target status / interference, target rebuff lowered, user stat rank, team theme
   count; weather/terrain/zone also accept `any`) plus `target-stat-lowered` for any target stat and `any-of`
   (at least one of its conditions holds), `attacker-stat-rank` (the attacking ally's own stat), `allied-circle` (a specific
   circle such as "Johto Circle (Defensive)") and `opponent-damage-field` (type). All conditions in `while` must hold.
   Damage is evaluated for the attacking ally, so `all-allies` modifiers may not use user conditions (`stat-rank`,
-  `user-hp-below-full`): the validator asks for `attacker-stat-rank` instead.
+  `user-hp-below-full`, `user-hp-in-pinch`): the validator asks for `attacker-stat-rank` instead.
 - **Effects**: `raise-stat`, `grant-next`, `grant-super-effective-next`, `reduce-sync-countdown`,
   `raise-type-rebuff`, `apply-field` (duration extensions apply; `damage-field` puts "<Type> Damage Field" on the
   opponents' side), `raise-sync-buff` (no cap, like the engine's own sync buffs), `reduce-mp` (moveId, amount), `change-form` (exact form name), `remove-fields` (weather / terrain / zone), `reset-lowered-stats`, `apply-opponent-field-effect` (No Stat Increases, recorded on
@@ -95,6 +96,7 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   `chance` triggers — × (1 + rank), several sources adding their ranks, capped at 100%; `certain` = 100%; at 100% a proc
   is no longer offered, it happens), `move-stat-drop-multiplier` (stat
   drops from the user's own move effects ×N, optionally one move), `bypass-target-protection` (self; what the user's attacks get past: the target's damage-reduction passives,
+  damage-reduction effects on the target's field of play (`damage-reduction-fields`, Unhindered),
   critical-hit protection, Enduring, anything that makes them miss; the simulator lists these per pair, and enemy
   critical-hit protection blocks crits unless bypassed), `swap-form-before-move-type` (self; Greninja/Cinderace switch to their "Sync Move: <Type>" form just before a move of
   that type), `spread-move-effects` (self; the user's move stat drops or status-move status conditions reach every enemy;

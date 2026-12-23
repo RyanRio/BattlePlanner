@@ -6,6 +6,26 @@
       "id": 17041304,
       "name": "Staggering 4",
       "text": "Has a chance (50%) of making the target flinch when the user’s attack move against it is successful."
+    },
+    {
+      "id": 17041301,
+      "name": "Staggering 1",
+      "text": "Has a chance (20%) of making the target flinch when the user’s attack move against it is successful."
+    },
+    {
+      "id": 17041302,
+      "name": "Staggering 2",
+      "text": "Has a chance (30%) of making the target flinch when the user’s attack move against it is successful."
+    },
+    {
+      "id": 17041303,
+      "name": "Staggering 3",
+      "text": "Has a chance (40%) of making the target flinch when the user’s attack move against it is successful."
+    },
+    {
+      "id": 17041305,
+      "name": "Staggering 5",
+      "text": "Has a chance (60%) of making the target flinch when the user’s attack move against it is successful."
     }
   ],
   "clauses": [

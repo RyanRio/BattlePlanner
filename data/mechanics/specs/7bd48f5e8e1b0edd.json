@@ -6,6 +6,26 @@
       "id": 13011803,
       "name": "Confusion Synergy 3",
       "text": "Powers up the user’s moves when the target is confused."
+    },
+    {
+      "id": 13011801,
+      "name": "Confusion Synergy 1",
+      "text": "Powers up the user’s moves when the target is confused."
+    },
+    {
+      "id": 13011802,
+      "name": "Confusion Synergy 2",
+      "text": "Powers up the user’s moves when the target is confused."
+    },
+    {
+      "id": 13011805,
+      "name": "Confusion Synergy 5",
+      "text": "Powers up the user’s moves when the target is confused."
+    },
+    {
+      "id": 13011809,
+      "name": "Confusion Synergy 9",
+      "text": "Powers up the user’s moves when the target is confused."
     }
   ],
   "clauses": [
@@ -27,9 +47,13 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13011803 boost Move 0.3",
+            "ref": "passive-models.json#13011803 boost Move 0.3; passive-models.json#13011801; passive-models.json#13011802; passive-models.json#13011805; passive-models.json#13011809",
             "perPassive": {
-              "13011803": 0.3
+              "13011801": 0.1,
+              "13011802": 0.2,
+              "13011803": 0.3,
+              "13011805": 0.5,
+              "13011809": 0.9
             }
           }
         }

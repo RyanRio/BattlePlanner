@@ -11,6 +11,11 @@
       "id": 17072009,
       "name": "S-Move: Special Boost ↑2 9",
       "text": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its sync move."
+    },
+    {
+      "id": 17096409,
+      "name": "S-Move: Special Boost ↑5 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by five ranks after using its sync move."
     }
   ],
   "clauses": [

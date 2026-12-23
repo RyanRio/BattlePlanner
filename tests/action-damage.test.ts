@@ -132,6 +132,10 @@ test('two Galar pairs make Defensive Circle power up physical and special damage
   const physical = evaluateActionDamage({ ...baseState, fields: [{ kind: 'circle', id: 'Galar Circle (Physical)',
     side: 'allies', remainingActions: null }] }, action, contextWithGalar)!;
   assert.equal(physical.damage.environmentMultiplier, base.damage.environmentMultiplier * 1.3);
+  for (const field of [{ side: 'opponents' as const, remainingActions: null }, { side: 'allies' as const, remainingActions: 0 }]) {
+    const inactive = evaluateActionDamage({ ...baseState, fields: [{ kind: 'circle', id: 'Galar Circle (Physical)', ...field }] }, action, contextWithGalar)!;
+    assert.equal(inactive.damage.environmentMultiplier, base.damage.environmentMultiplier);
+  }
 });
 
 test('gear move and sync percentage boosts apply only to their matching scope', () => {

@@ -197,3 +197,23 @@ test('a battle reference keeps the gear set', () => {
   const back = fromReference(JSON.parse(JSON.stringify(reference)), data.pairs, mechanics);
   assert.deepEqual(back.builds[0].resolvedGear, withSet[0].resolvedGear);
 });
+
+test('Psychic Terrain on the field powers up Psychic moves and turns on Psychic Terrain gear', () => {
+  const isPsychicSpecial = (move: StructuredPair['moves'][number]) => move.typeId === 11 && move.category === 'Special' && move.basePower > 0;
+  const pair = data.pairs.find((candidate) => candidate.typeId === 11 && candidate.moves.some(isPsychicSpecial))!;
+  const partners = data.pairs.filter((candidate) => candidate.typeId === 5).slice(0, 2);
+  const set: TeamGearSet = { Bandana: { kind: 'skill', themeIds: [pair.teamSkills[0]!.themeId], stats: [], effectIds: [effectId(1, 21, 4)] } };
+  const build = (entry: StructuredPair): PairBuildSelection => ({ pair: entry, moveLevel: 5, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 },
+    resolvedGear: resolvePairGear(catalog, set, entry) });
+  const builds = [build(pair), build(partners[0]!), build(partners[1]!)] as [PairBuildSelection, PairBuildSelection, PairBuildSelection];
+  const context: ActionDamageContext = { builds, mechanics, weaknessTypeId: 11, opponentCount: 1,
+    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} } };
+  const move = pair.moves.find(isPsychicSpecial)!;
+  const action = actionsForBuilds(builds).find((candidate) => candidate.actorPairId === pair.id && candidate.id.split('@')[0] === String(move.id))!;
+  const state = initialBattleState(builds.map((entry) => entry.pair.id));
+  const without = evaluateActionDamage(state, action, context)!;
+  const within = evaluateActionDamage({ ...state, fields: [{ kind: 'terrain', id: 'Psychic Terrain', side: 'allies', remainingActions: null }] }, action, context)!;
+  assert.equal(without.gear!.damagePercent, 0);
+  assert.equal(within.gear!.damagePercent, 4);
+  assert.ok(within.damage.environmentMultiplier >= without.damage.environmentMultiplier * 1.5 - 1e-9);
+});

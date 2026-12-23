@@ -9,6 +9,7 @@ import { validateGridSelection } from '../src/engine/grid.js';
 import { optimizeDamageGrid, optimizeGridForScore } from '../src/engine/optimize-grid.js';
 import { resolvePassiveMechanics } from '../src/engine/resolve-passives.js';
 import { evaluateAttack, type MechanicsLookup } from '../src/engine/scenario.js';
+import { namedTerrainTypeId } from '../src/engine/terrain.js';
 import { decodeKnownDamagePassive } from '../src/engine/decode-mechanics.js';
 
 const read = async (name: string) => JSON.parse(await readFile(new URL(`../data/normalized/${name}`, import.meta.url), 'utf8'));
@@ -71,4 +72,30 @@ test('the score optimizer returns legal grids and finds strong cells behind cell
   const s = scenario(kieran);
   assert.ok(names(optimizeGridForScore(kieran, 5, (selection) => damage(s, selection)).selection).includes('Brainpower'));
   assert.deepEqual(optimizeGridForScore(kieran, 5, () => 1).selection, []);
+});
+
+test('a terrain skill written as a spec counts on its terrain only', () => {
+  // "Grassy Terrain: P-Moves & S-Moves ↑ 3" is grid cell 1035790018.
+  const sync = scenario(kieran);
+  const boosts = (state: Partial<AttackScenario['state']>) => {
+    const s = { ...sync, state: { ...sync.state, ...state } };
+    const cells = optimizeGridForScore(kieran, 5, (selection) => (selection.includes(1035790018) ? 2 : 1)).selection;
+    return evaluateAttack({ ...s, focal: { ...s.focal, selectedGridCellIds: cells } }, mechanics).damage.trace.find((t) => t.label === 'Additive power boosts')!.operation;
+  };
+  assert.match(boosts({ terrainTypeId: 5 }), /Spec fbac60ad1a5fe170 \+30%/);
+  assert.doesNotMatch(boosts({ terrainTypeId: 4 }), /Spec fbac60ad1a5fe170/);
+  assert.doesNotMatch(boosts({ terrainTypeId: null }), /Spec fbac60ad1a5fe170/);
+});
+test('every terrain a passive names is one the engine knows', () => {
+  const named = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (!value || typeof value !== 'object') return;
+    const v = value as Record<string, unknown>;
+    if (v.kind === 'terrain' && typeof v.terrain === 'string') named.add(v.terrain);
+    Object.values(v).forEach(visit);
+  };
+  catalog.passives.forEach((passive) => visit(passive.mechanics));
+  named.delete('any');
+  assert.ok(named.size >= 3);
+  for (const name of named) assert.notEqual(namedTerrainTypeId(name), undefined, name);
 });

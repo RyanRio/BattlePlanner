@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fbac60ad1a5fe170",
+  "passives": [
+    {
+      "id": 13087203,
+      "name": "Grassy Terrain: P-Moves & S-Moves ↑ 3",
+      "text": "Powers up the user’s moves and sync move when the terrain is Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves and sync move when the terrain is Grassy Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Grass"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "rank-rule",
+            "perRank": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

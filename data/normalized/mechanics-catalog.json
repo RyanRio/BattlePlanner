@@ -9306,9 +9306,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "13087203",
-          "reason": "Passive semantics not decoded: Grassy Terrain: P-Moves & S-Moves ↑ 3"
+          "kind": "spec-rule",
+          "family": "fbac60ad1a5fe170",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "terrain",
+                "terrain": "Grass"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "move-and-sync",
+              "amount": 0.3
+            }
+          }
         }
       ]
     },
@@ -26364,9 +26378,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17097309",
-          "reason": "Passive semantics not decoded: T-Move: Sync Move Boost ↑5 9"
+          "kind": "spec-rule",
+          "family": "cea2bf99958893a8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "trainer-move-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "sync",
+                "ranks": 5,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -26675,9 +26704,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17099001",
-          "reason": "Passive semantics not decoded: 1st S-Move: Team Special Break"
+          "kind": "spec-rule",
+          "family": "d2879bf476dad61e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-opponent-break",
+                "category": "special",
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -59996,9 +60042,10 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99053401",
-          "reason": "Passive semantics not decoded: Big Attack Snack"
+          "kind": "sync-mp-power",
+          "moveName": "Sitrus Berry",
+          "amount": 1,
+          "additive": 2
         }
       ]
     },

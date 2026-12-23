@@ -1,6 +1,7 @@
 import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain/scenario.js';
+import type { StructuredPair } from '../domain/structured-pair.js';
 import { pickedHits } from './multistrike.js';
 import { pairInForm } from './forms.js';
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
@@ -65,17 +66,25 @@ export function actionsForBuilds(builds: readonly PairBuildSelection[]): Planner
   });
 }
 
+/**
+ * Damage multiplier of the active allied circles for one category. Circles of different regions and kinds are active side by side and
+ * multiply, as in PoMaTools (checked 2026-12-23): physical / special ×1.2, 1.3, 1.4 and defensive ×1.1, 1.15, 1.2 with one, two and three
+ * pairs of the region.
+ */
+export function circleMultiplier(circleIds: readonly string[], category: 'physical' | 'special', pairs: readonly StructuredPair[]): number {
+  return [...new Set(circleIds)].reduce((product, id) => {
+    const match = /^(.+) Circle \((Physical|Special|Defensive)\)$/.exec(id);
+    if (!match || (match[2] !== 'Defensive' && match[2]!.toLowerCase() !== category)) return product;
+    const count = Math.min(3, pairs.filter((pair) => pair.teamSkills.some((skill) => skill.theme === match[1])).length);
+    const base = match[2] === 'Defensive' ? 0.05 : 0.1;
+    return product * (1 + (base + count * base));
+  }, 1);
+}
+
 function circleBoost(state: PlannerBattleState, action: PlannerAction, context: ActionDamageContext): number {
   if (!action.damageCategory) return 0;
-  const matchingCategory = action.damageCategory === 'special' ? '(Special)' : '(Physical)';
-  const circle = state.fields.find((field) => field.kind === 'circle'
-    && (field.id.endsWith(matchingCategory) || field.id.endsWith('(Defensive)')));
-  if (!circle) return 0;
-  const region = circle.id.split(' Circle')[0]!;
-  const count = context.builds.filter((build) => build.pair.teamSkills.some((skill) => skill.theme === region)).length;
-  const defensive = circle.id.endsWith('(Defensive)');
-  const base = defensive ? 0.05 : 0.1;
-  return Math.min(defensive ? 0.2 : 0.4, base + count * base);
+  const active = state.fields.filter((field) => field.kind === 'circle' && field.side === 'allies' && fieldLive(field)).map((field) => field.id);
+  return circleMultiplier(active, action.damageCategory, context.builds.map((build) => build.pair)) - 1;
 }
 
 /**

@@ -1,11 +1,14 @@
 # Damage-engine research and implementation
 
+Checked against PoMaTools on 2026-12-23; see [POMATOOLS_COMPARISON.md](POMATOOLS_COMPARISON.md) for the results and the remaining differences.
+
 ## Observed calculation stages
 
 Behavioral inspection of the current and legacy PoMaTools calculators, cross-checked against community formula research, produced this initial pipeline:
 
 1. Calculate level/stat progression and permanent build additions.
-2. Calculate move-level power with an inner floor: `base + floor(base × (moveLevel - 1) × 0.05)`.
+2. Calculate move-level power with an inner floor: `base + floor(base × (moveLevel - 1) × 0.05)`. Superawakening's power bonus is added to that
+   percentage. Then apply the Tech EX sync ×1.5 (rounded up) and base-power multipliers such as Hit the Gas (rounded down).
 3. Add active grid move-power nodes.
 4. Apply additive passive/configuration power boosts and floor.
 5. Apply a move-specific conditional power multiplier and floor.

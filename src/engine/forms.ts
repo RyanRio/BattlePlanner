@@ -2,11 +2,28 @@
 // its own passives and, sometimes, stats. Data: data/normalized/pair-forms.json, merged onto structured pairs.
 import type { PlannerAction, PlannerBattleState } from '../domain/battle-state.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
+import type { Stats } from '../domain/pair.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 
 type FormMechanics = Extract<TypedMechanic, { kind: 'form-mechanics' }>;
 const entryOf = (list: readonly TypedMechanic[] | undefined) => list?.find((m): m is FormMechanics => m.kind === 'form-mechanics');
+
+/**
+ * A form's stats are whole-number percentages of the base form's (e.g. Mega Garchomp's 561 Attack is 110% of 510). The
+ * percentage is recovered from the level-200 stats; a stat that is not such a percentage is refused rather than guessed.
+ */
+function formScaleOf(pair: StructuredPair, form: string, formStats: Stats): Stats {
+  const scale = {} as Stats;
+  for (const stat of Object.keys(formStats) as Array<keyof Stats>) {
+    const base = pair.stats.maxLevel[stat];
+    const percent = base > 0 ? Math.ceil((formStats[stat] * 100) / base) : 100;
+    if (base > 0 && Math.floor((base * percent) / 100) !== formStats[stat])
+      throw new Error(`${pair.displayName}'s ${form} ${stat} (${formStats[stat]}) is not a whole percentage of its base ${base}.`);
+    scale[stat] = percent;
+  }
+  return scale;
+}
 
 /** The pair as it is in `form`: that form's passives and stats (the base form is the pair itself). */
 export function pairInForm(pair: StructuredPair, form: string | undefined): StructuredPair {
@@ -14,7 +31,7 @@ export function pairInForm(pair: StructuredPair, form: string | undefined): Stru
   const data = pair.forms.find((f) => f.name === form);
   if (!data) throw new Error(`${pair.displayName} has no form "${form}".`);
   const stats = data.stats
-    ? { ...pair.stats, maxLevel: data.stats.maxLevel, ...(data.stats.rawProgression ? { rawProgression: data.stats.rawProgression } : { rawProgression: undefined as never, formStatsAtMaxLevelOnly: true as const }) }
+    ? { ...pair.stats, maxLevel: data.stats.maxLevel, formScale: formScaleOf(pair, data.name, data.stats.maxLevel) }
     : pair.stats;
   return { ...pair, passiveSkillIds: data.passiveSkillIds, stats };
 }

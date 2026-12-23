@@ -43,8 +43,11 @@ export interface StructuredPair {
     maxLevel: Stats;
     maxLevelFiveStarPlus: Stats;
     rawProgression: Record<keyof Stats, number[]>;
-    /** Set for a form whose stats are known only at max level (Mega forms): other levels are refused. */
-    formStatsAtMaxLevelOnly?: true;
+    /**
+     * Set for a pair in an in-battle form (Mega etc.): each stat's percentage of the base form's stat. It applies at every
+     * level, after the EX, potential, EX role, superawakening and gear bonuses, and before grid and Team Skill bonuses.
+     */
+    formScale?: Stats;
   };
   moves: StructuredMove[];
   syncMove: StructuredMove | null;

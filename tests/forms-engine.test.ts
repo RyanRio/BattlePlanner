@@ -10,7 +10,7 @@ import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { applyActionWithTeamTriggers, applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
 import { pairInForm } from '../src/engine/forms.js';
 import { mechanicsByTeam } from '../src/engine/pair-mechanics.js';
-import { buildStats } from '../src/engine/stats.js';
+import { buildStats, formStatBonus } from '../src/engine/stats.js';
 
 const rule = (id: number, rule: unknown): TypedMechanic[] => specTypedMechanics({ schema: 'battleplanner.mechanic-spec.v1', family: `f${id}`,
   passives: [{ id, name: 'x', text: 'x.' }], clauses: [{ quote: 'x.', rule: rule as never }], questions: [],
@@ -67,17 +67,24 @@ test('Greninja swaps form just before a move of the other type, back and forth',
   assert.equal(state.pairStates.owner!.form, 'G Sync Move: Dark');
 });
 
-test('Sync Terastallizing moves into the listed Tera form; Mega stats are max-level only', async () => {
+test('Sync Terastallizing moves into the listed Tera form; form stats scale at every level', async () => {
   const tera = rule(1, { kind: 'trigger', on: { kind: 'sync-used', by: 'self' }, when: [], limit: { perBattle: 1 }, effects: [{ kind: 'sync-terastallize', type: 'Dragon' }] });
+  const formBase = (await fixture([], '(base)', new Map([[1, []]]))).pair.stats.maxLevel;
   const { pair, team } = await fixture([{ name: '(base)', kind: 'other', passiveSkillIds: [1] },
-    { name: 'X Tera Type: Dragon', kind: 'tera', passiveSkillIds: [2], stats: { maxLevel: { hp: 1, attack: 999, defense: 1, specialAttack: 1, specialDefense: 1, speed: 1 } } }],
+    { name: 'X Tera Type: Dragon', kind: 'tera', passiveSkillIds: [2], stats: { maxLevel: { ...formBase, attack: Math.floor(formBase.attack * 1.2) } } }],
     '(base)', new Map([[1, tera], [2, []]]));
   const state = applyActionWithTeamTriggers(start(), { id: 's', label: 's', actorPairId: 'owner', kind: 'sync', gaugeCost: 0, effects: [] }, team, [], []);
   assert.deepEqual([state.pairStates.owner!.form, state.pairStates.owner!.syncTeraTypeId], ['X Tera Type: Dragon', 15]);
   const inTera = pairInForm(pair, 'X Tera Type: Dragon');
-  const bonus = buildStats(pair, 200).attack - pair.stats.rawProgression.attack.at(-1)!;
-  assert.equal(buildStats(inTera, 200).attack, 999 + bonus, 'the form’s level-200 stat plus the usual rarity/potential bonus');
-  assert.throws(() => buildStats(inTera, 150), /only for level 200/);
+  assert.equal(inTera.stats.formScale?.attack, 120);
+  assert.equal(inTera.stats.formScale?.speed, 100);
+  for (const level of [150, 200]) {
+    const withGear = buildStats(inTera, level, 20, true).attack + 40;
+    assert.equal(withGear, buildStats(pair, level, 20, true).attack + 40, 'the bonuses are added to the base form’s stat');
+    assert.equal(formStatBonus(inTera, 'attack', withGear), Math.floor(withGear * 1.2) - withGear, 'then the form scales the total, gear included');
+  }
+  const uneven = { ...pair, forms: [{ name: 'Y', kind: 'mega' as const, passiveSkillIds: [], stats: { maxLevel: { ...formBase, attack: 1 } } }] } as StructuredPair;
+  assert.throws(() => pairInForm({ ...uneven, stats: { ...uneven.stats, maxLevel: { ...formBase, attack: 1000 } } }, 'Y'), /not a whole percentage/);
 });
 
 test('"When the user Sync Terastallizes" fires with or without a listed Tera form, once per passive', async () => {

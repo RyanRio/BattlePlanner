@@ -5,13 +5,13 @@ import type { StructuredMove } from '../domain/structured-pair.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 import { calculateDamage } from './damage.js';
-import { resolveMovePowerMultiplier } from './move-power-multiplier.js';
+import { resolveMovePowerMultipliers } from './move-power-multiplier.js';
 import { targetProtectionBypasses } from './proc-chance.js';
 import { multistrikeOf } from './multistrike.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
 import { superawakeningBonuses } from './superawakening.js';
-import { buildStats } from './stats.js';
+import { buildStats, formStatBonus } from './stats.js';
 import { GEAR_STAT_LABELS, gearForAction } from './gear.js';
 
 export interface MechanicsLookup {
@@ -20,6 +20,17 @@ export interface MechanicsLookup {
 }
 
 const rebuffMultiplier = (ranks: number): number => [1, 1.3, 1.5, 1.6][Math.max(0, Math.min(3, -ranks))] ?? 1;
+
+const CONDITIONAL_POWER = /the (?:greater|lower) the power of this attack|this (?:attack|move)[’']s power (?:increases|is doubled|becomes double)|(?:doubles|increases) this attack[’']s power|double the power of this attack/i;
+
+/** Whether the attack's own text changes its power in a way the engine does not calculate, so its damage is understated. */
+function hasUnsupportedMovePower(move: StructuredMove, statusPowerApplies: boolean): boolean {
+  const text = move.description ?? '';
+  return CONDITIONAL_POWER.test(text) && !statusPowerApplies
+    // Handled below, by the caller's movePowerMultiplier (Lush Ivy Cudgel), or by multistrikeOf.
+    && !/Physical Damage Reduction effect and Special Damage Reduction effect apply/i.test(text) && move.id !== 6183
+    && !multistrikeOf(move)?.escalating;
+}
 
 function fieldMultiplier(move: StructuredMove, scenario: AttackScenario): Array<{ label: string; value: number }> {
   const result: Array<{ label: string; value: number }> = [];
@@ -45,9 +56,10 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const hasTechSyncEffect = isSync && ((scenario.focal.isEx === true && scenario.focal.pair.roleId === 3)
     || (scenario.focal.exRoleUnlocked === true && scenario.focal.pair.exRoleId === 3));
   const innateAoe = rawMove.target === 'OpponentAll';
-  const exStrikeAoe = isSync && scenario.focal.isEx === true && scenario.focal.pair.roleId <= 1;
+  const exStrikeAoe = isSync && scenario.focal.isEx === true && (scenario.focal.pair.roleId <= 1
+    || (scenario.focal.exRoleUnlocked === true && scenario.focal.pair.exRoleId !== null && scenario.focal.pair.exRoleId <= 1));
   let targetsHit = Math.min(scenario.state.targetCount, innateAoe || exStrikeAoe ? scenario.state.targetCount : 1);
-  let ignoresAoeDecay = scenario.state.ignoreAoeDecay || /power (?:of this move )?is not lowered even if there are multiple targets/i.test(rawMove.description ?? '');
+  let ignoresAoeDecay = scenario.state.ignoreAoeDecay || /power (?:and chance of applying additional effects )?(?:of this move )?(?:is|are) not lowered even if there are multiple targets/i.test(rawMove.description ?? '');
   const gridValidation = validateGridSelection(scenario.focal.pair, scenario.focal.selectedGridCellIds, scenario.focal.moveLevel);
   if (!gridValidation.valid) throw new Error(gridValidation.errors.join(' '));
 
@@ -252,13 +264,15 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const gridStat = gridMechanics.filter((effect): effect is Extract<TypedMechanic, { kind: 'stat-add' }> =>
     effect.kind === 'stat-add' && effect.stat === offensiveStat).reduce((sum, effect) => sum + effect.value, 0);
   const resolvedStats = buildStats(scenario.focal.pair, scenario.focal.level ?? 200,
-    scenario.focal.potential ?? 0, scenario.focal.isEx === true);
+    scenario.focal.potential ?? 0, scenario.focal.isEx === true,
+    { exRoleUnlocked: scenario.focal.exRoleUnlocked === true, superawakeningMultiplier: superawakening.statMultiplier });
   const baseStat = resolvedStats[offensiveStat];
   // Gear: the team gear set's share for this pair when given (its effects are checked against this action below), else
   // the manual numbers.
   const gearSet = scenario.focal.resolvedGear;
   const gearStat = gearSet ? gearSet[offensiveStat]
     : offensiveStat === 'attack' ? scenario.focal.gear.attack : scenario.focal.gear.specialAttack;
+  const formStat = formStatBonus(scenario.focal.pair, offensiveStat, baseStat + gearStat);
   const teamStat = resolvedTeamSkills.bonus[offensiveStat];
   const enemyStat = move.category === 'Physical' ? scenario.enemy.defense : scenario.enemy.specialDefense;
   const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
@@ -309,30 +323,38 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const statusMoveMultiplier = statusPower && (scenario.enemy.conditions ?? [])
     .some((status) => status.toLowerCase().includes(statusPower[2]!.toLowerCase().replace(/ed$/, '')))
     ? 1 + Number(statusPower[1]) / 100 : 1;
+  if (hasUnsupportedMovePower(rawMove, statusPower != null)) warnings.push({ code: 'unsupported-move-power',
+    message: `${move.name}'s own conditional power increase is not calculated.`, sourceId: String(rawMove.id) });
 
   // Multistrike: every hit is a full damage calculation (user-confirmed), Triple Axel's hit n at n× power.
   const multistrike = multistrikeOf(rawMove);
   const hits = multistrike ? scenario.state.hits ?? multistrike.min : 1;
   if (multistrike && (!Number.isInteger(hits) || hits < multistrike.min || hits > multistrike.max)) throw new Error(`${move.name} hits ${multistrike.min}–${multistrike.max} times, not ${hits}.`);
+  const powerMultipliers = resolveMovePowerMultipliers(passiveMechanics, isSync, move.typeId, isMaxMove);
+  const superawakeningPowerPercent = isSync || isMaxMove ? superawakening.syncPowerPercent : superawakening.movePowerPercent;
   const hitDamage = (hitPower: number) => calculateDamage({
     basePower: move.basePower,
     moveLevel: scenario.focal.moveLevel,
+    superawakeningPowerPercent,
+    basePowerMultipliers: [
+      ...(hasTechSyncEffect ? [{ label: 'Tech EX sync', value: 1.5, round: 'ceil' as const }] : []),
+      ...(powerMultipliers.base === 1 ? [] : [{ label: 'Power multiplier passives', value: powerMultipliers.base, round: 'floor' as const }]),
+    ],
     gridPower,
     additivePowerBoosts,
-    conditionalMoveMultiplier: resolveMovePowerMultiplier(passiveMechanics, isSync, move.typeId, /max/i.test(move.group)) * (hasTechSyncEffect ? 1.5 : 1)
-      * (isSync ? superawakening.syncPowerMultiplier : superawakening.movePowerMultiplier)
+    conditionalMoveMultiplier: powerMultipliers.type
       * (scenario.state.movePowerMultiplier ?? 1) * syncTeraMultiplier * hitPower
 
       * statusMoveMultiplier
       * (/power is doubled if both the Physical Damage Reduction effect and Special Damage Reduction effect apply/i.test(move.description ?? '')
         && scenario.state.physicalDamageReduction && scenario.state.specialDamageReduction ? 2 : 1),
     attackStat: baseStat,
-    additiveAttack: gearStat + teamStat + gridStat,
-    additiveAttackSources: [{ label: gearSet ? 'Gear set' : 'Gear', value: gearStat }, { label: 'Team Skills', value: teamStat },
+    additiveAttack: gearStat + formStat + teamStat + gridStat,
+    additiveAttackSources: [{ label: gearSet ? 'Gear set' : 'Gear', value: gearStat },
+      ...(formStat ? [{ label: 'In-battle form', value: formStat }] : []), { label: 'Team Skills', value: teamStat },
       { label: 'Grid', value: gridStat }],
     attackRank: offensiveStat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank,
-    attackStatMultipliers: superawakening.statMultiplier === 1 ? []
-      : [{ label: `Superawakening Lv. ${5 + (scenario.focal.superawakeningLevel ?? 0)} stats`, value: superawakening.statMultiplier }],
+    attackStatMultipliers: [],
     defenseStat: enemyStat,
     defenseRank: enemyRank,
     ...(scenario.enemy.statReductionMitigation === undefined ? {} : { defenseStatReductionMitigation: scenario.enemy.statReductionMitigation }),

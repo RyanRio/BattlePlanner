@@ -4,6 +4,10 @@ export const GENERAL_RANK_MULTIPLIERS = [0.55, 0.58, 0.62, 0.66, 0.71, 0.8, 1, 1
 export interface DamageInput {
   basePower: number;
   moveLevel: 1 | 2 | 3 | 4 | 5;
+  /** Superawakening's percentage points, added to the move-level bonus (e.g. 40 at 5/5 makes 160% of base power). */
+  superawakeningPowerPercent?: number;
+  /** Multipliers on the move-level power itself, applied in order before grid power is added. */
+  basePowerMultipliers?: Array<{ label: string; value: number; round: 'floor' | 'ceil' }>;
   gridPower: number;
   additivePowerBoosts: Array<{ label: string; value: number }>;
   conditionalMoveMultiplier: number;
@@ -45,14 +49,25 @@ export function mitigatedRankMultiplier(rank: number, mitigation = 0): number {
   return rank < 0 ? 1 - (1 - normal) * (1 - Math.max(0, Math.min(1, mitigation))) : normal;
 }
 
-export function powerAtMoveLevel(basePower: number, moveLevel: 1 | 2 | 3 | 4 | 5): number {
+export function powerAtMoveLevel(basePower: number, moveLevel: 1 | 2 | 3 | 4 | 5, superawakeningPercent = 0): number {
+  if (superawakeningPercent) return Math.floor(basePower * (100 + (moveLevel - 1) * 5 + superawakeningPercent) / 100);
   return Math.floor(basePower + Math.floor(basePower * (moveLevel - 1) * 5 / 100));
 }
 
 export function calculateDamage(input: DamageInput): DamageResult {
   const trace: DamageTraceStep[] = [];
-  let movePower = powerAtMoveLevel(input.basePower, input.moveLevel);
-  trace.push({ label: 'Move-level power', operation: `floor(base + floor(base × ${(input.moveLevel - 1) * 5}%))`, input: input.basePower, output: movePower });
+  const superawakeningPercent = input.superawakeningPowerPercent ?? 0;
+  let movePower = powerAtMoveLevel(input.basePower, input.moveLevel, superawakeningPercent);
+  trace.push({ label: 'Move-level power', operation: superawakeningPercent
+    ? `floor(base × ${100 + (input.moveLevel - 1) * 5 + superawakeningPercent}%), Superawakening +${superawakeningPercent}%`
+    : `floor(base + floor(base × ${(input.moveLevel - 1) * 5}%))`, input: input.basePower, output: movePower });
+  for (const multiplier of input.basePowerMultipliers ?? []) {
+    const before = movePower;
+    const exact = movePower * multiplier.value;
+    // 1e-9 absorbs floating-point noise at whole numbers.
+    movePower = multiplier.round === 'ceil' ? Math.ceil(exact - 1e-9) : Math.floor(exact + 1e-9);
+    trace.push({ label: multiplier.label, operation: `${multiplier.round}(power × ${multiplier.value})`, input: before, output: movePower });
+  }
   const beforeGrid = movePower;
   movePower += input.gridPower;
   trace.push({ label: 'Grid power', operation: `+ ${input.gridPower}`, input: beforeGrid, output: movePower });

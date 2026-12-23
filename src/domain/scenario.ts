@@ -44,8 +44,11 @@ export type EnemyDamageRule =
   | { kind: 'super-effective-only'; exceptTypeIds?: number[] }
   /** "Opponents take zero damage from attacks when they are unaffected by a status condition or interference." */
   | { kind: 'no-damage-unless-affected' }
-  /** "Increases the damage allies deal with supereffective attacks by 50%" (fraction 0.5): multiplies the damage. */
-  | { kind: 'super-effective-damage-bonus'; fraction: number };
+  /**
+   * "Increases the damage allies deal with supereffective attacks by 50%" (additive 0.5): adds to the attack's other
+   * power boosts instead of multiplying the damage (user-confirmed, December 22, 2026).
+   */
+  | { kind: 'super-effective-power-bonus'; additive: number };
 
 export interface EnemyState {
   attackRank?: number;
@@ -63,7 +66,9 @@ export interface EnemyState {
   currentHPPercent?: number;
   /** The opponents' sync buffs; omitted = not recorded. */
   syncBuffRanks?: number;
+  /** Share of a lowered Def / Sp. Def that is undone (0.5 = 50%). `statReductionMitigations` sets one stat on its own and wins. */
   statReductionMitigation?: number;
+  statReductionMitigations?: Partial<Record<'defense' | 'specialDefense', number>>;
   conditions?: string[];
   /** The enemy has a passive that protects it against critical hits (bypassed by e.g. Piercing Blows). */
   criticalProtection?: boolean;
@@ -76,7 +81,11 @@ export interface EnemyState {
      * `field`: a Physical/Special Damage Reduction effect on the opponents' field of play. Attackers that ignore
      * damage-reduction passives (Piercing Blows) do not get past it; Unhindered does. Omitted = a passive.
      */
-    source?: 'passive' | 'field' }>;
+    source?: 'passive' | 'field';
+    /** `move`: only attack moves ("when hit by an attack move": Sterner Stuff, Sunscreen), not sync moves. Omitted = both. */
+    scope?: 'move';
+    /** Only while this weather is active (Sunscreen: sun). */
+    weather?: 'rain' | 'sun' | 'sandstorm' | 'hail' }>;
   /** Battle rules on the damage this enemy takes. */
   damageRules?: EnemyDamageRule[];
   /** Stats of this enemy that cannot be lowered ("Defense cannot be lowered": Unbending). */

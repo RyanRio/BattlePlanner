@@ -17,13 +17,13 @@ Ranking of boss effects and pair passives by how much they change damage and how
 | Rank | Effect | Where | Effect on damage | State |
 |---|---|---|---|---|
 | 1 | Rule: only Normal-type or super-effective attacks deal damage | 96 battles | ×0 otherwise | `damageRules` |
-| 1 | Rule: super-effective attacks +50% | 96 battles | ×1.5 | `damageRules`; that it multiplies the damage, and is not added to move power, is the literal reading and unconfirmed |
+| 1 | Rule: super-effective attacks +50% | 96 battles | +50% power, added to other boosts | `damageRules`; additive is user-confirmed (2026-12-22) |
 | 2 | Rule: no damage from special attacks | 40 battles | ×0 | `damageRules` |
 | 2 | Rule: no damage without a status condition or interference | 40 battles | ×0 until one lands | `damageRules` |
-| 3 | Physical / Special Damage Reduction on the field | 17 / 16 battles, center unit, covers the sides | unknown | `damageReductions` with `source: 'field'`; **no source for the amount** |
-| 4 | Sunscreen 5 (less attack damage in sun) | 32 units | unknown | not modelled: amount unconfirmed |
+| 3 | Physical / Special Damage Reduction on the field | 17 / 16 battles, center unit, covers the sides | −50% | `damageReductions` with `source: 'field'`; amount user-confirmed (2026-12-22) |
+| 4 | Sunscreen 5 (less attack damage in sun) | 32 units | −50% on moves in sun | `damageReductions` with `weather` and `scope: 'move'`; amount user-confirmed (2026-12-22) |
 | 5 | Unbending (Defense cannot be lowered) | 36 units | up to ×2+ on physical attacks after setup | `statDropImmunities` |
-| 6 | Trained Mind 3 (Sp. Def drops mitigated) | 33 units | depends on setup | not modelled: amount unconfirmed |
+| 6 | Trained Mind 3 (Sp. Def drops mitigated) | 33 units | 30% of the drop undone | `statReductionMitigations`; amount user-confirmed (2026-12-22) |
 | 7 | Lithe, Flameproof, Antitoxin, Unflappable, Escape Artist, Clearheaded | 36 units each | turns off boosts and the status rule | `conditionImmunities` |
 | – | The rest | | only our side's bulk or the boss's own damage | not needed for damage dealt |
 

@@ -63,12 +63,31 @@ test('battle rules: no damage until the target has a status condition or interfe
   assert.equal(environment({ enemy: { damageRules: rule, conditions: ['Restrained'] } }), 0, 'restrained is not interference');
 });
 
-test('battle rules: super-effective damage bonus multiplies only super-effective attacks', () => {
-  const damageRules = [{ kind: 'super-effective-damage-bonus' as const, fraction: 0.5 }];
+test('battle rules: the super-effective bonus adds to the other power boosts', async () => {
+  const damageRules = [{ kind: 'super-effective-power-bonus' as const, additive: 0.5 }];
   const state = { superEffective: true };
-  assert.ok(Math.abs(environment({ enemy: { damageRules }, state }) / environment({ state }) - 1.5) < 1e-9);
-  assert.equal(environment({ enemy: { damageRules } }), 1);
-  assert.throws(() => environment({ enemy: { damageRules: [{ kind: 'super-effective-damage-bonus', fraction: 0 }] }, state }), /positive fraction/);
+  const power = (setup: Setup) => evaluate(setup).damage.movePower;
+  assert.equal(power({ enemy: { damageRules }, state }), 150);
+  assert.equal(environment({ enemy: { damageRules }, state }), environment({ state }), 'not a damage multiplier');
+  assert.equal(power({ enemy: { damageRules } }), 100, 'only super-effective attacks');
+  const mechanics = await spec('8f4c2e8d392eefe9', 13010105); // Power Reserves 5: +50% in a pinch
+  assert.equal(power({ enemy: { damageRules }, state, mechanics, hp: 25 }), 200, '+50% and +50% make +100%, not x2.25');
+  assert.ok(evaluate({ enemy: { damageRules }, state }).assumptions.some((line) => line.includes('Battle rule: super-effective power +50%')));
+  assert.throws(() => power({ enemy: { damageRules: [{ kind: 'super-effective-power-bonus', additive: 0 }] }, state }), /positive fraction/);
+});
+
+test('damage reduction can need a weather (Sunscreen) and leave sync moves alone', () => {
+  const sunscreen: Partial<EnemyState> = { damageReductions: [{ category: 'all', fraction: 0.5, scope: 'move', weather: 'sun' }] };
+  assert.equal(environment({ enemy: sunscreen, state: { weather: 'rain' } }), environment({ state: { weather: 'rain' } }));
+  assert.equal(environment({ enemy: sunscreen, state: { weather: 'sun' } }), environment({ state: { weather: 'sun' } }) / 2);
+  assert.equal(environment({ enemy: sunscreen, state: { weather: 'sun' }, sync: true }), environment({ state: { weather: 'sun' }, sync: true }));
+});
+
+test('stat-drop mitigation can apply to one defensive stat', () => {
+  const defense = (statReductionMitigations: EnemyState['statReductionMitigations']) =>
+    evaluate({ enemy: { defenseRank: -6, specialDefenseRank: -6, ...(statReductionMitigations ? { statReductionMitigations } : {}) } }).damage.defense;
+  assert.equal(defense({ specialDefense: 0.3 }), defense(undefined), 'a physical attack ignores Sp. Def mitigation');
+  assert.equal(defense({ defense: 0.3 }), Math.floor(100 * (1 - 0.45 * 0.7)), '-6 is x0.55; 30% of the drop is undone');
 });
 
 test('field damage reduction is passed only by Unhindered, passive damage reduction only by Piercing Blows', async () => {

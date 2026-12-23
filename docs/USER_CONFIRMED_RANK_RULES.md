@@ -21,3 +21,11 @@ For an existing research-only attempt, repeat the original pair selection and us
 `--retry-family 4677ff82bfe951e9`. Older research results remain unchanged until
 retried. This document can also be passed with `--clarification-file` to explicitly
 attach this evidence to the saved attempt.
+
+## Pasio Gym Battle bosses (confirmed December 22, 2026)
+
+- Physical and Special Damage Reduction on the field: 50% each.
+- Sunscreen 5: 50% while sunny.
+- Trained Mind 3: undoes 30% of a lowered Sp. Def.
+- The rule "Increases the damage allies deal with supereffective attacks by 50%" is an additive power boost. PoMaTools adds
+  its Gym Battle +50% (`gvg_cheer_up`) to the same sum as passive boosts.

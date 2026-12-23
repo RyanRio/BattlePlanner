@@ -6,6 +6,11 @@
       "id": 16013009,
       "name": "Restraining Sync-Up 9",
       "text": "Powers up the user’s sync move when the target is restrained."
+    },
+    {
+      "id": 16013005,
+      "name": "Restraining Sync-Up 5",
+      "text": "Powers up the user’s sync move when the target is restrained."
     }
   ],
   "clauses": [
@@ -27,8 +32,9 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16013009 boost Sync 0.9",
+            "ref": "passive-models.json#16013009 boost Sync 0.9; passive-models.json#16013005",
             "perPassive": {
+              "16013005": 0.5,
               "16013009": 0.9
             }
           }

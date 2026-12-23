@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "04668e2106e50ec9",
+  "passives": [
+    {
+      "id": 18040602,
+      "name": "Mad Strength 2",
+      "text": "Has a chance (30%) of raising the user’s Attack by one stat rank when its attack move is successful."
+    },
+    {
+      "id": 18040603,
+      "name": "Mad Strength 3",
+      "text": "Has a chance (40%) of raising the user’s Attack by one stat rank when its attack move is successful."
+    },
+    {
+      "id": 18040604,
+      "name": "Mad Strength 4",
+      "text": "Has a chance (50%) of raising the user’s Attack by one stat rank when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of raising the user’s Attack by one stat rank when its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

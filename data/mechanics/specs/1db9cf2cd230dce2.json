@@ -6,6 +6,21 @@
       "id": 13011303,
       "name": "Burn Synergy 3",
       "text": "Powers up the user’s moves when the target is burned."
+    },
+    {
+      "id": 13011301,
+      "name": "Burn Synergy 1",
+      "text": "Powers up the user’s moves when the target is burned."
+    },
+    {
+      "id": 13011302,
+      "name": "Burn Synergy 2",
+      "text": "Powers up the user’s moves when the target is burned."
+    },
+    {
+      "id": 13011305,
+      "name": "Burn Synergy 5",
+      "text": "Powers up the user’s moves when the target is burned."
     }
   ],
   "clauses": [
@@ -25,9 +40,12 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13011303 boost Move 0.3",
+            "ref": "passive-models.json#13011303 boost Move 0.3; passive-models.json#13011301; passive-models.json#13011302; passive-models.json#13011305",
             "perPassive": {
-              "13011303": 0.3
+              "13011301": 0.1,
+              "13011302": 0.2,
+              "13011303": 0.3,
+              "13011305": 0.5
             }
           }
         }

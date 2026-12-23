@@ -6,6 +6,11 @@
       "id": 13015901,
       "name": "Fuel Economy 1",
       "text": "Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by one."
+    },
+    {
+      "id": 13015902,
+      "name": "Fuel Economy 2",
+      "text": "Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by two."
     }
   ],
   "clauses": [

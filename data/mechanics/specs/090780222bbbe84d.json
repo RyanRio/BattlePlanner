@@ -6,6 +6,16 @@
       "id": 15011702,
       "name": "MAX Countdown 2",
       "text": "Reduces the user’s sync move countdown by two after using its max move."
+    },
+    {
+      "id": 15011701,
+      "name": "MAX Countdown 1",
+      "text": "Reduces the user’s sync move countdown by one after using its max move."
+    },
+    {
+      "id": 15011703,
+      "name": "MAX Countdown 3",
+      "text": "Reduces the user’s sync move countdown by three after using its max move."
     }
   ],
   "clauses": [

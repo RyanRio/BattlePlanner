@@ -636,6 +636,9 @@ export interface AttackTargetRebuffContext {
   successful?: boolean;
   statRanks?: Readonly<Partial<Record<import('../domain/mechanics.js').RankStat, number>>>;
   conditions?: readonly string[];
+  /** Stats that cannot be lowered and conditions this opponent cannot get (EnemyState). */
+  statDropImmunities?: readonly import('../domain/mechanics.js').RankStat[];
+  conditionImmunities?: readonly string[];
 }
 
 export type AttackTargetResolver = (state: PlannerBattleState, action: PlannerAction) =>
@@ -649,6 +652,8 @@ export function applyOpponentAction(
   current: PlannerBattleState,
   action: import('../domain/battle-state.js').OpponentAction,
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>,
+  /** The opponents on the field; the attacker's own entry supplies its ranks and immunities to effects that reach it. */
+  opponents: readonly AttackTargetRebuffContext[] = [],
 ): { state: PlannerBattleState; damage: number | null; additiveReduction: number; critical: boolean } {
   const unionAtStart = mechanicsByPair;
   mechanicsByPair = activeMechanics(current, mechanicsByPair); // current forms' passives
@@ -703,7 +708,9 @@ export function applyOpponentAction(
     // Spec triggers mutate pair states; copy them so `current` is untouched.
     Object.assign(state, structuredClone({ pairStates: state.pairStates, fields: state.fields, fieldApplications: state.fieldApplications ?? [] }));
     const id = action.actorTargetId;
-    const attacker: AttackTargetRebuffContext = { targetId: id, typeRebuffRanks: state.opponentRebuffRanks?.[id] ?? {},
+    const known = opponents.find((opponent) => opponent.targetId === id);
+    const attacker: AttackTargetRebuffContext = { typeRebuffRanks: {}, ...known, targetId: id,
+      ...(state.opponentRebuffRanks?.[id] ? { typeRebuffRanks: state.opponentRebuffRanks[id] } : {}),
       ...(state.opponentStatRanks?.[id] ? { statRanks: state.opponentStatRanks[id] } : {}),
       ...(state.opponentConditions?.[id] ? { conditions: state.opponentConditions[id] } : {}) };
     const choices = specChoices(action.selectedOutcomeIds);
@@ -847,6 +854,7 @@ export function applyActionWithTeamTriggers(
         const condition = mechanic.condition;
         if (condition.kind === 'target-status'
           && !target.conditions?.some(status => status.trim().toLowerCase() === condition.status)) continue;
+        if (target.statDropImmunities?.includes(mechanic.stat)) continue;
         const rank = ranks[mechanic.stat] ?? 0;
         if (!Number.isInteger(rank) || rank < -6 || rank > 6) throw new Error('Invalid opponent stat rank.');
         ranks[mechanic.stat] = Math.max(-6, rank + mechanic.ranks);
@@ -1235,6 +1243,7 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
           const ranks = state.opponentRebuffRanks[target.targetId] = { ...(state.opponentRebuffRanks[target.targetId] ?? target.typeRebuffRanks) };
           ranks[typeId] = Math.max(-3, (ranks[typeId] ?? 0) - effect.ranks);
         } else {
+          if (target.statDropImmunities?.includes(effect.stat)) continue;
           state.opponentStatRanks = { ...state.opponentStatRanks };
           const ranks = state.opponentStatRanks[target.targetId] = { ...(state.opponentStatRanks[target.targetId] ?? target.statRanks) };
           ranks[effect.stat] = Math.max(-6, (ranks[effect.stat] ?? 0) - effect.ranks);
@@ -1259,6 +1268,7 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       const isStatus = statuses.includes(effect.condition);
       state.opponentConditions = { ...state.opponentConditions };
       for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit) {
+        if (target.conditionImmunities?.includes(effect.condition)) continue;
         const current = state.opponentConditions[target.targetId] ?? [...(target.conditions ?? [])];
         const has = (c: string) => c.trim().toLowerCase() === effect.condition;
         // One status at a time: a target that already has a status keeps it.

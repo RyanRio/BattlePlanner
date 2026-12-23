@@ -6,6 +6,11 @@
       "id": 16019803,
       "name": "Normal Zone: Team S-Moves ↑ 3",
       "text": "Powers up the sync moves of all allied sync pairs when the zone is a Normal Zone."
+    },
+    {
+      "id": 16019805,
+      "name": "Normal Zone: Team S-Moves ↑ 5",
+      "text": "Powers up the sync moves of all allied sync pairs when the zone is a Normal Zone."
     }
   ],
   "clauses": [
@@ -25,9 +30,10 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16019803 boost Sync 0.3",
+            "ref": "passive-models.json#16019803 boost Sync 0.3; passive-models.json#16019805",
             "perPassive": {
-              "16019803": 0.3
+              "16019803": 0.3,
+              "16019805": 0.5
             }
           }
         }

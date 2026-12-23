@@ -6,6 +6,16 @@
       "id": 18049104,
       "name": "Discombobulate 4",
       "text": "Has a chance (50%) of lowering the target’s accuracy by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18049102,
+      "name": "Discombobulate 2",
+      "text": "Has a chance (30%) of lowering the target’s accuracy by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18049103,
+      "name": "Discombobulate 3",
+      "text": "Has a chance (40%) of lowering the target’s accuracy by one stat rank when the user’s attack move against it is successful."
     }
   ],
   "clauses": [

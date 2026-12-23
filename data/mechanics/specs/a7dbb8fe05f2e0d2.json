@@ -6,6 +6,11 @@
       "id": 18048102,
       "name": "Discourage 2",
       "text": "Lowers the Sp. Atk of all opposing sync pairs by two stat ranks when the user enters a battle."
+    },
+    {
+      "id": 18048101,
+      "name": "Discourage 1",
+      "text": "Lowers the Sp. Atk of all opposing sync pairs by one stat rank when the user enters a battle."
     }
   ],
   "clauses": [

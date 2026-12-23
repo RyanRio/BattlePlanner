@@ -6,6 +6,11 @@
       "id": 18113009,
       "name": "Move: Attack ↑2 & Sp. Atk ↑2 9",
       "text": "Raises the user’s Attack and Sp. Atk by two stat ranks when its move is successful."
+    },
+    {
+      "id": 18106009,
+      "name": "Ferocious Moves 9",
+      "text": "Raises the user’s Attack and Sp. Atk by one stat rank when its move is successful."
     }
   ],
   "clauses": [

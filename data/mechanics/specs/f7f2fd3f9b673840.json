@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f7f2fd3f9b673840",
+  "passives": [
+    {
+      "id": 18046501,
+      "name": "Shielding Strikes 1",
+      "text": "Raises the user’s Defense by one stat rank when its move is successful."
+    },
+    {
+      "id": 18046502,
+      "name": "Shielding Strikes 2",
+      "text": "Raises the user’s Defense by two stat ranks when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Defense by one stat rank when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

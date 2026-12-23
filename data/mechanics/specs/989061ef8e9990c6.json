@@ -6,6 +6,11 @@
       "id": 16015403,
       "name": "Attack to the MAX 3",
       "text": "Powers up the user’s max move when its Attack is raised."
+    },
+    {
+      "id": 16015405,
+      "name": "Attack to the MAX 5",
+      "text": "Powers up the user’s max move when its Attack is raised."
     }
   ],
   "clauses": [
@@ -27,9 +32,10 @@
           "scope": "max",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16015403 boost Max 0.3",
+            "ref": "passive-models.json#16015403 boost Max 0.3; passive-models.json#16015405",
             "perPassive": {
-              "16015403": 0.3
+              "16015403": 0.3,
+              "16015405": 0.5
             }
           }
         }

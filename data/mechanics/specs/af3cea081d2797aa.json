@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "af3cea081d2797aa",
+  "passives": [
+    {
+      "id": 17043501,
+      "name": "Super Preparation 1",
+      "text": "Has a chance (20%) of applying the Supereffective ↑ Next effect to the user when its move is successful."
+    },
+    {
+      "id": 17043504,
+      "name": "Super Preparation 4",
+      "text": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of applying the Supereffective ↑ Next effect to the user when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

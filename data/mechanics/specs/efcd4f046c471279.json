@@ -6,6 +6,11 @@
       "id": 16011809,
       "name": "Sand Blaster 9",
       "text": "Powers up the user’s sync move during a sandstorm."
+    },
+    {
+      "id": 16011805,
+      "name": "Sand Blaster 5",
+      "text": "Powers up the user’s sync move during a sandstorm."
     }
   ],
   "clauses": [
@@ -25,8 +30,9 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16011809 boost Sync 0.9",
+            "ref": "passive-models.json#16011809 boost Sync 0.9; passive-models.json#16011805",
             "perPassive": {
+              "16011805": 0.5,
               "16011809": 0.9
             }
           }

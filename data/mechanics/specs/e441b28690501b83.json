@@ -6,6 +6,11 @@
       "id": 18041604,
       "name": "Unfortuitous 4",
       "text": "Has a chance (50%) of lowering one of the target’s following stats by one stat rank at random when the user’s attack move against it is successful: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    },
+    {
+      "id": 18041603,
+      "name": "Unfortuitous 3",
+      "text": "Has a chance (40%) of lowering one of the target’s following stats by one stat rank at random when the user’s attack move against it is successful: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
     }
   ],
   "clauses": [
@@ -23,7 +28,7 @@
         "when": [],
         "chance": {
           "source": "text",
-          "value": 50
+          "fromText": 0
         },
         "effects": [
           {

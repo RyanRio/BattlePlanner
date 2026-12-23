@@ -6,6 +6,31 @@
       "id": 13011201,
       "name": "Paralysis Synergy 1",
       "text": "Powers up the user’s moves when the target is paralyzed."
+    },
+    {
+      "id": 13011202,
+      "name": "Paralysis Synergy 2",
+      "text": "Powers up the user’s moves when the target is paralyzed."
+    },
+    {
+      "id": 13011203,
+      "name": "Paralysis Synergy 3",
+      "text": "Powers up the user’s moves when the target is paralyzed."
+    },
+    {
+      "id": 13011204,
+      "name": "Paralysis Synergy 4",
+      "text": "Powers up the user’s moves when the target is paralyzed."
+    },
+    {
+      "id": 13011205,
+      "name": "Paralysis Synergy 5",
+      "text": "Powers up the user’s moves when the target is paralyzed."
+    },
+    {
+      "id": 13011209,
+      "name": "Paralysis Synergy 9",
+      "text": "Powers up the user’s moves when the target is paralyzed."
     }
   ],
   "clauses": [
@@ -25,9 +50,14 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13011201 boost Move 0.1",
+            "ref": "passive-models.json#13011201 boost Move 0.1; passive-models.json#13011202; passive-models.json#13011203; passive-models.json#13011204; passive-models.json#13011205; passive-models.json#13011209",
             "perPassive": {
-              "13011201": 0.1
+              "13011201": 0.1,
+              "13011202": 0.2,
+              "13011203": 0.3,
+              "13011204": 0.4,
+              "13011205": 0.5,
+              "13011209": 0.9
             }
           }
         }

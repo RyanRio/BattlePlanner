@@ -6,6 +6,11 @@
       "id": 18102609,
       "name": "Full-Bracing Command 9",
       "text": "Raises the user’s Defense and Sp. Def by one stat rank when its Trainer uses a move."
+    },
+    {
+      "id": 18102709,
+      "name": "Full-Bracing Command+ 9",
+      "text": "Raises the user’s Defense and Sp. Def by two stat ranks when its Trainer uses a move."
     }
   ],
   "clauses": [

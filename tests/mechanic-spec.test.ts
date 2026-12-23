@@ -276,7 +276,7 @@ test('new trigger blocks: damage-field and target conditions, buddy moves, MP re
   assert.equal(applyActionWithTeamTriggers(state, attack, team, [], enemy()).pairStates.owner!.specialMovesUpNext, 1);
 
   // Hit Trapped Opp: Speed ↓ — only trapped targets.
-  team = await teamOf('10a05e120c77735b');
+  team = await teamOf('10a05e120c77735b', 18109709);
   assert.equal(applyActionWithTeamTriggers(start(team), attack, team, [], enemy()).opponentStatRanks?.enemy?.speed, undefined);
   assert.equal(applyActionWithTeamTriggers(start(team), attack, team, [], enemy(['Trapped'])).opponentStatRanks?.enemy?.speed, -1);
 
@@ -302,12 +302,12 @@ test('new trigger blocks: damage-field and target conditions, buddy moves, MP re
   assert.equal(applyActionWithTeamTriggers(start(team), buddy, team, [], enemy()).fields.find((f) => f.kind === 'zone')?.variant, 'ex');
 
   // Move on Ally: Sp. Atk ↑ 2 — the targeted ally, not the user.
-  team = await teamOf('055fe0725356345f');
+  team = await teamOf('055fe0725356345f', 18118602);
   state = applyActionWithTeamTriggers(start(team), move('owner', 30, { targetPairId: 'ally' }), team, []);
   assert.deepEqual([state.pairStates.owner!.specialAttackRank, state.pairStates.ally!.specialAttackRank], [0, 2]);
 
   // Slippery: evasiveness. Blades of the Future: Booster Energy (trainer move 19170) or any ally's Electric Terrain.
-  team = await teamOf('6cee461f95bcc35d');
+  team = await teamOf('6cee461f95bcc35d', 18046804);
   assert.equal(applyActionWithTeamTriggers(start(team), attack, team, [], enemy()).pairStates.owner!.evasivenessRank, 4);
   team = await teamOf('197bd4e84b62106d');
   const trainer = (id: number): PlannerAction => ({ id: String(id), label: 't', actorPairId: 'owner', kind: 'trainer-move', gaugeCost: 0, effects: [] });

@@ -16,6 +16,21 @@
       "id": 22010309,
       "name": "On a Roll 9",
       "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010303,
+      "name": "On a Roll 3",
+      "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010304,
+      "name": "On a Roll 4",
+      "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010305,
+      "name": "On a Roll 5",
+      "text": "Raises the chance of lowering stat values with the additional effects of the user’s moves."
     }
   ],
   "clauses": [
@@ -34,6 +49,9 @@
             "perPassive": {
               "22010301": 2,
               "22010302": 3,
+              "22010303": 4,
+              "22010304": 5,
+              "22010305": 6,
               "22010309": 10
             }
           }

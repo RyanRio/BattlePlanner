@@ -6,6 +6,11 @@
       "id": 18109709,
       "name": "Hit Trapped Opp: Speed ↓ 9",
       "text": "Lowers the target’s Speed by one stat rank when the user’s attack move is successful against targets that are trapped."
+    },
+    {
+      "id": 18120909,
+      "name": "Hit Trapped Opp: Speed ↓2 9",
+      "text": "Lowers the target’s Speed by two stat ranks when the user’s attack move is successful against targets that are trapped."
     }
   ],
   "clauses": [

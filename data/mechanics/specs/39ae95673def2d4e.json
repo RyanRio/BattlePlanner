@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "39ae95673def2d4e",
+  "passives": [
+    {
+      "id": 13012803,
+      "name": "Stationary Target 3",
+      "text": "Powers up the user’s moves when the target is trapped."
+    },
+    {
+      "id": 13012805,
+      "name": "Stationary Target 5",
+      "text": "Powers up the user’s moves when the target is trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13012803; passive-models.json#13012805",
+            "perPassive": {
+              "13012803": 0.3,
+              "13012805": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

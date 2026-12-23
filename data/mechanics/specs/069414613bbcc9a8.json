@@ -6,6 +6,21 @@
       "id": 17074105,
       "name": "Entry: Sync Move Boost 5",
       "text": "Increases the user’s Sync Move ↑ Next effect by five ranks when it enters a battle."
+    },
+    {
+      "id": 17074102,
+      "name": "Entry: Sync Move Boost 2",
+      "text": "Increases the user’s Sync Move ↑ Next effect by two ranks when it enters a battle."
+    },
+    {
+      "id": 17074103,
+      "name": "Entry: Sync Move Boost 3",
+      "text": "Increases the user’s Sync Move ↑ Next effect by three ranks when it enters a battle."
+    },
+    {
+      "id": 17074104,
+      "name": "Entry: Sync Move Boost 4",
+      "text": "Increases the user’s Sync Move ↑ Next effect by four ranks when it enters a battle."
     }
   ],
   "clauses": [

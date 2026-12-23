@@ -6,6 +6,11 @@
       "id": 18132009,
       "name": "Hit Burned Opp: Attack ↓2 9",
       "text": "Lowers the target’s Attack by two stat ranks when the user’s attack move is successful against a burned opponent."
+    },
+    {
+      "id": 18109609,
+      "name": "Hit Burned Opp: Attack ↓ 9",
+      "text": "Lowers the target’s Attack by one stat rank when the user’s attack move is successful against a burned opponent."
     }
   ],
   "clauses": [

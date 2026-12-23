@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a2e4e8d5f8d475e4",
+  "passives": [
+    {
+      "id": 16010802,
+      "name": "Critastrophe 2",
+      "text": "Powers up the user’s sync move when it becomes a critical hit."
+    },
+    {
+      "id": 16010805,
+      "name": "Critastrophe 5",
+      "text": "Powers up the user’s sync move when it becomes a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when it becomes a critical hit.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16010802; passive-models.json#16010805",
+            "perPassive": {
+              "16010802": 0.2,
+              "16010805": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

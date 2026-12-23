@@ -6,6 +6,11 @@
       "id": 18126103,
       "name": "Debut: Crit Rate ↑ 3",
       "text": "Raises the user’s critical-hit rate by three stat ranks the first time it enters a battle each battle."
+    },
+    {
+      "id": 18126101,
+      "name": "Debut: Crit Rate ↑ 1",
+      "text": "Raises the user’s critical-hit rate by one stat rank the first time it enters a battle each battle."
     }
   ],
   "clauses": [

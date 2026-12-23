@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a2df26da45884bf4",
+  "passives": [
+    {
+      "id": 13020101,
+      "name": "Sterner Stuff 1",
+      "text": "Reduces damage when the user is hit by a physical attack move."
+    },
+    {
+      "id": 13020102,
+      "name": "Sterner Stuff 2",
+      "text": "Reduces damage when the user is hit by a physical attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by a physical attack move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only reduces damage taken by our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

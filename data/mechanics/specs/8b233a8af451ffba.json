@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8b233a8af451ffba",
+  "passives": [
+    {
+      "id": 13017303,
+      "name": "Better Prepared 3",
+      "text": "Powers up the user’s moves when none of the target’s stats are raised."
+    },
+    {
+      "id": 13017305,
+      "name": "Better Prepared 5",
+      "text": "Powers up the user’s moves when none of the target’s stats are raised."
+    },
+    {
+      "id": 13017309,
+      "name": "Better Prepared 9",
+      "text": "Powers up the user’s moves when none of the target’s stats are raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when none of the target’s stats are raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-no-raised-stats"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13017303; passive-models.json#13017305; passive-models.json#13017309",
+            "perPassive": {
+              "13017303": 0.3,
+              "13017305": 0.5,
+              "13017309": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

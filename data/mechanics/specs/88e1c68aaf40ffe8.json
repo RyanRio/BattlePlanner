@@ -11,6 +11,11 @@
       "id": 18045702,
       "name": "Berserk Bunch 2",
       "text": "Raises the Attack of all allied sync pairs by two stat ranks when the user’s move is successful."
+    },
+    {
+      "id": 18045701,
+      "name": "Berserk Bunch 1",
+      "text": "Raises the Attack of all allied sync pairs by one stat rank when the user’s move is successful."
     }
   ],
   "clauses": [

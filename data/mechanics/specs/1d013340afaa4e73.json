@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1d013340afaa4e73",
+  "passives": [
+    {
+      "id": 16016202,
+      "name": "Slo-pponent Sync 2",
+      "text": "Powers up the user’s sync move when the target’s Speed is lowered."
+    },
+    {
+      "id": 16016203,
+      "name": "Slo-pponent Sync 3",
+      "text": "Powers up the user’s sync move when the target’s Speed is lowered."
+    },
+    {
+      "id": 16016205,
+      "name": "Slo-pponent Sync 5",
+      "text": "Powers up the user’s sync move when the target’s Speed is lowered."
+    },
+    {
+      "id": 16016209,
+      "name": "Slo-pponent Sync 9",
+      "text": "Powers up the user’s sync move when the target’s Speed is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target’s Speed is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "speed"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16016202; passive-models.json#16016203; passive-models.json#16016205; passive-models.json#16016209",
+            "perPassive": {
+              "16016202": 0.2,
+              "16016203": 0.3,
+              "16016205": 0.5,
+              "16016209": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

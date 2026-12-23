@@ -11,6 +11,11 @@
       "id": 18046804,
       "name": "Slippery 4",
       "text": "Raises the user’s evasiveness by four stat ranks when its move is successful."
+    },
+    {
+      "id": 18046802,
+      "name": "Slippery 2",
+      "text": "Raises the user’s evasiveness by two stat ranks when its move is successful."
     }
   ],
   "clauses": [

@@ -11,6 +11,21 @@
       "id": 18045102,
       "name": "Grand Entry 2",
       "text": "Raises the user’s Sp. Atk by two stat ranks when it enters a battle."
+    },
+    {
+      "id": 18045101,
+      "name": "Grand Entry 1",
+      "text": "Raises the user’s Sp. Atk by one stat rank when it enters a battle."
+    },
+    {
+      "id": 18045103,
+      "name": "Grand Entry 3",
+      "text": "Raises the user’s Sp. Atk by three stat ranks when it enters a battle."
+    },
+    {
+      "id": 18045104,
+      "name": "Grand Entry 4",
+      "text": "Raises the user’s Sp. Atk by four stat ranks when it enters a battle."
     }
   ],
   "clauses": [

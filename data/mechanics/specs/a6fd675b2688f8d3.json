@@ -6,6 +6,11 @@
       "id": 18047302,
       "name": "Slippery Sidekicks 2",
       "text": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user’s move is successful."
+    },
+    {
+      "id": 18047301,
+      "name": "Slippery Sidekicks 1",
+      "text": "Raises the evasiveness of all allied sync pairs by one stat rank when the user’s move is successful."
     }
   ],
   "clauses": [

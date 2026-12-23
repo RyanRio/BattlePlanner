@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "765873f387b11a5c",
+  "passives": [
+    {
+      "id": 18048601,
+      "name": "All Ramped Up 1",
+      "text": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user’s move is successful."
+    },
+    {
+      "id": 18048602,
+      "name": "All Ramped Up 2",
+      "text": "Raises the Sp. Atk of all allied sync pairs by two stat ranks when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

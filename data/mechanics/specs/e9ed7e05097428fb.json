@@ -11,6 +11,16 @@
       "id": 17078705,
       "name": "1st S-Move: Special Boost 5",
       "text": "Increases the user’s Special Moves ↑ Next effect by five ranks the first time its sync move is used each battle."
+    },
+    {
+      "id": 17078701,
+      "name": "1st S-Move: Special Boost 1",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank the first time its sync move is used each battle."
+    },
+    {
+      "id": 17078702,
+      "name": "1st S-Move: Special Boost 2",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks the first time its sync move is used each battle."
     }
   ],
   "clauses": [

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "579c060f21486cb8",
+  "passives": [
+    {
+      "id": 12020409,
+      "name": "Revenge Boost 9",
+      "text": "Charges the user’s move gauge by one when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user’s move gauge by one when it is hit by an attack move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move-gauge charge; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

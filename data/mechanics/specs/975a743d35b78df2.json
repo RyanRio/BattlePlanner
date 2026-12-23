@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "975a743d35b78df2",
+  "passives": [
+    {
+      "id": 16014305,
+      "name": "Metallic Surge 5",
+      "text": "Powers up the user’s sync move when the zone is a Steel Zone."
+    },
+    {
+      "id": 16014309,
+      "name": "Metallic Surge 9",
+      "text": "Powers up the user’s sync move when the zone is a Steel Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the zone is a Steel Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Steel"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16014305; passive-models.json#16014309",
+            "perPassive": {
+              "16014305": 0.5,
+              "16014309": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

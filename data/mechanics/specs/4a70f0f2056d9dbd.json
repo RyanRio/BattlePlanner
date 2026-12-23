@@ -2,7 +2,26 @@
   "schema": "battleplanner.mechanic-spec.v1",
   "family": "4a70f0f2056d9dbd",
   "passives": [
-    { "id": 16010409, "name": "Solar Flare 9", "text": "Powers up the user’s sync move when the weather is sunny." }
+    {
+      "id": 16010409,
+      "name": "Solar Flare 9",
+      "text": "Powers up the user’s sync move when the weather is sunny."
+    },
+    {
+      "id": 16010402,
+      "name": "Solar Flare 2",
+      "text": "Powers up the user’s sync move when the weather is sunny."
+    },
+    {
+      "id": 16010403,
+      "name": "Solar Flare 3",
+      "text": "Powers up the user’s sync move when the weather is sunny."
+    },
+    {
+      "id": 16010405,
+      "name": "Solar Flare 5",
+      "text": "Powers up the user’s sync move when the weather is sunny."
+    }
   ],
   "clauses": [
     {
@@ -10,15 +29,33 @@
       "rule": {
         "kind": "modifier",
         "holder": "self",
-        "while": [{ "kind": "weather", "weather": "sun" }],
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
         "modifier": {
           "kind": "damage-boost",
           "scope": "sync",
-          "amount": { "source": "pomatools", "ref": "passive-models.json#16010409 boost Sync 0.9", "perPassive": { "16010409": 0.9 } }
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16010409 boost Sync 0.9; passive-models.json#16010402; passive-models.json#16010403; passive-models.json#16010405",
+            "perPassive": {
+              "16010402": 0.2,
+              "16010403": 0.3,
+              "16010405": 0.5,
+              "16010409": 0.9
+            }
+          }
         }
       }
     }
   ],
   "questions": [],
-  "provenance": { "author": "claude", "model": "claude-opus-5-5", "createdAt": "2026-12-03" }
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-5",
+    "createdAt": "2026-12-03"
+  }
 }

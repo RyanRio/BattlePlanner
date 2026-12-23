@@ -6,6 +6,11 @@
       "id": 19025205,
       "name": "Hail Alert 5",
       "text": "Extends the duration of a hailstorm when a hailstorm is caused while the user is on the field."
+    },
+    {
+      "id": 19025203,
+      "name": "Hail Alert 3",
+      "text": "Extends the duration of a hailstorm when a hailstorm is caused while the user is on the field."
     }
   ],
   "clauses": [
@@ -21,8 +26,11 @@
           "id": "hail",
           "seconds": {
             "source": "user-answer",
-            "ref": "user-mechanic-evidence.ts 2026-12-13 Hail Alert 5 is 50 seconds",
-            "value": 50
+            "ref": "user-mechanic-evidence.ts 2026-12-13 Hail Alert 5 is 50 seconds (rank x 10 seconds)",
+            "perPassive": {
+              "19025203": 30,
+              "19025205": 50
+            }
           }
         }
       }

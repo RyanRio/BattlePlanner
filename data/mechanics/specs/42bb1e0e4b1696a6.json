@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "42bb1e0e4b1696a6",
+  "passives": [
+    {
+      "id": 16015205,
+      "name": "Obscuring Sync 5",
+      "text": "Powers up the user’s sync move when the target’s accuracy is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the target’s accuracy is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "accuracy"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16015205",
+            "perPassive": {
+              "16015205": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

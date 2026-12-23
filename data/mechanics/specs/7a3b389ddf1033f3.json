@@ -6,6 +6,16 @@
       "id": 17074002,
       "name": "Entry: Special Boost 2",
       "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when it enters a battle."
+    },
+    {
+      "id": 17074001,
+      "name": "Entry: Special Boost 1",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when it enters a battle."
+    },
+    {
+      "id": 17074003,
+      "name": "Entry: Special Boost 3",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks when it enters a battle."
     }
   ],
   "clauses": [

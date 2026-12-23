@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eb25c37766c080c1",
+  "passives": [
+    {
+      "id": 15010601,
+      "name": "Propulsion 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when the user’s move is successful."
+    },
+    {
+      "id": 15010602,
+      "name": "Propulsion 2",
+      "text": "Has a chance (30%) of reducing the user’s sync move countdown by one when the user’s move is successful."
+    },
+    {
+      "id": 15010603,
+      "name": "Propulsion 3",
+      "text": "Has a chance (40%) of reducing the user’s sync move countdown by one when the user’s move is successful."
+    },
+    {
+      "id": 15010604,
+      "name": "Propulsion 4",
+      "text": "Has a chance (50%) of reducing the user’s sync move countdown by one when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user’s sync move countdown by one when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

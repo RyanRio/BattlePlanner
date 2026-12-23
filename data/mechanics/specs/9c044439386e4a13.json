@@ -11,6 +11,11 @@
       "id": 18125709,
       "name": "Hit: Sp. Atk ↓2 9",
       "text": "Lowers the target’s Sp. Atk by two stat ranks when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18121809,
+      "name": "Hit: Sp. Atk ↓4 9",
+      "text": "Lowers the target’s Sp. Atk by four stat ranks when the user’s attack move against it is successful."
     }
   ],
   "clauses": [

@@ -11,6 +11,21 @@
       "id": 16011003,
       "name": "Static Shock 3",
       "text": "Powers up the user’s sync move when the target is paralyzed."
+    },
+    {
+      "id": 16011002,
+      "name": "Static Shock 2",
+      "text": "Powers up the user’s sync move when the target is paralyzed."
+    },
+    {
+      "id": 16011005,
+      "name": "Static Shock 5",
+      "text": "Powers up the user’s sync move when the target is paralyzed."
+    },
+    {
+      "id": 16011008,
+      "name": "Static Shock 8",
+      "text": "Powers up the user’s sync move when the target is paralyzed."
     }
   ],
   "clauses": [
@@ -30,9 +45,12 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16011009 boost Sync 0.9; passive-models.json#16011003 boost Sync 0.3",
+            "ref": "passive-models.json#16011009 boost Sync 0.9; passive-models.json#16011003 boost Sync 0.3; passive-models.json#16011002; passive-models.json#16011005; passive-models.json#16011008",
             "perPassive": {
+              "16011002": 0.2,
               "16011003": 0.3,
+              "16011005": 0.5,
+              "16011008": 0.8,
               "16011009": 0.9
             }
           }

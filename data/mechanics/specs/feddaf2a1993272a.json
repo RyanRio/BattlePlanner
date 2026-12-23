@@ -6,6 +6,11 @@
       "id": 18093809,
       "name": "Dashing Team 9",
       "text": "Raises the Speed of all allied sync pairs by one stat rank when the user’s attack move is successful."
+    },
+    {
+      "id": 18111009,
+      "name": "Hit: Team Speed ↑2 9",
+      "text": "Raises the Speed of all allied sync pairs by two stat ranks when the user’s attack move is successful."
     }
   ],
   "clauses": [

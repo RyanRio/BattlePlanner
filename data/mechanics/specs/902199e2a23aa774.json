@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "902199e2a23aa774",
+  "passives": [
+    {
+      "id": 18045401,
+      "name": "Barricade 1",
+      "text": "Raises the user’s Sp. Def by one stat rank when its move is successful."
+    },
+    {
+      "id": 18045402,
+      "name": "Barricade 2",
+      "text": "Raises the user’s Sp. Def by two stat ranks when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Sp. Def by one stat rank when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

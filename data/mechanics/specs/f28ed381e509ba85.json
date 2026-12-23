@@ -6,6 +6,11 @@
       "id": 13018103,
       "name": "Insect Power 3",
       "text": "Powers up the user’s moves when the zone is a Bug Zone."
+    },
+    {
+      "id": 13018101,
+      "name": "Insect Power 1",
+      "text": "Powers up the user’s moves when the zone is a Bug Zone."
     }
   ],
   "clauses": [
@@ -25,8 +30,9 @@
           "scope": "move",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#13018103 boost Move 0.3",
+            "ref": "passive-models.json#13018103 boost Move 0.3; passive-models.json#13018101",
             "perPassive": {
+              "13018101": 0.1,
               "13018103": 0.3
             }
           }

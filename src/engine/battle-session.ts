@@ -2,10 +2,10 @@
 // changes, battle references. The BattlePlanner simulator UI and GVGPlanner's simulator both drive this module.
 import type { OpponentAction, PairBattleState, PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
 import { upgradeBattleReference, type BattleReference, type BattleReferenceV1 } from '../domain/battle-reference.js';
-import type { TypedMechanic } from '../domain/mechanics.js';
+import type { RankStat, TypedMechanic } from '../domain/mechanics.js';
 import type { EnemyState, PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
-import { actionTargetIds, actionsForBuilds, enemyStatRanks, enemyWithBattleRanks, evaluateActionDamageAcross,
+import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, enemyWithBattleRanks, evaluateActionDamageAcross,
   type ActionDamageContext, type EnemyTarget } from './action-damage.js';
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
   applyOpponentAction, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
@@ -70,6 +70,8 @@ export interface SessionSetup {
   /** Starting pair states (ranks, Next effects, HP, statuses …), applied over the engine's initial state, per build. */
   pairStarts?: Array<Partial<PairBattleState>>;
   enemy: EnemyState;
+  /** What differs per enemy from `enemy`: its own protections, immunities and ranks (e.g. a side with other passives than the center). */
+  enemyOverrides?: Array<Partial<Omit<EnemyState, 'defense' | 'specialDefense'>> | undefined>;
   /** Optional max HP per enemy (0 or missing = unknown). */
   enemyHp?: number[];
   opponentCount: 1 | 2 | 3;
@@ -124,7 +126,7 @@ export const enemyLabel = (s: BattleSession, id: string) => s.enemies.find((e) =
 /** Every enemy on the field as an attack target; enemies outside `hitIds` were not hit by this action. */
 export function enemyContexts(s: BattleSession, hitIds?: readonly string[]) {
   return aliveEnemies(s).map((enemy) => ({ targetId: enemy.id, weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
-    statRanks: enemyStatRanks(enemy), conditions: enemy.conditions, ...(hitIds && !hitIds.includes(enemy.id) ? { successful: false } : {}) }));
+    statRanks: enemyStatRanks(enemy), conditions: enemy.conditions, ...enemyImmunities(enemy), ...(hitIds && !hitIds.includes(enemy.id) ? { successful: false } : {}) }));
 }
 /** Pull each enemy's ranks, rebuffs and conditions from battle state (spec effects write there). Mutates s. */
 function syncEnemies(s: BattleSession): void {
@@ -157,16 +159,17 @@ export function startSession(setup: SessionSetup): BattleSession {
   let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
     opponentsOnField: setup.opponentCount, syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6 };
   builds.forEach((build, index) => Object.assign(battle.pairStates[build.pair.id]!, clone(setup.pairStarts?.[index] ?? {})));
-  // Enemies share Def / Sp. Def / weakness and starting conditions; each has its own id, HP and state.
-  let enemies: SessionEnemy[] = Array.from({ length: setup.opponentCount }, (_, index) => ({ ...clone(setup.enemy),
-    id: index ? `enemy-${index + 1}` : 'enemy', label: `Enemy ${index + 1}`,
-    ...((setup.enemyHp?.[index] ?? 0) > 0 ? { maxHp: setup.enemyHp![index]! } : {}),
-    typeRebuffRanks: { ...setup.enemy.typeRebuffRanks }, conditions: clone(setup.enemy.conditions ?? []),
-    attackRank: setup.enemy.attackRank ?? 0, specialAttackRank: setup.enemy.specialAttackRank ?? 0 }));
+  // Enemies share Def / Sp. Def / weakness; each has its own id, HP and state, and its own passives through enemyOverrides.
+  let enemies: SessionEnemy[] = Array.from({ length: setup.opponentCount }, (_, index) => {
+    const enemy: EnemyState = { ...clone(setup.enemy), ...clone(setup.enemyOverrides?.[index] ?? {}) };
+    return { ...enemy, id: index ? `enemy-${index + 1}` : 'enemy', label: `Enemy ${index + 1}`,
+      ...((setup.enemyHp?.[index] ?? 0) > 0 ? { maxHp: setup.enemyHp![index]! } : {}),
+      conditions: enemy.conditions ?? [], attackRank: enemy.attackRank ?? 0, specialAttackRank: enemy.specialAttackRank ?? 0 };
+  });
   battle = applyTeamEntryMechanics(battle, builds.map((build) => ({ pairId: build.pair.id,
     themes: build.pair.teamSkills.map((skill) => skill.theme), mechanics: [...(mechanicsByPair.get(build.pair.id) ?? [])] })),
     enemies.map((enemy) => ({ targetId: enemy.id, weaknessTypeId: setup.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
-      statRanks: enemyStatRanks(enemy), conditions: enemy.conditions })));
+      statRanks: enemyStatRanks(enemy), conditions: enemy.conditions, ...enemyImmunities(enemy) })));
   // Entry passives may have lowered the opponents' ranks.
   enemies = enemies.map((enemy) => {
     const next = enemyWithBattleRanks(enemy, battle, enemy.id);
@@ -264,10 +267,17 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     ? [...hitIds.flatMap((id) => procs.filter((o) => !o.enemyId && o.apply).map((o): OutcomeOption => ({ ...o, id: `${o.id}@${id}`, label: `${enemyLabel(s, id)}: ${o.label}`, enemyId: id }))),
       ...procs.filter((o) => o.enemyId || !o.apply)]
     : procs.map((o): OutcomeOption => o.enemyId || !o.apply ? o : { ...o, enemyId: hitIds[0] ?? selectedEnemy(s).id });
+  // Effects an enemy is immune to never land, so they are not offered (or applied as guaranteed).
+  const lands = (outcome: OutcomeOption): boolean => {
+    const enemy = s.enemies.find((e) => e.id === outcome.enemyId);
+    if (!enemy || !outcome.apply) return true;
+    if (outcome.apply.kind === 'enemy-condition') return !enemy.conditionImmunities?.includes(outcome.apply.condition.toLowerCase());
+    return !enemy.statDropImmunities?.includes(outcome.apply.key.replace(/Rank$/, '') as RankStat);
+  };
   // Passive chance procs and random picks: applied by the engine only when ticked.
   const choices = (dry.specChoices ?? []).map((choice): OutcomeOption => ({ id: choice.id, label: `Passive ${choice.label}`, optional: true,
     ...(choice.group ? { group: choice.group } : {}) }));
-  return { action, damage, across, hitIds, outcomes: [...placed, ...choices] };
+  return { action, damage, across, hitIds, outcomes: [...placed.filter(lands), ...choices] };
 }
 
 /** The outcomes ticked by default: every guaranteed one. */
@@ -359,7 +369,7 @@ export function toggleFainted(s: BattleSession, enemyId: string): BattleSession 
 export function recordOpponentAction(s: BattleSession, action: OpponentAction): { session: BattleSession; damage: number | null; additiveReduction: number } {
   let result: ReturnType<typeof applyOpponentAction> | undefined;
   const session = recordEvent(s, `${enemyLabel(s, action.actorTargetId)} ${action.kind}`, action.actorTargetId, '', (n) => {
-    result = applyOpponentAction(n.battle, action, n.mechanicsByPair);
+    result = applyOpponentAction(n.battle, action, n.mechanicsByPair, enemyContexts(n));
     n.battle = result.state;
     syncEnemies(n); // passives triggered by the hit may have lowered the attacker's stats
   }, action.targetPairId ? { targetPairId: action.targetPairId } : {});

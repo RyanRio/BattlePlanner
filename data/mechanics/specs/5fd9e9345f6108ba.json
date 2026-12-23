@@ -11,6 +11,16 @@
       "id": 17047302,
       "name": "Strong Start 2",
       "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by two ranks the first time the user enters a battle each battle."
+    },
+    {
+      "id": 17047301,
+      "name": "Strong Start 1",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank the first time the user enters a battle each battle."
+    },
+    {
+      "id": 17047305,
+      "name": "Strong Start 5",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by five ranks the first time the user enters a battle each battle."
     }
   ],
   "clauses": [

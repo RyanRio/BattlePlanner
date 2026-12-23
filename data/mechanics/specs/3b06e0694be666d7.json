@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3b06e0694be666d7",
+  "passives": [
+    {
+      "id": 12020402,
+      "name": "Revenge Boost 2",
+      "text": "Has a chance (30%) of charging the user’s move gauge by one when the user is hit by an attack move."
+    },
+    {
+      "id": 12020403,
+      "name": "Revenge Boost 3",
+      "text": "Has a chance (40%) of charging the user’s move gauge by one when the user is hit by an attack move."
+    },
+    {
+      "id": 12020404,
+      "name": "Revenge Boost 4",
+      "text": "Has a chance (50%) of charging the user’s move gauge by one when the user is hit by an attack move."
+    },
+    {
+      "id": 12020405,
+      "name": "Revenge Boost 5",
+      "text": "Has a chance (60%) of charging the user’s move gauge by one when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of charging the user’s move gauge by one when the user is hit by an attack move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move-gauge charge; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

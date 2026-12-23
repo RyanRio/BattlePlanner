@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f176dbb4c0d0c44e",
+  "passives": [
+    {
+      "id": 17030601,
+      "name": "Sync Cure",
+      "text": "Removes all status conditions from the user after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all status conditions from the user after using its sync move.",
+      "ignored": {
+        "category": "status",
+        "reason": "Standalone status cleanse for the user; user policy ignores it."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

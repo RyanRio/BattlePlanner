@@ -6,6 +6,11 @@
       "id": 17049009,
       "name": "Team Sync Think 9",
       "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move. This effect can activate only once per battle."
+    },
+    {
+      "id": 17066809,
+      "name": "S-Move: Team Special Boost ↑2 Once 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by two ranks after using the user’s sync move. This effect can activate only once per battle."
     }
   ],
   "clauses": [

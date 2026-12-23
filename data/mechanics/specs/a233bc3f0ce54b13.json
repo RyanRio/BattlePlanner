@@ -6,6 +6,21 @@
       "id": 16012909,
       "name": "Scorching Sync 9",
       "text": "Powers up the user’s sync move when the target is burned."
+    },
+    {
+      "id": 16012902,
+      "name": "Scorching Sync 2",
+      "text": "Powers up the user’s sync move when the target is burned."
+    },
+    {
+      "id": 16012903,
+      "name": "Scorching Sync 3",
+      "text": "Powers up the user’s sync move when the target is burned."
+    },
+    {
+      "id": 16012905,
+      "name": "Scorching Sync 5",
+      "text": "Powers up the user’s sync move when the target is burned."
     }
   ],
   "clauses": [
@@ -25,8 +40,11 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16012909 boost Sync 0.9",
+            "ref": "passive-models.json#16012909 boost Sync 0.9; passive-models.json#16012902; passive-models.json#16012903; passive-models.json#16012905",
             "perPassive": {
+              "16012902": 0.2,
+              "16012903": 0.3,
+              "16012905": 0.5,
               "16012909": 0.9
             }
           }

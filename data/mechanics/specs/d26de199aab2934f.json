@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d26de199aab2934f",
+  "passives": [
+    {
+      "id": 18041801,
+      "name": "Speedy Entry 1",
+      "text": "Raises the user’s Speed by one stat rank when it enters a battle."
+    },
+    {
+      "id": 18041802,
+      "name": "Speedy Entry 2",
+      "text": "Raises the user’s Speed by two stat ranks when it enters a battle."
+    },
+    {
+      "id": 18041804,
+      "name": "Speedy Entry 4",
+      "text": "Raises the user’s Speed by four stat ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Speed by one stat rank when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

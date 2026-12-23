@@ -6,6 +6,16 @@
       "id": 17040704,
       "name": "Flabbergast 4",
       "text": "Has a chance (50%) of leaving the target confused when a move targeting that opponent is successful."
+    },
+    {
+      "id": 17040702,
+      "name": "Flabbergast 2",
+      "text": "Has a chance (30%) of leaving the target confused when a move targeting that opponent is successful."
+    },
+    {
+      "id": 17040705,
+      "name": "Flabbergast 5",
+      "text": "Has a chance (60%) of leaving the target confused when a move targeting that opponent is successful."
     }
   ],
   "clauses": [

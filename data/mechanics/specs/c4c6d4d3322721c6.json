@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c4c6d4d3322721c6",
+  "passives": [
+    {
+      "id": 18045801,
+      "name": "Shielded 1",
+      "text": "Raises the Defense of all allied sync pairs by one stat rank when the user’s move is successful."
+    },
+    {
+      "id": 18045802,
+      "name": "Shielded 2",
+      "text": "Raises the Defense of all allied sync pairs by two stat ranks when the user’s move is successful."
+    },
+    {
+      "id": 18045804,
+      "name": "Shielded 4",
+      "text": "Raises the Defense of all allied sync pairs by four stat ranks when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense of all allied sync pairs by one stat rank when the user’s move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

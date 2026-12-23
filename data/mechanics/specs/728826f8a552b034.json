@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "728826f8a552b034",
+  "passives": [
+    {
+      "id": 16012305,
+      "name": "Sync Induction 5",
+      "text": "Powers up the user’s sync move when the terrain is Electric Terrain."
+    },
+    {
+      "id": 16012309,
+      "name": "Sync Induction 9",
+      "text": "Powers up the user’s sync move when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s sync move when the terrain is Electric Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Electric"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16012305; passive-models.json#16012309",
+            "perPassive": {
+              "16012305": 0.5,
+              "16012309": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

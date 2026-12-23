@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a5f8684bd71d720e",
+  "passives": [
+    {
+      "id": 13012202,
+      "name": "Foul Fighting 2",
+      "text": "Powers up the user’s moves against targets that are flinching, confused, or trapped."
+    },
+    {
+      "id": 13012209,
+      "name": "Foul Fighting 9",
+      "text": "Powers up the user’s moves against targets that are flinching, confused, or trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves against targets that are flinching, confused, or trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "flinching",
+              "confused",
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13012202; passive-models.json#13012209",
+            "perPassive": {
+              "13012202": 0.2,
+              "13012209": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

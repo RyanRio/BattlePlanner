@@ -6,6 +6,11 @@
       "id": 17069509,
       "name": "Hit: Special Boost ↑1 9",
       "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful."
+    },
+    {
+      "id": 17089609,
+      "name": "Hit: Special Boost ↑3 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks when its attack move is successful."
     }
   ],
   "clauses": [

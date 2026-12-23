@@ -6,6 +6,11 @@
       "id": 18049109,
       "name": "Discombobulate 9",
       "text": "Lowers the target’s accuracy by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18123009,
+      "name": "Hit: Accuracy ↓3 9",
+      "text": "Lowers the target’s accuracy by three stat ranks when the user’s attack move against it is successful."
     }
   ],
   "clauses": [

@@ -6,6 +6,11 @@
       "id": 18110109,
       "name": "Hit Burned Opp: Stat ↓ 9",
       "text": "Lowers one of the target’s following stats by one stat rank at random when the user’s attack move is successful against a burned opponent: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    },
+    {
+      "id": 18120809,
+      "name": "Hit Burned Opp: Stat ↓2 9",
+      "text": "Lowers one of the target’s following stats by two stat ranks at random when the user’s attack move is successful against a burned opponent: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
     }
   ],
   "clauses": [

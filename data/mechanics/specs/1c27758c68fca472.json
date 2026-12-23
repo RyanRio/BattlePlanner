@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1c27758c68fca472",
+  "passives": [
+    {
+      "id": 13016101,
+      "name": "Weird Vibes 1",
+      "text": "Powers up the user’s moves when the terrain is Psychic Terrain."
+    },
+    {
+      "id": 13016103,
+      "name": "Weird Vibes 3",
+      "text": "Powers up the user’s moves when the terrain is Psychic Terrain."
+    },
+    {
+      "id": 13016105,
+      "name": "Weird Vibes 5",
+      "text": "Powers up the user’s moves when the terrain is Psychic Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the terrain is Psychic Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Psychic"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13016101; passive-models.json#13016103; passive-models.json#13016105",
+            "perPassive": {
+              "13016101": 0.1,
+              "13016103": 0.3,
+              "13016105": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

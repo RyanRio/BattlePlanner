@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "484fc90f290bcae0",
+  "passives": [
+    {
+      "id": 18049702,
+      "name": "Trip Up 2",
+      "text": "Has a chance (30%) of lowering the target’s Speed by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18049704,
+      "name": "Trip Up 4",
+      "text": "Has a chance (50%) of lowering the target’s Speed by one stat rank when the user’s attack move against it is successful."
+    },
+    {
+      "id": 18049706,
+      "name": "Trip Up 6",
+      "text": "Has a chance (70%) of lowering the target’s Speed by one stat rank when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of lowering the target’s Speed by one stat rank when the user’s attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

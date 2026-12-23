@@ -6,6 +6,21 @@
       "id": 18041702,
       "name": "Agile Entry 2",
       "text": "Raises the user’s evasiveness by two stat ranks when it enters a battle."
+    },
+    {
+      "id": 18041701,
+      "name": "Agile Entry 1",
+      "text": "Raises the user’s evasiveness by one stat rank when it enters a battle."
+    },
+    {
+      "id": 18041703,
+      "name": "Agile Entry 3",
+      "text": "Raises the user’s evasiveness by three stat ranks when it enters a battle."
+    },
+    {
+      "id": 18041706,
+      "name": "Agile Entry 6",
+      "text": "Raises the user’s evasiveness by six stat ranks when it enters a battle."
     }
   ],
   "clauses": [

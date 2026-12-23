@@ -6,6 +6,11 @@
       "id": 17047902,
       "name": "Mighty Affliction 2",
       "text": "Has a chance (30%) of increasing the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move."
+    },
+    {
+      "id": 17047904,
+      "name": "Mighty Affliction 4",
+      "text": "Has a chance (50%) of increasing the user’s Physical Moves ↑ Next effect by one rank when its Pokémon uses a status move."
     }
   ],
   "clauses": [

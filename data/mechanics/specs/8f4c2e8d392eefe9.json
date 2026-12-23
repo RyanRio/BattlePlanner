@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8f4c2e8d392eefe9",
+  "passives": [
+    {
+      "id": 13010102,
+      "name": "Power Reserves 2",
+      "text": "Powers up the user’s moves when it is in a pinch."
+    },
+    {
+      "id": 13010103,
+      "name": "Power Reserves 3",
+      "text": "Powers up the user’s moves when it is in a pinch."
+    },
+    {
+      "id": 13010104,
+      "name": "Power Reserves 4",
+      "text": "Powers up the user’s moves when it is in a pinch."
+    },
+    {
+      "id": 13010105,
+      "name": "Power Reserves 5",
+      "text": "Powers up the user’s moves when it is in a pinch."
+    },
+    {
+      "id": 13010109,
+      "name": "Power Reserves 9",
+      "text": "Powers up the user’s moves when it is in a pinch."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when it is in a pinch.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-in-pinch"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13010102; passive-models.json#13010103; passive-models.json#13010104; passive-models.json#13010105; passive-models.json#13010109",
+            "perPassive": {
+              "13010102": 0.2,
+              "13010103": 0.3,
+              "13010104": 0.4,
+              "13010105": 0.5,
+              "13010109": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

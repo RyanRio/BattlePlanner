@@ -6,6 +6,21 @@
       "id": 18042601,
       "name": "On the Run 1",
       "text": "Raises the user’s evasiveness by one stat rank the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042602,
+      "name": "On the Run 2",
+      "text": "Raises the user’s evasiveness by two stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042603,
+      "name": "On the Run 3",
+      "text": "Raises the user’s evasiveness by three stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042606,
+      "name": "On the Run 6",
+      "text": "Raises the user’s evasiveness by six stat ranks the first time it is in a pinch each battle."
     }
   ],
   "clauses": [

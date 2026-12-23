@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "14efbf5291681d75",
+  "passives": [
+    {
+      "id": 12020302,
+      "name": "Stamina Reserves 2",
+      "text": "Charges the user’s move gauge by two the first time it is in a pinch each battle."
+    },
+    {
+      "id": 12020303,
+      "name": "Stamina Reserves 3",
+      "text": "Charges the user’s move gauge by three the first time it is in a pinch each battle."
+    },
+    {
+      "id": 12020304,
+      "name": "Stamina Reserves 4",
+      "text": "Charges the user’s move gauge by four the first time it is in a pinch each battle."
+    },
+    {
+      "id": 12020306,
+      "name": "Stamina Reserves 6",
+      "text": "Charges the user’s move gauge by six the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user’s move gauge by two the first time it is in a pinch each battle.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Standalone move-gauge charge; user policy ignores move-gauge effects."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

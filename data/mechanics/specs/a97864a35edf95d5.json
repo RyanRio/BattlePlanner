@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a97864a35edf95d5",
+  "passives": [
+    {
+      "id": 13020301,
+      "name": "Rain Gear 1",
+      "text": "Reduces damage when the user is hit by an attack move while the weather is rainy."
+    },
+    {
+      "id": 13020302,
+      "name": "Rain Gear 2",
+      "text": "Reduces damage when the user is hit by an attack move while the weather is rainy."
+    },
+    {
+      "id": 13020303,
+      "name": "Rain Gear 3",
+      "text": "Reduces damage when the user is hit by an attack move while the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move while the weather is rainy.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only reduces damage taken by our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

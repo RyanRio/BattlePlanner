@@ -6,6 +6,21 @@
       "id": 18093302,
       "name": "Ferocious Entry 2",
       "text": "Raises the user’s Attack and Sp. Atk by two stat ranks when it enters a battle."
+    },
+    {
+      "id": 18093301,
+      "name": "Ferocious Entry 1",
+      "text": "Raises the user’s Attack and Sp. Atk by one stat rank when it enters a battle."
+    },
+    {
+      "id": 18093304,
+      "name": "Ferocious Entry 4",
+      "text": "Raises the user’s Attack and Sp. Atk by four stat ranks when it enters a battle."
+    },
+    {
+      "id": 18093306,
+      "name": "Ferocious Entry 6",
+      "text": "Raises the user’s Attack and Sp. Atk by six stat ranks when it enters a battle."
     }
   ],
   "clauses": [

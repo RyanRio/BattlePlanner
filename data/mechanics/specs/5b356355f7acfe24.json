@@ -6,6 +6,11 @@
       "id": 19020803,
       "name": "Drought Alert 3",
       "text": "Extends the duration of sunny weather when the weather turns sunny while the user is on the field."
+    },
+    {
+      "id": 19020805,
+      "name": "Drought Alert 5",
+      "text": "Extends the duration of sunny weather when the weather turns sunny while the user is on the field."
     }
   ],
   "clauses": [

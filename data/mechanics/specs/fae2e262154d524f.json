@@ -6,6 +6,11 @@
       "id": 18040202,
       "name": "Trip Wire 2",
       "text": "Lowers the Speed of all opposing sync pairs by two stat ranks when the user enters a battle."
+    },
+    {
+      "id": 18040201,
+      "name": "Trip Wire 1",
+      "text": "Lowers the Speed of all opposing sync pairs by one stat rank when the user enters a battle."
     }
   ],
   "clauses": [

@@ -19,6 +19,12 @@ export function enemyStatRanks(enemy: EnemyState) {
     evasiveness: enemy.evasivenessRank ?? 0, criticalRate: enemy.criticalRateRank ?? 0 };
 }
 
+/** The parts of an enemy that passives and move effects cannot change: what it is immune to. */
+export function enemyImmunities(enemy: EnemyState): Pick<EnemyState, 'statDropImmunities' | 'conditionImmunities'> {
+  return { ...(enemy.statDropImmunities ? { statDropImmunities: enemy.statDropImmunities } : {}),
+    ...(enemy.conditionImmunities ? { conditionImmunities: enemy.conditionImmunities } : {}) };
+}
+
 export function enemyWithBattleRanks<T extends EnemyState>(enemy: T, state: PlannerBattleState, targetId = 'enemy'): T {
   const ranks = state.opponentStatRanks?.[targetId];
   return { ...enemy, attackRank: ranks?.attack ?? enemy.attackRank ?? 0,
@@ -181,7 +187,8 @@ export function evaluateActionDamage(
 /** The simulator currently represents opponents with one shared enemy snapshot. */
 export function damageAttackTargets(context: ActionDamageContext): AttackTargetResolver {
   return () => [{ targetId: context.targetId ?? 'enemy', weaknessTypeId: context.weaknessTypeId,
-    typeRebuffRanks: context.enemy.typeRebuffRanks, statRanks: enemyStatRanks(context.enemy), conditions: context.enemy.conditions ?? [] }];
+    typeRebuffRanks: context.enemy.typeRebuffRanks, statRanks: enemyStatRanks(context.enemy), conditions: context.enemy.conditions ?? [],
+    ...enemyImmunities(context.enemy) }];
 }
 
 export function maximumDamageTransition(context: ActionDamageContext): ScoreTransition {

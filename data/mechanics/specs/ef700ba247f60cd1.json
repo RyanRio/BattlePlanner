@@ -6,6 +6,26 @@
       "id": 22010201,
       "name": "Aggravation 1",
       "text": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves."
+    },
+    {
+      "id": 22010202,
+      "name": "Aggravation 2",
+      "text": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves."
+    },
+    {
+      "id": 22010203,
+      "name": "Aggravation 3",
+      "text": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves."
+    },
+    {
+      "id": 22010204,
+      "name": "Aggravation 4",
+      "text": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves."
+    },
+    {
+      "id": 22010209,
+      "name": "Aggravation 9",
+      "text": "Raises the chance of inflicting the flinching, confused, or trapped condition with the additional effects of moves."
     }
   ],
   "clauses": [
@@ -22,7 +42,11 @@
             "source": "user-answer",
             "ref": "user answer 2026-12-14: Raises the chance of … chance × (1 + skill rank), capped at 100%",
             "perPassive": {
-              "22010201": 2
+              "22010201": 2,
+              "22010202": 3,
+              "22010203": 4,
+              "22010204": 5,
+              "22010209": 10
             }
           }
         }

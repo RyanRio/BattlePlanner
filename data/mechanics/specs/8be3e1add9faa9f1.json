@@ -6,6 +6,11 @@
       "id": 16018209,
       "name": "Flying Zone: S-Moves ↑ 9",
       "text": "Powers up the user’s sync move when the zone is a Flying Zone."
+    },
+    {
+      "id": 16018205,
+      "name": "Flying Zone: S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when the zone is a Flying Zone."
     }
   ],
   "clauses": [
@@ -25,8 +30,9 @@
           "scope": "sync",
           "amount": {
             "source": "pomatools",
-            "ref": "passive-models.json#16018209 boost Sync 0.9",
+            "ref": "passive-models.json#16018209 boost Sync 0.9; passive-models.json#16018205",
             "perPassive": {
+              "16018205": 0.5,
               "16018209": 0.9
             }
           }

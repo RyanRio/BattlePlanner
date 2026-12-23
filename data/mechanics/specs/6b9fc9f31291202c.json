@@ -6,6 +6,11 @@
       "id": 17089801,
       "name": "Entry: Team Physical & Special Boost 1",
       "text": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank when the user enters a battle."
+    },
+    {
+      "id": 17089802,
+      "name": "Entry: Team Physical & Special Boost 2",
+      "text": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by two ranks when the user enters a battle."
     }
   ],
   "clauses": [

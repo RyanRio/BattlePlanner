@@ -11,6 +11,11 @@
       "id": 17091609,
       "name": "T-Move: Physical Boost ↑2 9",
       "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when its Trainer uses a move."
+    },
+    {
+      "id": 17076809,
+      "name": "T-Move: Physical Boost ↑3 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when its Trainer uses a move."
     }
   ],
   "clauses": [

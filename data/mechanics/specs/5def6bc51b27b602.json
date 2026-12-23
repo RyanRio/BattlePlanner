@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5def6bc51b27b602",
+  "passives": [
+    {
+      "id": 13011502,
+      "name": "Freeze Synergy 2",
+      "text": "Powers up the user’s moves when the target is frozen."
+    },
+    {
+      "id": 13011503,
+      "name": "Freeze Synergy 3",
+      "text": "Powers up the user’s moves when the target is frozen."
+    },
+    {
+      "id": 13011505,
+      "name": "Freeze Synergy 5",
+      "text": "Powers up the user’s moves when the target is frozen."
+    },
+    {
+      "id": 13011508,
+      "name": "Freeze Synergy 8",
+      "text": "Powers up the user’s moves when the target is frozen."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user’s moves when the target is frozen.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "frozen"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#13011502; passive-models.json#13011503; passive-models.json#13011505; passive-models.json#13011508",
+            "perPassive": {
+              "13011502": 0.2,
+              "13011503": 0.3,
+              "13011505": 0.5,
+              "13011508": 0.8
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-23"
+  }
+}

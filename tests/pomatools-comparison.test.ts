@@ -10,6 +10,7 @@ import { evaluateAttack } from '../src/engine/scenario.js';
 
 const json = async (path: string) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const cases = await json('./fixtures/pomatools-attacks.json') as RecordedCase[];
+const moveTextCases = await json('./fixtures/pomatools-move-text-attacks.json') as RecordedCase[];
 const pairs = new Map((await json('../data/normalized/structured-pairs.json') as { pairs: StructuredPair[] }).pairs.map((pair) => [pair.id, pair]));
 const mechanics = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
 
@@ -46,9 +47,21 @@ test('a Strike EX role makes the sync move hit every opponent', () => {
   assert.deepEqual([hits(false), hits(true)], [1, 3]);
 });
 
-test('an attack whose own text raises its power is never called exact', () => {
-  const result = attackWith('Arc Suit Hau & Raichu', 'Hustle and Bustle Divine Gigavolt Havoc', 1);
+test('attacks whose own text changes their power match the recorded PoMaTools damage exactly', () => {
+  let compared = 0;
+  for (const recorded of moveTextCases) for (const attack of recorded.F) {
+    const result = evaluateRecordedAttack(recorded, attack, pairs, mechanics, false)!;
+    assert.deepEqual([result.damage.movePower, result.damage.rolls[0]!.damage, result.damage.rolls.at(-1)!.damage], [attack[2], attack[10], attack[11]],
+      `${result.pair} | ${result.move}`);
+    compared++;
+  }
+  assert.ok(compared > 50);
+});
+
+test('an attack whose own power text is not calculated is never called exact', () => {
+  const result = attackWith('Cynthia & Garchomp', 'Stomping Tantrum', 1);
   assert.equal(result.exact, false);
   assert.ok(result.warnings.some((warning) => warning.code === 'unsupported-move-power'));
-  assert.ok(!attackWith('Lance & Charizard', 'Giga Impact', 1).warnings.some((warning) => warning.code === 'unsupported-move-power'));
+  for (const [pair, move] of [['Lance & Charizard', 'Giga Impact'], ['Arc Suit Hau & Raichu', 'Hustle and Bustle Divine Gigavolt Havoc']] as const)
+    assert.ok(!attackWith(pair, move, 1).warnings.some((warning) => warning.code === 'unsupported-move-power'));
 });

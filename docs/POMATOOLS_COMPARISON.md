@@ -29,5 +29,23 @@ Left different on purpose:
 - PoMaTools expects you to enter critical hits and lowered rebuffs yourself. We apply them when a passive guarantees them.
 - Terapagos (Stellar) follows the user-confirmed rules instead.
 
-Not modelled yet: attacks whose own text raises their power ("The more the user's Speed is raised, the greater the power of this attack").
-They carry an `unsupported-move-power` warning, so they are never called exact.
+## Attacks whose own text changes their power
+
+`src/engine/move-text-power.ts` turns text such as "The more the user's Speed is raised, the greater the power of this attack" into one
+multiplier on the move's power. Where the text gives a number, that number is used. Where it does not, the size is what PoMaTools showed when each
+attack was run at every rank and condition (2026-12-23):
+
+- Sync moves that scale with one stat: +17, 33, 50, 67, 84, 100% at 1 to 6 ranks. With all stats: a fifteenth of the power per rank (critical-hit rate
+  included), up to +120%. With a condition: doubled.
+- Ordinary and buddy moves have their own size, listed by move id in that file.
+
+None of these sizes has been checked in game. Where PoMaTools and the text disagree, the text wins:
+
+- "Poisoned or badly poisoned" sync moves count both; PoMaTools counts only badly poisoned.
+- "Poisoned, badly poisoned, paralyzed, or burned" (Facade) leaves out frozen; PoMaTools counts it.
+- "At half or below" includes exactly 50%, and "in a pinch" is 25% (user-confirmed); PoMaTools leaves both limits out.
+- Lisia & Altaria's sync, Sygna Suit Ingo & Chandelure's Rising Flames Hex and Hop & Zamazenta's sync get their bonus; PoMaTools ignores it.
+
+Still not calculated, with an `unsupported-move-power` warning: power that depends on earlier moves or on damage taken (Fury Cutter, Ceaseless Edge,
+Fighting Spirit Icicle Crash, Stomping Tantrum, Rage Fist of Friendship, the counterattacks), Terapagos's Tera Starstorm, HP-scaled moves (Eruption and
+similar) below full HP, and anything that needs the target's sync buffs or remaining HP when the scenario does not give them.

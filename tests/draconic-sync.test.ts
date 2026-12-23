@@ -40,8 +40,8 @@ test('selected Draconic Sync adds 40% only to owner syncs in active Dragon Zone 
     assert.ok(original);
     const pair = structuredClone(original);
     pair.passiveSkillIds = []; pair.teamSkills = []; delete pair.superawakening; delete pair.forms;
-    assert.ok(pair.syncMove); pair.syncMove.basePower = 100;
-    for (const move of pair.moves) if (move.basePower > 0) move.basePower = 100;
+    assert.ok(pair.syncMove); pair.syncMove.basePower = 100; pair.syncMove.description = null;
+    for (const move of pair.moves) if (move.basePower > 0) { move.basePower = 100; move.description = null; }
     const center = { ...pair.grid[0]!, cellId: 0, abilityId: 'center', energyCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 };
     pair.grid = [center, { ...center, cellId: 1, abilityId: 'draconic-grid', energyCost: 5, x: 1, z: -1 }];
     return { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };

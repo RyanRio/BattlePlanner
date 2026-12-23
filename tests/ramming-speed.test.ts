@@ -52,6 +52,7 @@ test('selected grid Ramming Speed uses replay Speed for physical and special mov
     assert.ok(originalMove);
     const pair: StructuredPair = { ...original, passiveSkillIds: [], teamSkills: [],
       moves: [{ ...originalMove, basePower: 100, description: null }],
+      syncMove: original.syncMove && { ...original.syncMove, description: null },
       grid: [{ cellId: 1, abilityId: 'center-fixture', energyCost: 0, orbCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 },
         { cellId: 2, abilityId: 'ramming-speed-fixture', energyCost: 10, orbCost: 0, requiredMoveLevel: 1, x: 1, y: -1, z: 0 }] };
     delete pair.superawakening; delete pair.forms;

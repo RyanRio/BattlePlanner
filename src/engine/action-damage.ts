@@ -154,6 +154,9 @@ export function evaluateActionDamage(
       specialDefenseRank: pairState?.specialDefenseRank ?? 0,
       speedRank: pairState?.speedRank ?? 0,
       evasivenessRank: pairState?.evasivenessRank ?? 0,
+      accuracyRank: pairState?.accuracyRank ?? 0,
+      criticalRateRank: pairState?.criticalRateRank ?? 0,
+      moveGaugeUsed: Math.min(6, Math.floor(before.moveGauge)),
       // +3 guarantees ordinary moves, but not syncs. No proc odds are inferred.
       critical: action.guaranteedCritical === true
         || (focal.pair.syncMove?.id !== move.id && (pairState?.criticalRateRank ?? 0) >= 3),
@@ -173,6 +176,7 @@ export function evaluateActionDamage(
       alliedCircleActive: before.fields.some(field => field.kind === 'circle' && field.side === 'allies' && fieldLive(field)),
       alliedCircleIds: before.fields.filter(field => field.kind === 'circle' && field.side === 'allies' && fieldLive(field)).map(field => field.id),
       opponentDamageFields: before.fields.filter(field => field.kind === 'damage-field' && field.side === 'opponents' && fieldLive(field)).map(field => field.id),
+      opponentFieldEffects: before.fields.filter(field => field.kind === 'effect' && field.side === 'opponents' && fieldLive(field)).map(field => field.id),
       physicalDamageReduction: before.fields.some((field) => field.id === 'Physical Damage Reduction'),
       specialDamageReduction: before.fields.some((field) => field.id === 'Special Damage Reduction'),
       movePowerMultiplier: userRebuffPowerMultiplier,

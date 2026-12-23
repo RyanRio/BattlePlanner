@@ -43,6 +43,7 @@ test('selected grid Sharpened Body 3 uses replay Attack for physical and special
       assert.ok(originalMove);
       const pair: StructuredPair = { ...original, passiveSkillIds: [], teamSkills: [],
         moves: [{ ...originalMove, category: category as 'Special' | 'Physical', basePower: 100, description: null }],
+        syncMove: original.syncMove && { ...original.syncMove, description: null },
         grid: [{ cellId: 1, abilityId: 'center-fixture', energyCost: 0, orbCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 },
           { cellId: 2, abilityId: 'sharpened-body-fixture', energyCost: 10, orbCost: 0, requiredMoveLevel: 1, x: 1, y: -1, z: 0 }] };
       delete pair.superawakening; delete pair.forms;

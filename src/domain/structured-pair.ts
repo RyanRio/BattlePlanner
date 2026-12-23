@@ -55,6 +55,8 @@ export interface StructuredPair {
   /** In-battle forms (Mega, Primal, Tera, sync-move variants) and the starting one; see data/normalized/pair-forms.json. */
   forms?: import('../importers/pair-forms.js').PairForm[];
   baseForm?: string;
+  /** Set on a pair returned by pairInForm: the in-battle form it is in. Omitted = the base form. */
+  currentForm?: string;
   teamSkillIds: number[];
   teamSkills: Array<{
     id: number;

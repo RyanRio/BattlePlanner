@@ -56,7 +56,7 @@ test('Brawn Sync selected grid effects use only current user Attack, with fixed 
       // Synthetic categories isolate scope from damage category; no pair-specific rules.
       const pair: StructuredPair = { ...original, passiveSkillIds: [], teamSkills: [],
         moves: [{ ...originalMove, category, basePower: 100, description: null }],
-        // Its own text also raises its power, which is not calculated; drop it to test the passive alone.
+        // Its own text may also change its power; drop it to test the passive alone.
         syncMove: { ...original.syncMove, basePower: 100, description: null },
         grid: [{ cellId: 1, abilityId: 'center-fixture', energyCost: 0, orbCost: 0, requiredMoveLevel: 1, x: 0, y: 0, z: 0 },
           { cellId: 2, abilityId: 'brawn-sync-fixture', energyCost: 5, orbCost: 0, requiredMoveLevel: 1, x: 1, y: -1, z: 0 }] };

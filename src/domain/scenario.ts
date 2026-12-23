@@ -62,6 +62,10 @@ export interface EnemyState {
   defenseRank: number;
   specialDefenseRank: number;
   typeRebuffRanks: Partial<Record<number, number>>;
+  /** Remaining HP %; omitted = not recorded. */
+  currentHPPercent?: number;
+  /** The opponents' sync buffs; omitted = not recorded. */
+  syncBuffRanks?: number;
   /** Share of a lowered Def / Sp. Def that is undone (0.5 = 50%). `statReductionMitigations` sets one stat on its own and wins. */
   statReductionMitigation?: number;
   statReductionMitigations?: Partial<Record<'defense' | 'specialDefense', number>>;
@@ -104,6 +108,8 @@ export interface AttackState {
   specialDefenseRank?: number;
   speedRank?: number;
   evasivenessRank?: number;
+  accuracyRank?: number;
+  criticalRateRank?: number;
   critical: boolean;
   syncBuffRanks: number;
   weather: 'none' | 'rain' | 'sun' | 'sandstorm' | 'hail';
@@ -126,6 +132,12 @@ export interface AttackState {
   alliedCircleIds?: string[];
   /** Damage fields on the opponents' field, e.g. "Rock Damage Field". */
   opponentDamageFields?: string[];
+  /** Other effects on the opponents' field, e.g. a damage reduction. */
+  opponentFieldEffects?: string[];
+  /** Fainted Pokémon on the user's team; omitted = none. */
+  faintedAllies?: number;
+  /** Move gauge slots spent by a move that uses up to six; omitted = not recorded. */
+  moveGaugeUsed?: number;
   /** MP snapshot before damage, indexed by the resource move's name. */
   moveUsesByName?: Record<string, number>;
   targetMoveBreaks?: Partial<Record<'physical' | 'special', number>>;

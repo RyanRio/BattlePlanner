@@ -78,6 +78,24 @@ function mapMove(moveId: number, dataset: Dataset): StructuredMove | null {
   };
 }
 
+/**
+ * Add hand-written ids (config/early-tracker-ids.json, trainer id -> tracker id) for pairs SyncPairsTracker does not list yet.
+ * Changes `trackerIds` and returns the trainer ids it added. Throws if the tracker lists the pair under another id, or uses
+ * the id for another pair: GVGPlanner's saved teams would point at the wrong pair.
+ */
+export function addEarlyTrackerIds(trackerIds: Map<string, string>, early: Readonly<Record<string, string>>): string[] {
+  const added: string[] = [];
+  for (const [trainerId, id] of Object.entries(early)) {
+    const listed = trackerIds.get(trainerId);
+    if (listed === id) continue;
+    if (listed) throw new Error(`Trainer ${trainerId} has early id ${id}, but SyncPairsTracker uses ${listed}. Fix config/early-tracker-ids.json.`);
+    if ([...trackerIds.values()].includes(id)) throw new Error(`Early id ${id} (trainer ${trainerId}) already belongs to another pair.`);
+    trackerIds.set(trainerId, id);
+    added.push(trainerId);
+  }
+  return added;
+}
+
 export function normalizeStructuredPairs(
   dataset: Dataset,
   sourceVersion: string,
@@ -139,7 +157,7 @@ export function normalizeStructuredPairs(
       id: trainerId,
       trainerId,
       // Pair identity comes from SyncPairsTracker itself (matched on the game's trainer id), never derived from names or
-      // numbers: an unmatched or ambiguous pair is explicitly unmapped.
+      // numbers: an unmatched or ambiguous pair is explicitly unmapped, unless config/early-tracker-ids.json names its id.
       trackerPairId: trackerIdsByTrainer.get(trainerId) ?? `unmapped:${trainerId}`,
       trainerBaseId: Number(trainer.trainerBaseId),
       monsterId: String(trainer.monsterId),

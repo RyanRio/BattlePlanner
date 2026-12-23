@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRYBRY_FILES, localStructuredFilename } from './brybry-sources.js';
-import { normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
+import { addEarlyTrackerIds, normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const input = join(root, 'data/raw/brybry-structured');
@@ -26,6 +26,9 @@ const trackerModule = JSON.parse(await readFile(trackerDataPath, 'utf8')) as {
 const trackerByTrainer = new Map<string, string[]>();
 for (const pair of trackerModule.SYNCPAIRS) trackerByTrainer.set(pair.trainerId, [...(trackerByTrainer.get(pair.trainerId) ?? []), `${pair.dexNumber}|${pair.pokemonNumber}`]);
 const trackerIdsByTrainer = new Map([...trackerByTrainer].filter(([, ids]) => ids.length === 1).map(([trainerId, ids]) => [trainerId, ids[0]!]));
+// Datamined pairs SyncPairsTracker does not list yet, with the id its numbering gives. Its own entry wins once it exists.
+const early = JSON.parse(await readFile(join(root, 'config/early-tracker-ids.json'), 'utf8')) as Record<string, string>;
+const earlyTrackerIds = addEarlyTrackerIds(trackerIdsByTrainer, early);
 const pairs = normalizeStructuredPairs(dataset, sourceVersion, trackerIdsByTrainer).sort((a, b) => a.displayName.localeCompare(b.displayName));
 const imported = new Set(pairs.map((pair) => pair.trainerId));
 const report = {
@@ -36,6 +39,7 @@ const report = {
   missingPokemonNames: pairs.filter((pair) => pair.pokemonName.startsWith('Monster ')).length,
   // Identity: pairs with no single SyncPairsTracker entry, and tracker pairs our source data does not have yet.
   unmappedPairs: pairs.filter((pair) => pair.trackerPairId.startsWith('unmapped:')).map((pair) => `${pair.displayName} (${pair.trainerId})`),
+  earlyTrackerIds: pairs.filter((pair) => earlyTrackerIds.includes(pair.trainerId)).map((pair) => `${pair.trackerPairId} ${pair.displayName} (${pair.trainerId})`),
   trackerPairsWithoutData: trackerModule.SYNCPAIRS.filter((pair) => !imported.has(pair.trainerId))
     .map((pair) => `${pair.dexNumber}|${pair.pokemonNumber} ${pair.trainerName}${pair.trainerAlt ? ` (${pair.trainerAlt})` : ''} & ${pair.pokemonName}`),
 };

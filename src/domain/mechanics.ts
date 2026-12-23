@@ -65,7 +65,8 @@ export type TypedMechanic =
   | { kind: 'damage-boost'; scope: DamageScope; additive: number; condition: MechanicCondition; target?: 'self' | 'all-allies' }
   | { kind: 'total-stat-rank-scaled-damage-boost'; scope: 'move' | 'sync'; subject: 'target'; stats: RankStat[]; direction: 'lowered'; multipliers: number[] }
   | { kind: 'stat-rank-scaled-damage-boost'; scope: 'move' | 'sync' | 'all'; subject: 'user'; stat: 'attack' | 'specialAttack' | 'speed'; direction: 'raised' | 'lowered'; multipliers: number[] }
-  | { kind: 'team-scaled-damage-boost'; scope: DamageScope; theme: string; base: number; perAdditionalPair: number; maximum: number }
+  /** `category`: only that category of attack ("physical attack moves": the regional Pride passives; "special": Spirit). */
+  | { kind: 'team-scaled-damage-boost'; scope: DamageScope; category?: 'physical' | 'special'; theme: string; base: number; perAdditionalPair: number; maximum: number }
   | { kind: 'type-rebuff-change'; target: 'allies' | 'opponents'; type: string; ranks: number; trigger: 'entry' }
   | { kind: 'guaranteed-critical'; scope: 'move-and-sync' | 'sync' }
   | { kind: 'team-scaled-countdown-reduction'; trigger: 'entry'; theme: string; base: number; perAdditionalPair: number; maximum: number; stackingKey: string }

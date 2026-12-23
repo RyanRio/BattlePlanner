@@ -40,6 +40,10 @@ Sand 16, Tough Cookie 14, Power Posture 13, Invigorating Hail 12, Stationary Tar
 Values: every fixed boost comes from the PoMaTools model of that passive id. "The more … is raised/lowered" move boosts
 use its 5%-per-rank table. Flood Alert and Sand Alert use the confirmed rank × 10 seconds.
 
+Corrected at the same time: the nine regional Pride and nine regional Spirit passives (25 pairs) counted as supported but
+gave a flat +15% to the user's own moves. They now give the whole team's physical or special attack moves 20%, plus 15%
+per extra themed pair, up to 50%.
+
 Passives that only heal, protect our side or charge the move gauge are recorded as ignored, following the
 standing policy, so they no longer make a result inexact (Vigilance 108 pairs, Healthy Healing 76, Sync Damage Guard 33).
 

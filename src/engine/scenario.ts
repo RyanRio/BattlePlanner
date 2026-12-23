@@ -269,7 +269,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (effect.kind === 'damage-boost' && scopeApplies(effect.scope) && conditionApplies(effect.condition)) {
       additivePowerBoosts.push({ label: `Passive (${effect.condition.kind})`, value: effect.additive });
     }
-    if (effect.kind === 'team-scaled-damage-boost' && scopeApplies(effect.scope)) {
+    if (effect.kind === 'team-scaled-damage-boost' && scopeApplies(effect.scope)
+      && (!effect.category || effect.category === move.category.toLowerCase())) {
       const count = teamThemeCounts.get(effect.theme) ?? 0;
       const value = Math.min(effect.maximum, effect.base + Math.max(0, count - 1) * effect.perAdditionalPair);
       additivePowerBoosts.push({ label: `${effect.theme} team scaling`, value });

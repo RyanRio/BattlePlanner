@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import type { PlannerAction } from '../src/domain/battle-state.js';
 import { specTypedMechanics, type MechanicSpec } from '../src/domain/mechanic-spec.js';
 import type { TypedMechanic } from '../src/domain/mechanics.js';
@@ -9,6 +10,7 @@ import type { AttackScenario, EnemyState, PairBuildSelection } from '../src/doma
 import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { commitAction, defaultSelection, previewAction, setTarget, startSession, type Builds } from '../src/engine/battle-session.js';
 import { applyActionWithTeamTriggers, applyOpponentAction, applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
+import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { evaluateAttack } from '../src/engine/scenario.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
@@ -17,6 +19,7 @@ const move = { ...original.moves.find((m) => m.basePower > 0 && m.category === '
 const pair: StructuredPair = { ...original, passiveSkillIds: [7], teamSkills: [], grid: [], moves: [move] };
 delete pair.superawakening; delete pair.forms;
 
+const catalog = (await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)))).passives;
 const spec = async (family: string, passiveId: number): Promise<TypedMechanic[]> => {
   const file = JSON.parse(await readFile(new URL(`../data/mechanics/specs/${family}.json`, import.meta.url), 'utf8')) as MechanicSpec;
   return specTypedMechanics(file).get(passiveId)!;
@@ -108,6 +111,18 @@ test('Double Down 5 needs a super-effective sync move; Hunter\'s Instinct grows 
   assert.ok(Math.abs(ratio(-6) - 1.3) < 0.01);
   assert.ok(Math.abs(ratio(-2) - 1.1) < 0.01);
   assert.equal(ratio(2), 1);
+});
+
+test('regional Pride and Spirit boost the whole team\'s attack moves of one category, by theme count', () => {
+  const pride = catalog.get(28011401)!;
+  assert.deepEqual(pride, [{ kind: 'team-scaled-damage-boost', scope: 'move', category: 'physical', theme: 'Kalos', base: 0.2, perAdditionalPair: 0.15, maximum: 0.5 }]);
+  const spirits = [...catalog.values()].flat().filter((m) => m.kind === 'team-scaled-damage-boost' && m.category === 'special');
+  assert.equal(spirits.length, 9);
+  const special = pride.map((m) => ({ ...m, category: 'special' })) as TypedMechanic[];
+  const plain = maximum({});
+  assert.ok(Math.abs(maximum({ mechanics: pride }) / plain - 1.2) < 0.01, 'one source, no themed partner: 20%');
+  assert.equal(maximum({ mechanics: special }), plain, 'a physical move gets nothing from the special version');
+  assert.equal(maximum({ mechanics: pride, sync: true }), maximum({ sync: true }), 'moves only');
 });
 
 const target = (extra: object = {}) => [{ targetId: 'enemy', typeRebuffRanks: {}, statRanks: {}, conditions: [], ...extra }];

@@ -72,12 +72,13 @@ export function parseMechanicList(value: string): TypedMechanic[] {
         keys = ['kind', 'typeId', 'multiplier'];
         valid = rank(m.typeId, 18) && typeof m.multiplier === 'number' && Number.isFinite(m.multiplier) && m.multiplier > 0;
       } else if (m.kind === 'team-scaled-incoming-damage-reduction' || m.kind === 'team-scaled-damage-boost') {
-        keys = ['kind', 'scope', 'theme', 'base', 'perAdditionalPair', 'maximum'];
+        keys = ['kind', 'scope', 'theme', 'base', 'perAdditionalPair', 'maximum', ...(m.kind === 'team-scaled-damage-boost' ? ['category'] : [])];
         const parameter = m.kind === 'team-scaled-incoming-damage-reduction' ? coefficient
           : (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
         valid = (m.kind === 'team-scaled-incoming-damage-reduction' ? m.scope === 'move-and-sync'
           : ['move', 'sync', 'max', 'all', 'move-and-sync'].includes(String(m.scope)))
           && typeof m.theme === 'string' && !!m.theme.trim()
+          && (m.category === undefined || ['physical', 'special'].includes(String(m.category)))
           && parameter(m.base) && parameter(m.perAdditionalPair) && parameter(m.maximum) && Number(m.maximum) >= Number(m.base);
       } else if (m.kind === 'ally-circle-next') {
         keys = ['kind', 'next', 'ranks', 'target'];

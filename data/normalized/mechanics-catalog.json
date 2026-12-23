@@ -48169,12 +48169,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Hoenn",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48185,12 +48186,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Hoenn",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48249,12 +48251,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Alola",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48281,12 +48284,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Johto",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48297,12 +48301,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Johto",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48345,12 +48350,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Kanto",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48361,12 +48367,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Kalos",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48377,12 +48384,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Kalos",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48393,12 +48401,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Galar",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48409,12 +48418,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Galar",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48425,12 +48435,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Sinnoh",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48441,12 +48452,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Sinnoh",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48457,12 +48469,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Kanto",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48473,12 +48486,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Unova",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48505,12 +48519,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Unova",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48521,12 +48536,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Paldea",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48553,12 +48569,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "special",
+          "theme": "Paldea",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },
@@ -48569,12 +48586,13 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "damage-boost",
+          "kind": "team-scaled-damage-boost",
           "scope": "move",
-          "additive": 0.15,
-          "condition": {
-            "kind": "always"
-          }
+          "category": "physical",
+          "theme": "Alola",
+          "base": 0.2,
+          "perAdditionalPair": 0.15,
+          "maximum": 0.5
         }
       ]
     },

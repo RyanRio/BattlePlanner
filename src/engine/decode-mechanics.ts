@@ -800,11 +800,11 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
     return decoded;
   }
   const teamScaling = passive.description.match(
-    /Powers up the moves of all allied sync pairs by (\d+)%[\s\S]*?with the (\w+) theme[\s\S]*?Each additional sync pair powers up moves by (\d+)%[\s\S]*?maximum power-up is (\d+)%/i,
+    /Powers up the (?:(physical|special) attack )?moves of all allied sync pairs by (\d+)%[\s\S]*?with the (\w+) theme[\s\S]*?Each additional sync pair powers up moves by (\d+)%[\s\S]*?maximum power-up is (\d+)%/i,
   );
   if (teamScaling) return [{
-    kind: 'team-scaled-damage-boost', scope: 'move', theme: teamScaling[2]!,
-    base: Number(teamScaling[1]) / 100, perAdditionalPair: Number(teamScaling[3]) / 100, maximum: Number(teamScaling[4]) / 100,
+    kind: 'team-scaled-damage-boost', scope: 'move', ...(teamScaling[1] ? { category: teamScaling[1].toLowerCase() as 'physical' | 'special' } : {}),
+    theme: teamScaling[3]!, base: Number(teamScaling[2]) / 100, perAdditionalPair: Number(teamScaling[4]) / 100, maximum: Number(teamScaling[5]) / 100,
   }];
 
   const countdownScaling = passive.description.match(/Reduces the user.s sync move countdown by (\w+)[\s\S]*?with the (\w+) theme[\s\S]*?Each additional sync pair increases the reduction by (\w+)[\s\S]*?maximum reduction is (\w+)/i);

@@ -54,6 +54,8 @@ similar) below full HP, and anything that needs the target's sync buffs or remai
 
 - Several allied circles multiply, each by its own number of matching pairs (`circleMultiplier` in `action-damage.ts`), as PoMaTools does. Before,
   only the first active circle counted.
+- Only circles on the allies' side that are still running count. Before, an expired circle or one on the opponents' side could also boost our damage,
+  which was a mistake. Skills that need an allied circle already followed this rule.
 - Arc Suit Kieran's "Big Attack Snack" is +200% sync power while the Sitrus Berry has uses left, PoMaTools's model for it.
 - PoMaTools has no model for the grid skill "Grassy Terrain: P-Moves & S-Moves ↑3" (13087203). We use the usual 10% per rank, so 30%.
 

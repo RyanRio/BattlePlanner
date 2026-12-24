@@ -284,7 +284,9 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
 
 /** Throws with a path when the value is not exactly a known shape. */
 class Checker {
-  constructor(private readonly errors: string[]) {}
+  // Written out, not a parameter property: Node runs these sources by stripping the types (GVGPlanner's bot).
+  private readonly errors: string[];
+  constructor(errors: string[]) { this.errors = errors; }
   keys(v: Obj, path: string, allowed: string[]): void {
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.errors.push(`${path}: unknown field "${k}"`);
   }

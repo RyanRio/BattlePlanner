@@ -41,7 +41,7 @@ function battleRuleMultipliers(rules: readonly EnemyDamageRule[], attack: { cate
       case 'no-damage-unless-affected':
         return targetConditions.some((condition) => STATUS_OR_INTERFERENCE.has(condition.trim().toLowerCase())) ? []
           : [{ label: 'Battle rule: no damage while the target has no status condition or interference', value: 0 }];
-      case 'super-effective-power-bonus': return []; // additive: battleRulePowerBoosts
+      case 'super-effective-power-bonus': case 'cheer': return []; // additive: battleRulePowerBoosts
       default: throw new Error(`Unknown battle rule ${JSON.stringify(rule)}.`);
     }
   });
@@ -50,8 +50,9 @@ function battleRuleMultipliers(rules: readonly EnemyDamageRule[], attack: { cate
 /** Power boosts from battle rules; they add to the attack's other boosts. */
 function battleRulePowerBoosts(rules: readonly EnemyDamageRule[], superEffective: boolean): Array<{ label: string; value: number }> {
   return rules.flatMap((rule) => {
-    if (rule.kind !== 'super-effective-power-bonus') return [];
-    if (!Number.isFinite(rule.additive) || rule.additive <= 0) throw new Error('A super-effective power bonus must be a positive fraction.');
+    if (rule.kind !== 'super-effective-power-bonus' && rule.kind !== 'cheer') return [];
+    if (!Number.isFinite(rule.additive) || rule.additive <= 0) throw new Error(`A ${rule.kind === 'cheer' ? 'cheer' : 'super-effective power bonus'} must be a positive fraction.`);
+    if (rule.kind === 'cheer') return [{ label: 'Cheer', value: rule.additive }];
     return superEffective ? [{ label: 'Battle rule: super-effective power', value: rule.additive }] : [];
   });
 }

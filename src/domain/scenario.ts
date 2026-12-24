@@ -48,7 +48,9 @@ export type EnemyDamageRule =
    * "Increases the damage allies deal with supereffective attacks by 50%" (additive 0.5): adds to the attack's other
    * power boosts instead of multiplying the damage (user-confirmed, December 22, 2026).
    */
-  | { kind: 'super-effective-power-bonus'; additive: number };
+  | { kind: 'super-effective-power-bonus'; additive: number }
+  /** A cheer from a player who went before (+50%, additive 0.5): added to every attack's other power boosts, as PoMaTools does. */
+  | { kind: 'cheer'; additive: number };
 
 export interface EnemyState {
   attackRank?: number;

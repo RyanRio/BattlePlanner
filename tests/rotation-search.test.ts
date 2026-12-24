@@ -64,6 +64,8 @@ const LAST_SYNC: Array<[string, string, string?]> = [[RED, 'sync'], [RED, 'Glori
 const REPEAT = [...BEFORE_LAST_SYNC, [JULIANA, 'Stellar Shine!'] as [string, string], ...LAST_SYNC];
 /** What the opener leaves on the enemies for the next runs: Blue's Electric rebuff (Ryan, 2026-12-24). */
 const AFTER_OPENER = { typeRebuffRanks: { [ELECTRIC]: -2 } };
+/** Ryan's repeat run also had the 50% cheer. */
+const CHEER = { damageRules: [{ kind: 'cheer', additive: 0.5 }] };
 
 test('electric opener: Glorious Thunder does about the 2.8M per opponent Ryan sees without supereffective', () => {
   const s = play(start([RED, HILBERT, BLUE], GRASS), OPENER);
@@ -72,17 +74,17 @@ test('electric opener: Glorious Thunder does about the 2.8M per opponent Ryan se
   assert.deepEqual(s.enemies.map((e) => e.typeRebuffRanks), Array(3).fill(AFTER_OPENER.typeRebuffRanks));
 });
 
-// Ryan's video shows 6,661,245 / 6,867,262 / 6,798,589 without supereffective (rolls 97, 100 and 99%). The engine is still 17% below that;
-// see docs/OPEN-QUESTIONS.md. This holds the known part: the rebuff left by the opener and the second A Path to Victory!.
-test('electric repeat: the opener\'s rebuff and a second A Path to Victory! bring Glorious Thunder to 5.7M without supereffective', () => {
+// Ryan's video shows 6,661,245 / 6,867,262 / 6,798,589 without supereffective (rolls 97, 100 and 99%). The engine is still 10% below that;
+// see docs/OPEN-QUESTIONS.md. This holds the known part: the rebuff left by the opener, the cheer and the second A Path to Victory!.
+test('electric repeat: the opener\'s rebuff, the cheer and a second A Path to Victory! bring Glorious Thunder to 6.2M without supereffective', () => {
   const fresh = lastHit(play(start([JULIANA, HILBERT, RED], GRASS), REPEAT));
-  const s = play(start([JULIANA, HILBERT, RED], GRASS, AFTER_OPENER), BEFORE_LAST_SYNC);
+  const s = play(start([JULIANA, HILBERT, RED], GRASS, { ...AFTER_OPENER, ...CHEER }), BEFORE_LAST_SYNC);
   assert.ok(Math.abs(lastHit(play(start([JULIANA, HILBERT, RED], GRASS, AFTER_OPENER), REPEAT))[1]! / fresh[1]! - 1.5) < 0.001);
   const refreshed = structuredClone(s);
   Object.assign(refreshed.battle.pairStates[pairId(HILBERT)]!, { remainingUses: {}, actionUses: {} });
   const done = play(refreshed, [[HILBERT, 'A Path to Victory!', RED], ...LAST_SYNC]);
   assert.equal(done.battle.syncBuffRanks, 6);
-  assert.ok(lastHit(done)[1]! > 5_600_000 && lastHit(done)[1]! < 5_800_000, String(lastHit(done)));
+  assert.ok(lastHit(done)[1]! > 6_150_000 && lastHit(done)[1]! < 6_250_000, String(lastHit(done)));
 });
 
 test('with No. 5\'s supereffective bonus the opener matches the recorded 24.8-29.6M', () => {

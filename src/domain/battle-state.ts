@@ -35,6 +35,8 @@ export interface PlannerBattleState {
   /** Pairs that Sync Terastallized during the current step (transient; consumed by runFormChangedTriggers). */
   pendingTeraEvents?: string[];
   opponentRebuffRanks?: Record<string, Partial<Record<number, number>>>;
+  /** Entry passives' rebuff drops (Meadow Judgment) are already part of the opponents' ranks: damage must not add them again. */
+  opponentEntryRebuffsApplied?: boolean;
   opponentStatRanks?: Record<string, Partial<Record<RankStat, number>>>;
   /** Every field application in order (who applied what), read by field-applied spec triggers. */
   fieldApplications?: Array<{ pairId: string; kind: TimedField['kind']; id: string }>;

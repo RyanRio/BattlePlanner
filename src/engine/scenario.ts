@@ -166,7 +166,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       && (scenario.state.moveUsesByName?.[effect.moveName] ?? 0) >= effect.amount) {
       additivePowerBoosts.push({ label: `Sync MP (${effect.moveName})`, value: effect.additive });
     }
-    if (effect.kind !== 'type-rebuff-change' || effect.target !== 'opponents') continue;
+    if (effect.kind !== 'type-rebuff-change' || effect.target !== 'opponents' || scenario.state.entryRebuffsApplied) continue;
     const typeId = typeNames.findIndex(name => name.toLowerCase() === effect.type.toLowerCase()) + 1;
     if (typeId > 0) effectiveRebuffs[typeId] = (effectiveRebuffs[typeId] ?? 0) + effect.ranks;
   }

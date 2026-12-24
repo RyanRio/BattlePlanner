@@ -120,8 +120,33 @@ test('a Multi EX lowers its type\'s rebuff on the first sync only, after its own
   const sync = ready.actions.find((a) => a.kind === 'sync' && a.actorPairId === pairId(KIERAN))!;
   const at = (s: BattleSession): BattleSession => ({ ...s, battle: { ...s.battle, syncCountdown: 0 } });
   const once = replay(at(ready), [sync]);
-  assert.equal(once.enemies[0]!.typeRebuffRanks[GRASS], -1);
-  assert.equal(replay(at(once), [sync]).enemies[0]!.typeRebuffRanks[GRASS], -1);
+  assert.equal(once.enemies[0]!.typeRebuffRanks[GRASS], -2);
+  assert.equal(replay(at(once), [sync]).enemies[0]!.typeRebuffRanks[GRASS], -2);
+});
+
+test('an entry passive lowers the enemies\' rebuff for the whole team, once, up to -3', () => {
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
+  assert.deepEqual(s.enemies.map((e) => e.typeRebuffRanks), Array(3).fill({ [GRASS]: -1 }));
+  assert.deepEqual(Object.values(s.battle.pairStates).map((pair) => pair.typeRebuffRanks), Array(3).fill({ [GRASS]: 1 }));
+  // Ball Guy's attack gets ×1.3 from the rank Kieran took.
+  const bare = structuredClone(s);
+  for (const enemy of [bare.context.enemy, ...bare.enemies]) enemy.typeRebuffRanks = {};
+  bare.battle.opponentRebuffRanks = {};
+  const hit = (from: BattleSession) => lastHit(play(from, [[RED, 'The Original Thunder'], [BALL_GUY, 'Chloroblast']]))[1]!;
+  assert.ok(Math.abs(hit(s) / hit(bare) - 1.3) < 0.001, String(hit(s) / hit(bare)));
+  // Kieran's own attack isn't given the rank a second time.
+  const own = (from: BattleSession) => lastHit(play(from, [[RED, 'The Original Thunder'], [KIERAN, 'Almighty Energy Ball']]))[1]!;
+  assert.ok(Math.abs(own(s) / own(bare) - 1.3) < 0.001, String(own(s) / own(bare)));
+  assert.equal(start([BALL_GUY, KIERAN, RED], GRASS, { typeRebuffRanks: { [GRASS]: -3 } }).enemies[0]!.typeRebuffRanks[GRASS], -3);
+});
+
+test('a circle that a sync puts up doesn\'t count for that sync, only for what comes after (Ryan, 2026-12-24)', () => {
+  const ready = start([BALL_GUY, KIERAN, RED], GRASS);
+  ready.battle.syncCountdown = 0;
+  const turn = play(ready, [[KIERAN, 'sync']]).history.at(-1)!;
+  const circles = (fields: ReadonlyArray<{ id: string }>) => fields.filter((field) => field.id.startsWith('Paldea Circle')).length;
+  assert.deepEqual([circles(turn.before.fields), circles(turn.after.fields)], [0, 1]);
+  assert.ok(!JSON.stringify(turn.calculatedDamage).includes('"Circle"'));
 });
 
 test('the search respects countdown, uses, gauge and the damage cap, and replays to the same damage', () => {
@@ -135,6 +160,24 @@ test('the search respects countdown, uses, gauge and the damage cap, and replays
   assert.deepEqual(again.steps.map((step) => step.action.id), found.steps.map((step) => step.action.id));
   const total = found.session.history.reduce((sum, turn) => sum + turn.perEnemy.reduce((t, hit) => t + hit.rolls!.reduce((n, r) => n + Math.min(DAMAGE_CAP, r.damage), 0) / hit.rolls!.length, 0), 0);
   assert.ok(Math.abs(total - found.total) < 1);
+});
+
+test('with a rule for fainted opponents the search leaves them alone and stops when all are down', () => {
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
+  const hp = [600_000, 150_000, 150_000];
+  const settle = (session: BattleSession, perEnemy: readonly number[]): BattleSession => {
+    const enemies = session.enemies.map((e, i) => perEnemy[i]! >= hp[i]! ? { ...e, fainted: true } : e);
+    const alive = enemies.filter((e) => !e.fainted);
+    return { ...session, enemies, target: (alive.find((e) => e.id === session.target) ?? alive[0] ?? enemies[0]!).id, battle: { ...session.battle, opponentsOnField: alive.length } };
+  };
+  const found = searchRotation(s, { maxActions: 9, beamWidth: 12, starts: 2, tries: 300, enemyHp: hp, settle });
+  const dealt = [0, 0, 0];
+  for (const { damage } of found.steps) {
+    assert.ok(dealt.some((sum, i) => sum < hp[i]!), 'nothing is played after the last opponent falls');
+    damage.forEach((hit, i) => { if (dealt[i]! >= hp[i]!) assert.equal(hit, 0); dealt[i]! += hit; });
+  }
+  assert.equal(found.total, 900_000);
+  assert.ok(found.session.enemies.every((e) => e.fainted));
 });
 
 test('move text: a sentence about stats that no pattern covers completely is reported, not applied', () => {

@@ -15,39 +15,41 @@ const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structur
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
 
 const RED = '084|0025|2', HILBERT = '067|0642', BLUE = '065|0145', JULIANA = '224|1024', BALL_GUY = '165|0101', KIERAN = '234|1019|2';
-// The gym's grids. Red's second one is the way to both Head Start cells.
-const RED_HEAD_START = [70, 69, 68, 67, 72, 75, 74, 80, 81];
+// Red, Blue and Juliana: Ryan's grids and lucky skills (2026-12-24), read from pictures. Hilbert, Ball Guy and Kieran: the gym's.
 const GRIDS: Record<string, number[]> = {
-  [RED]: [84, 85, 50, 49, 48, 47, 52, 55, 61, 18, 89, 39, 43, 88, 87, 86, 58, 22, 27, 10, 14, 51, 9],
+  [RED]: [84, 85, 18, 38, 40, 45, 46, 48, 50, 52, 53, 55, 61, 66, 69, 70, 77, 78, 80, 81, 82, 83],
   [HILBERT]: [108, 111, 114, 110, 147, 115, 116, 119, 120, 146, 126, 127, 129, 132, 131, 121, 113, 117],
-  [BLUE]: [146, 111, 110, 112, 115, 147, 131, 130, 132, 135, 109, 144, 133, 129, 148, 149],
-  [JULIANA]: [36, 38, 45, 47, 22, 32, 34, 25, 23, 24, 8, 44, 26, 9, 35, 6, 7],
+  [BLUE]: [148, 149, 106, 108, 131, 133, 135, 143, 144, 145, 146, 147],
+  [JULIANA]: [6, 7, 25, 28, 29, 33, 35, 37, 38, 45, 47, 49],
   [BALL_GUY]: [6, 34, 36, 39, 40, 14, 18, 20, 17, 23, 25, 28, 9],
-  [KIERAN]: [48, 49, 18, 30, 32, 37, 38, 20, 25, 41, 51, 50],
+  [KIERAN]: [7, 8, 9, 48, 49, 18, 30, 32, 37, 38, 20, 25, 41, 51, 50],
 };
-const ELECTRIC = 4, GRASS = 5, SUPER_POWERED_3 = 13016403;
+const ELECTRIC = 4, GRASS = 5, SUPER_POWERED_3 = 13016403, HEAD_START_1 = 15010101, ADRENALINE_1 = 15010301;
+const LUCKY: Record<string, number> = { [RED]: HEAD_START_1, [BLUE]: HEAD_START_1, [HILBERT]: HEAD_START_1, [JULIANA]: ADRENALINE_1 };
+// The gear of Ryan's video: on Electric pairs 20% on moves against paralyzed targets, 4% on sync moves in Electric Terrain.
+const gearOf = (pair: StructuredPair) => pair.teamSkills.some((skill) => skill.theme === 'Electric') || pair.typeId === GRASS
+  ? { attack: 0, specialAttack: 100, moveDamagePercent: 20, syncDamagePercent: 4 } : { attack: 0, specialAttack: 0 };
 
-function start(team: string[], weaknessTypeId: number, grids: Record<string, number[]> = {}, enemy = {}): BattleSession {
+function start(team: string[], weaknessTypeId: number, enemy = {}): BattleSession {
   const builds = team.map((id): PairBuildSelection => {
     const pair = pairs.find((p) => p.trackerPairId === id)!;
     const base = Math.floor(pair.grid[0]!.cellId / 1000) * 1000;
-    return { pair, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: pair.superawakening ? 5 : 0, luckySkillId: SUPER_POWERED_3,
-      selectedGridCellIds: (grids[id] ?? GRIDS[id]!).map((cell) => base + cell), isEx: true, exRoleUnlocked: pair.exRoleId !== null,
-      gear: { attack: 0, specialAttack: 100, moveDamagePercent: 20, syncDamagePercent: 20 } } as PairBuildSelection;
+    return { pair, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: pair.superawakening ? 5 : 0, luckySkillId: LUCKY[id] ?? SUPER_POWERED_3,
+      selectedGridCellIds: GRIDS[id]!.map((cell) => base + cell), isEx: true, exRoleUnlocked: pair.exRoleId !== null,
+      gear: gearOf(pair) } as PairBuildSelection;
   }) as Builds;
   return startSession({ builds, lookup, opponentCount: 3, weaknessTypeId, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false,
     enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigations: { defense: 0.5, specialDefense: 0.5 }, ...enemy } });
 }
 const pairId = (id: string) => pairs.find((p) => p.trackerPairId === id)!.id;
-const withCountdown = (s: BattleSession, syncCountdown: number): BattleSession => ({ ...s, battle: { ...s.battle, syncCountdown } });
 
-/** Plays [pair, move name or "sync", ally] steps. A sync that comes before the engine's countdown allows is let through. */
+/** Plays [pair, move name or "sync", ally] steps; a sync the countdown doesn't allow yet throws. */
 function play(session: BattleSession, steps: Array<[string, string, string?]>): BattleSession {
   return steps.reduce((s, [who, name, ally]) => {
     const action = s.actions.find((a) => a.actorPairId === pairId(who) && (name === 'sync' ? a.kind === 'sync' : a.label.split(' →')[0] === name)
       && (!ally || a.targetPairId === pairId(ally)) && hasMove(s.battle, a));
     assert.ok(action, `${name} is available`);
-    return replay(name === 'sync' ? withCountdown(s, 0) : s, [action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action]);
+    return replay(s, [action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action]);
   }, session);
 }
 const lastHit = (s: BattleSession) => s.history.at(-1)!.perEnemy[0]!.range;
@@ -55,24 +57,35 @@ const total = (s: BattleSession) => [0, 1].map((end) => s.history.reduce((sum, t
 
 const OPENER: Array<[string, string, string?]> = [[BLUE, 'Discharge'], [RED, 'I Better Go!'], [BLUE, 'sync'], [HILBERT, 'Midsummer Wildbolt Storm'],
   [RED, 'The Original Thunder'], [BLUE, 'Glory of Leadership!'], [RED, 'sync'], [HILBERT, 'A Path to Victory!', RED], [RED, 'Glorious Thunder']];
+// Ryan uses A Path to Victory! again when its MP comes back; Stellar Shine! fills that place here.
 const REPEAT: Array<[string, string, string?]> = [[JULIANA, 'sync'], [HILBERT, 'Midsummer Wildbolt Storm'], [RED, 'The Original Thunder'], [RED, 'sync'],
-  [HILBERT, 'A Path to Victory!', RED], [JULIANA, 'Rainbow Jewel Tera Starstorm'], [RED, 'sync'], [RED, 'Glorious Thunder']];
+  [HILBERT, 'A Path to Victory!', RED], [JULIANA, 'Rainbow Jewel Tera Starstorm'], [JULIANA, 'Stellar Shine!'], [RED, 'sync'], [RED, 'Glorious Thunder']];
 
 test('electric opener: Glorious Thunder does about the 2.8M per opponent Ryan sees without supereffective', () => {
   const [low, high] = lastHit(play(start([RED, HILBERT, BLUE], GRASS), OPENER));
   assert.ok(low! < 2_800_000 && high! > 2_800_000, `${low}-${high}`);
 });
 
-test('electric repeat: about 6.8M per opponent with No. 5\'s supereffective bonus, and the run total matches the recorded 28.6-30.9M', () => {
-  const s = play(start([JULIANA, HILBERT, RED], ELECTRIC, {}, { damageRules: [{ kind: 'super-effective-power-bonus', additive: 0.5 }] }), REPEAT);
-  const [low, high] = lastHit(s);
+test('electric repeat: about the 6.8M per opponent Ryan sees when supereffective', () => {
+  const [low, high] = lastHit(play(start([JULIANA, HILBERT, RED], ELECTRIC), REPEAT));
   assert.ok(low! < 6_800_000 && high! > 6_800_000, `${low}-${high}`);
-  const [least, most] = total(s);
-  assert.ok(least! < 30_900_000 && most! > 28_600_000, `${least}-${most}`);
+});
+
+test('with No. 5\'s supereffective bonus the run totals match the recorded 24.8-29.6M (opener) and 28.6-30.9M (repeat)', () => {
+  const bonus = { damageRules: [{ kind: 'super-effective-power-bonus', additive: 0.5 }] };
+  const [openerLow, openerHigh] = total(play(start([RED, HILBERT, BLUE], ELECTRIC, bonus), OPENER));
+  assert.ok(openerLow! < 29_600_000 && openerHigh! > 24_800_000, `${openerLow}-${openerHigh}`);
+  const [low, high] = total(play(start([JULIANA, HILBERT, RED], ELECTRIC, bonus), REPEAT));
+  assert.ok(low! < 30_900_000 && high! > 28_600_000, `${low}-${high}`);
+});
+
+test('the first sync is ready when Ryan uses it: after two actions in the opener, at once in the repeat', () => {
+  assert.equal(start([RED, HILBERT, BLUE], GRASS).battle.syncCountdown, 2);
+  assert.equal(start([JULIANA, HILBERT, RED], GRASS).battle.syncCountdown, 0);
 });
 
 test('a move that replaces another is only there after it, and a buddy move only once its condition holds', () => {
-  const s = start([BALL_GUY, KIERAN, RED], GRASS, { [RED]: RED_HEAD_START });
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
   const move = (name: string) => s.actions.find((a) => a.label.split(' →')[0] === name)!;
   assert.equal(moveActive(s, move('Glorious Thunder')), false);
   assert.throws(() => replay(s, [move('Glorious Thunder')]), /not available/);
@@ -83,19 +96,22 @@ test('a move that replaces another is only there after it, and a buddy move only
 });
 
 test('Head Start and The Original Thunder bring Red\'s sync up as the second action', () => {
-  const s = start([BALL_GUY, KIERAN, RED], GRASS, { [RED]: RED_HEAD_START });
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
   const thunder = s.actions.find((a) => a.label === 'The Original Thunder')!;
   assert.ok(rotationMoves(replay(s, [thunder])).some((a) => a.kind === 'sync' && a.actorPairId === pairId(RED)));
 });
 
 test('a Multi EX lowers its type\'s rebuff on the first sync only, after its own damage', () => {
-  const once = play(start([BALL_GUY, KIERAN, RED], GRASS), [[KIERAN, 'sync']]);
+  const ready = start([BALL_GUY, KIERAN, RED], GRASS);
+  const sync = ready.actions.find((a) => a.kind === 'sync' && a.actorPairId === pairId(KIERAN))!;
+  const at = (s: BattleSession): BattleSession => ({ ...s, battle: { ...s.battle, syncCountdown: 0 } });
+  const once = replay(at(ready), [sync]);
   assert.equal(once.enemies[0]!.typeRebuffRanks[GRASS], -1);
-  assert.equal(play(once, [[KIERAN, 'sync']]).enemies[0]!.typeRebuffRanks[GRASS], -1);
+  assert.equal(replay(at(once), [sync]).enemies[0]!.typeRebuffRanks[GRASS], -1);
 });
 
 test('the search respects countdown, uses, gauge and the damage cap, and replays to the same damage', () => {
-  const s = start([BALL_GUY, KIERAN, RED], GRASS, { [RED]: RED_HEAD_START });
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
   const found = searchRotation(s, { maxActions: 6, beamWidth: 12, starts: 2, tries: 300, maxGauge: 8 });
   assert.ok(found.steps.length <= 6 && found.gauge <= 8);
   assert.ok(found.steps.every((step) => step.damage.every((damage) => damage <= DAMAGE_CAP)));

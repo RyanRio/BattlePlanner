@@ -27,7 +27,6 @@ Resolved: Team Skills always use level 4 and therefore do not need an owned-rost
 - Trigger timing: entry, before move, on hit, after move, after sync, and first-only.
 - Real-time/action timing for fields and move gauge.
 - Enemy action queues and scripts.
-- Sync countdown at the start of a gym battle. Ryan's electric rotations sync 5 to 6 countdown earlier than 9 minus the known reductions allows; a start near 6 plus Red's two Head Start cells would fit. (Asked 2026-12-23.)
 - Whether Arc Suit Kieran's Paldea Circle (Special) from the first sync already counts for that sync. Assumed not.
 
 ## Data/provider questions

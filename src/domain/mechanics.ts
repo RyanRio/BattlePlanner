@@ -42,8 +42,8 @@ export type TypedMechanic =
   | { kind: 'first-status-move-countdown'; ranks: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'first-mp-exhaustion'; amount: number; selector: { kind: 'tag'; tag: 'Berry' } | { kind: 'move-name'; name: string }; usesPerBattle: 1; moveId?: number }
   | { kind: 'max-move-field'; field: { kind: 'zone'; id: 'Dark Zone' } }
-  | { kind: 'attack-move-gauge-cost-add'; amount: number }
-  | { kind: 'move-power-multiplier'; multiplier: number }
+  | { kind: 'attack-move-gauge-cost-add'; amount: number; moveIds?: number[] }
+  | { kind: 'move-power-multiplier'; multiplier: number; moveIds?: number[] }
   | { kind: 'first-sync-field'; field: { kind: 'zone'; id: 'Rock Zone' | 'Poison Zone' | 'Dragon Zone' }; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'target-weakness'; ranks: -1; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'fixed'; typeId: number; ranks: -1; usesPerBattle: 1 }

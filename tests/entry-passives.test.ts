@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import type { PlannerBattleState } from '../src/domain/battle-state.js';
 import type { TypedMechanic } from '../src/domain/mechanics.js';
-import { applyTeamEntryMechanics, initialBattleState } from '../src/engine/battle-state.js';
+import type { PlannerAction } from '../src/domain/battle-state.js';
+import { applyTeamEntryMechanics, effectiveAttackGaugeCost, initialBattleState } from '../src/engine/battle-state.js';
+import { resolveMovePowerMultiplier } from '../src/engine/move-power-multiplier.js';
 
 interface Passive { id: number; name: string; description: string; childIds: number[]; mechanics: TypedMechanic[] }
 const catalog = JSON.parse(await readFile(new URL('../data/normalized/mechanics-catalog.json', import.meta.url), 'utf8')) as { passives: Passive[] };
@@ -59,4 +61,16 @@ test('no supported passive leaves out what it does on entry', () => {
     && !p.mechanics.some((m) => m.kind === 'unsupported' || m.kind === 'ignored-healing' || m.kind === 'ignored-passive')
     && !/"(?:trigger|kind)":"entry[^"]*"/.test(JSON.stringify(p.mechanics)));
   assert.deepEqual(missing.map((p) => `${p.id} ${p.name}`), []);
+});
+
+test('moves that cost more gauge and hit harder: Seeing Is Believing on every attack, Top Champion\u2019s Talent on two', () => {
+  const attack = (moveId: number): PlannerAction => ({ id: String(moveId), label: 'Attack', actorPairId: 'owner', kind: 'move', gaugeCost: 2,
+    damageCategory: 'physical', effects: [] });
+  const read = (id: number, moveId: number) => [effectiveAttackGaugeCost(attack(moveId), passive(id).mechanics),
+    resolveMovePowerMultiplier(passive(id).mechanics, false, undefined, false, moveId)];
+  assert.deepEqual(read(99020301, 94), [3, 1.5]);
+  assert.deepEqual(read(99016401, 866), [4, 2], 'Mortal Spin');
+  assert.deepEqual(read(99016401, 6049), [4, 2], 'Blooming Mortal Spin');
+  assert.deepEqual(read(99016401, 157), [2, 1], 'Rock Slide is unchanged');
+  assert.equal(enter(99020301).pairStates.owner!.specialAttackRank, 4);
 });

@@ -6246,9 +6246,63 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "13019205",
-          "reason": "Passive semantics not decoded: Time Flows over Hisui"
+          "kind": "spec-rule",
+          "family": "5f8c339391c40ee3",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "sun"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "5f8c339391c40ee3",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "sun"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "5f8c339391c40ee3",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "weather",
+                "weather": "sun"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "move",
+              "amount": 0.5
+            }
+          }
         }
       ]
     },
@@ -56166,8 +56220,33 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "guaranteed-critical",
-          "scope": "move-and-sync"
+          "kind": "attack-move-gauge-cost-add",
+          "amount": 2,
+          "moveIds": [
+            866,
+            6049
+          ]
+        },
+        {
+          "kind": "move-power-multiplier",
+          "multiplier": 2,
+          "moveIds": [
+            866,
+            6049
+          ]
+        },
+        {
+          "kind": "spec-rule",
+          "family": "8782a49a1e41cfcf",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "guaranteed-critical",
+              "scope": "move-and-sync"
+            }
+          }
         }
       ]
     },
@@ -56990,9 +57069,50 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99020301",
-          "reason": "Passive semantics not fully decoded: Seeing Is Believing"
+          "kind": "attack-move-gauge-cost-add",
+          "amount": 1
+        },
+        {
+          "kind": "move-power-multiplier",
+          "multiplier": 1.5
+        },
+        {
+          "kind": "spec-rule",
+          "family": "351142126fe3340f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "351142126fe3340f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "criticalRate",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },

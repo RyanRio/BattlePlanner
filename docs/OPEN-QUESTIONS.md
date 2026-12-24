@@ -36,13 +36,15 @@ Resolved: Team Skills always use level 4 and therefore do not need an owned-rost
 
 These act when a pair enters the battle and stay `unsupported`, because the game text doesn't state what the engine needs:
 
-- Time Flows over Hisui (13019205): "Powers up the user's moves when the weather is sunny" has no amount.
-- Seeing Is Believing (99020301): "increases the amount of move gauge slots … and powers up moves" has no amount.
-- Burst In (17041201), Party Crashers (17042701): Critical Hit Next. Not stated: whether a sync or max move uses it up.
+- Burst In (17041201), Party Crashers (17042701): Critical Hit Next. Not stated: whether a sync or max move uses it up. Pomatools doesn't
+  settle it: a critical hit is a checkbox there.
 - Dynamic Entry (17042001): Sure Hit Next. The engine doesn't roll for misses, so damage is the same either way.
 - Leg Up 1 and 2 (15010501, 15010502): a 20% or 30% chance on entry. Lucky Entry 2 (18090602), Team Lucky Entry 1 (18091401), Entry: Team
   Stat ↓ 1 (18112301), The Die Has Been Cast! (99027401): a random stat or rank on entry. The text is clear, but the simulator has nowhere
   to pick the outcome of an entry passive.
+
+Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows over Hisui (13019205) +50% to moves in sun; Seeing Is Believing
+(99020301) moves ×1.5; Top Champion's Talent (99016401) Mortal Spin and Blooming Mortal Spin ×2. Pomatools has none of the passives above.
 
 ## Data/provider questions
 

@@ -1,0 +1,70 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8782a49a1e41cfcf",
+  "passives": [
+    {
+      "id": 99016401,
+      "name": "Top Champion’s Talent",
+      "text": "Increases the amount of move gauge slots needed to use Mortal Spin and Blooming Mortal Spin by two and powers up both moves. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the amount of move gauge slots needed to use Mortal Spin and Blooming Mortal Spin by two",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "attack-gauge-cost",
+          "slots": {
+            "source": "text",
+            "fromText": 0
+          },
+          "moveIds": [
+            866,
+            6049
+          ]
+        }
+      }
+    },
+    {
+      "quote": "and powers up both moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-power-multiplier",
+          "multiplier": {
+            "source": "pomatools",
+            "ref": "pomatools.site app bundle, passive 99016401: PowerBoost on both moves 1, GaugeCost (multiplies); read 2026-12-24, not checked in game",
+            "value": 2
+          },
+          "moveIds": [
+            866,
+            6049
+          ]
+        }
+      }
+    },
+    {
+      "quote": "Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "guaranteed-critical",
+          "scope": "move-and-sync"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

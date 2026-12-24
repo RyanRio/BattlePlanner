@@ -106,7 +106,8 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   to every ally — plus `syncMove` / `maxMove` hitting every opponent), `move-type-change` (self; "Normal-type moves become Psychic-type": every type check uses the new
   type, no power change; super-effectiveness is recomputed from the opponent weakness),
   `rank-scaled-damage-boost` ("the more X is raised/lowered": ranks 0–6 in the direction × `perRank`, of the attacker or
-  the target), `field-extension` (seconds added when that field is applied, damage fields included; compiled to the engine's
+  the target), `attack-gauge-cost` (slots) and `move-power-multiplier` (self, optional move ids; the two halves of "increases the amount of
+  move gauge slots needed … and powers up moves"; compiled to the engine's own mechanics), `field-extension` (seconds added when that field is applied, damage fields included; compiled to the engine's
   `field-duration-extension`).
 
 Chance procs and random picks are never assumed: an action records every choice its triggers reached in

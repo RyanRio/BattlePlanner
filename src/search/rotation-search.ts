@@ -21,6 +21,8 @@ export interface RotationSearchOptions {
   /** HP per opponent, in the session's order: damage beyond it does not count. */
   enemyHp?: readonly number[];
   allow?: (action: PlannerAction) => boolean;
+  /** Orders already known to be good, which the second stage works on too. */
+  from?: ReadonlyArray<readonly PlannerAction[]>;
   /**
    * Marks the opponents that are down as fainted, given the average damage each has taken so far (in the session's order). Called after
    * every action; the rotation ends when nobody is left standing. Left out: opponents never faint.
@@ -37,7 +39,10 @@ export interface RotationResult {
   gauge: number;
 }
 
-interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; gauge: number; promise: number }
+interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number }
+
+/** Once every opponent is down, each action left over is worth this share of the damage: of two orders that win, the shorter one is better. */
+const SPARE_ACTION = 0.01;
 
 const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined) =>
   perEnemy.reduce((sum, damage, index) => sum + (hp?.[index] ? Math.min(damage, hp[index]!) : damage), 0);
@@ -71,7 +76,7 @@ export const rotationMoves = (s: BattleSession): PlannerAction[] => (aliveEnemie
   .map((action) => action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action);
 
 /** One step, without keeping the battle's history (the search only needs the state). */
-function step(node: Node, action: PlannerAction, { enemyHp: hp, settle }: RotationSearchOptions): Node {
+function step(node: Node, action: PlannerAction, { enemyHp: hp, settle, maxActions }: RotationSearchOptions): Node {
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview) });
   const damage = damageOf(node.s, preview);
@@ -79,7 +84,9 @@ function step(node: Node, action: PlannerAction, { enemyHp: hp, settle }: Rotati
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
   const after: BattleSession = { ...committed, history: [], battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const s = settle ? settle(after, perEnemy) : after;
-  return { s, steps: [...node.steps, { action, damage, gauge }], perEnemy, total: credited(perEnemy, hp), gauge: node.gauge + gauge, promise: 0 };
+  const steps = [...node.steps, { action, damage, gauge }], total = credited(perEnemy, hp);
+  const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
+  return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: node.gauge + gauge, promise: 0 };
 }
 
 /**
@@ -104,7 +111,7 @@ function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: Planne
 const syncPlan = (node: Node) => Object.values(node.s.battle.pairStates).map((state) => state.syncsUsed).join('-');
 
 /** Deterministic random numbers in [0, 1), so the same search always gives the same rotation (mulberry32). */
-function randomNumbers(seed: number): () => number {
+export function randomNumbers(seed: number): () => number {
   let state = seed;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
@@ -114,21 +121,26 @@ function randomNumbers(seed: number): () => number {
   };
 }
 
+const emptyNode = (start: BattleSession): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0 });
+
 export function searchRotation(start: BattleSession, options: RotationSearchOptions): RotationResult {
   const allow = options.allow ?? (() => true);
   const beamWidth = options.beamWidth ?? 40;
   const maxGauge = options.maxGauge ?? Infinity;
-  const empty: Node = { s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, gauge: 0, promise: 0 };
+  const empty = emptyNode(start);
   let frontier = [empty];
   const found: Node[] = [empty];
-  for (let depth = 1; depth <= options.maxActions && frontier.length; depth++) {
+  /** Orders after which nobody is left standing. The first ones are the shortest, so the beam stops there. */
+  const won: Node[] = [];
+  for (let depth = 1; depth <= options.maxActions && frontier.length && !won.length; depth++) {
     const next = new Map<string, Node>();
     for (const node of frontier) for (const action of rotationMoves(node.s)) {
       if (!allow(action)) continue;
       const reached = step(node, action, options);
       if (reached.gauge > maxGauge) continue;
       const key = stateKey(reached);
-      if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
+      if (!aliveEnemies(reached.s).length) won.push(reached);
+      else if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
     }
     const groups = new Map<string, Node[]>();
     for (const node of next.values()) {
@@ -144,7 +156,8 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
     // The best of each plan is a starting point for the second stage.
     if (depth === options.maxActions || !frontier.length) found.push(...ranked.map((group) => group.reduce((a, b) => b.total > a.total ? b : a)));
   }
-  const best = improve(empty, found.sort((a, b) => b.total - a.total).slice(0, options.starts ?? 4), options, allow, maxGauge);
+  const known = (options.from ?? []).map((actions) => pathOf(empty, actions, 0, [empty], options, maxGauge).at(-1)!);
+  const best = improve(empty, [...known, ...[...won, ...found].sort((a, b) => b.value - a.value).slice(0, options.starts ?? 4)], options, allow, maxGauge);
   return { session: replay(start, best.steps.map((entry) => entry.action), options.settle), steps: best.steps, perEnemy: best.perEnemy, total: best.total, gauge: best.gauge };
 }
 
@@ -159,10 +172,10 @@ function improve(empty: Node, starts: readonly Node[], options: RotationSearchOp
   const pool = empty.s.actions.filter(allow).map((action) => action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action);
   let best = empty;
   for (const from of starts) {
-    if (from.total > best.total) best = from;
+    if (from.value > best.value) best = from;
     let current = from.steps.map((entry) => entry.action);
     let nodes = pathOf(empty, current, 0, [empty], options, maxGauge);
-    let score = nodes.at(-1)!.total;
+    let score = nodes.at(-1)!.value;
     for (let attempt = 0; attempt < tries && pool.length; attempt++) {
       const changed = [...current];
       let first = changed.length;
@@ -181,9 +194,9 @@ function improve(empty: Node, starts: readonly Node[], options: RotationSearchOp
       const path = pathOf(empty, changed, first, nodes, options, maxGauge);
       const reached = path.at(-1)!;
       const heat = 0.06 * (1 - attempt / tries);
-      if (reached.total >= score || random() < Math.exp((reached.total / Math.max(1, score) - 1) / Math.max(1e-6, heat))) {
-        nodes = path; current = reached.steps.map((entry) => entry.action); score = reached.total;
-        if (score > best.total) best = reached;
+      if (reached.value >= score || random() < Math.exp((reached.value / Math.max(1, score) - 1) / Math.max(1e-6, heat))) {
+        nodes = path; current = reached.steps.map((entry) => entry.action); score = reached.value;
+        if (score > best.value) best = reached;
       }
     }
   }
@@ -203,6 +216,11 @@ function pathOf(empty: Node, actions: readonly PlannerAction[], unchanged: numbe
     if (reached.gauge <= maxGauge) path.push(reached);
   }
   return path;
+}
+
+/** What the search thinks of an order: its damage, and more when every opponent is down sooner. Actions that are not possible when their turn comes are left out. */
+export function orderValue(start: BattleSession, actions: readonly PlannerAction[], options: RotationSearchOptions): number {
+  return pathOf(emptyNode(start), actions, 0, [], options, options.maxGauge ?? Infinity).at(-1)!.value;
 }
 
 /** The same actions on the full session, with history: what the simulator shows and saves. */

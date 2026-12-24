@@ -66,8 +66,19 @@ and calls it. Other front ends (GVGPlanner) drive the same module.
 same battle session as the simulator, so passives, move effects per enemy, in-battle moves, circles and sync buffs all count.
 
 1. A beam search adds one action at a time. It keeps states with different sync orders side by side, because a rotation that syncs
-   another pair first often looks worse until the end.
-2. The best few are then improved by many small changes (replace, insert, remove or move an action).
+   another pair first often looks worse until the end. It stops once an order brings every opponent down: that order is the shortest.
+2. The best few are then improved by many small changes (replace, insert, remove or move an action), together with orders the
+   caller already knows (`from`). Of two orders that bring everyone down, the shorter one is better.
+
+`searchRotationAndGrids(setup, options)` in `src/search/rotation-builds.ts` also looks for the three sync grids. What the work on the
+grass conga taught (2026-12-24, six teams and situations with 13 actions):
+
+- With the right grids the order search finds the best known order by itself. With the gym's grids it ends 5 to 15% lower, and trying
+  more orders hardly helps. So orders and grids are improved in turns.
+- A cell can be worthless in every order found so far (Drayton & Archaludon's Supereffective Up Next for an ally), so every other
+  turn changes a few cells at random and searches a new order from nothing.
+- One search can get stuck. The best of four with different `seed`s matched or beat the best known result every time; run them side by side.
+- The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.
 
 It only uses moves that are possible at that point: activation conditions (`src/engine/move-activation.ts`), remaining uses, sync
 countdown and, if the session enforces it, gauge. A condition the battle state can't answer counts as not met. Damage is the average

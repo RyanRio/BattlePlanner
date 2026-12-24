@@ -4,12 +4,14 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { startSession, type BattleSession, type Builds } from '../src/engine/battle-session.js';
+import { startSession, type BattleSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
 import { hasMove, resolveVariableGaugeAction } from '../src/engine/battle-state.js';
+import { validateGridSelection } from '../src/engine/grid.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { moveActive } from '../src/engine/move-activation.js';
 import { readMoveText } from '../src/engine/move-text.js';
-import { DAMAGE_CAP, replay, rotationMoves, searchRotation } from '../src/search/rotation-search.js';
+import { changeGrid, searchRotationAndGrids } from '../src/search/rotation-builds.js';
+import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation } from '../src/search/rotation-search.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
@@ -30,7 +32,7 @@ const LUCKY: Record<string, number> = { [RED]: HEAD_START_1, [BLUE]: HEAD_START_
 const gearOf = (pair: StructuredPair) => pair.teamSkills.some((skill) => skill.theme === 'Electric') || pair.typeId === GRASS
   ? { attack: 0, specialAttack: 100, moveDamagePercent: 20, syncDamagePercent: 4 } : { attack: 0, specialAttack: 0 };
 
-function start(team: string[], weaknessTypeId: number, enemy = {}): BattleSession {
+function setupOf(team: string[], weaknessTypeId: number, enemy = {}): SessionSetup {
   const builds = team.map((id): PairBuildSelection => {
     const pair = pairs.find((p) => p.trackerPairId === id)!;
     const base = Math.floor(pair.grid[0]!.cellId / 1000) * 1000;
@@ -38,9 +40,10 @@ function start(team: string[], weaknessTypeId: number, enemy = {}): BattleSessio
       selectedGridCellIds: GRIDS[id]!.map((cell) => base + cell), isEx: true, exRoleUnlocked: pair.exRoleId !== null,
       gear: gearOf(pair) } as PairBuildSelection;
   }) as Builds;
-  return startSession({ builds, lookup, opponentCount: 3, weaknessTypeId, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false,
-    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigations: { defense: 0.5, specialDefense: 0.5 }, ...enemy } });
+  return { builds, lookup, opponentCount: 3, weaknessTypeId, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false,
+    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigations: { defense: 0.5, specialDefense: 0.5 }, ...enemy } };
 }
+const start = (team: string[], weaknessTypeId: number, enemy = {}) => startSession(setupOf(team, weaknessTypeId, enemy));
 const pairId = (id: string) => pairs.find((p) => p.trackerPairId === id)!.id;
 
 /** Plays [pair, move name or "sync", ally] steps; a sync the countdown doesn't allow yet throws. */
@@ -170,7 +173,8 @@ test('with a rule for fainted opponents the search leaves them alone and stops w
     const alive = enemies.filter((e) => !e.fainted);
     return { ...session, enemies, target: (alive.find((e) => e.id === session.target) ?? alive[0] ?? enemies[0]!).id, battle: { ...session.battle, opponentsOnField: alive.length } };
   };
-  const found = searchRotation(s, { maxActions: 9, beamWidth: 12, starts: 2, tries: 300, enemyHp: hp, settle });
+  const options = { maxActions: 9, beamWidth: 12, starts: 2, tries: 300, enemyHp: hp, settle };
+  const found = searchRotation(s, options);
   const dealt = [0, 0, 0];
   for (const { damage } of found.steps) {
     assert.ok(dealt.some((sum, i) => sum < hp[i]!), 'nothing is played after the last opponent falls');
@@ -178,6 +182,33 @@ test('with a rule for fainted opponents the search leaves them alone and stops w
   }
   assert.equal(found.total, 900_000);
   assert.ok(found.session.enemies.every((e) => e.fainted));
+  // Winning sooner is better: with a useless action in front the same order is worth less, for the same damage.
+  const order = found.steps.map((step) => step.action), idle = s.actions.find((a) => a.label.startsWith('A Lotta Fun!'))!;
+  assert.ok(order.length < 9 && orderValue(s, order, options) > orderValue(s, [idle, ...order], options));
+});
+
+test('grid changes keep to the energy, the move level and the connections', () => {
+  const random = randomNumbers(7);
+  for (const id of [BALL_GUY, KIERAN, RED]) for (const level of [3, 5] as const) {
+    const pair = pairs.find((p) => p.trackerPairId === id)!;
+    let cells: number[] = [], most = 0;
+    for (let i = 0; i < 200; i++) {
+      cells = changeGrid(pair, cells, level, random) ?? cells;
+      const { errors, energy } = validateGridSelection(pair, cells, level);
+      assert.deepEqual(errors, []);
+      most = Math.max(most, energy);
+    }
+    assert.ok(most > 50, String(most));
+  }
+});
+
+test('searching the grids too beats the order search alone, and the order replays with the builds it returns', () => {
+  const setup = setupOf([BALL_GUY, KIERAN, RED], ELECTRIC), options = { maxActions: 6, beamWidth: 9, starts: 2, tries: 200 };
+  const alone = searchRotation(startSession(setup), options);
+  const found = searchRotationAndGrids(setup, { ...options, rounds: 2, gridTries: 60 });
+  assert.ok(found.total > alone.total, `${found.total} ${alone.total}`);
+  for (const build of found.builds) assert.deepEqual(validateGridSelection(build.pair, build.selectedGridCellIds, build.moveLevel).errors, []);
+  assert.ok(Math.abs(orderValue(startSession({ ...setup, builds: found.builds }), found.steps.map((step) => step.action), options) - found.total) < 1);
 });
 
 test('move text: a sentence about stats that no pattern covers completely is reported, not applied', () => {

@@ -1,0 +1,71 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7d20e6045d050cf8",
+  "passives": [
+    {
+      "id": 99022001,
+      "name": "Conveying Kindness",
+      "text": "Reduces the user’s sync move countdown by three the first time it applies Sinnoh Circle (Special) to the allied field of play each battle. Raises the user’s Sp. Atk by four stat ranks the first time it applies Sinnoh Circle (Special) to the allied field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user’s sync move countdown by three the first time it applies Sinnoh Circle (Special) to the allied field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Sinnoh Circle (Special)"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s Sp. Atk by four stat ranks the first time it applies Sinnoh Circle (Special) to the allied field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Sinnoh Circle (Special)"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

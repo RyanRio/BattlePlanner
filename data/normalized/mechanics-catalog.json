@@ -14371,9 +14371,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "16019702",
-          "reason": "Passive semantics not decoded: Sinnoh C (Spec): Team S-Moves ↑ 2"
+          "kind": "spec-rule",
+          "family": "869e85d8fb4adc0b",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "allied-circle",
+                "circle": "Sinnoh Circle (Special)"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.2
+            }
+          }
         }
       ]
     },
@@ -22808,9 +22822,9 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17078009",
-          "reason": "Passive semantics not decoded: Rainy Hit: Free Move Next 9"
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Free Move Next only makes the next move cost no gauge (user policy: ignored as move-gauge)."
         }
       ]
     },
@@ -23307,9 +23321,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17080409",
-          "reason": "Passive semantics not decoded: Move: Team Supereffective ↑ Next 9"
+          "kind": "spec-rule",
+          "family": "2231211343099201",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-super-effective-next",
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -45431,9 +45459,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19053601",
-          "reason": "Passive semantics not decoded: User Sets Rain: Galar C (Spec) on Field"
+          "kind": "spec-rule",
+          "family": "a1fea43d3e480565",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "weather",
+              "id": "rain"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Galar Circle (Special)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -57218,9 +57262,42 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99021001",
-          "reason": "Passive semantics not fully decoded: Gentleman’s Combo"
+          "kind": "spec-rule",
+          "family": "68585b65862defcd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "68585b65862defcd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "criticalRate",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -57372,9 +57449,52 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99022001",
-          "reason": "Passive semantics not decoded: Conveying Kindness"
+          "kind": "spec-rule",
+          "family": "7d20e6045d050cf8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "circle",
+              "id": "Sinnoh Circle (Special)"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 3
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "7d20e6045d050cf8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "field-applied",
+              "by": "self",
+              "field": "circle",
+              "id": "Sinnoh Circle (Special)"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -57389,9 +57509,36 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99022101",
-          "reason": "Passive semantics not decoded: Blossoming Talent"
+          "kind": "spec-rule",
+          "family": "3e22bb1639719e2a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "criticalRate",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Move gauge is not simulated (user policy)."
         }
       ]
     },
@@ -57916,9 +58063,42 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99025001",
-          "reason": "Passive semantics not fully decoded: Deep Diver"
+          "kind": "spec-rule",
+          "family": "68585b65862defcd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "68585b65862defcd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "criticalRate",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },

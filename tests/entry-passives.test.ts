@@ -4,7 +4,7 @@ import test from 'node:test';
 import type { PlannerBattleState } from '../src/domain/battle-state.js';
 import type { TypedMechanic } from '../src/domain/mechanics.js';
 import type { PlannerAction } from '../src/domain/battle-state.js';
-import { applyTeamEntryMechanics, effectiveAttackGaugeCost, initialBattleState } from '../src/engine/battle-state.js';
+import { applyActionWithTeamTriggers, applyTeamEntryMechanics, effectiveAttackGaugeCost, initialBattleState } from '../src/engine/battle-state.js';
 import { resolveMovePowerMultiplier } from '../src/engine/move-power-multiplier.js';
 
 interface Passive { id: number; name: string; description: string; childIds: number[]; mechanics: TypedMechanic[] }
@@ -73,4 +73,22 @@ test('moves that cost more gauge and hit harder: Seeing Is Believing on every at
   assert.deepEqual(read(99016401, 6049), [4, 2], 'Blooming Mortal Spin');
   assert.deepEqual(read(99016401, 157), [2, 1], 'Rock Slide is unchanged');
   assert.equal(enter(99020301).pairStates.owner!.specialAttackRank, 4);
+});
+
+test('partners for Arc Suit Kieran: what Palentine\u2019s Marley and Bede & Inteleon give', () => {
+  const act = (effects: PlannerAction['effects'] = []): PlannerAction => ({ id: '1', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects });
+  const use = (id: number, actions: PlannerAction[]) => actions.reduce((s, a) => applyActionWithTeamTriggers(s, a, new Map([['owner', passive(id).mechanics], ['ally', []]]), []),
+    { ...initialBattleState(['owner', 'ally']), enforceGauge: false, syncCountdown: 9 });
+  const field = (kind: 'circle' | 'weather', id: string) => act([{ kind: 'apply-field', field: { kind, id, side: 'allies', remainingActions: null } }]);
+  const circle = field('circle', 'Sinnoh Circle (Special)');
+
+  const kindness = use(99022001, [circle, circle]);
+  assert.deepEqual([kindness.syncCountdown, kindness.pairStates.owner!.specialAttackRank], [9 - 2 - 3, 4], 'Conveying Kindness: the first circle only');
+  const talent = use(99022101, [act(), act()]).pairStates.owner!;
+  assert.deepEqual([talent.criticalRateRank, talent.accuracyRank], [2, 2], 'Blossoming Talent');
+  assert.equal(use(17080409, [act()]).pairStates.ally!.superEffectiveUpNext, true, 'Move: Team Supereffective ↑ Next 9');
+  const rain = (id: string) => use(19053601, [field('weather', id)]).fields.some((f) => f.id === 'Galar Circle (Special)');
+  assert.deepEqual([rain('rain'), rain('sun')], [true, false], 'User Sets Rain: Galar C (Spec) on Field');
+  const bede = enter(99021001).pairStates.owner!;
+  assert.deepEqual([bede.specialAttackRank, bede.criticalRateRank], [6, 3], 'Gentleman\u2019s Combo');
 });

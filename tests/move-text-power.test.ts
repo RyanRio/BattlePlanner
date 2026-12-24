@@ -13,8 +13,8 @@ const state: AttackState = { attackRank: 0, specialAttackRank: 0, critical: fals
 const enemy: EnemyState = { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} };
 
 function power(moveId: number, changes: { state?: Partial<AttackState>; enemy?: Partial<EnemyState>; rebuffRanks?: Record<number, number>; superEffective?: boolean; mega?: boolean } = {}) {
-  const pair = pairs.find((candidate) => [...candidate.moves, candidate.syncMove].some((move) => move?.id === moveId))!;
-  const move = [...pair.moves, pair.syncMove!].find((candidate) => candidate.id === moveId)!;
+  const pair = pairs.find((candidate) => [...candidate.moves, candidate.syncMove, ...(candidate.inBattleMoves ?? []).map((x) => x.move)].some((move) => move?.id === moveId))!;
+  const move = [...pair.moves, pair.syncMove!, ...(pair.inBattleMoves ?? []).map((x) => x.move)].find((candidate) => candidate.id === moveId)!;
   const mega = pair.forms?.find((form) => form.kind === 'mega')?.name;
   return resolveMoveTextPower({ move, isSync: move === pair.syncMove, pair: changes.mega ? pairInForm(pair, mega) : pair, state: { ...state, ...changes.state },
     enemy: { ...enemy, ...changes.enemy }, rebuffRanks: changes.rebuffRanks ?? {}, superEffective: changes.superEffective ?? false, escalatingMultistrike: false });
@@ -43,6 +43,11 @@ test('buddy moves use their own size per rank', () => {
   assert.equal(multiplier(6143, { state: { specialMovesUpNext: 4 } }), 5);
   assert.equal(multiplier(6229, { state: { syncBuffRanks: 12 } }), 2);
   assert.equal(multiplier(6078, { enemy: { defenseRank: -1, specialDefenseRank: -6 } }), 2.4);
+});
+
+test("Dendra & Medicham's Tera Blast grows with Attack like the buddy move", () => {
+  for (const attackRank of [-2, 0, 3, 6]) assert.equal(multiplier(4062, { state: { attackRank } }), multiplier(6245, { state: { attackRank } }));
+  assert.equal(multiplier(4062, { state: { attackRank: 6 } }), 2.2);
 });
 
 test('conditions on the target, the user and the field', () => {

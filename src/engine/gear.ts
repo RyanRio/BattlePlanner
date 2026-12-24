@@ -94,7 +94,7 @@ export function gearPieceProblems(catalog: GearCatalog, slot: GearSlot, piece: G
   const effects = new Set(allowedEffectIds(catalog, feather?.itemId));
   if (!Array.isArray(piece.effectIds) || piece.effectIds.length > MAX_PIECE_ENTRIES) out.push(`${slot}: skill gear has up to 3 effects.`);
   else {
-    if (new Set(piece.effectIds).size !== piece.effectIds.length) out.push(`${slot}: an effect is listed twice.`);
+    // The same effect can roll twice on one piece, and both count (Ryan's bracelet, 2026-12-24).
     for (const id of piece.effectIds) {
       const effect = catalog.skillGear.effects[id];
       if (!effect) out.push(`${slot}: effect ${id} is not in the catalog.`);

@@ -9262,7 +9262,30 @@
           }
         }
       ],
-      "baseForm": "Gengar"
+      "baseForm": "Gengar",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 506,
+            "name": "Hex",
+            "description": "This attack’s power is doubled when the target is affected by a status condition.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 14,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 38,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 122,
+          "forms": [
+            "Mega Gengar"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -16774,7 +16797,56 @@
           }
         }
       ],
-      "baseForm": "Pidgeot"
+      "baseForm": "Pidgeot",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 6159,
+            "name": "Almighty Air Slash",
+            "description": "Activation Condition:\nWhen the user’s Sp. Atk is raised.\nDeactivation Condition:\nCannot be deactivated.\nNever misses. Makes the target flinch.",
+            "category": "Special",
+            "group": "Buddy",
+            "typeId": 10,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 350,
+            "accuracy": 0,
+            "uses": 1,
+            "tags": "12",
+            "parameters": [
+              "13000003",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": 403,
+          "forms": [
+            "Mega Pidgeot"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -32991,7 +33063,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4060,
+            "name": "Titanite Tera Blast",
+            "description": "Never misses. Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks. Increases the Sync Move ↑ Next effect of all allied sync pairs by three ranks.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 5,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 200,
+            "accuracy": 0,
+            "uses": 1,
+            "tags": "SureHit",
+            "parameters": [
+              "40000228",
+              "2",
+              "40000266",
+              "3",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Wo-Chien Tera Type: Grass"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -66078,7 +66199,30 @@
           }
         }
       ],
-      "baseForm": "Aerodactyl"
+      "baseForm": "Aerodactyl",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 38,
+            "name": "Double-Edge",
+            "description": "The user also takes 25% of the damage it dealt to the target.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 167,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "Recoil",
+            "parameters": []
+          },
+          "replaces": 19083,
+          "forms": [
+            "Mega Aerodactyl"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -70091,7 +70235,77 @@
           }
         }
       ],
-      "baseForm": "Pidgeot"
+      "baseForm": "Pidgeot",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 314,
+            "name": "Air Cutter",
+            "description": "Critical hits land more easily.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 10,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 43,
+            "accuracy": 95,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 403,
+          "forms": [
+            "Mega Pidgeot"
+          ]
+        },
+        {
+          "move": {
+            "id": 542,
+            "name": "Hurricane",
+            "description": "Never misses when the weather is rainy. Has a chance (30%) of leaving the target confused.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 10,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 126,
+            "accuracy": 70,
+            "uses": 0,
+            "tags": "4259840",
+            "parameters": [
+              "30",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 314,
+          "forms": [
+            "Mega Pidgeot"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -71769,7 +71983,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4048,
+            "name": "Dioptase Tera Blast",
+            "description": "Never misses. Except in certain circumstances, successful hits with this attack become critical hits. Lowers the target’s Defense by one stat rank. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 5,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 140,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "SureHit",
+            "parameters": [
+              "11000002",
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Sudowoodo Tera Type: Grass"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -89428,7 +89691,30 @@
           ]
         }
       ],
-      "baseForm": "Greninja Sync Move: Dark"
+      "baseForm": "Greninja Sync Move: Dark",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 94000,
+            "name": "Unseen Water Shuriken",
+            "description": "No additional effect.",
+            "category": "Special",
+            "group": "Sync",
+            "typeId": 3,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 250,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 91400,
+          "forms": [
+            "Greninja Sync Move: Water"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -96014,7 +96300,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4042,
+            "name": "Emerald Tera Blast",
+            "description": "Except in certain circumstances, successful hits with this attack become critical hits. Turns the field of play’s terrain into Grassy Terrain the first time this attack move is successful each battle. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by two ranks.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 5,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 400,
+            "accuracy": 100,
+            "uses": 1,
+            "tags": "QuickMove",
+            "parameters": [
+              "40000323",
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Sinistcha Unremarkable Form (Tera Type: Grass)"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -118891,7 +119226,51 @@
           }
         }
       ],
-      "baseForm": "Garchomp"
+      "baseForm": "Garchomp",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 89,
+            "name": "Earthquake",
+            "description": "No additional effect.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 9,
+            "target": "OpponentAll",
+            "gauge": 3,
+            "basePower": 100,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 660,
+          "forms": [
+            "Mega Garchomp"
+          ]
+        },
+        {
+          "move": {
+            "id": 163,
+            "name": "Slash",
+            "description": "Critical hits land more easily.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 50,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 89,
+          "forms": [
+            "Mega Garchomp"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -130784,7 +131163,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4062,
+            "name": "Amber Tera Blast",
+            "description": "The more the user’s Attack is raised, the greater the power of this attack. Lowers the target’s Sp. Def by two stat ranks. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 7,
+            "target": "OpponentAll",
+            "gauge": 3,
+            "basePower": 120,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "11000004",
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Medicham Tera Type: Fighting"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -136480,7 +136908,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4052,
+            "name": "Sapphire Tera Blast",
+            "description": "Leaves the target either flinching, confused, or trapped. If the remaining MP for the user’s Paldea\nAnalysis is one or more when attacking with this move, reduces those MP by one and grants all of the following effects: Restores one MP of the user’s buddy move. Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank. Applies Paldea Circle (Special) to the allied field of play. Paldea Circle (Special) grants all of the following effects: Powers up the special attack moves and special sync moves of all allied sync pairs by 10%. Reduces special attack move and special sync move damage taken by all allied sync pairs by 5%. The more sync pairs with the Paldea theme that are on the allied field of play, the higher these percentages are. (Each additional sync pair powers up moves and sync moves by 10% and reduces damage by 3%. The maximum power-up is 40%, and the maximum damage reduction is 14%.)",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 15,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 210,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "10",
+              "per_5",
+              "20020009",
+              "10",
+              "per_3",
+              "40",
+              "14",
+              "40000229",
+              "1",
+              "40000388",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Archaludon Tera Type: Dragon"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -162350,7 +162827,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4055,
+            "name": "Cuprite Tera Blast",
+            "description": "Never misses. The power of this move is not lowered even if there are multiple targets. Applies the Special Move Break effect to the target the first time this attack move is successful each battle. Reduces the user’s sync move countdown by three the first time this attack move is successful each battle. This attack’s power is multiplied by 10 if the user’s team does not have a sync buff and if this attack has been used two times or less.\nApplies the Free Move Next effect to the user if its team has a sync buff or if this attack has been used three times or more.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 2,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 80,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "SureHit",
+            "parameters": [
+              "40000269",
+              "3",
+              "40000224",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Magcargo Tera Type: Fire"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -165600,7 +166126,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4057,
+            "name": "Jadeite Tera Blast",
+            "description": "Lowers the target’s Defense by two stat ranks. Turns the field of play’s zone into a Bug Zone the first time this attack move is successful each battle. (A Bug Zone powers up Bug-type attacks.)",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 12,
+            "target": "OpponentAll",
+            "gauge": 4,
+            "basePower": 300,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "40000333",
+              "50000012",
+              "11000002",
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Yanmega Tera Type: Bug"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -166397,7 +166972,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4051,
+            "name": "Green Jasper Tera Blast",
+            "description": "Never misses. Lowers the target’s Defense by six stat ranks. Applies the Physical Move Break effect to the target the first time this attack move is successful each battle. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 5,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 400,
+            "accuracy": 0,
+            "uses": 1,
+            "tags": "SureHit",
+            "parameters": [
+              "40000268",
+              "11000002",
+              "6",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Ogerpon Teal Mask"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -175025,7 +175649,30 @@
           }
         }
       ],
-      "baseForm": "Mewtwo"
+      "baseForm": "Mewtwo",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 540,
+            "name": "Psystrike",
+            "description": "Deals damage based on the target’s Defense rather than Sp. Def.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 11,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 100,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 93,
+          "forms": [
+            "Mega Mewtwo Y"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -177446,7 +178093,30 @@
           }
         }
       ],
-      "baseForm": "Glalie"
+      "baseForm": "Glalie",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 524,
+            "name": "Frost Breath",
+            "description": "Except in certain circumstances, successful hits with this attack become critical hits.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 6,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 38,
+            "accuracy": 90,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 58,
+          "forms": [
+            "Mega Glalie"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -181654,7 +182324,51 @@
           ]
         }
       ],
-      "baseForm": "Cinderace Sync Move: Fire"
+      "baseForm": "Cinderace Sync Move: Fire",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 98900,
+            "name": "A Taste of My Skill Flying Impact",
+            "description": "This attack’s power increases when the target’s Type Rebuff is lowered.",
+            "category": "Physical",
+            "group": "Sync",
+            "typeId": 10,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 200,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 98800,
+          "forms": [
+            "Cinderace Sync Move: Flying"
+          ]
+        },
+        {
+          "move": {
+            "id": 99000,
+            "name": "Score a Victory Fighting Impact",
+            "description": "This attack’s power increases when the target’s Type Rebuff is lowered.",
+            "category": "Physical",
+            "group": "Sync",
+            "typeId": 7,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 200,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 98800,
+          "forms": [
+            "Cinderace Sync Move: Fighting"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -182503,7 +183217,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4044,
+            "name": "Rutile Tera Blast",
+            "description": "Lowers the target’s Attack, Defense, Sp. Atk, Sp. Def, and Speed by one stat rank. Has a chance (50%) of making the target flinch.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 13,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "50",
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Cinderace Tera Type: Rock"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -189925,7 +190688,56 @@
           }
         }
       ],
-      "baseForm": "Absol"
+      "baseForm": "Absol",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 6132,
+            "name": "Feint Attack Tails",
+            "description": "Activation Condition:\nWhen the user’s HP is less than 50%.\nDeactivation Condition:\nWhen the user’s HP is at 50% or more.\nNever misses. Grants one of the following additional effects two times at random: Leaves the target flinching, confused, and trapped. Turns the field of play’s zone into a Dark Zone. (A Dark Zone powers up Dark-type attacks.) Raises the evasiveness of all allied sync pairs by two stat ranks. Applies the Free Move Next effect to all allied sync pairs. Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks. Reduces the user’s sync move countdown by one. Applies the Damage Guard Next effect to the user. Increases the user’s Physical Moves ↑ Next effect by four ranks. Lowers the user’s Attack and Sp. Atk by two stat ranks. Lowers the user’s Defense and Sp. Def by two stat ranks.",
+            "category": "Physical",
+            "group": "Buddy",
+            "typeId": 16,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 150,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "SureHit",
+            "parameters": [
+              "50",
+              "2",
+              "40000337",
+              "50000016",
+              "40000228",
+              "2",
+              "11000007",
+              "2",
+              "40000228",
+              "4",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": 6131,
+          "forms": [
+            "Mega Absol"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -228661,7 +229473,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4045,
+            "name": "Amethyst Tera Blast",
+            "description": "Lowers the target’s Defense and Sp. Def by one stat rank. Leaves the target badly poisoned. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 8,
+            "target": "OpponentAll",
+            "gauge": 1,
+            "basePower": 100,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Typhlosion Hisuian Form (Tera Type: Poison)"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -244677,7 +245538,78 @@
           ]
         }
       ],
-      "baseForm": "Terapagos Normal Form"
+      "baseForm": "Terapagos Normal Form",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 201901,
+            "name": "Ancient Indigo Disk Tera Starstorm",
+            "description": "Change into Stellar Form until the end of battle.",
+            "category": "Special",
+            "group": "Sync",
+            "typeId": 99,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 600,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 200101,
+          "forms": [
+            "Terapagos Terastal Form",
+            "Terapagos Stellar Form"
+          ]
+        },
+        {
+          "move": {
+            "id": 4050,
+            "name": "Rainbow Jewel Tera Starstorm",
+            "description": "Never misses. Makes the target flinch. Applies the Special Move Break effect to the target the first time this attack move is successful each battle. The power of this move is not lowered even if there are multiple targets. Reduces the user’s sync move countdown by three.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 99,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 300,
+            "accuracy": 0,
+            "uses": 1,
+            "tags": "SureHit",
+            "parameters": [
+              "40000269",
+              "3",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Terapagos Stellar Form"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -254761,7 +255693,103 @@
           }
         }
       ],
-      "baseForm": "Houndoom"
+      "baseForm": "Houndoom",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 555,
+            "name": "Snarl",
+            "description": "Lowers the target’s Sp. Atk. by one stat rank.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 16,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 39,
+            "accuracy": 95,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 44,
+          "forms": [
+            "Mega Houndoom"
+          ]
+        },
+        {
+          "move": {
+            "id": 399,
+            "name": "Dark Pulse",
+            "description": "Has a chance (20%) of making the target flinch.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 16,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 95,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "20",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 555,
+          "forms": [
+            "Mega Houndoom"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -258739,7 +259767,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4041,
+            "name": "Topaz Tera Blast",
+            "description": "Lowers one of the target’s following stats by two stat ranks at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. (The same stat is lowered for all opposing sync pairs.) The power of this move is not lowered even if there are multiple targets. In addition, has a chance (50%) of granting all of the following effects: This attack’s power is doubled. Lowers one of the target’s following stats by two stat ranks at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. (The same stat is lowered for all opposing sync pairs.)",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 7,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "2",
+              "50",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Hydrapple Tera Type: Fighting"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -259613,7 +260690,56 @@
       "source": {
         "provider": "brybry-structured",
         "sourceVersion": "2.76.0"
-      }
+      },
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 6071,
+            "name": "Poisonous Shell Side Arm",
+            "description": "Activation Condition:\nWhen the user’s Physical Moves ↑ Next effect or Special Moves ↑ Next effect is increased.\nDeactivation Condition:\nWhen the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect are not increased.\nThis move’s category changes to Physical when the user’s Physical Moves ↑ Next effect rank is higher than its Special Moves ↑ Next effect rank. Conversely, this move’s category changes to Special when the user’s Special Moves ↑ Next effect rank is equal to or higher than its Physical Moves ↑ Next effect rank. The category for this move’s corresponding max move will not change from Special. Never misses. Leaves the target poisoned. In addition, grants the following two effects when this move’s category is Physical: Lowers the target’s Attack and Defense by two stat ranks. Restores the user’s HP. In addition, grants the following two effects when this move’s category is Special: Lowers the target’s Sp. Atk and Sp. Def by two stat ranks. Applies the Free Move Next effect to the user.",
+            "category": "Physical",
+            "group": "Buddy",
+            "typeId": 8,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 240,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "264",
+            "parameters": [
+              "2",
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              null,
+              null,
+              null,
+              "0"
+            ]
+          },
+          "replaces": 6066,
+          "forms": [
+            "Slowbro Galarian Form"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -262024,7 +263150,56 @@
           }
         }
       ],
-      "baseForm": "Lucario"
+      "baseForm": "Lucario",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 612,
+            "name": "Power-Up Punch",
+            "description": "Raises the user’s Attack by one stat rank.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 7,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 30,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 410,
+          "forms": [
+            "Mega Lucario"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -267620,7 +268795,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4046,
+            "name": "Spinel Tera Blast",
+            "description": "Raises the user’s Defense and Sp. Def by one stat rank.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 16,
+            "target": "OpponentAll",
+            "gauge": 1,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Whimsicott Tera Type: Dark"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -270107,7 +271331,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4049,
+            "name": "Lazurite Tera Blast",
+            "description": "Never misses. Grants the following effect five times:\nRaises one of the following stats of all allied sync pairs by one stat rank at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. Turns the field of play’s zone into a Dragon Zone the first time this attack move is successful each battle. (A Dragon Zone powers up Dragon-type attacks.)",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 15,
+            "target": "OpponentAll",
+            "gauge": 1,
+            "basePower": 150,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "SureHit",
+            "parameters": [
+              "40000336",
+              "50000015",
+              "1",
+              "5",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Dondozo Tera Type: Dragon"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -278113,7 +279386,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4054,
+            "name": "Zeolite Tera Blast",
+            "description": "Lowers the target’s Sp. Def by two stat ranks. In addition, lowers the target’s accuracy by two stat ranks when it is asleep. Turns the field of play’s zone into an EX Normal Zone the first time this attack move is successful each battle. (An EX Normal Zone powers up Normal-type attacks.)",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 250,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "40000525",
+              "50000001",
+              "11000004",
+              "2",
+              "11000006",
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              "-1",
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Komala Tera Type: Normal"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -298175,7 +299497,30 @@
           }
         }
       ],
-      "baseForm": "Altaria"
+      "baseForm": "Altaria",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 406,
+            "name": "Dragon Pulse",
+            "description": "No additional effect.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 15,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 100,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 239,
+          "forms": [
+            "Mega Altaria"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -334392,7 +335737,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4061,
+            "name": "Pyrite Tera Blast",
+            "description": "Lowers the target’s Defense and Sp. Def by one stat rank.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 9,
+            "target": "OpponentAll",
+            "gauge": 1,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Ting-Lu Tera Type: Ground"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -337738,7 +339132,124 @@
           }
         }
       ],
-      "baseForm": "Lopunny"
+      "baseForm": "Lopunny",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 19100,
+            "name": "Move Gauge Boost",
+            "description": "Charges the user’s move gauge by three.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 0,
+            "target": "Self",
+            "gauge": 0,
+            "basePower": 0,
+            "accuracy": 0,
+            "uses": 2,
+            "tags": "none",
+            "parameters": [
+              "3",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 29,
+          "forms": [
+            "Mega Lopunny"
+          ]
+        },
+        {
+          "move": {
+            "id": 136,
+            "name": "High Jump Kick",
+            "description": "When it fails, the user takes damage equal to 50% of its maximum HP.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 7,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 135,
+            "accuracy": 90,
+            "uses": 0,
+            "tags": "Recoil",
+            "parameters": [
+              "50",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 19021,
+          "forms": [
+            "Mega Lopunny"
+          ]
+        },
+        {
+          "move": {
+            "id": 84200,
+            "name": "Heart-Thumping Fighting Impact",
+            "description": "Become Mega Lopunny until the end of battle. After this sync move is used for the first time each battle, it becomes Fighting type until the end of battle.",
+            "category": "Physical",
+            "group": "Sync",
+            "typeId": 7,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 200,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 62300,
+          "forms": [
+            "Mega Lopunny"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -345952,7 +347463,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4047,
+            "name": "Ametrine Tera Blast",
+            "description": "Except in certain circumstances, successful hits with this attack become critical hits. Reduces the user’s sync move countdown by one. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by three ranks.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 8,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 1,
+            "tags": "none",
+            "parameters": [
+              "3",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Toxapex Tera Type: Poison"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -351417,7 +352977,30 @@
           }
         }
       ],
-      "baseForm": "Banette"
+      "baseForm": "Banette",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 425,
+            "name": "Shadow Sneak",
+            "description": "No additional effect.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 14,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 75,
+            "accuracy": 100,
+            "uses": 3,
+            "tags": "QuickMove",
+            "parameters": []
+          },
+          "replaces": 421,
+          "forms": [
+            "Mega Banette"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -390921,7 +392504,150 @@
           ]
         }
       ],
-      "baseForm": "Mew Pre-Sync Move"
+      "baseForm": "Mew Pre-Sync Move",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 126,
+            "name": "Fire Blast",
+            "description": "Has a chance (10%) of leaving the target burned.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 2,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 116,
+            "accuracy": 85,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "10",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 129,
+          "forms": [
+            "Mew Post-Sync Move"
+          ]
+        },
+        {
+          "move": {
+            "id": 87,
+            "name": "Thunder",
+            "description": "Never misses when the weather is rainy. Has a chance (30%) of leaving the target paralyzed.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 4,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 124,
+            "accuracy": 70,
+            "uses": 0,
+            "tags": "4259840",
+            "parameters": [
+              "30",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 19050,
+          "forms": [
+            "Mew Post-Sync Move"
+          ]
+        },
+        {
+          "move": {
+            "id": 59,
+            "name": "Blizzard",
+            "description": "Never misses during a hailstorm. Has a chance (10%) of leaving the target frozen.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 6,
+            "target": "OpponentAll",
+            "gauge": 3,
+            "basePower": 126,
+            "accuracy": 70,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "10",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 11370,
+          "forms": [
+            "Mew Post-Sync Move"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -398136,7 +399862,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4056,
+            "name": "Tanzanite Tera Blast",
+            "description": "Lowers the target’s Defense and Sp. Def by one stat rank.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 14,
+            "target": "OpponentAll",
+            "gauge": 1,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Gengar Tera Type: Ghost"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -403448,7 +405223,54 @@
           ]
         }
       ],
-      "baseForm": "Pikachu Before “The Original Thunder”"
+      "baseForm": "Pikachu Before “The Original Thunder”",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 6180,
+            "name": "Glorious Thunder",
+            "description": "Activation Condition:\nWhen the user’s Sp. Atk is raised.\nDeactivation Condition:\nCannot be deactivated.\nNever misses. Leaves the target paralyzed.",
+            "category": "Special",
+            "group": "Buddy",
+            "typeId": 4,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 1000,
+            "accuracy": 0,
+            "uses": 1,
+            "tags": "4259848",
+            "parameters": [
+              "13000003",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 6179,
+          "forms": null
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -404297,7 +406119,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4043,
+            "name": "Lazulite Tera Blast",
+            "description": "Never misses. Charges the user’s move gauge by one for each hit. Increases the user’s Sync Move ↑ Next effect by one rank for each hit.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 15,
+            "target": "OpponentAll",
+            "gauge": 3,
+            "basePower": 200,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "SureHit",
+            "parameters": [
+              "40000266",
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Charizard Tera Type: Dragon"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -417063,7 +418934,30 @@
           ]
         }
       ],
-      "baseForm": "Meloetta Aria Forme"
+      "baseForm": "Meloetta Aria Forme",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 298,
+            "name": "Teeter Dance",
+            "description": "Leaves the target confused.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "OpponentAll",
+            "gauge": 2,
+            "basePower": 0,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 47,
+          "forms": [
+            "Meloetta Pirouette Forme"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -428523,7 +430417,56 @@
           }
         }
       ],
-      "baseForm": "Alakazam"
+      "baseForm": "Alakazam",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 94,
+            "name": "Psychic",
+            "description": "Has a chance (10%) of lowering the target’s Sp. Def by one stat rank.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 11,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 99,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "10",
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 60,
+          "forms": [
+            "Mega Alakazam"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -438336,7 +440279,56 @@
           }
         }
       ],
-      "baseForm": "Greninja"
+      "baseForm": "Greninja",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 6231,
+            "name": "Supersonic Water Shuriken",
+            "description": "Activation Condition:\nWhen the user uses any move once.\nDeactivation Condition:\nWhen this move is used.\nNever misses. Increases the user’s Physical Moves ↑ Next effect by five ranks.",
+            "category": "Special",
+            "group": "Buddy",
+            "typeId": 3,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 300,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "12",
+            "parameters": [
+              "40000228",
+              "5",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 6226,
+          "forms": [
+            "Mega Greninja"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -439126,7 +441118,30 @@
           ]
         }
       ],
-      "baseForm": "Greninja Sync Move: Water"
+      "baseForm": "Greninja Sync Move: Water",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 93900,
+            "name": "Serious Night Slash",
+            "description": "The more the target’s stats are lowered, the greater the power of this attack.",
+            "category": "Physical",
+            "group": "Sync",
+            "typeId": 16,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 200,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": []
+          },
+          "replaces": 91300,
+          "forms": [
+            "Greninja Sync Move: Dark"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -465368,7 +467383,77 @@
           }
         }
       ],
-      "baseForm": "Metagross"
+      "baseForm": "Metagross",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 442,
+            "name": "Iron Head",
+            "description": "Has a chance (30%) of making the target flinch.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 17,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 92,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "30",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 309,
+          "forms": [
+            "Mega Metagross"
+          ]
+        },
+        {
+          "move": {
+            "id": 418,
+            "name": "Bullet Punch",
+            "description": "No additional effect.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 17,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 75,
+            "accuracy": 100,
+            "uses": 3,
+            "tags": "QuickMove",
+            "parameters": []
+          },
+          "replaces": 442,
+          "forms": [
+            "Mega Metagross"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -473137,7 +475222,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4058,
+            "name": "Chalcedony Tera Blast",
+            "description": "Lowers the target’s Attack by two stat ranks. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 6,
+            "target": "OpponentAll",
+            "gauge": 4,
+            "basePower": 200,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "11000001",
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Chien-Pao Tera Type: Ice"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -475723,7 +477857,77 @@
           }
         }
       ],
-      "baseForm": "Sharpedo"
+      "baseForm": "Sharpedo",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 663,
+            "name": "Liquidation",
+            "description": "Has a chance (20%) of lowering the target’s Defense by one stat rank.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 3,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 99,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "20",
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 127,
+          "forms": [
+            "Mega Sharpedo"
+          ]
+        },
+        {
+          "move": {
+            "id": 453,
+            "name": "Aqua Jet",
+            "description": "No additional effect.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 3,
+            "target": "OpponentSingle",
+            "gauge": 0,
+            "basePower": 75,
+            "accuracy": 100,
+            "uses": 3,
+            "tags": "QuickMove",
+            "parameters": []
+          },
+          "replaces": 663,
+          "forms": [
+            "Mega Sharpedo"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -479043,7 +481247,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4059,
+            "name": "Red Coral Tera Blast",
+            "description": "Lowers the target’s Attack and Sp. Atk by one stat rank. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 2,
+            "target": "OpponentAll",
+            "gauge": 3,
+            "basePower": 150,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Chi-Yu Tera Type: Fire"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -498398,7 +500651,56 @@
           ]
         }
       ],
-      "baseForm": "(base)"
+      "baseForm": "(base)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 4053,
+            "name": "Cryolite Tera Blast",
+            "description": "Lowers the target’s Sp. Def by one stat rank. The power of this move is not lowered even if there are multiple targets.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 6,
+            "target": "OpponentAll",
+            "gauge": 4,
+            "basePower": 200,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "11000004",
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": null,
+          "forms": [
+            "Furret Tera Type: Ice"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -510296,7 +512598,56 @@
           }
         }
       ],
-      "baseForm": "Charizard"
+      "baseForm": "Charizard",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 394,
+            "name": "Flare Blitz",
+            "description": "Removes the frozen condition from the user. The user also takes 25% of the damage it dealt to the target. Has a chance (10%) of leaving the target burned.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 2,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 123,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "2080",
+            "parameters": [
+              "10",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 19082,
+          "forms": [
+            "Mega Charizard X"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -512917,7 +515268,347 @@
           ]
         }
       ],
-      "baseForm": "Deoxys Normal Forme (Before “Try This!”)"
+      "baseForm": "Deoxys Normal Forme (Before “Try This!”)",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 354,
+            "name": "Psycho Boost",
+            "description": "Lowers the user’s Sp. Atk by two stat ranks.",
+            "category": "Special",
+            "group": "Regular",
+            "typeId": 11,
+            "target": "OpponentSingle",
+            "gauge": 4,
+            "basePower": 200,
+            "accuracy": 90,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10901,
+          "forms": [
+            "Deoxys Attack Forme",
+            "Deoxys Speed Forme",
+            "Deoxys Defense Forme",
+            "Deoxys Normal Forme (After “Try This!”)"
+          ]
+        },
+        {
+          "move": {
+            "id": 182,
+            "name": "Protect",
+            "description": "Applies the Damage Guard Next effect to the user.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "Self",
+            "gauge": 2,
+            "basePower": 0,
+            "accuracy": 0,
+            "uses": 1,
+            "tags": "none",
+            "parameters": [
+              "40000225",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10907,
+          "forms": [
+            "Deoxys Attack Forme"
+          ]
+        },
+        {
+          "move": {
+            "id": 428,
+            "name": "Zen Headbutt",
+            "description": "Has a chance (20%) of making the target flinch.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 11,
+            "target": "OpponentSingle",
+            "gauge": 2,
+            "basePower": 51,
+            "accuracy": 90,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "20",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10908,
+          "forms": [
+            "Deoxys Attack Forme",
+            "Deoxys Speed Forme",
+            "Deoxys Defense Forme",
+            "Deoxys Normal Forme (After “Try This!”)"
+          ]
+        },
+        {
+          "move": {
+            "id": 322,
+            "name": "Cosmic Power",
+            "description": "Raises the user’s Defense and Sp. Def by one stat rank.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 11,
+            "target": "Self",
+            "gauge": 2,
+            "basePower": 0,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10909,
+          "forms": [
+            "Deoxys Attack Forme",
+            "Deoxys Normal Forme (After “Try This!”)"
+          ]
+        },
+        {
+          "move": {
+            "id": 105,
+            "name": "Recover",
+            "description": "Restores the user’s HP by approximately 50% of its maximum HP.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "Self",
+            "gauge": 2,
+            "basePower": 0,
+            "accuracy": 0,
+            "uses": 2,
+            "tags": "Heals",
+            "parameters": [
+              "50",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10907,
+          "forms": [
+            "Deoxys Speed Forme",
+            "Deoxys Defense Forme",
+            "Deoxys Normal Forme (After “Try This!”)"
+          ]
+        },
+        {
+          "move": {
+            "id": 104,
+            "name": "Double Team",
+            "description": "Raises the user’s evasiveness by one stat rank.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 1,
+            "target": "Self",
+            "gauge": 1,
+            "basePower": 0,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10909,
+          "forms": [
+            "Deoxys Speed Forme"
+          ]
+        },
+        {
+          "move": {
+            "id": 334,
+            "name": "Iron Defense",
+            "description": "Raises the user’s Defense by two stat ranks.",
+            "category": "Status",
+            "group": "Regular",
+            "typeId": 17,
+            "target": "Self",
+            "gauge": 2,
+            "basePower": 0,
+            "accuracy": 0,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "2",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 10909,
+          "forms": [
+            "Deoxys Defense Forme"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -555309,7 +558000,56 @@
           }
         }
       ],
-      "baseForm": "Gallade"
+      "baseForm": "Gallade",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 370,
+            "name": "Close Combat",
+            "description": "Lowers the user’s Defense and Sp. Def by one stat rank.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 7,
+            "target": "OpponentSingle",
+            "gauge": 3,
+            "basePower": 124,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 490,
+          "forms": [
+            "Mega Gallade"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -564718,7 +567458,56 @@
           }
         }
       ],
-      "baseForm": "Rayquaza"
+      "baseForm": "Rayquaza",
+      "inBattleMoves": [
+        {
+          "move": {
+            "id": 619,
+            "name": "Dragon Ascent",
+            "description": "Lowers the user’s Defense and Sp. Def by one stat rank.",
+            "category": "Physical",
+            "group": "Regular",
+            "typeId": 10,
+            "target": "OpponentSingle",
+            "gauge": 4,
+            "basePower": 192,
+            "accuracy": 100,
+            "uses": 0,
+            "tags": "none",
+            "parameters": [
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "-1",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "replaces": 332,
+          "forms": [
+            "Mega Rayquaza"
+          ]
+        }
+      ]
     },
     {
       "schemaVersion": 2,

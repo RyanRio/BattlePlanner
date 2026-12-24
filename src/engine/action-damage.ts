@@ -1,3 +1,4 @@
+import { findPairMove, formsWithout, isSyncMove, pairMoves } from './pair-moves.js';
 import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain/scenario.js';
@@ -49,20 +50,25 @@ export interface ActionDamageContext {
 
 export function actionsForBuilds(builds: readonly PairBuildSelection[]): PlannerAction[] {
   return builds.flatMap((build) => {
-    const moves = build.pair.moves.flatMap((move) => {
+    return pairMoves(build.pair).flatMap(({ move, inBattle }) => {
+      const without = formsWithout(build.pair, move.id);
+      const during = {
+        ...(inBattle?.forms ? { onlyInForms: inBattle.forms } : {}),
+        ...(inBattle && !inBattle.forms && inBattle.replaces !== null ? { replacesMoveId: inBattle.replaces } : {}),
+        ...(without.length ? { notInForms: without } : {}),
+      };
+      if (isSyncMove(build.pair, move)) return [{ ...createSyncAction(build.pair, {
+        isEx: build.isEx === true,
+        exRoleUnlocked: build.exRoleUnlocked === true,
+      }, move), ...during }];
       if (/\ban ally\b/i.test(move.description ?? '')) {
         return builds.map((target) => ({
-          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id),
+          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id), ...during,
           label: `${move.name} → ${target.pair.displayName}`,
         }));
       }
-      return [decodeMoveBattleEffects(move, build.pair.id)];
+      return [{ ...decodeMoveBattleEffects(move, build.pair.id), ...during }];
     });
-    if (!build.pair.syncMove) return moves;
-    return [...moves, createSyncAction(build.pair, {
-      isEx: build.isEx === true,
-      exRoleUnlocked: build.exRoleUnlocked === true,
-    })];
   });
 }
 
@@ -117,8 +123,7 @@ export function evaluateActionDamage(
   if (!focal) return null;
   // Ally-target variants retain the move ID before their target suffix.
   const moveId = Number(action.id.split('@')[0]);
-  const move = focal.pair.moves.find((candidate) => candidate.id === moveId)
-    ?? (focal.pair.syncMove?.id === moveId ? focal.pair.syncMove : null);
+  const move = findPairMove(focal.pair, moveId);
   if (!move) return null;
   const partners = builds.filter((build) => build.pair.id !== focal.pair.id);
   if (partners.length !== 2) return null;
@@ -168,7 +173,7 @@ export function evaluateActionDamage(
       moveGaugeUsed: Math.min(6, Math.floor(before.moveGauge)),
       // +3 guarantees ordinary moves, but not syncs. No proc odds are inferred.
       critical: action.guaranteedCritical === true
-        || (focal.pair.syncMove?.id !== move.id && (pairState?.criticalRateRank ?? 0) >= 3),
+        || (!isSyncMove(focal.pair, move) && (pairState?.criticalRateRank ?? 0) >= 3),
       syncBuffRanks: before.syncBuffRanks,
       weather, ...(weatherField && weather !== 'none' ? { weatherVariant: weatherField.variant ?? 'normal' } : {}),
       terrainTypeId: terrain ? TERRAIN_TYPE_IDS[terrain.id]! : null,

@@ -1,6 +1,6 @@
 import type { Stats } from '../domain/pair.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
-import type { PairForm, PairFormsFile } from './pair-forms.js';
+import type { InBattleMoveRef, PairForm, PairFormsFile } from './pair-forms.js';
 
 type Row = Record<string, unknown>;
 export interface FormTables {
@@ -28,6 +28,7 @@ const groupBy = (rows: readonly Row[], key: string) => {
   for (const row of rows) map.set(String(row[key]), [...(map.get(String(row[key])) ?? []), row]);
   return map;
 };
+const isSet = (id: unknown) => Number(id ?? 0) > 0;
 const numbers = (value: unknown) => (value as unknown[]).map(Number);
 
 /**
@@ -50,6 +51,7 @@ export function buildGameForms(pairs: readonly StructuredPair[], tables: FormTab
   };
 
   const result: PairFormsFile['pairs'] = {};
+  const moves: NonNullable<PairFormsFile['moves']> = {};
   for (const pair of pairs) {
     const trainer = trainers.get(pair.id);
     if (!trainer) continue;
@@ -81,6 +83,20 @@ export function buildGameForms(pairs: readonly StructuredPair[], tables: FormTab
         ...(STATS.some(([stat]) => scaled[stat] !== maxLevel[stat]) ? { stats: { maxLevel: scaled } } : {}),
       };
     });
+    // A form's own moves, sync move and Tera move, whether or not the form counts as one below.
+    const own: InBattleMoveRef[] = [];
+    const add = (moveId: unknown, replaces: unknown, form: string) => {
+      if (!isSet(moveId) || Number(moveId) === Number(replaces)) return;
+      const known = own.find((entry) => entry.moveId === Number(moveId) && entry.replaces === (replaces === null ? null : Number(replaces)));
+      if (known) known.forms.push(form); else own.push({ moveId: Number(moveId), replaces: replaces === null ? null : Number(replaces), forms: [form] });
+    };
+    rows.forEach((row, index) => {
+      const form = forms[index]!.name;
+      for (const slot of [1, 2, 3, 4]) add(row[`move${slot}Id`], trainer[`move${slot}Id`], form);
+      add(row.syncMoveId, monster.syncMoveId, form);
+      add(row.terastalMoveId, null, form);
+    });
+    if (own.length) moves[pair.id] = own;
     const alternate = forms.find((form) => form.kind === 'alternate' || form.kind === 'sync-variant');
     // A Tera pair's own state has no form name in the game data (or only the Tera form's), unless the Pokémon has forms (Terapagos).
     const tera = forms.filter((form) => form.kind === 'tera');
@@ -94,5 +110,5 @@ export function buildGameForms(pairs: readonly StructuredPair[], tables: FormTab
     if (twice) throw new Error(`${pair.displayName}: two forms are named "${twice.name}".`);
     result[pair.id] = { baseForm: baseName, forms: all, ...(baseStats ? { baseStats } : {}) };
   }
-  return { schemaVersion: 1, pairs: result };
+  return { schemaVersion: 1, pairs: result, moves };
 }

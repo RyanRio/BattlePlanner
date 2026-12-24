@@ -24,6 +24,8 @@ Matched to PoMaTools:
 
 Left different on purpose:
 
+- PoMaTools can add 20/20 potential on top of 6★ EX (+40 to each stat, HP +100). In game a 6★ EX pair has that bonus once
+  (Ryan and Brybry, 2026-12-24), so set its potential to 0 there when comparing EX pairs.
 - With a lowered Attack or Sp. Atk rank and no critical hit, PoMaTools ignores the lowered rank. We apply it. Not checked in game.
 - PoMaTools rounds 2/3 to 0.6666 for two targets, and floating-point error makes some of its defenses 1 lower.
 - PoMaTools expects you to enter critical hits and lowered rebuffs yourself. We apply them when a passive guarantees them.

@@ -186,7 +186,7 @@ Code: `src/domain/gear.ts` (catalog types, `loadGearCatalog`, the team gear set 
 
 - **Type gear** `{ kind: 'type', typeId }`: always the 3★ item at the catalog's max level (15). Members only pick the type; `typeId: null` means "the team's attack type", filled in when the set is resolved (`attackTypeId`, e.g. the battle's weakness type).
 - **Skill gear** `{ kind: 'skill', featherId?, themeIds, stats, effectIds }`: what the member reads off the screen. `teamGearSetProblems` / `gearPieceProblems` check it against the catalog:
-  - 1–3 themes, up to 3 stats and up to 3 effects, no duplicates;
+  - 1–3 themes, up to 3 stats and up to 3 effects; no theme or stat twice, but an effect can roll twice (seen on Ryan's bracelet, 2026-12-24);
   - each stat is in the slot's pool (the feather's pool, else the standard pool `101`, which contains every special-feather value) and is a multiple of the coefficient (5) within `min`–`max`;
   - with `featherId`, themes and effects must be in that feather's sets (a special feather's are fixed); without it, any catalog theme or effect is allowed (Yellow feathers draw all 480 effects).
 

@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import type { PairBuildSelection } from '../src/domain/scenario.js';
+import type { StructuredPair } from '../src/domain/structured-pair.js';
+import { startSession, type BattleSession, type Builds } from '../src/engine/battle-session.js';
+import { hasMove, resolveVariableGaugeAction } from '../src/engine/battle-state.js';
+import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
+import { moveActive } from '../src/engine/move-activation.js';
+import { readMoveText } from '../src/engine/move-text.js';
+import { DAMAGE_CAP, replay, rotationMoves, searchRotation } from '../src/search/rotation-search.js';
+
+const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
+
+const RED = '084|0025|2', HILBERT = '067|0642', BLUE = '065|0145', JULIANA = '224|1024', BALL_GUY = '165|0101', KIERAN = '234|1019|2';
+// Red, Blue and Juliana: Ryan's grids and lucky skills (2026-12-24), read from pictures. Hilbert, Ball Guy and Kieran: the gym's.
+const GRIDS: Record<string, number[]> = {
+  [RED]: [84, 85, 18, 38, 40, 45, 46, 48, 50, 52, 53, 55, 61, 66, 69, 70, 77, 78, 80, 81, 82, 83],
+  [HILBERT]: [108, 111, 114, 110, 147, 115, 116, 119, 120, 146, 126, 127, 129, 132, 131, 121, 113, 117],
+  [BLUE]: [148, 149, 106, 108, 131, 133, 135, 143, 144, 145, 146, 147],
+  [JULIANA]: [6, 7, 25, 28, 29, 33, 35, 37, 38, 45, 47, 49],
+  [BALL_GUY]: [6, 34, 36, 39, 40, 14, 18, 20, 17, 23, 25, 28, 9],
+  [KIERAN]: [7, 8, 9, 48, 49, 18, 30, 32, 37, 38, 20, 25, 41, 51, 50],
+};
+const ELECTRIC = 4, GRASS = 5, SUPER_POWERED_3 = 13016403, HEAD_START_1 = 15010101, ADRENALINE_1 = 15010301;
+const LUCKY: Record<string, number> = { [RED]: HEAD_START_1, [BLUE]: HEAD_START_1, [HILBERT]: HEAD_START_1, [JULIANA]: ADRENALINE_1 };
+// The gear of Ryan's video: on Electric pairs 20% on moves against paralyzed targets, 4% on sync moves in Electric Terrain.
+const gearOf = (pair: StructuredPair) => pair.teamSkills.some((skill) => skill.theme === 'Electric') || pair.typeId === GRASS
+  ? { attack: 0, specialAttack: 100, moveDamagePercent: 20, syncDamagePercent: 4 } : { attack: 0, specialAttack: 0 };
+
+function start(team: string[], weaknessTypeId: number, enemy = {}): BattleSession {
+  const builds = team.map((id): PairBuildSelection => {
+    const pair = pairs.find((p) => p.trackerPairId === id)!;
+    const base = Math.floor(pair.grid[0]!.cellId / 1000) * 1000;
+    return { pair, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: pair.superawakening ? 5 : 0, luckySkillId: LUCKY[id] ?? SUPER_POWERED_3,
+      selectedGridCellIds: GRIDS[id]!.map((cell) => base + cell), isEx: true, exRoleUnlocked: pair.exRoleId !== null,
+      gear: gearOf(pair) } as PairBuildSelection;
+  }) as Builds;
+  return startSession({ builds, lookup, opponentCount: 3, weaknessTypeId, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false,
+    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, statReductionMitigations: { defense: 0.5, specialDefense: 0.5 }, ...enemy } });
+}
+const pairId = (id: string) => pairs.find((p) => p.trackerPairId === id)!.id;
+
+/** Plays [pair, move name or "sync", ally] steps; a sync the countdown doesn't allow yet throws. */
+function play(session: BattleSession, steps: Array<[string, string, string?]>): BattleSession {
+  return steps.reduce((s, [who, name, ally]) => {
+    const action = s.actions.find((a) => a.actorPairId === pairId(who) && (name === 'sync' ? a.kind === 'sync' : a.label.split(' →')[0] === name)
+      && (!ally || a.targetPairId === pairId(ally)) && hasMove(s.battle, a));
+    assert.ok(action, `${name} is available`);
+    return replay(s, [action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action]);
+  }, session);
+}
+const lastHit = (s: BattleSession) => s.history.at(-1)!.perEnemy[0]!.range;
+const total = (s: BattleSession) => [0, 1].map((end) => s.history.reduce((sum, turn) => sum + turn.perEnemy.reduce((t, hit) => t + hit.range[end]!, 0), 0));
+
+const OPENER: Array<[string, string, string?]> = [[BLUE, 'Discharge'], [RED, 'I Better Go!'], [BLUE, 'sync'], [HILBERT, 'Midsummer Wildbolt Storm'],
+  [RED, 'The Original Thunder'], [BLUE, 'Glory of Leadership!'], [RED, 'sync'], [HILBERT, 'A Path to Victory!', RED], [RED, 'Glorious Thunder']];
+// Ryan uses A Path to Victory! a second time when its MP comes back (30% chance), otherwise Stellar Shine! fills that place.
+const BEFORE_LAST_SYNC: Array<[string, string, string?]> = [[JULIANA, 'sync'], [HILBERT, 'Midsummer Wildbolt Storm'], [RED, 'The Original Thunder'], [RED, 'sync'],
+  [HILBERT, 'A Path to Victory!', RED], [JULIANA, 'Rainbow Jewel Tera Starstorm']];
+const LAST_SYNC: Array<[string, string, string?]> = [[RED, 'sync'], [RED, 'Glorious Thunder']];
+const REPEAT = [...BEFORE_LAST_SYNC, [JULIANA, 'Stellar Shine!'] as [string, string], ...LAST_SYNC];
+/** What the opener leaves on the enemies for the next runs: Blue's Electric rebuff (Ryan, 2026-12-24). */
+const AFTER_OPENER = { typeRebuffRanks: { [ELECTRIC]: -2 } };
+/** Ryan's repeat run also had the 50% cheer. */
+const CHEER = { damageRules: [{ kind: 'cheer', additive: 0.5 }] };
+
+test('electric opener: Glorious Thunder does about the 2.8M per opponent Ryan sees without supereffective', () => {
+  const s = play(start([RED, HILBERT, BLUE], GRASS), OPENER);
+  const [low, high] = lastHit(s);
+  assert.ok(low! < 2_800_000 && high! > 2_800_000, `${low}-${high}`);
+  assert.deepEqual(s.enemies.map((e) => e.typeRebuffRanks), Array(3).fill(AFTER_OPENER.typeRebuffRanks));
+});
+
+// Ryan's video shows 6,661,245 / 6,867,262 / 6,798,589 without supereffective (rolls 97, 100 and 99%). The engine is still 10% below that;
+// see docs/OPEN-QUESTIONS.md. This holds the known part: the rebuff left by the opener, the cheer and the second A Path to Victory!.
+test('electric repeat: the opener\'s rebuff, the cheer and a second A Path to Victory! bring Glorious Thunder to 6.2M without supereffective', () => {
+  const fresh = lastHit(play(start([JULIANA, HILBERT, RED], GRASS), REPEAT));
+  const s = play(start([JULIANA, HILBERT, RED], GRASS, { ...AFTER_OPENER, ...CHEER }), BEFORE_LAST_SYNC);
+  assert.ok(Math.abs(lastHit(play(start([JULIANA, HILBERT, RED], GRASS, AFTER_OPENER), REPEAT))[1]! / fresh[1]! - 1.5) < 0.001);
+  const refreshed = structuredClone(s);
+  Object.assign(refreshed.battle.pairStates[pairId(HILBERT)]!, { remainingUses: {}, actionUses: {} });
+  const done = play(refreshed, [[HILBERT, 'A Path to Victory!', RED], ...LAST_SYNC]);
+  assert.equal(done.battle.syncBuffRanks, 6);
+  assert.ok(lastHit(done)[1]! > 6_150_000 && lastHit(done)[1]! < 6_250_000, String(lastHit(done)));
+});
+
+test('with No. 5\'s supereffective bonus the opener matches the recorded 24.8-29.6M', () => {
+  const bonus = { damageRules: [{ kind: 'super-effective-power-bonus', additive: 0.5 }] };
+  const [low, high] = total(play(start([RED, HILBERT, BLUE], ELECTRIC, bonus), OPENER));
+  assert.ok(low! < 29_600_000 && high! > 24_800_000, `${low}-${high}`);
+});
+
+test('the first sync is ready when Ryan uses it: after two actions in the opener, at once in the repeat', () => {
+  assert.equal(start([RED, HILBERT, BLUE], GRASS).battle.syncCountdown, 2);
+  assert.equal(start([JULIANA, HILBERT, RED], GRASS).battle.syncCountdown, 0);
+});
+
+test('a move that replaces another is only there after it, and a buddy move only once its condition holds', () => {
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
+  const move = (name: string) => s.actions.find((a) => a.label.split(' →')[0] === name)!;
+  assert.equal(moveActive(s, move('Glorious Thunder')), false);
+  assert.throws(() => replay(s, [move('Glorious Thunder')]), /not available/);
+  assert.equal(moveActive(s, move('Almighty Syrup Bomb')), false);
+  const synced = play(s, [[RED, 'The Original Thunder'], [RED, 'sync']]);
+  assert.equal(moveActive(synced, move('Glorious Thunder')), true);
+  assert.equal(moveActive(synced, move('Almighty Syrup Bomb')), true);
+});
+
+test('Head Start and The Original Thunder bring Red\'s sync up as the second action', () => {
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
+  const thunder = s.actions.find((a) => a.label === 'The Original Thunder')!;
+  assert.ok(rotationMoves(replay(s, [thunder])).some((a) => a.kind === 'sync' && a.actorPairId === pairId(RED)));
+});
+
+test('a Multi EX lowers its type\'s rebuff on the first sync only, after its own damage', () => {
+  const ready = start([BALL_GUY, KIERAN, RED], GRASS);
+  const sync = ready.actions.find((a) => a.kind === 'sync' && a.actorPairId === pairId(KIERAN))!;
+  const at = (s: BattleSession): BattleSession => ({ ...s, battle: { ...s.battle, syncCountdown: 0 } });
+  const once = replay(at(ready), [sync]);
+  assert.equal(once.enemies[0]!.typeRebuffRanks[GRASS], -1);
+  assert.equal(replay(at(once), [sync]).enemies[0]!.typeRebuffRanks[GRASS], -1);
+});
+
+test('the search respects countdown, uses, gauge and the damage cap, and replays to the same damage', () => {
+  const s = start([BALL_GUY, KIERAN, RED], GRASS);
+  const found = searchRotation(s, { maxActions: 6, beamWidth: 12, starts: 2, tries: 300, maxGauge: 8 });
+  assert.ok(found.steps.length <= 6 && found.gauge <= 8);
+  assert.ok(found.steps.every((step) => step.damage.every((damage) => damage <= DAMAGE_CAP)));
+  assert.equal(found.session.history.length, found.steps.length);
+  assert.ok(found.session.battle.syncBuffRanks > 0, 'it syncs');
+  const again = searchRotation(s, { maxActions: 6, beamWidth: 12, starts: 2, tries: 300, maxGauge: 8 });
+  assert.deepEqual(again.steps.map((step) => step.action.id), found.steps.map((step) => step.action.id));
+  const total = found.session.history.reduce((sum, turn) => sum + turn.perEnemy.reduce((t, hit) => t + hit.rolls!.reduce((n, r) => n + Math.min(DAMAGE_CAP, r.damage), 0) / hit.rolls!.length, 0), 0);
+  assert.ok(Math.abs(total - found.total) < 1);
+});
+
+test('move text: a sentence about stats that no pattern covers completely is reported, not applied', () => {
+  const read = readMoveText('Never misses. Lowers the target’s Sp. Def by six stat ranks. Raises the user’s Attack by one stat rank while nobody is looking.');
+  assert.equal(read.unread.length, 1);
+  assert.equal(read.effects.length, 0);
+  assert.match(read.unread[0]!, /nobody is looking/);
+});

@@ -18853,9 +18853,27 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17061009",
-          "reason": "Passive semantics not decoded: Team Mighty Sync 9"
+          "kind": "spec-rule",
+          "family": "1165b1d895387a9c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -19209,9 +19227,44 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17062509",
-          "reason": "Passive semantics not decoded: Team MAX/Sync Boost (Physical) 9"
+          "kind": "spec-rule",
+          "family": "07f3894d2a1b0287",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "07f3894d2a1b0287",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -20109,9 +20162,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17067309",
-          "reason": "Passive semantics not decoded: S-Move: Team Physical Boost ↑2 9"
+          "kind": "spec-rule",
+          "family": "5f935f57b8ea732d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -23197,9 +23265,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17081009",
-          "reason": "Passive semantics not decoded: S-Move: Team Special Boost ↑1 9"
+          "kind": "spec-rule",
+          "family": "8523d4198e95c952",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -23439,9 +23522,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17082609",
-          "reason": "Passive semantics not decoded: S-Move: Team Special Boost ↑2 9"
+          "kind": "spec-rule",
+          "family": "8523d4198e95c952",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -24115,9 +24213,33 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17085902",
-          "reason": "Passive semantics not decoded: 1st S-Move: Team Physical & Special Boost 2"
+          "kind": "spec-rule",
+          "family": "6d712852ccd6ee0e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -25524,9 +25646,44 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17092809",
-          "reason": "Passive semantics not decoded: S-Move/Max Move: Team Special Boost ↑2 9"
+          "kind": "spec-rule",
+          "family": "7c37b785586365dc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "7c37b785586365dc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -25780,9 +25937,56 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17094309",
-          "reason": "Passive semantics not decoded: S-Move/Max Move: Team Phys & Spec Boost ↑1 9"
+          "kind": "spec-rule",
+          "family": "e6c0291e7cd8e2ed",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "e6c0291e7cd8e2ed",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -44030,9 +44234,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19054101",
-          "reason": "Passive semantics not decoded: 1st S-Move: Paldea C (Spec) on Field"
+          "kind": "spec-rule",
+          "family": "1cc4d9b8d3b9c926",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Paldea Circle (Special)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -44146,9 +44367,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19055001",
-          "reason": "Passive semantics not decoded: 1st S-Move: Kanto C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "302c9e0e76766265",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kanto Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -44159,9 +44397,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19055101",
-          "reason": "Passive semantics not decoded: 1st S-Move: Hoenn C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "41a299f80032e590",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Hoenn Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -44172,9 +44427,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19055201",
-          "reason": "Passive semantics not decoded: 1st S-Move: Paldea C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "dbaab168c5dd4840",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Paldea Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -44362,9 +44634,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19056301",
-          "reason": "Passive semantics not decoded: 1st S-Move: Unova C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "97c94f974d31aea4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Unova Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -44444,9 +44733,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19056701",
-          "reason": "Passive semantics not decoded: 1st S-Move: Kalos C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "9706b5c543ad66dd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kalos Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -45025,9 +45331,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19059201",
-          "reason": "Passive semantics not decoded: 1st S-Move: Sinnoh C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "a710894bee69f07c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Sinnoh Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -45038,9 +45361,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19059301",
-          "reason": "Passive semantics not decoded: 1st S-Move: Alola C (Def) on Field"
+          "kind": "spec-rule",
+          "family": "c12d1d79ec7dcbf3",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Alola Circle (Defensive)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -45196,9 +45536,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19060501",
-          "reason": "Passive semantics not decoded: 1st S-Move: Kanto C (Spec) on Field"
+          "kind": "spec-rule",
+          "family": "6889dc8c43d7fae1",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kanto Circle (Special)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -45265,9 +45622,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19060901",
-          "reason": "Passive semantics not decoded: 1st S-Move: Unova C (Phys) on Field"
+          "kind": "spec-rule",
+          "family": "2b3ce277376515ec",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Unova Circle (Physical)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -46557,9 +46931,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19069701",
-          "reason": "Passive semantics not decoded: 1st S-Move: Kalos C (Spec) on Field"
+          "kind": "spec-rule",
+          "family": "bc19037843826984",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kalos Circle (Special)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -47246,9 +47637,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19074901",
-          "reason": "Passive semantics not decoded: 1st S-Move: Kalos C (Phys) on Field"
+          "kind": "spec-rule",
+          "family": "a23095fa18a4a280",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kalos Circle (Physical)"
+              }
+            ]
+          }
         }
       ]
     },

@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8523d4198e95c952",
+  "passives": [
+    {
+      "id": 17081009,
+      "name": "S-Move: Team Special Boost ↑1 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move."
+    },
+    {
+      "id": 17082609,
+      "name": "S-Move: Team Special Boost ↑2 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by two ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "session": "conga-rotations",
+    "createdAt": "2026-12-23"
+  }
+}

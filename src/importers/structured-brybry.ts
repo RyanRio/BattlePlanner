@@ -46,7 +46,7 @@ function nameForTrainer(trainer: JsonRecord, base: JsonRecord, dataset: Dataset)
     ?? asNames(dataset, 'common').base_trainer_name ?? 'Trainer (Scottie/Bettie)').replaceAll('\n', ' ');
 }
 
-function mapMove(moveId: number, dataset: Dataset): StructuredMove | null {
+export function mapMove(moveId: number, dataset: Dataset): StructuredMove | null {
   if (!moveId) return null;
   const move = asRecords(dataset, 'Move').find((entry) => Number(entry.moveId) === moveId);
   if (!move) return null;

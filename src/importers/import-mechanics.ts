@@ -83,6 +83,10 @@ const gridAbilities = abilities.filter((ability) => usedAbilityIds.has(ability.a
   abilityId: ability.abilityId,
   mechanic: decodeGridAbility({ ...ability, type: Number(ability.type), passiveId: Number(ability.passiveId), moveId: Number(ability.moveId), value: Number(ability.value) }),
 }));
+// Names for the moves that grid cells change or teach and the pair data doesn't list: max moves, sync moves after evolution, moves learned
+// from the grid.
+const moveNames = Object.fromEntries([...new Set(gridAbilities.flatMap(({ mechanic }) => 'moveId' in mechanic && mechanic.moveId ? [Number(mechanic.moveId)] : []))]
+  .sort((a, b) => a - b).flatMap((id) => resources.moveNames[String(id)] ? [[id, resources.moveNames[String(id)]!.replaceAll('\n', ' ')]] : []));
 const decodedPassives = passives.filter((passive) => passive.mechanics.every((mechanic) => mechanic.kind !== 'unsupported')).length;
 const report = {
   generatedAt: new Date().toISOString(),
@@ -93,9 +97,10 @@ const report = {
   unsupportedPassiveCount: passives.length - decodedPassives,
   gridAbilityCount: gridAbilities.length,
   unsupportedGridAbilityCount: gridAbilities.filter((ability) => ability.mechanic.kind === 'unsupported').length,
+  gridMoveNameCount: Object.keys(moveNames).length,
   specFileCount: specFiles.length,
   specPassiveCount: specMechanics.size,
 };
-await writeFile(join(output, 'mechanics-catalog.json'), `${JSON.stringify({ schemaVersion: 1, passives, gridAbilities }, null, 2)}\n`);
+await writeFile(join(output, 'mechanics-catalog.json'), `${JSON.stringify({ schemaVersion: 1, passives, gridAbilities, moveNames }, null, 2)}\n`);
 await writeFile(join(output, 'mechanics-import-report.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report, null, 2));

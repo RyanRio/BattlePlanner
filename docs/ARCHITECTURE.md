@@ -63,7 +63,7 @@ BattlePlanner accepts raw SyncPairsTracker exports and GVGPlanner roster snapsho
 Move level affects two independent inputs:
 
 1. move and sync-move power progression;
-2. which sync-grid cells are selectable—grid release conditions of type 6/7 provide the required move level.
+2. which sync-grid cells are selectable—grid release conditions of type 6/7 provide the required move level. Type 1 is on every cell outside the first ring, free (0 energy) cells included: a neighbour must be active. So free cells turn on only once a path joins them to the center (`connectedGridCells`).
 
 Team search supports three useful combinations:
 

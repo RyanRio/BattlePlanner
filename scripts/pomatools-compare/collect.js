@@ -20,7 +20,7 @@
 
   const adjacent = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.x + a.y - b.x - b.y)) === 1;
   function randomGrid(grid, level, maxEnergy) {
-    const on = new Set(grid.flatMap((cell, i) => cell.energy === 0 && cell.level <= level ? [i] : []));
+    const on = new Set(grid.flatMap((cell, i) => cell.energy === 0 && cell.level <= level && adjacent(cell, { x: 0, y: 0 }) ? [i] : []));
     for (let energy = 0; ;) {
       const open = grid.flatMap((cell, i) => !on.has(i) && cell.level <= level && energy + cell.energy <= maxEnergy
         && [...on].some((j) => adjacent(cell, grid[j])) ? [i] : []);

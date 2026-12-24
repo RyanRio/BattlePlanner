@@ -13,6 +13,23 @@ export function gridEnergyLimit(moveLevel: 1 | 2 | 3 | 4 | 5): number {
 const adjacent = (a: StructuredPair['grid'][number], b: StructuredPair['grid'][number]): boolean =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z)) === 1;
 
+/** The six cells around the center (and a center cell, where the data has one) need no active neighbour. */
+const touchesCenter = (cell: StructuredPair['grid'][number]): boolean => Math.max(Math.abs(cell.x), Math.abs(cell.y), Math.abs(cell.z)) <= 1;
+
+/**
+ * Ids of the cells that are on: selected or free (0 energy), unlocked at the move level, and joined to the center through other
+ * cells that are on. In the game data every cell outside the first ring, free or not, has the condition that a neighbour is active.
+ */
+export function connectedGridCells(pair: StructuredPair, selectedCellIds: Iterable<number>, moveLevel: number): Set<number> {
+  const selected = new Set(selectedCellIds);
+  const waiting = new Set(pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && (cell.energyCost === 0 || selected.has(cell.cellId))));
+  const on = [...waiting].filter(touchesCenter);
+  for (const cell of on) waiting.delete(cell);
+  // `on` grows while it is walked.
+  for (const cell of on) for (const next of waiting) if (adjacent(cell, next)) { waiting.delete(next); on.push(next); }
+  return new Set(on.map((cell) => cell.cellId));
+}
+
 export function validateGridSelection(
   pair: StructuredPair,
   selectedCellIds: number[],
@@ -34,17 +51,8 @@ export function validateGridSelection(
   const energy = selected.reduce((sum, cell) => sum + cell.energyCost, 0);
   if (energy > energyLimit) errors.push(`Grid uses ${energy} energy; limit is ${energyLimit}.`);
 
-  const active = [...pair.grid.filter((cell) => cell.energyCost === 0), ...selected];
-  const reachable = new Set(active.filter((cell) => cell.energyCost === 0).map((cell) => cell.cellId));
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const cell of active) if (!reachable.has(cell.cellId) && active.some((other) => reachable.has(other.cellId) && adjacent(cell, other))) {
-      reachable.add(cell.cellId);
-      changed = true;
-    }
-  }
-  for (const cell of selected) if (!reachable.has(cell.cellId)) errors.push(`Grid cell ${cell.cellId} is disconnected from the center.`);
+  const reachable = connectedGridCells(pair, unique, moveLevel);
+  for (const cell of selected) if (cell.requiredMoveLevel <= moveLevel && !reachable.has(cell.cellId)) errors.push(`Grid cell ${cell.cellId} is disconnected from the center.`);
   return { valid: errors.length === 0, energy, errors };
 }
 
@@ -52,7 +60,11 @@ export function availableGridCells(pair: StructuredPair, moveLevel: 1 | 2 | 3 | 
   return pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel).map((cell) => cell.cellId);
 }
 
+/**
+ * The cells that count for a build: selected and unlocked, plus the free ones that are connected. A selected cell without a
+ * connection still counts here; validateGridSelection reports it.
+ */
 export function activeGridCells(pair: StructuredPair, selectedCellIds: readonly number[], moveLevel: 1 | 2 | 3 | 4 | 5): StructuredPair['grid'] {
-  const selected = new Set(selectedCellIds);
-  return pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && (selected.has(cell.cellId) || cell.energyCost === 0));
+  const selected = new Set(selectedCellIds), connected = connectedGridCells(pair, selected, moveLevel);
+  return pair.grid.filter((cell) => connected.has(cell.cellId) || (selected.has(cell.cellId) && cell.requiredMoveLevel <= moveLevel));
 }

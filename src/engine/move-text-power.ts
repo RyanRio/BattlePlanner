@@ -54,6 +54,7 @@ const perRank = (percent: number, maximumRanks = Infinity) => (ranks: number) =>
 const MOVE_SCALING: Record<number, (ranks: number) => number> = {
   500: perRank(100, 11), // Stored Power
   643: perRank(100, 11), // Power Trip
+  4062: perRank(20), // Amber Tera Blast: as Dendra's buddy move 6245
   6024: perRank(50),
   6030: perRank(5),
   6045: perRank(30),

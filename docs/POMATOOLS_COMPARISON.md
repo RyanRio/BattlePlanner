@@ -40,6 +40,8 @@ attack was run at every rank and condition (2026-12-23):
 - Sync moves that scale with one stat: +17, 33, 50, 67, 84, 100% at 1 to 6 ranks. With all stats: a fifteenth of the power per rank (critical-hit rate
   included), up to +120%. With a condition: doubled.
 - Ordinary and buddy moves have their own size, listed by move id in that file.
+- Dendra & Medicham's Amber Tera Blast (4062) was missed in that recording, which left out in-battle forms' moves. Read from the PoMaTools rules on
+  2026-12-24: +20% per Attack rank, as on the pair's Searing Spirit Focus Blast.
 
 None of these sizes has been checked in game. Where PoMaTools and the text disagree, the text wins:
 

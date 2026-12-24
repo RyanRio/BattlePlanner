@@ -52,11 +52,13 @@ const emptyPartner = (index: number): PairBuildSelection => ({
 function buildOf(pair: StructuredPair, b: RecordedBuild, st?: RecordedState): PairBuildSelection {
   // The recordings have 20/20 potential on top of 6★ EX, which game pairs don't get (docs/POMATOOLS_COMPARISON.md): flat stats like gear.
   const sixStarPotential = b.ex === 1 ? b.pot * (pair.rarity === 5 ? 2 : 1) : 0;
+  // The calculator counts whatever cells are switched on, and recordings from before 2026-12-24 have free cells on without a connection
+  // to the center. This compares damage, not grids: exactly the recorded cells count, wherever they are.
+  const grid = b.grid.map((index) => ({ ...pair.grid[index]!, x: 0, y: 0, z: 0 }));
   return {
-    pair, level: b.lv, potential: b.pot, moveLevel: Math.min(5, b.bl) as 1 | 2 | 3 | 4 | 5,
+    pair: { ...pair, grid }, level: b.lv, potential: b.pot, moveLevel: Math.min(5, b.bl) as 1 | 2 | 3 | 4 | 5,
     superawakeningLevel: Math.max(0, b.bl - 5) as 0 | 1 | 2 | 3 | 4 | 5, isEx: b.ex === 1, exRoleUnlocked: b.xr === 1,
-    // Zero-energy cells are always active here, so only paid cells are selected.
-    selectedGridCellIds: b.grid.map((index) => pair.grid[index]!).filter((cell) => cell.energyCost > 0).map((cell) => cell.cellId),
+    selectedGridCellIds: grid.map((cell) => cell.cellId),
     gear: { attack: (st?.g ?? 0) + sixStarPotential, specialAttack: (st?.g ?? 0) + sixStarPotential, moveDamagePercent: st?.gm ?? 0, syncDamagePercent: st?.gs ?? 0 },
   };
 }

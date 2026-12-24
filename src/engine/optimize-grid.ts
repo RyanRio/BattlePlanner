@@ -1,7 +1,7 @@
 import type { AttackEvaluation, AttackScenario, PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
-import { gridEnergyLimit } from './grid.js';
+import { connectedGridCells, gridEnergyLimit } from './grid.js';
 
 export interface GridOptimizationOptions {
   energyLimit?: number;
@@ -35,7 +35,6 @@ export function optimizeDamageGrid(
   const maxSelections = options.maxSelections ?? 50_000;
   const pair = scenario.focal.pair;
   const available = pair.grid.filter((cell) => cell.requiredMoveLevel <= scenario.focal.moveLevel && cell.energyCost > 0);
-  const roots = pair.grid.filter((cell) => cell.energyCost === 0);
   const byId = new Map(pair.grid.map((cell) => [cell.cellId, cell]));
   const evaluate = (selection: number[]): AttackEvaluation => evaluateAttack({
     ...scenario,
@@ -51,7 +50,8 @@ export function optimizeDamageGrid(
   while (frontier.length && seen.size < maxSelections) {
     const next: Array<{ selection: number[]; evaluation: AttackEvaluation }> = [];
     for (const selection of frontier) {
-      const active = [...roots, ...selection.map((id) => byId.get(id)!).filter(Boolean)];
+      const connected = connectedGridCells(pair, selection, scenario.focal.moveLevel);
+      const active = pair.grid.filter((cell) => connected.has(cell.cellId));
       const energy = selection.reduce((sum, id) => sum + (byId.get(id)?.energyCost ?? 0), 0);
       for (const cell of available) {
         if (selection.includes(cell.cellId) || energy + cell.energyCost > energyLimit) continue;
@@ -98,13 +98,17 @@ export function optimizeGridForScore(pair: StructuredPair, moveLevel: PairBuildS
   energyLimit = gridEnergyLimit(moveLevel)): { selection: number[]; energy: number; score: number } {
   const cells = pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel);
   const free = cells.map((cell) => cell.energyCost === 0);
+  // Free cells away from the center (Red (1996), Arc Suits, …) only turn on once a path of other cells reaches them.
+  const always = connectedGridCells(pair, [], moveLevel);
+  const start = cells.map((cell) => always.has(cell.cellId));
   const neighbours = cells.map((cell) => cells.flatMap((other, j) => adjacent(cell, other) ? [j] : []));
-  const ids = (selected: ReadonlySet<number>) => [...selected].map((i) => cells[i]!.cellId).sort((a, b) => a - b);
+  /** Free cells turn on by themselves, so a selection lists only the paid ones. */
+  const ids = (selected: ReadonlySet<number>) => [...selected].filter((i) => !free[i]).map((i) => cells[i]!.cellId).sort((a, b) => a - b);
   const energyOf = (selected: ReadonlySet<number>) => [...selected].reduce((sum, i) => sum + cells[i]!.energyCost, 0);
   const base = score([]);
   const cheapestPath = (to: number): ReadonlySet<number> | null => {
     const best = new Map<number, { cost: number; cells: ReadonlySet<number> }>();
-    const open = new Set(cells.flatMap((_, i) => free[i] ? [i] : []));
+    const open = new Set(cells.flatMap((_, i) => start[i] ? [i] : []));
     for (const i of open) best.set(i, { cost: 0, cells: new Set() });
     while (open.size) {
       const v = [...open].reduce((low, w) => best.get(w)!.cost < best.get(low)!.cost ? w : low);
@@ -121,18 +125,19 @@ export function optimizeGridForScore(pair: StructuredPair, moveLevel: PairBuildS
   };
   // What a cell is worth: its cheapest path with and without the cell itself, so that every scored selection is a legal grid.
   const targets = cells.flatMap((_, i) => {
-    const path = free[i] ? null : cheapestPath(i);
-    if (!path) return [];
-    const before = new Set(path); before.delete(i);
+    const path = start[i] ? null : cheapestPath(i);
+    if (!path?.size) return [];
+    // The last cell of the path is the cell itself, or for a free cell the one that connects it.
+    const before = new Set([...path].slice(0, -1));
     return [{ i, gain: score(ids(path)) - score(ids(before)) }];
   }).filter((target) => target.gain > 0).sort((a, b) => b.gain - a.gain || a.i - b.i).slice(0, MAX_TARGET_CELLS).map((target) => target.i);
 
-  // tree[S][v]: cheapest set of paid cells that joins the targets in S and cell v; v = root stands for all free cells together.
+  // tree[S][v]: cheapest set of paid cells that joins the targets in S and cell v; v = root stands for all cells that are always on together.
   const size = cells.length;
   type Tree = { cost: number; cells: ReadonlySet<number> };
   const trees: Array<Array<Tree | undefined>> = Array.from({ length: 1 << targets.length }, () => new Array(size + 1));
   const root = size;
-  const node = (i: number): number => free[i] ? root : i;
+  const node = (i: number): number => start[i] ? root : i;
   const cost = (v: number): number => v === root ? 0 : cells[v]!.energyCost;
   const links = new Map<number, Set<number>>();
   cells.forEach((_, i) => { const from = node(i); links.set(from, new Set([...(links.get(from) ?? []), ...neighbours[i]!.map(node)])); });
@@ -166,8 +171,9 @@ export function optimizeGridForScore(pair: StructuredPair, moveLevel: PairBuildS
     let value = candidate.score;
     for (;;) {
       const left = energyLimit - energyOf(selected);
+      const on = connectedGridCells(pair, ids(selected), moveLevel);
       const reachable = cells.flatMap((cell, i) => free[i] || selected.has(i) || cell.energyCost > left
-        || !neighbours[i]!.some((j) => free[j] || selected.has(j)) ? [] : [i]);
+        || !neighbours[i]!.some((j) => on.has(cells[j]!.cellId)) ? [] : [i]);
       const gains = reachable.map((i) => ({ i, value: score(ids(new Set([...selected, i]))) })).filter((option) => option.value > value)
         .sort((a, b) => (b.value - value) / cells[b.i]!.energyCost - (a.value - value) / cells[a.i]!.energyCost || a.i - b.i);
       if (!gains.length) break;

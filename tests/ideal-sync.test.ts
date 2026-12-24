@@ -5,7 +5,7 @@ import type { TypedMechanic } from '../src/domain/mechanics.js';
 import type { AttackScenario, PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { circleMultiplier } from '../src/engine/action-damage.js';
-import { validateGridSelection } from '../src/engine/grid.js';
+import { activeGridCells, validateGridSelection } from '../src/engine/grid.js';
 import { optimizeDamageGrid, optimizeGridForScore } from '../src/engine/optimize-grid.js';
 import { resolvePassiveMechanics } from '../src/engine/resolve-passives.js';
 import { evaluateAttack, type MechanicsLookup } from '../src/engine/scenario.js';
@@ -72,6 +72,16 @@ test('the score optimizer returns legal grids and finds strong cells behind cell
   const s = scenario(kieran);
   assert.ok(names(optimizeGridForScore(kieran, 5, (selection) => damage(s, selection)).selection).includes('Brainpower'));
   assert.deepEqual(optimizeGridForScore(kieran, 5, () => 1).selection, []);
+});
+
+test('a free cell behind paid ones is reached on a legal path', () => {
+  const red = pairs.find((entry) => entry.id === '10365000000')!;
+  // Glorious Thunder's +500 power: free, but on the far right of the grid.
+  const cell = red.grid.find((entry) => entry.energyCost === 0 && entry.requiredMoveLevel === 4)!.cellId;
+  const best = optimizeGridForScore(red, 5, (selection) => (activeGridCells(red, selection, 5).some((entry) => entry.cellId === cell) ? 2 : 1));
+  assert.equal(best.score, 2);
+  assert.ok(best.energy > 0 && !best.selection.includes(cell));
+  assert.deepEqual(validateGridSelection(red, best.selection, 5).errors, []);
 });
 
 test('a terrain skill written as a spec counts on its terrain only', () => {

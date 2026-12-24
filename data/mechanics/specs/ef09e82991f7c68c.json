@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ef09e82991f7c68c",
+  "passives": [
+    {
+      "id": 18118402,
+      "name": "Debut: Defense ↑ & Sp. Def ↑ 2",
+      "text": "Raises the user’s Defense and Sp. Def by two stat ranks the first time it enters a battle each battle."
+    },
+    {
+      "id": 18118404,
+      "name": "Debut: Defense ↑ & Sp. Def ↑ 4",
+      "text": "Raises the user’s Defense and Sp. Def by four stat ranks the first time it enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user’s Defense and Sp. Def by two stat ranks the first time it enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

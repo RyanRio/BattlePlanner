@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a43d36c27fdf81b1",
+  "passives": [
+    {
+      "id": 19022001,
+      "name": "Sand Summoner",
+      "text": "Causes a sandstorm the first time the user enters a battle each battle. Protects the user from damage from a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a sandstorm the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Protects the user from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

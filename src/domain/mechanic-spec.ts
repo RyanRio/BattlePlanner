@@ -88,6 +88,8 @@ export type TriggerCondition =
   | { kind: 'target-condition'; conditions: string[] }
   /** The owner has one of these status conditions ("while it is asleep"). */
   | { kind: 'user-status'; statuses: string[] }
+  /** Entry only: the owner's HP is full ("if its HP is full when it enters a battle"); an unrecorded HP is full. */
+  | { kind: 'user-hp-full' }
   /** The owner's buddy move has no MP left ("while the remaining MP for its buddy move is zero"). */
   | { kind: 'buddy-move-mp-zero' }
   /** The team's sync buff rank is within [min, max] ("while its team does not have a sync buff" = max 0). */
@@ -646,6 +648,11 @@ function checkRule(c: Checker, v: unknown, path: string): void {
         return;
       }
       if (x.kind === 'buddy-move-mp-zero') return c.keys(x, p, ['kind']);
+      if (x.kind === 'user-hp-full') {
+        c.keys(x, p, ['kind']);
+        if (!isObj(v.on) || v.on.kind !== 'entry') c.fail(p, 'user-hp-full needs the entry event');
+        return;
+      }
       if (x.kind === 'opponents-hit') {
         c.keys(x, p, ['kind', 'count']);
         if (![1, 2, 3].includes(x.count as number)) c.fail(p, 'count must be 1, 2 or 3');
@@ -668,7 +675,7 @@ function checkRule(c: Checker, v: unknown, path: string): void {
         if (!bound(x.min) || !bound(x.max) || (x.min === undefined && x.max === undefined)) c.fail(p, 'min/max must be integers 0–20 (at least one)');
         return;
       }
-      if (x.kind !== 'field-active') return c.fail(p, 'trigger conditions are field-active, opponent-damage-field, target-condition, user-status, buddy-move-mp-zero or team-sync-buff');
+      if (x.kind !== 'field-active') return c.fail(p, 'trigger conditions are field-active, opponent-damage-field, target-condition, user-status, user-hp-full, buddy-move-mp-zero or team-sync-buff');
       c.keys(x, p, ['kind', 'field', 'id']);
       if (!FIELDS.has(String(x.field))) c.fail(p, 'unknown field kind');
       if (typeof x.id !== 'string' || !x.id) c.fail(p, 'id required ("any" for any)');

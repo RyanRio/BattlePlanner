@@ -5139,9 +5139,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "13015001",
-          "reason": "Passive semantics not decoded: Healthy Superhit"
+          "kind": "spec-rule",
+          "family": "5430afa4bddf5c2d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [
+              {
+                "kind": "user-hp-full"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "grant-super-effective-next",
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -21132,9 +21148,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17071301",
-          "reason": "Passive semantics not decoded: Debut: Team Physical Boost 1"
+          "kind": "spec-rule",
+          "family": "74e1cf6da9f0d665",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -21145,9 +21178,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17071302",
-          "reason": "Passive semantics not decoded: Debut: Team Physical Boost 2"
+          "kind": "spec-rule",
+          "family": "74e1cf6da9f0d665",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -21405,9 +21455,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17072201",
-          "reason": "Passive semantics not decoded: Debut: Team Sleep"
+          "kind": "spec-rule",
+          "family": "a96b24963af0f6ac",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "asleep",
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -22497,9 +22563,9 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17077101",
-          "reason": "Passive semantics not decoded: Debut: Damage Guard Next"
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
         }
       ]
     },
@@ -23306,9 +23372,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17081202",
-          "reason": "Passive semantics not decoded: Debut: Team Special Boost 2"
+          "kind": "spec-rule",
+          "family": "b5ac62971e6bde84",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -24578,9 +24661,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17087305",
-          "reason": "Passive semantics not decoded: Debut: Team Sync Move Boost 5"
+          "kind": "spec-rule",
+          "family": "009b51bb0e74447f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "sync",
+                "ranks": 5,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -25997,9 +26097,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17094403",
-          "reason": "Passive semantics not decoded: Entry: Physical & Special Boost 3"
+          "kind": "spec-rule",
+          "family": "85a468133fce87f2",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 3,
+                "target": "self"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -26010,9 +26130,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17094405",
-          "reason": "Passive semantics not decoded: Entry: Physical & Special Boost 5"
+          "kind": "spec-rule",
+          "family": "85a468133fce87f2",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 5,
+                "target": "self"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 5,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -27195,9 +27335,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "17100102",
-          "reason": "Passive semantics not decoded: Entry: Team Physical Boost 2"
+          "kind": "spec-rule",
+          "family": "15f95021c2886a87",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -30505,9 +30659,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18045601",
-          "reason": "Passive semantics not decoded: Sentry Entry 1"
+          "kind": "spec-rule",
+          "family": "e5324908d87a6f0e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -30518,9 +30686,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18045602",
-          "reason": "Passive semantics not decoded: Sentry Entry 2"
+          "kind": "spec-rule",
+          "family": "e5324908d87a6f0e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -30531,9 +30713,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18045606",
-          "reason": "Passive semantics not decoded: Sentry Entry 6"
+          "kind": "spec-rule",
+          "family": "e5324908d87a6f0e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 6,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -30852,9 +31048,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18046101",
-          "reason": "Passive semantics not decoded: Bedazzle 1"
+          "kind": "spec-rule",
+          "family": "429ccc6c41292be1",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "accuracy",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -31094,9 +31304,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18046601",
-          "reason": "Passive semantics not decoded: Wise Entry 1"
+          "kind": "spec-rule",
+          "family": "e76b7f73197984cf",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -31107,9 +31331,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18046602",
-          "reason": "Passive semantics not decoded: Wise Entry 2"
+          "kind": "spec-rule",
+          "family": "e76b7f73197984cf",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -31120,9 +31358,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18046701",
-          "reason": "Passive semantics not decoded: Befuddle 1"
+          "kind": "spec-rule",
+          "family": "ae69af405456c88e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -31133,9 +31385,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18046702",
-          "reason": "Passive semantics not decoded: Befuddle 2"
+          "kind": "spec-rule",
+          "family": "ae69af405456c88e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": 2,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -32286,9 +32552,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18050801",
-          "reason": "Passive semantics not decoded: Impose 1"
+          "kind": "spec-rule",
+          "family": "01badf8e2fa5156c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "evasiveness",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -32723,9 +33003,20 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18080401",
-          "reason": "Passive semantics not decoded: Fresh Start"
+          "kind": "spec-rule",
+          "family": "e64cd98b62718eaf",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reset-lowered-stats"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33240,9 +33531,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18093001",
-          "reason": "Passive semantics not decoded: Team Pinpoint Entry 1"
+          "kind": "spec-rule",
+          "family": "1cf7c2c42c1348d0",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33253,9 +33558,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18093002",
-          "reason": "Passive semantics not decoded: Team Pinpoint Entry 2"
+          "kind": "spec-rule",
+          "family": "1cf7c2c42c1348d0",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33266,9 +33585,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18093101",
-          "reason": "Passive semantics not decoded: Team Fierce Entry 1"
+          "kind": "spec-rule",
+          "family": "29e7b2adc5585250",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33279,9 +33612,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18093102",
-          "reason": "Passive semantics not decoded: Team Fierce Entry 2"
+          "kind": "spec-rule",
+          "family": "29e7b2adc5585250",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33789,9 +34136,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18094801",
-          "reason": "Passive semantics not decoded: Guarded Entry 1"
+          "kind": "spec-rule",
+          "family": "bdde10630d0d1463",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33802,9 +34169,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18094803",
-          "reason": "Passive semantics not decoded: Guarded Entry 3"
+          "kind": "spec-rule",
+          "family": "bdde10630d0d1463",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 3,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -34497,9 +34884,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18098902",
-          "reason": "Passive semantics not decoded: Dismay 2"
+          "kind": "spec-rule",
+          "family": "93416562eab7fadd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": 2,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -34996,9 +35400,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18101201",
-          "reason": "Passive semantics not decoded: Team Sentry Entry 1"
+          "kind": "spec-rule",
+          "family": "d6e4ad3b5a19d4c1",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -35009,9 +35427,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18101202",
-          "reason": "Passive semantics not decoded: Team Sentry Entry 2"
+          "kind": "spec-rule",
+          "family": "d6e4ad3b5a19d4c1",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -35022,9 +35454,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18101301",
-          "reason": "Passive semantics not decoded: Team Wise Entry 1"
+          "kind": "spec-rule",
+          "family": "2c90c36c82ba1501",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -35035,9 +35481,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18101302",
-          "reason": "Passive semantics not decoded: Team Wise Entry 2"
+          "kind": "spec-rule",
+          "family": "2c90c36c82ba1501",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -37690,9 +38150,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18114202",
-          "reason": "Passive semantics not decoded: Entry: Attack ↑ & Speed ↑ 2"
+          "kind": "spec-rule",
+          "family": "22d4d685a4439d47",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -37759,9 +38239,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18114704",
-          "reason": "Passive semantics not decoded: Entry: Sp. Atk ↑ & Speed ↑ 4"
+          "kind": "spec-rule",
+          "family": "d3f9e9a314e6f221",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -37973,9 +38473,23 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18115702",
-          "reason": "Passive semantics not decoded: Entry: Team Evasiveness ↑ 2"
+          "kind": "spec-rule",
+          "family": "a20d542767f0f9ff",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38139,9 +38653,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18116604",
-          "reason": "Passive semantics not decoded: Entry: Sp. Atk ↑ & Sp. Def ↑ 4"
+          "kind": "spec-rule",
+          "family": "dcbe4f3002d87441",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38413,9 +38947,29 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18117704",
-          "reason": "Passive semantics not decoded: Entry: Sp. Atk ↑ & Evasiveness ↑ 4"
+          "kind": "spec-rule",
+          "family": "a88a4ee340c34fe2",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38591,9 +39145,32 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18118402",
-          "reason": "Passive semantics not decoded: Debut: Defense ↑ & Sp. Def ↑ 2"
+          "kind": "spec-rule",
+          "family": "ef09e82991f7c68c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38604,9 +39181,32 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18118404",
-          "reason": "Passive semantics not decoded: Debut: Defense ↑ & Sp. Def ↑ 4"
+          "kind": "spec-rule",
+          "family": "ef09e82991f7c68c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 4,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38736,9 +39336,62 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18119001",
-          "reason": "Passive semantics not decoded: Debut: 7 Stats ↑ 1"
+          "kind": "spec-rule",
+          "family": "5d670188863ec633",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 1,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38749,9 +39402,62 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18119002",
-          "reason": "Passive semantics not decoded: Debut: 7 Stats ↑ 2"
+          "kind": "spec-rule",
+          "family": "5d670188863ec633",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 2,
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -38931,9 +39637,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18120402",
-          "reason": "Passive semantics not decoded: Debut: Attack ↑ 2"
+          "kind": "spec-rule",
+          "family": "046fcf8a2c8e1027",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -39769,9 +40492,62 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18123601",
-          "reason": "Passive semantics not decoded: Debut: Team 7 Stats ↑ 1"
+          "kind": "spec-rule",
+          "family": "3b9eb3a637956f64",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -40593,9 +41369,32 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18126703",
-          "reason": "Passive semantics not decoded: Debut: Team Defense ↑ & Sp. Def ↑ 3"
+          "kind": "spec-rule",
+          "family": "48eb8bd7084c2ab4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 3,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 3,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -40624,9 +41423,42 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18126803",
-          "reason": "Passive semantics not fully decoded: Entry: Attack ↑6 & Crit Rate ↑3"
+          "kind": "spec-rule",
+          "family": "9286a18da55514b5",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "9286a18da55514b5",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "criticalRate",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -41025,9 +41857,46 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "18128203",
-          "reason": "Passive semantics not fully decoded: Debut: Sync CD ↓3 & Crit Rate ↑3"
+          "kind": "spec-rule",
+          "family": "036112846662d8a4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 3
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "036112846662d8a4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "criticalRate",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -41989,9 +42858,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19020301",
-          "reason": "Passive semantics not decoded: Cold Front"
+          "kind": "spec-rule",
+          "family": "28b48bc6924789ef",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "hail"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42015,9 +42900,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19020601",
-          "reason": "Passive semantics not decoded: Sunburst"
+          "kind": "spec-rule",
+          "family": "67bdece2acc9ac5b",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "sun"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42028,9 +42929,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19020701",
-          "reason": "Passive semantics not decoded: Downpour"
+          "kind": "spec-rule",
+          "family": "fa037747aaa39f2e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "rain"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42093,9 +43010,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19021001",
-          "reason": "Passive semantics not decoded: Sand Kicker"
+          "kind": "spec-rule",
+          "family": "fd3dcc4bcd69a06c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "sandstorm"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42273,9 +43206,30 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19022001",
-          "reason": "Passive semantics not decoded: Sand Summoner"
+          "kind": "spec-rule",
+          "family": "a43d36c27fdf81b1",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "sandstorm"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
         }
       ]
     },
@@ -42463,9 +43417,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19023001",
-          "reason": "Passive semantics not decoded: Steel Surroundings"
+          "kind": "spec-rule",
+          "family": "157503761131b5ac",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Steel Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42560,9 +43530,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19023601",
-          "reason": "Passive semantics not fully decoded: Landing Pad"
+          "kind": "spec-rule",
+          "family": "34ce0417d0b9152c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Flying Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42671,6 +43657,27 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "22ca63cce0104537",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Electric Terrain"
+              }
+            ]
+          }
+        },
+        {
           "kind": "field-duration-extension",
           "field": "Electric Terrain",
           "seconds": 50
@@ -42684,9 +43691,30 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19024305",
-          "reason": "Passive semantics not fully decoded: Fairy Zone Debut & Extension 5"
+          "kind": "spec-rule",
+          "family": "2019bf5844d59b27",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fairy Zone"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "field-duration-extension",
+          "field": "Fairy Zone",
+          "seconds": 50
         }
       ]
     },
@@ -42696,6 +43724,27 @@
       "description": "Turns the field of play’s terrain into Grassy Terrain the first time the user enters a battle each battle. Extends the duration of Grassy Terrain when the terrain turns into Grassy Terrain while the user is on the field.",
       "childIds": [],
       "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "95a7d9dffee0fc7c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Grassy Terrain"
+              }
+            ]
+          }
+        },
         {
           "kind": "field-duration-extension",
           "field": "Grassy Terrain",
@@ -42709,6 +43758,27 @@
       "description": "Turns the field of play’s terrain into Psychic Terrain the first time the user enters a battle each battle. Extends the duration of Psychic Terrain when the terrain turns into Psychic Terrain while the user is on the field.",
       "childIds": [],
       "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "f4be2cc1af0249bc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Psychic Terrain"
+              }
+            ]
+          }
+        },
         {
           "kind": "field-duration-extension",
           "field": "Psychic Terrain",
@@ -42788,9 +43858,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19025101",
-          "reason": "Passive semantics not decoded: Arctic Arrival"
+          "kind": "spec-rule",
+          "family": "579557716c21801c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Ice Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42853,9 +43939,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19025501",
-          "reason": "Passive semantics not decoded: Debut: Ghost Zone"
+          "kind": "spec-rule",
+          "family": "50a104e09da5e930",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Ghost Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -43298,9 +44400,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19028001",
-          "reason": "Passive semantics not decoded: Debut: Electric Terrain"
+          "kind": "spec-rule",
+          "family": "c23d202f9661a050",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Electric Terrain"
+              }
+            ]
+          }
         }
       ]
     },
@@ -43402,9 +44520,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19028701",
-          "reason": "Passive semantics not decoded: Debut: Dark Zone"
+          "kind": "spec-rule",
+          "family": "76c54a36a3b10e2c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Dark Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -43571,9 +44705,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19029801",
-          "reason": "Passive semantics not decoded: Debut: Grassy Terrain"
+          "kind": "spec-rule",
+          "family": "0d795bd69c1a28a9",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Grassy Terrain"
+              }
+            ]
+          }
         }
       ]
     },
@@ -43796,9 +44946,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19051301",
-          "reason": "Passive semantics not decoded: Debut: Psychic Terrain"
+          "kind": "spec-rule",
+          "family": "d57970e013bbc51d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Psychic Terrain"
+              }
+            ]
+          }
         }
       ]
     },
@@ -43892,9 +45058,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19051801",
-          "reason": "Passive semantics not decoded: Debut: Poison DF"
+          "kind": "spec-rule",
+          "family": "5ceca0a1a50dfca8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "damage-field",
+                "id": "Poison Damage Field"
+              }
+            ]
+          }
         }
       ]
     },
@@ -43999,9 +45181,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19052601",
-          "reason": "Passive semantics not decoded: Debut: Bug Zone"
+          "kind": "spec-rule",
+          "family": "2c46dd120fb0116d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Bug Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -45446,9 +46644,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19059801",
-          "reason": "Passive semantics not decoded: Debut: Fighting Zone"
+          "kind": "spec-rule",
+          "family": "893039effe5dc2bd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fighting Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -46313,8 +47527,29 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "9e6ecd982b64f3f2",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "sun"
+              }
+            ]
+          }
+        },
+        {
           "kind": "field-duration-extension",
-          "field": "sunny weather",
+          "field": "sun",
           "seconds": 50
         }
       ]
@@ -46993,9 +48228,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19069901",
-          "reason": "Passive semantics not fully decoded: Debut: EX Flying Zone"
+          "kind": "spec-rule",
+          "family": "e41364a6374e12ff",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Flying Zone",
+                "variant": "ex"
+              }
+            ]
+          }
         }
       ]
     },
@@ -47163,9 +48415,26 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19071001",
-          "reason": "Passive semantics not decoded: Debut: EX Grassy Terrain"
+          "kind": "spec-rule",
+          "family": "78b599ce6b261f85",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Grassy Terrain",
+                "variant": "ex"
+              }
+            ]
+          }
         }
       ]
     },
@@ -47274,9 +48543,22 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19071601",
-          "reason": "Passive semantics not decoded: Entry: Kanto C (Phys) on Field"
+          "kind": "spec-rule",
+          "family": "77a059c2b9d5c3bd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kanto Circle (Physical)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -47287,9 +48569,22 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "19071701",
-          "reason": "Passive semantics not decoded: Entry: Kalos C (Phys) on Field"
+          "kind": "spec-rule",
+          "family": "a49bd99bc3100ccc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Kalos Circle (Physical)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53527,9 +54822,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "33010901",
-          "reason": "Passive semantics not decoded: Debut: Ground S-Tera"
+          "kind": "spec-rule",
+          "family": "ac26317df8f1366e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "sync-terastallize",
+                "type": "Ground"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53596,9 +54906,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "33011401",
-          "reason": "Passive semantics not decoded: Debut: Ghost S-Tera"
+          "kind": "spec-rule",
+          "family": "0e7f360901be2cec",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "sync-terastallize",
+                "type": "Ghost"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53637,9 +54962,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "33011601",
-          "reason": "Passive semantics not decoded: Debut: Dark S-Tera"
+          "kind": "spec-rule",
+          "family": "211767a2b719f739",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "sync-terastallize",
+                "type": "Dark"
+              }
+            ]
+          }
         }
       ]
     },
@@ -53820,9 +55160,14 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99011501",
-          "reason": "Passive semantics not decoded: Ash’s Tenacity"
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
         }
       ]
     },
@@ -53833,9 +55178,44 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99011601",
-          "reason": "Passive semantics not decoded: Cynthia’s Aura"
+          "kind": "spec-rule",
+          "family": "ef4d916c6ecce24c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fighting Zone"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "ef4d916c6ecce24c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fighting Zone"
+              }
+            ]
+          }
         }
       ]
     },
@@ -54640,9 +56020,47 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99016001",
-          "reason": "Passive semantics not decoded: Top Champion’s Pressure"
+          "kind": "spec-rule",
+          "family": "e8f1f69b34aff208",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Poison Zone"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "e8f1f69b34aff208",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ]
+          }
         }
       ]
     },
@@ -54799,8 +56217,51 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "guaranteed-critical",
-          "scope": "move-and-sync"
+          "kind": "spec-rule",
+          "family": "74a0496f2b0b85fc",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "bypass-target-protection",
+              "ignores": [
+                "miss"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "74a0496f2b0b85fc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "74a0496f2b0b85fc",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "guaranteed-critical",
+              "scope": "move-and-sync"
+            }
+          }
         }
       ]
     },
@@ -55044,9 +56505,36 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99018201",
-          "reason": "Passive semantics not decoded: What I Learned from My Adventure"
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Free Move Next only removes the move-gauge cost of the next move; ignored by user policy."
+        },
+        {
+          "kind": "spec-rule",
+          "family": "28cb0c709bdeaef7",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },
@@ -55908,9 +57396,24 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99022701",
-          "reason": "Passive semantics not decoded: Blue Power Awakening"
+          "kind": "spec-rule",
+          "family": "5f63b9fb93dd13cc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "change-form",
+                "form": "Primal Kyogre"
+              }
+            ]
+          }
         }
       ]
     },
@@ -57018,9 +58521,30 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99029001",
-          "reason": "Passive semantics not decoded: The Season of Growth Begins"
+          "kind": "spec-rule",
+          "family": "95a7d9dffee0fc7c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Grassy Terrain"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "field-duration-extension",
+          "field": "Grassy Terrain",
+          "seconds": 30
         }
       ]
     },

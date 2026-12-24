@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "28b48bc6924789ef",
+  "passives": [
+    {
+      "id": 19020301,
+      "name": "Cold Front",
+      "text": "Causes a hailstorm the first time the user enters the battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a hailstorm the first time the user enters the battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "hail"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

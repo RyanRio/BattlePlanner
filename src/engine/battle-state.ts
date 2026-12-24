@@ -1136,6 +1136,10 @@ function specTriggerOpponents(state: PlannerBattleState, conditions: readonly Tr
       if (!(owner?.statusConditions ?? []).some((c) => condition.statuses.includes(c.trim().toLowerCase()))) return null;
       continue;
     }
+    if (condition.kind === 'user-hp-full') {
+      if ((owner?.currentHPPercent ?? 100) < 100) return null;
+      continue;
+    }
     if (condition.kind === 'buddy-move-mp-zero') {
       // A buddy move that was never used still has its MP.
       if (!(owner?.buddyMoveIds ?? []).some((id) => owner!.remainingUses[id] === 0)) return null;

@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d6e4ad3b5a19d4c1",
+  "passives": [
+    {
+      "id": 18101201,
+      "name": "Team Sentry Entry 1",
+      "text": "Raises the Defense of all allied sync pairs by one stat rank when the user enters a battle."
+    },
+    {
+      "id": 18101202,
+      "name": "Team Sentry Entry 2",
+      "text": "Raises the Defense of all allied sync pairs by two stat ranks when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense of all allied sync pairs by one stat rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

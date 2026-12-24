@@ -1,0 +1,56 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f4be2cc1af0249bc",
+  "passives": [
+    {
+      "id": 19024505,
+      "name": "Psychic Terrain Debut & Extension 5",
+      "text": "Turns the field of play’s terrain into Psychic Terrain the first time the user enters a battle each battle. Extends the duration of Psychic Terrain when the terrain turns into Psychic Terrain while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s terrain into Psychic Terrain the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Extends the duration of Psychic Terrain when the terrain turns into Psychic Terrain while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "terrain",
+          "id": "Psychic Terrain",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

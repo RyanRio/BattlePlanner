@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "28cb0c709bdeaef7",
+  "passives": [
+    {
+      "id": 99018201,
+      "name": "What I Learned from My Adventure",
+      "text": "Applies the Enduring effect to all allied sync pairs the first time the user enters a battle each battle. Applies the Free Move Next effect to the user when its attack move is successful. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to all allied sync pairs the first time the user enters a battle each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side; user policy (2026-12-04) ignores protection clauses."
+      }
+    },
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Free Move Next only removes the move-gauge cost of the next move; ignored by user policy."
+      }
+    },
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

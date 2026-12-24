@@ -3,7 +3,7 @@
 // gets before it falls, and whether the gauge keeps up, are the caller's assumptions (maxActions, maxGauge).
 import type { PlannerAction } from '../domain/battle-state.js';
 import { effectiveAttackGaugeCost, resolveVariableGaugeAction } from '../engine/battle-state.js';
-import { commitAction, damagePreview, defaultSelection, previewAction, type BattleSession } from '../engine/battle-session.js';
+import { aliveEnemies, commitAction, damagePreview, defaultSelection, previewAction, type BattleSession } from '../engine/battle-session.js';
 import { moveActive } from '../engine/move-activation.js';
 
 /** The game's cap on one hit's damage to one opponent. */
@@ -21,6 +21,11 @@ export interface RotationSearchOptions {
   /** HP per opponent, in the session's order: damage beyond it does not count. */
   enemyHp?: readonly number[];
   allow?: (action: PlannerAction) => boolean;
+  /**
+   * Marks the opponents that are down as fainted, given the average damage each has taken so far (in the session's order). Called after
+   * every action; the rotation ends when nobody is left standing. Left out: opponents never faint.
+   */
+  settle?: (session: BattleSession, perEnemy: readonly number[]) => BattleSession;
 }
 export interface RotationStep { action: PlannerAction; damage: number[]; gauge: number }
 export interface RotationResult {
@@ -40,7 +45,7 @@ const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined
 /** What the next actions depend on; the order that led here does not matter. */
 function stateKey(node: Node): string {
   const { history: _history, fieldApplications: _applications, specChoices: _choices, elapsedSeconds: _elapsed, actionIndex: _index, fields, ...battle } = node.s.battle;
-  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions]), node.gauge]);
+  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge]);
 }
 
 /** Average capped damage of an action to each opponent, in the session's enemy order. */
@@ -61,18 +66,19 @@ function canUse(s: BattleSession, action: PlannerAction): boolean {
   return (!action.maximumUses || (left ?? action.maximumUses) > 0) && moveActive(s, action) === true;
 }
 
-/** Actions possible now, with "uses up to N slots" moves at their maximum. */
-export const rotationMoves = (s: BattleSession): PlannerAction[] => s.actions.filter((action) => canUse(s, action))
+/** Actions possible now, with "uses up to N slots" moves at their maximum; none once every opponent has fainted. */
+export const rotationMoves = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).length ? s.actions : []).filter((action) => canUse(s, action))
   .map((action) => action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action);
 
 /** One step, without keeping the battle's history (the search only needs the state). */
-function step(node: Node, action: PlannerAction, hp: readonly number[] | undefined): Node {
+function step(node: Node, action: PlannerAction, { enemyHp: hp, settle }: RotationSearchOptions): Node {
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview) });
-  const s: BattleSession = { ...committed, history: [], battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const damage = damageOf(node.s, preview);
   const gauge = gaugeCost(node.s, action);
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
+  const after: BattleSession = { ...committed, history: [], battle: { ...committed.battle, history: [], fieldApplications: [] } };
+  const s = settle ? settle(after, perEnemy) : after;
   return { s, steps: [...node.steps, { action, damage, gauge }], perEnemy, total: credited(perEnemy, hp), gauge: node.gauge + gauge, promise: 0 };
 }
 
@@ -81,7 +87,7 @@ function step(node: Node, action: PlannerAction, hp: readonly number[] | undefin
  * too. Attacks not possible yet (sync countdown, locked, or replacing a move still to be used) count for less.
  */
 function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: PlannerAction) => boolean): number {
-  if (!actionsLeft) return 0;
+  if (!actionsLeft || !aliveEnemies(s).length) return 0;
   const hits: number[] = [];
   for (const action of s.actions) {
     if (!action.damageCategory || !allow(action)) continue;
@@ -119,7 +125,7 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
     const next = new Map<string, Node>();
     for (const node of frontier) for (const action of rotationMoves(node.s)) {
       if (!allow(action)) continue;
-      const reached = step(node, action, options.enemyHp);
+      const reached = step(node, action, options);
       if (reached.gauge > maxGauge) continue;
       const key = stateKey(reached);
       if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
@@ -139,7 +145,7 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
     if (depth === options.maxActions || !frontier.length) found.push(...ranked.map((group) => group.reduce((a, b) => b.total > a.total ? b : a)));
   }
   const best = improve(empty, found.sort((a, b) => b.total - a.total).slice(0, options.starts ?? 4), options, allow, maxGauge);
-  return { session: replay(start, best.steps.map((entry) => entry.action)), steps: best.steps, perEnemy: best.perEnemy, total: best.total, gauge: best.gauge };
+  return { session: replay(start, best.steps.map((entry) => entry.action), options.settle), steps: best.steps, perEnemy: best.perEnemy, total: best.total, gauge: best.gauge };
 }
 
 /**
@@ -191,17 +197,23 @@ function pathOf(empty: Node, actions: readonly PlannerAction[], unchanged: numbe
   for (const action of actions.slice(path.length - 1)) {
     if (path.length > options.maxActions) break;
     const node = path.at(-1)!;
+    if (!aliveEnemies(node.s).length) break;
     if (!canUse(node.s, action)) continue;
-    const reached = step(node, action, options.enemyHp);
+    const reached = step(node, action, options);
     if (reached.gauge <= maxGauge) path.push(reached);
   }
   return path;
 }
 
 /** The same actions on the full session, with history: what the simulator shows and saves. */
-export function replay(start: BattleSession, actions: readonly PlannerAction[]): BattleSession {
+export function replay(start: BattleSession, actions: readonly PlannerAction[], settle?: RotationSearchOptions['settle']): BattleSession {
+  let perEnemy = start.enemies.map(() => 0);
   return actions.reduce((s, action) => {
     const preview = previewAction(s, action);
-    return commitAction(s, preview, { selected: defaultSelection(preview) });
+    const after = commitAction(s, preview, { selected: defaultSelection(preview) });
+    if (!settle) return after;
+    const damage = damageOf(s, preview);
+    perEnemy = perEnemy.map((sum, index) => sum + damage[index]!);
+    return settle(after, perEnemy);
   }, start);
 }

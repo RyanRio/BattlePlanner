@@ -197,6 +197,7 @@ export function evaluateActionDamage(
       ...(pairState?.syncTeraTypeId !== undefined ? { syncTeraTypeId: pairState.syncTeraTypeId } : {}),
       weaknessTypeId: context.weaknessTypeId,
       syncsUsed: pairState?.syncsUsed ?? 0,
+      ...(before.opponentEntryRebuffsApplied ? { entryRebuffsApplied: true } : {}),
       ...(action.multistrike && action.selectedOutcomeIds?.some((id) => id.startsWith(`hits:${action.id}:`)) ? { hits: pickedHits(action) } : {}),
     },
   }, context.mechanics);

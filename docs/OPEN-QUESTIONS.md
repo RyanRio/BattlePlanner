@@ -31,7 +31,6 @@ Resolved: Team Skills always use level 4 and therefore do not need an owned-rost
   buffs, 10 ranks of Special Moves ↑ Next, Special Break the 50% cheer and the gear; −2 Electric rebuff is left from the opener. With all
   of that the engine gives about 6.2M, a missing factor of 1.108. Not adjusted. Not known: Hilbert's grid, the exact % of two gear lines.
 - Whether Def / Sp. Def drops and status conditions also stay on Gym Battle enemies between runs. Only type rebuff is confirmed.
-- Whether Arc Suit Kieran's Paldea Circle (Special) from the first sync already counts for that sync. Assumed not.
 
 ## Data/provider questions
 

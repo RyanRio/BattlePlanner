@@ -450,6 +450,24 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
       applyEffect(current, { kind: 'raise-type-rebuff', typeId: mechanic.typeId, ranks: mechanic.ranks, target: { pairId: member.pairId } }, member.pairId);
       continue;
     }
+    if (mechanic.kind === 'type-rebuff-change') {
+      const typeId = typeIdByName(mechanic.type);
+      const owner = pairState(current, member.pairId);
+      const key = 'rebuff:' + mechanicIndex + ':' + JSON.stringify(mechanic);
+      // Without opponents there is nobody to lower; damage then adds the attacker's own drop itself.
+      if (mechanic.target === 'opponents' && !opponents.length || owner.entryStatsUsed?.includes(key)) continue;
+      owner.entryStatsUsed = [...(owner.entryStatsUsed ?? []), key];
+      if (mechanic.target === 'allies') {
+        applyEffect(current, { kind: 'raise-type-rebuff', typeId, ranks: mechanic.ranks, target: 'all-allies' }, member.pairId);
+        continue;
+      }
+      current.opponentRebuffRanks = { ...current.opponentRebuffRanks };
+      for (const target of opponents) {
+        const ranks = current.opponentRebuffRanks[target.targetId] = { ...(current.opponentRebuffRanks[target.targetId] ?? target.typeRebuffRanks) };
+        ranks[typeId] = Math.max(-3, Math.min(3, (ranks[typeId] ?? 0) + mechanic.ranks));
+      }
+      continue;
+    }
     if (mechanic.kind === 'entry-self-stat') {
       const owner = pairState(current, member.pairId);
       const key = 'self:' + mechanicIndex + ':' + JSON.stringify(mechanic);
@@ -491,6 +509,7 @@ export function applyTeamEntryMechanics(current: PlannerBattleState, team: Comba
     const reduction = Math.min(mechanic.maximum, mechanic.base + Math.max(0, count - 1) * mechanic.perAdditionalPair);
     reductions.set(mechanic.stackingKey, Math.max(reductions.get(mechanic.stackingKey) ?? 0, reduction));
   }
+  if (opponents.length) current.opponentEntryRebuffsApplied = true;
   const teamMechanics = new Map(team.map(member => [member.pairId, member.mechanics as readonly TypedMechanic[]]));
   const entryExtend = <T extends TimedField>(field: T) => withFieldExtension(field, teamMechanics);
   runSpecTriggers(current, { kind: 'entry' }, teamMechanics, { hit: [], all: opponents }, entryExtend);

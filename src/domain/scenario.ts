@@ -150,6 +150,8 @@ export interface AttackState {
   syncTeraTypeId?: number;
   /** Sync moves the attacker has used before this action (battle replay); omitted = none yet (battle start). */
   syncsUsed?: number;
+  /** The enemy's rebuff ranks already include the entry passives' drops; omitted = the attacker's own is added to them. */
+  entryRebuffsApplied?: boolean;
   /** Hits of a Multistrike move (the user's pick); omitted = its certain minimum. */
   hits?: number;
   /** Opponent weakness; required to recompute super-effectiveness when a passive changes the move's type. */

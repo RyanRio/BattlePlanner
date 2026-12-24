@@ -76,8 +76,11 @@ roll with the 9,999,999 cap per hit, optionally limited to each enemy's HP. Chan
 The result is a strong rotation, not a proven best one. There is no clock: `maxActions` and `maxGauge` stand for how long the team
 survives and how much gauge it gets, and both are the caller's assumptions. All single-target attacks go to the session's target.
 
+Type rebuff stays on the enemies between the runs of a conga (Ryan, 2026-12-24), so a later run starts with
+`enemy.typeRebuffRanks` set to what the runs before it left.
+
 `tests/rotation-search.test.ts` replays the two electric rotations Ryan typed out (2026-12-23) and checks Glorious Thunder against
-the damage seen in game.
+the damage seen in game. The repeat run is still 12% below his video (`docs/OPEN-QUESTIONS.md`).
 
 ## Exactness boundary
 

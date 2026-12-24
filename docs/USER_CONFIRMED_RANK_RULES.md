@@ -29,3 +29,4 @@ attach this evidence to the saved attempt.
 - Trained Mind 3: undoes 30% of a lowered Sp. Def.
 - The rule "Increases the damage allies deal with supereffective attacks by 50%" is an additive power boost. PoMaTools adds
   its Gym Battle +50% (`gvg_cheer_up`) to the same sum as passive boosts.
+- Type rebuff stays on the enemies between runs of the same battle, so the next team starts with it (confirmed December 24, 2026).

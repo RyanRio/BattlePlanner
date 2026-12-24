@@ -551,7 +551,8 @@ export function effectiveAttackGaugeCost(
   current?: PlannerBattleState,
 ): number {
   let gaugeCost = action.gaugeCost;
-  const costModifiers = actorMechanics.filter((mechanic) => mechanic.kind === 'attack-move-gauge-cost-add');
+  const costModifiers = actorMechanics.filter((mechanic): mechanic is Extract<TypedMechanic, { kind: 'attack-move-gauge-cost-add' }> => mechanic.kind === 'attack-move-gauge-cost-add'
+    && (!mechanic.moveIds || mechanic.moveIds.includes(Number(action.id.split('@')[0]))));
   for (const mechanic of costModifiers) {
     if (!Number.isInteger(mechanic.amount) || mechanic.amount <= 0) {
       throw new Error('Attack move gauge cost increase must be a positive integer.');
@@ -1134,6 +1135,10 @@ function specTriggerOpponents(state: PlannerBattleState, conditions: readonly Tr
   for (const condition of conditions) {
     if (condition.kind === 'user-status') {
       if (!(owner?.statusConditions ?? []).some((c) => condition.statuses.includes(c.trim().toLowerCase()))) return null;
+      continue;
+    }
+    if (condition.kind === 'user-hp-full') {
+      if ((owner?.currentHPPercent ?? 100) < 100) return null;
       continue;
     }
     if (condition.kind === 'buddy-move-mp-zero') {

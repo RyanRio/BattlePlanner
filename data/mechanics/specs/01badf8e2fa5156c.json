@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "01badf8e2fa5156c",
+  "passives": [
+    {
+      "id": 18050801,
+      "name": "Impose 1",
+      "text": "Lowers the evasiveness of all opposing sync pairs by one stat rank when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the evasiveness of all opposing sync pairs by one stat rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

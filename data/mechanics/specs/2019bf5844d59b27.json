@@ -1,0 +1,56 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2019bf5844d59b27",
+  "passives": [
+    {
+      "id": 19024305,
+      "name": "Fairy Zone Debut & Extension 5",
+      "text": "Turns the field of play’s zone into a Fairy Zone the first time the user enters a battle each battle. (A Fairy Zone powers up Fairy-type attacks.) Extends the duration of the Fairy Zone when the zone turns into a Fairy Zone while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s zone into a Fairy Zone the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Extends the duration of the Fairy Zone when the zone turns into a Fairy Zone while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "zone",
+          "id": "Fairy Zone",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

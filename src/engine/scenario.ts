@@ -369,7 +369,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     enemy: scenario.enemy, rebuffRanks: effectiveRebuffs, superEffective, escalatingMultistrike: multistrike?.escalating === true });
   for (const reason of textPower.unsupported) warnings.push({ code: 'unsupported-move-power',
     message: `${move.name}'s own power change is not calculated: ${reason}.`, sourceId: String(rawMove.id) });
-  const powerMultipliers = resolveMovePowerMultipliers(passiveMechanics, isSync, move.typeId, isMaxMove);
+  const powerMultipliers = resolveMovePowerMultipliers(passiveMechanics, isSync, move.typeId, isMaxMove, rawMove.id);
   const superawakeningPowerPercent = isSync || isMaxMove ? superawakening.syncPowerPercent : superawakening.movePowerPercent;
   const hitDamage = (hitPower: number) => calculateDamage({
     basePower: move.basePower,

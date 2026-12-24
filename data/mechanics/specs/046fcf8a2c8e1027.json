@@ -3,6 +3,11 @@
   "family": "046fcf8a2c8e1027",
   "passives": [
     {
+      "id": 18120402,
+      "name": "Debut: Attack ↑ 2",
+      "text": "Raises the user’s Attack by two stat ranks the first time it enters a battle each battle."
+    },
+    {
       "id": 18120406,
       "name": "Debut: Attack ↑ 6",
       "text": "Raises the user’s Attack by six stat ranks the first time it enters a battle each battle."

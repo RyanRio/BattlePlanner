@@ -88,6 +88,8 @@ export type TriggerCondition =
   | { kind: 'target-condition'; conditions: string[] }
   /** The owner has one of these status conditions ("while it is asleep"). */
   | { kind: 'user-status'; statuses: string[] }
+  /** Entry only: the owner's HP is full ("if its HP is full when it enters a battle"); an unrecorded HP is full. */
+  | { kind: 'user-hp-full' }
   /** The owner's buddy move has no MP left ("while the remaining MP for its buddy move is zero"). */
   | { kind: 'buddy-move-mp-zero' }
   /** The team's sync buff rank is within [min, max] ("while its team does not have a sync buff" = max 0). */
@@ -223,6 +225,10 @@ export type SpecModifier<A = Amount> =
    */
   | { kind: 'rank-scaled-damage-boost'; scope: DamageScope; subject: 'attacker' | 'target'; stat: OpponentStat;
       direction: 'raised' | 'lowered'; perRank: A }
+  /** "Increases the amount of move gauge slots needed to use attack moves by one" (only `moveIds` when given). holder self, no conditions. */
+  | { kind: 'attack-gauge-cost'; slots: A; moveIds?: number[] }
+  /** The "and powers up moves" of those passives: multiplies move power before the grid's (Pomatools), not an additive boost. holder self, no conditions. */
+  | { kind: 'move-power-multiplier'; multiplier: A; moveIds?: number[] }
   /** Extends a field's duration by `seconds` when it is applied while the holder is on the field. */
   | { kind: 'field-extension'; field: FieldKind | 'damage-field'; id: string; seconds: A };
 
@@ -566,6 +572,14 @@ function checkRule(c: Checker, v: unknown, path: string): void {
       if (typeof m.id !== 'string' || !m.id || m.id === 'any') c.fail(`${path}.modifier`, 'a specific field id is required');
       c.amount(m.seconds, `${path}.modifier.seconds`, { integer: true, min: 1, max: 120 });
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'field-extension takes no conditions');
+    } else if (m.kind === 'attack-gauge-cost' || m.kind === 'move-power-multiplier') {
+      const amount = m.kind === 'attack-gauge-cost' ? 'slots' : 'multiplier';
+      c.keys(m, `${path}.modifier`, ['kind', amount, 'moveIds']);
+      c.amount(m[amount], `${path}.modifier.${amount}`, m.kind === 'attack-gauge-cost' ? { integer: true, min: 1, max: 6 } : { min: 1.01, max: 10 });
+      if (m.moveIds !== undefined && (!Array.isArray(m.moveIds) || !m.moveIds.length || m.moveIds.some((id) => !(Number.isInteger(id) && id > 0))))
+        c.fail(`${path}.modifier`, 'moveIds must be positive integers');
+      if (v.holder !== 'self') c.fail(path, `${m.kind} holder must be self`);
+      if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, `${m.kind} takes no conditions`);
     } else if (m.kind === 'move-type-change') {
       c.keys(m, `${path}.modifier`, ['kind', 'from', 'to']); c.type(m.from, `${path}.modifier`); c.type(m.to, `${path}.modifier`);
       if (v.holder !== 'self') c.fail(path, 'move-type-change holder must be self');
@@ -646,6 +660,11 @@ function checkRule(c: Checker, v: unknown, path: string): void {
         return;
       }
       if (x.kind === 'buddy-move-mp-zero') return c.keys(x, p, ['kind']);
+      if (x.kind === 'user-hp-full') {
+        c.keys(x, p, ['kind']);
+        if (!isObj(v.on) || v.on.kind !== 'entry') c.fail(p, 'user-hp-full needs the entry event');
+        return;
+      }
       if (x.kind === 'opponents-hit') {
         c.keys(x, p, ['kind', 'count']);
         if (![1, 2, 3].includes(x.count as number)) c.fail(p, 'count must be 1, 2 or 3');
@@ -668,7 +687,7 @@ function checkRule(c: Checker, v: unknown, path: string): void {
         if (!bound(x.min) || !bound(x.max) || (x.min === undefined && x.max === undefined)) c.fail(p, 'min/max must be integers 0–20 (at least one)');
         return;
       }
-      if (x.kind !== 'field-active') return c.fail(p, 'trigger conditions are field-active, opponent-damage-field, target-condition, user-status, buddy-move-mp-zero or team-sync-buff');
+      if (x.kind !== 'field-active') return c.fail(p, 'trigger conditions are field-active, opponent-damage-field, target-condition, user-status, user-hp-full, buddy-move-mp-zero or team-sync-buff');
       c.keys(x, p, ['kind', 'field', 'id']);
       if (!FIELDS.has(String(x.field))) c.fail(p, 'unknown field kind');
       if (typeof x.id !== 'string' || !x.id) c.fail(p, 'id required ("any" for any)');
@@ -799,6 +818,8 @@ function mapAmounts<A, B>(rule: SpecRule<A>, f: (a: A) => B): SpecRule<B> {
       : m.kind === 'rank-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
       : m.kind === 'field-extension' ? { ...m, seconds: f(m.seconds) }
       : m.kind === 'proc-chance-boost' && m.multiplier !== undefined ? { ...m, multiplier: f(m.multiplier) }
+      : m.kind === 'attack-gauge-cost' ? { ...m, slots: f(m.slots) }
+      : m.kind === 'move-power-multiplier' ? { ...m, multiplier: f(m.multiplier) }
       : m.kind === 'move-stat-drop-multiplier' ? { ...m, multiplier: f(m.multiplier) } : m } as SpecRule<B>;
   }
   const effect = (e: SpecEffect<A>): SpecEffect<B> => (e.kind === 'choose-one'
@@ -833,12 +854,19 @@ export function compileMechanicSpec(spec: MechanicSpec): Map<number, Array<{ rul
   return out;
 }
 
-/** A compiled spec as engine mechanics, per passive. Field extensions reuse the engine's field-duration-extension. */
+/** Field extensions, gauge cost and power multipliers reuse the engine's own mechanics. */
+function ruleMechanic(family: string, rule: ResolvedSpecRule): TypedMechanic {
+  const m = rule.kind === 'modifier' ? rule.modifier : undefined;
+  if (m?.kind === 'field-extension') return { kind: 'field-duration-extension', field: m.id, seconds: m.seconds };
+  if (m?.kind === 'attack-gauge-cost') return { kind: 'attack-move-gauge-cost-add', amount: m.slots, ...(m.moveIds ? { moveIds: m.moveIds } : {}) };
+  if (m?.kind === 'move-power-multiplier') return { kind: 'move-power-multiplier', multiplier: m.multiplier, ...(m.moveIds ? { moveIds: m.moveIds } : {}) };
+  return { kind: 'spec-rule', family, rule };
+}
+
+/** A compiled spec as engine mechanics, per passive. */
 export function specTypedMechanics(spec: MechanicSpec): Map<number, TypedMechanic[]> {
   return new Map([...compileMechanicSpec(spec)].map(([passiveId, items]) => [passiveId, items.map((item): TypedMechanic => 'rule' in item
-    ? item.rule.kind === 'modifier' && item.rule.modifier.kind === 'field-extension'
-      ? { kind: 'field-duration-extension', field: item.rule.modifier.id, seconds: item.rule.modifier.seconds }
-      : { kind: 'spec-rule', family: spec.family, rule: item.rule }
+    ? ruleMechanic(spec.family, item.rule)
     : item.ignored.category === 'healing' ? { kind: 'ignored-healing', reason: item.ignored.reason }
     : { kind: 'ignored-passive', category: item.ignored.category, reason: item.ignored.reason })]));
 }

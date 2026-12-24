@@ -1,0 +1,92 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "351142126fe3340f",
+  "passives": [
+    {
+      "id": 99020301,
+      "name": "Seeing Is Believing",
+      "text": "Increases the amount of move gauge slots needed to use attack moves by one and powers up moves. Raises the user’s Sp. Atk by four stat ranks when it enters a battle. Raises the user’s critical-hit rate by three stat ranks when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the amount of move gauge slots needed to use attack moves by one",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "attack-gauge-cost",
+          "slots": {
+            "source": "text",
+            "fromText": 0
+          }
+        }
+      }
+    },
+    {
+      "quote": "and powers up moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-power-multiplier",
+          "multiplier": {
+            "source": "pomatools",
+            "ref": "pomatools.site app bundle, passive 99020301: PowerBoost Move 0.5, GaugeCost (multiplies); read 2026-12-24, not checked in game",
+            "value": 1.5
+          }
+        }
+      }
+    },
+    {
+      "quote": "Raises the user’s Sp. Atk by four stat ranks when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Raises the user’s critical-hit rate by three stat ranks when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

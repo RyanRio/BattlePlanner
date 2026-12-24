@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "429ccc6c41292be1",
+  "passives": [
+    {
+      "id": 18046101,
+      "name": "Bedazzle 1",
+      "text": "Lowers the accuracy of all opposing sync pairs by one stat rank when the user enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the accuracy of all opposing sync pairs by one stat rank when the user enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-24"
+  }
+}

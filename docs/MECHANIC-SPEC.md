@@ -65,7 +65,8 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   `move-used` `includeSyncAndMax` also counts sync and max moves. `chance` (percent) is "Has a chance (N%) of …": the
   effects apply only when the user picks the proc in the simulator (no limit allowed with it yet).
 - **Trigger conditions**: `field-active` (weather/terrain/zone/circle, specific id or `any`), `opponent-damage-field`
-  (type), `user-status` (the owner has one of the statuses), `buddy-move-mp-zero` (the owner's buddy move was used down
+  (type), `user-status` (the owner has one of the statuses), `user-hp-full` (entry only; a pair
+  whose HP isn't recorded is at full HP), `buddy-move-mp-zero` (the owner's buddy move was used down
   to 0 MP), `team-sync-buff` (min/max sync buff ranks), `opponents-on-field` (count; the battle's target count), `opponents-hit` (sync-used only: 1, or every opponent on
   the field when the sync hits all — OpponentAll, EX strike, target-expansion), `move-mp-left` (moveId; unused moves are at their maximum,
   recorded up front with `recordMoveMaximums`), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions;
@@ -105,7 +106,8 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   to every ally — plus `syncMove` / `maxMove` hitting every opponent), `move-type-change` (self; "Normal-type moves become Psychic-type": every type check uses the new
   type, no power change; super-effectiveness is recomputed from the opponent weakness),
   `rank-scaled-damage-boost` ("the more X is raised/lowered": ranks 0–6 in the direction × `perRank`, of the attacker or
-  the target), `field-extension` (seconds added when that field is applied, damage fields included; compiled to the engine's
+  the target), `attack-gauge-cost` (slots) and `move-power-multiplier` (self, optional move ids; the two halves of "increases the amount of
+  move gauge slots needed … and powers up moves"; compiled to the engine's own mechanics), `field-extension` (seconds added when that field is applied, damage fields included; compiled to the engine's
   `field-duration-extension`).
 
 Chance procs and random picks are never assumed: an action records every choice its triggers reached in

@@ -80,7 +80,7 @@ Type rebuff stays on the enemies between the runs of a conga (Ryan, 2026-12-24),
 `enemy.typeRebuffRanks` set to what the runs before it left.
 
 `tests/rotation-search.test.ts` replays the two electric rotations Ryan typed out (2026-12-23) and checks Glorious Thunder against
-the damage seen in game. The repeat run is still 12% below his video (`docs/OPEN-QUESTIONS.md`).
+the damage seen in game. The repeat run is still 17% below his video (`docs/OPEN-QUESTIONS.md`).
 
 ## Exactness boundary
 

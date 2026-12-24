@@ -27,9 +27,9 @@ Resolved: Team Skills always use level 4 and therefore do not need an owned-rost
 - Trigger timing: entry, before move, on hit, after move, after sync, and first-only.
 - Real-time/action timing for fields and move gauge.
 - Enemy action queues and scripts.
-- Electric conga, repeat run: Ryan's video shows a neutral critical Glorious Thunder of 6,867,262 at the highest roll (6 sync buffs by the
-  status icons). The engine gives 6,049,210 with −2 Electric rebuff and 10 ranks of Special Moves ↑ Next, a missing factor of 1.135. One more sync
-  buff would leave 0.9%. Candidates: a Gym Battle cheer, gear, Hilbert's grid (not known). Not adjusted.
+- Electric conga, repeat run: Ryan's video shows a neutral critical Glorious Thunder of 6,867,262 at the highest roll. Ryan confirms 6 sync
+  buffs, 10 ranks of Special Moves ↑ Next, Special Break and the gear; −2 Electric rebuff is left from the opener. With all of that the engine
+  gives 5,698,531, a missing factor of 1.205. Not adjusted. Candidates: a Gym Battle cheer (+50% power would leave 1.108), Hilbert's grid.
 - Whether Def / Sp. Def drops and status conditions also stay on Gym Battle enemies between runs. Only type rebuff is confirmed.
 - Whether Arc Suit Kieran's Paldea Circle (Special) from the first sync already counts for that sync. Assumed not.
 

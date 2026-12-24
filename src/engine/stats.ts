@@ -35,7 +35,9 @@ export interface StatBonuses {
 
 /** The pair's stats before gear, its in-battle form's scaling, grid and Team Skills. */
 export function buildStats(pair: StructuredPair, level = 200, potential = 0, isEx = false, bonuses: StatBonuses = {}): Stats {
-  const boundedPotential = isEx ? 20 : Math.max(0, Math.min(20, Math.floor(potential)));
+  // Going 6★ EX takes 20/20 potential at every rarity below it, and that is the whole bonus: +40 (HP +100) for a 5★ pair. The game data
+  // also has 20 power-ups for the 6★ tier, but pairs don't have them (user and Brybry, 2026-12-24: Red (1996) has 484 Sp. Atk).
+  const boundedPotential = isEx ? 0 : Math.max(0, Math.min(20, Math.floor(potential)));
   const baseRarity = Number.isFinite(pair.rarity) ? pair.rarity : 5;
   const currentRarity = isEx ? 6 : Math.max(5, baseRarity);
   const raritySteps = Math.max(0, currentRarity - baseRarity);

@@ -10,7 +10,7 @@ import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, ene
   type ActionDamageContext, type EnemyTarget } from './action-damage.js';
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
   applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
-  mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
+  mpRefreshOutcomes, recordMoveMaximums, withCondition } from './battle-state.js';
 import { actionMoveId, mechanicsForMove } from './bound-mechanics.js';
 import { withMinimumHits } from './multistrike.js';
 import { effectiveProcChance, moveStatDropMultiplier, upgradesPoison } from './proc-chance.js';
@@ -323,7 +323,7 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
       ...s.battle.opponentBreaks?.[enemy.id], [outcome.apply.category]: { multiplier: MOVE_BREAK.multiplier, remainingMoves: MOVE_BREAK.opponentMoves } } };
     else {
       const condition = outcome.apply.condition === 'Poisoned' && upgradesPoison(s.mechanicsByPair) ? 'Badly Poisoned' : outcome.apply.condition;
-      if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition);
+      enemy.conditions = withCondition(enemy.conditions, condition);
     }
   }
   writeEnemies(s);

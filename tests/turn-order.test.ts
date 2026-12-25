@@ -1,0 +1,50 @@
+// When the enemies act: Ryan's own orders, with the rows as he wrote them, and what a search does with the rule.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { battleStart, enemyTurnLimits, extraTime, nextInOrder, type TurnStep } from '../src/search/turn-order.js';
+
+/** "sF L C": Florian's sync, then Leaf and Carmine. "J!" = all enemies flinch from the move, "J?" = from a passive. */
+const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^s|[!?]$/g, ''), sync: word.startsWith('s'),
+  flinch: word.endsWith('!') ? 'move' : word.endsWith('?') ? 'passive' : null }));
+/** The same order with | where the enemies act and ~ where they lose their turn. */
+function rows(text: string) {
+  let order = battleStart;
+  const out = read(text).map((step, i) => {
+    const next = nextInOrder(order, step);
+    order = next.order;
+    return `${next.before === 'enemy-turn' ? '| ' : next.before === 'lost-turn' ? '~ ' : ''}${text.replaceAll('|', ' ').split(/\s+/).filter(Boolean)[i]}`;
+  });
+  return { text: out.join(' '), turns: order.enemyTurns };
+}
+
+test('Ryan\'s 3-ticket Bug order: every row he wrote fits before one enemy turn', () => {
+  // Leaf, Florian, Carmine (2026-12-25). His sync alone goes with the row after it, and so would the move alone after "florian sync, paldea circle".
+  const order = 'L F C | F | sF L C F | C | sC L F | L F C | sL F C | C F | sF C F | F C L | sF C L F';
+  assert.deepEqual(rows(order), { text: order, turns: 10 });
+});
+
+test('Ryan\'s 3-ticket Rock order: seven enemy turns, one lost to Pebbly Rock Slide', () => {
+  // Paxton, peRrin, Brock.
+  assert.deepEqual(rows('P B R R! sR P R B sB R P B R P B P sP R B R B sB R B'),
+    { text: 'P B R | R! | sR P R B ~ sB R P B | R P B | P | sP R B | R B | sB R B', turns: 7 });
+});
+
+test('the electric conga: rows of 2, 4 and 4, and after Juliana\'s flinch three more actions', () => {
+  // Blue, Red, Hilbert; then Juliana, Hilbert, Red.
+  assert.deepEqual(rows('B R sB H R B sR H B R'), { text: 'B R | sB H R B | sR H B R', turns: 2 });
+  assert.deepEqual(rows('sJ H R sR H J! H sR R'), { text: 'sJ H R | sR H J! ~ H sR R', turns: 1 });
+});
+
+test('no pair moves twice in a row without an enemy turn, unless its own passive made the enemies flinch', () => {
+  assert.deepEqual(rows('A A A A'), { text: 'A | A | A | A', turns: 3 });
+  assert.deepEqual(rows('A B C A B C'), { text: 'A B C | A B C', turns: 1 });
+  assert.deepEqual(rows('A B C! C'), { text: 'A B C! | C', turns: 1 });
+  assert.deepEqual(rows('A B C? C'), { text: 'A B C? ~ C', turns: 0 });
+  assert.deepEqual(rows('A B C! A B C'), { text: 'A B C! ~ A B | C', turns: 1 });
+});
+
+test('enemy turns beyond one per three actions take half an action each', () => {
+  const limits = enemyTurnLimits(3);
+  assert.deepEqual([7, 9, 10, 12].map((turns) => extraTime(turns, limits)), [0, 0, 0.5, 1.5]);
+  assert.equal(limits.most, 12);
+});

@@ -7,6 +7,7 @@ import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction
 import { aliveEnemies, commitAction, damagePreview, defaultSelection, mechanicsForAction, previewAction, type BattleSession } from '../engine/battle-session.js';
 import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
 import type { GaugeGainOf } from './gauge-gain.js';
+import { battleStart, extraTime, nextInOrder, turnStep, type EnemyTurnLimits, type TurnOrder } from './turn-order.js';
 
 /** The game's cap on one hit's damage to one opponent. */
 export const DAMAGE_CAP = 9_999_999;
@@ -66,6 +67,8 @@ export interface RotationSearchOptions {
   secondsPerAction?: number;
   /** Battle timer with a gauge that refills; it replaces secondsPerAction. */
   clock?: BattleClock;
+  /** The enemies act too (turn-order.ts): how often they can, and what their turns take off `maxActions`. Left out: a pair may move again and again. */
+  enemyTurns?: EnemyTurnLimits;
   /** How many MP refreshes (moves with a chance to get their MP back) the order may count on. The result says how likely they are. */
   luck?: number;
   /** HP per opponent, in the session's order: damage beyond it does not count. */
@@ -85,6 +88,8 @@ export interface RotationStep {
   refresh?: { id: string; chance: number };
   /** Chance outcomes the order counts on (MP refreshes), as commitAction's `selected`, with their chance. */
   lucky?: { id: string; chance: number };
+  /** The enemies act right before this action, or would have if they didn't flinch. Only with `enemyTurns`. */
+  before?: 'enemy-turn' | 'lost-turn';
   /** What this action took off the duration of fields, when a clock ran. */
   fieldSeconds?: number;
 }
@@ -97,9 +102,11 @@ export interface RotationResult {
   gauge: number;
   /** Chance that every MP refresh the order counts on happens; 1 without any. */
   chance: number;
+  /** Times the enemies act during the order; 0 when the search had no `enemyTurns`. */
+  enemyTurns: number;
 }
 
-interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number; luck: number; time: number; stored: number }
+interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number; luck: number; time: number; stored: number; order: TurnOrder }
 
 /** Once every opponent is down, each action left over is worth this share of the damage: of two orders that win, the shorter one is better. */
 const SPARE_ACTION = 0.01;
@@ -110,7 +117,7 @@ const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined
 /** What the next actions depend on; the order that led here does not matter. */
 function stateKey(node: Node): string {
   const { history: _history, fieldApplications: _applications, specChoices: _choices, elapsedSeconds: _elapsed, actionIndex: _index, fields, ...battle } = node.s.battle;
-  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck, Math.round(node.time), Math.round(node.stored * 2)]);
+  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck, Math.round(node.time), Math.round(node.stored * 2), node.order]);
 }
 
 /** Average capped damage of an action to each opponent, in the session's enemy order. */
@@ -172,12 +179,13 @@ const allActions = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).lengt
 
 /** One step, without keeping the battle's history (the search only needs the state). */
 function step(node: Node, action: PlannerAction, options: RotationSearchOptions): Node {
-  const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain, clock } = options;
+  const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain, clock, enemyTurns } = options;
   const cost = gaugeCost(node.s, action);
   const spent = clock ? waitFor(node, cost, clock) + clock.secondsPerAction : 0;
   const fieldSeconds = clock ? spent * clock.fieldRate : secondsPerAction ?? 0;
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: fieldSeconds, record: false });
+  const turn = enemyTurns ? nextInOrder(node.order, turnStep(node.s, preview, committed)) : undefined;
   const damage = damageOf(node.s, preview);
   const gain = gaugeGain?.(node.s, action);
   const gauge = cost - (gain?.slots ?? 0);
@@ -187,12 +195,16 @@ function step(node: Node, action: PlannerAction, options: RotationSearchOptions)
   const s = settle ? settle(after, perEnemy) : after;
   // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
   const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
-  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(clock ? { fieldSeconds } : {}) }];
+  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(turn?.before ? { before: turn.before } : {}), ...(clock ? { fieldSeconds } : {}) }];
   const total = credited(perEnemy, hp);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck,
-    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0 };
+    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0, order: turn?.order ?? node.order };
 }
+
+/** Whether the order so far keeps to the gauge and to the time, enemy turns included. */
+const fits = (node: Node, { maxActions, enemyTurns }: RotationSearchOptions, maxGauge: number) => node.gauge <= maxGauge
+  && (!enemyTurns || (node.order.enemyTurns <= enemyTurns.most && node.steps.length + extraTime(node.order.enemyTurns, enemyTurns) <= maxActions));
 
 /** Seconds until the gauge is enough for a move. */
 const waitFor = (node: Node, cost: number, clock: BattleClock) => Math.max(0, (cost - node.stored) / clock.gaugePerSecond);
@@ -232,7 +244,7 @@ export function randomNumbers(seed: number): () => number {
   };
 }
 
-const emptyNode = (start: BattleSession, clock?: BattleClock): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0, time: 0, stored: clock?.startGauge ?? 0 });
+const emptyNode = (start: BattleSession, clock?: BattleClock): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0, time: 0, stored: clock?.startGauge ?? 0, order: battleStart });
 
 export function searchRotation(start: BattleSession, options: RotationSearchOptions): RotationResult {
   const allow = options.allow ?? (() => true);
@@ -243,13 +255,16 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
   const found: Node[] = [empty];
   /** Orders after which nobody is left standing. The first ones are the shortest, so the beam stops there. */
   const won: Node[] = [];
+  /** The best order of any length: one that used up its enemy turns ends before the others. */
+  let longest = empty;
   for (let depth = 1; depth <= options.maxActions && frontier.length && !won.length; depth++) {
     const next = new Map<string, Node>();
     for (const node of frontier) for (const action of allActions(node.s)) {
       const from = allow(action) ? ready(node, action, options) : null;
       if (!from) continue;
       const reached = step(from, action, options);
-      if (reached.gauge > maxGauge) continue;
+      if (!fits(reached, options, maxGauge)) continue;
+      if (reached.total > longest.total) longest = reached;
       const key = stateKey(reached);
       if (!aliveEnemies(reached.s).length) won.push(reached);
       else if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
@@ -270,10 +285,30 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
     // The best of each plan is a starting point for the second stage.
     if (depth === options.maxActions || !frontier.length) found.push(...ranked.map((group) => group.reduce((a, b) => b.total > a.total ? b : a)));
   }
-  const known = (options.from ?? []).map((actions) => pathOf(empty, actions, 0, [empty], options, maxGauge).at(-1)!);
+  if (options.enemyTurns) found.push(longest);
+  const orders = (options.from ?? []).flatMap((actions) => (options.enemyTurns ? [actions, takingTurns(actions)] : [actions]));
+  const known = orders.map((actions) => pathOf(empty, actions, 0, [empty], options, maxGauge).at(-1)!);
   const best = improve(empty, [...known, ...[...won, ...found].sort((a, b) => b.value - a.value).slice(0, options.starts ?? 4)], options, allow, maxGauge);
   return { session: replay(start, best.steps, options.settle, options.secondsPerAction), steps: best.steps, perEnemy: best.perEnemy, total: best.total, gauge: best.gauge,
-    chance: best.steps.reduce((chance, entry) => chance * (entry.lucky?.chance ?? 1), 1) };
+    chance: best.steps.reduce((chance, entry) => chance * (entry.lucky?.chance ?? 1), 1), enemyTurns: best.order.enemyTurns };
+}
+
+/**
+ * The order with the pairs taking turns: each pair keeps the order of its own actions, but one that would have to wait for the enemies
+ * lets the next action of another pair go first.
+ */
+function takingTurns(actions: readonly PlannerAction[]): PlannerAction[] {
+  const left = [...actions], order: PlannerAction[] = [];
+  let turn = battleStart;
+  while (left.length) {
+    // The first action left of each pair, in the order they were given.
+    const next = left.filter((action, index) => left.findIndex((other) => other.actorPairId === action.actorPairId) === index);
+    const free = next.find((action) => nextInOrder(turn, { actorPairId: action.actorPairId, sync: action.kind === 'sync' }).before === null) ?? next[0]!;
+    turn = nextInOrder(turn, { actorPairId: free.actorPairId, sync: free.kind === 'sync' }).order;
+    order.push(free);
+    left.splice(left.indexOf(free), 1);
+  }
+  return order;
 }
 
 /**
@@ -285,6 +320,28 @@ function improve(empty: Node, starts: readonly Node[], options: RotationSearchOp
   const random = randomNumbers(1);
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)]!;
   const pool = empty.s.actions.filter(allow).map((action) => action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action);
+  /**
+   * With enemy turns: an action for a pair that didn't move although it could have before the enemies did, which costs no enemy turn.
+   * Either its next action comes forward, or it gets a new one. Returns where the order changes, or -1 when nobody missed a move.
+   */
+  const fillGap = (changed: PlannerAction[], steps: readonly RotationStep[]): number => {
+    const gaps: Array<{ at: number; pair: string }> = [];
+    let moved = new Set<string>();
+    [...steps, null].forEach((entry, at) => {
+      if (!entry || entry.before) {
+        for (const pair of pairIds) if (at && !moved.has(pair)) gaps.push({ at, pair });
+        moved = new Set();
+      }
+      if (entry && entry.action.kind !== 'sync') moved.add(entry.action.actorPairId);
+    });
+    if (!gaps.length) return -1;
+    const { at, pair } = pick(gaps);
+    const later = changed.findIndex((action, index) => index >= at && action.actorPairId === pair && action.kind !== 'sync');
+    if (later >= 0 && random() < 0.5) changed.splice(at, 0, ...changed.splice(later, 1));
+    else changed.splice(at, 0, pick(pool.filter((action) => action.actorPairId === pair && action.kind !== 'sync')));
+    return at;
+  };
+  const pairIds = [...new Set(pool.filter((action) => action.kind !== 'sync').map((action) => action.actorPairId))];
   let best = empty;
   for (const from of starts) {
     if (from.value > best.value) best = from;
@@ -294,7 +351,9 @@ function improve(empty: Node, starts: readonly Node[], options: RotationSearchOp
     for (let attempt = 0; attempt < tries && pool.length; attempt++) {
       const changed = [...current];
       let first = changed.length;
-      for (let edits = random() < 0.4 ? 2 : 1; edits > 0; edits--) {
+      const filled = options.enemyTurns && random() < 0.35 ? fillGap(changed, nodes.at(-1)!.steps) : -1;
+      if (filled >= 0) first = filled;
+      for (let edits = filled >= 0 ? (random() < 0.5 ? 1 : 0) : random() < 0.4 ? 2 : 1; edits > 0; edits--) {
         const kind = random(), at = Math.floor(random() * (changed.length + 1));
         first = Math.min(first, at);
         if (kind < 0.35 && at < changed.length) changed[at] = pick(pool);
@@ -330,7 +389,7 @@ function pathOf(empty: Node, actions: readonly PlannerAction[], unchanged: numbe
     const from = ready(node, action, options);
     if (!from) continue;
     const reached = step(from, action, options);
-    if (reached.gauge <= maxGauge) path.push(reached);
+    if (fits(reached, options, maxGauge)) path.push(reached);
   }
   return path;
 }

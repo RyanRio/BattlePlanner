@@ -56,6 +56,14 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - "The smaller the user's HP / the more the target's stats are lowered, the more it reduces the countdown (up to four)": the steps in between are
   not stated, so these stay unread.
 
+## Enemy turns in the rotation search, not checked in game
+
+- The enemies always have a trainer move left. Ryan: once they have none, the pair that made them flinch can move again at once. Which enemies
+  run out, and when, isn't known, so the search never counts on it.
+- All enemies flinch only once per battle: the session keeps the condition, so a second flinch isn't counted.
+- An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
+- At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
+
 ## Data/provider questions
 
 - Can Brybry provide a stable structured export and permission for automated use?

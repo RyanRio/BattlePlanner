@@ -1,0 +1,56 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a5b5c6b8032b8652",
+  "passives": [
+    {
+      "id": 18107309,
+      "name": "Poni Ocean Breeze",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when an ally activates a weather, terrain, or zone effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when an ally activates a weather, terrain, or zone effect.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": [
+            "weather",
+            "terrain",
+            "zone"
+          ],
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a622be2a62e41796",
+  "passives": [
+    {
+      "id": 99014801,
+      "name": "Strategy: Focus on Attack!",
+      "text": "Raises the user’s Attack by six stat ranks when its Trainer uses a move. Increases the user’s Physical Moves ↑ Next effect by one rank when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Attack by six stat ranks when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5228a65e9af8ffd9",
+  "passives": [
+    {
+      "id": 17048702,
+      "name": "Brain Gain 2",
+      "text": "Has a chance (30%) of increasing the user’s Special Moves ↑ Next effect by one rank when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of increasing the user's Special Moves ↑ Next effect by one rank when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

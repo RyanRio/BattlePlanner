@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c660d9244a6da12f",
+  "passives": [
+    {
+      "id": 99011001,
+      "name": "Giovanni’s Cunning",
+      "text": "Normal-type moves become Ground-type moves. The user’s moves never miss."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Ground-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Ground"
+        }
+      }
+    },
+    {
+      "quote": "The user's moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

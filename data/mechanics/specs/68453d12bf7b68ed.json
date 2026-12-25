@@ -1,0 +1,116 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "68453d12bf7b68ed",
+  "passives": [
+    {
+      "id": 99017301,
+      "name": "Grooow Strong!",
+      "text": "Grants all of the following effects when the user activates a weather, terrain, or zone effect: Raises one of the following stats of all allied sync pairs by two stat ranks at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. (The same stat is raised for all allied sync pairs.) Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user activates a weather, terrain, or zone effect: Raises one of the following stats of all allied sync pairs by two stat ranks at random: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. (The same stat is raised for all allied sync pairs.) Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": [
+            "weather",
+            "terrain",
+            "zone"
+          ],
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              }
+            ]
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

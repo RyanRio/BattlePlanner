@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f2afb30c599a619d",
+  "passives": [
+    {
+      "id": 19062201,
+      "name": "1st Use Status P-Move: Fairy Zone",
+      "text": "Turns the field of play’s zone into a Fairy Zone the first time the user’s Pokémon uses a status move each battle. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Fairy Zone the first time the user's Pokémon uses a status move each battle. (A Fairy Zone powers up Fairy-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

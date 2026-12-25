@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1e774322ee45697d",
+  "passives": [
+    {
+      "id": 17013201,
+      "name": "Psychic Terrain: Team Condition Nullification",
+      "text": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the terrain is Psychic Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the terrain is Psychic Terrain.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9f23e8de5c63c2fc",
+  "passives": [
+    {
+      "id": 16018603,
+      "name": "Paldea C (Defensive): Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when Paldea Circle (Defensive) applies to the allied field of play."
+    },
+    {
+      "id": 16018604,
+      "name": "Paldea C (Defensive): Team S-Moves ↑ 4",
+      "text": "Powers up the sync moves of all allied sync pairs when Paldea Circle (Defensive) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when Paldea Circle (Defensive) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Paldea Circle (Defensive)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16018603": 0.3,
+              "16018604": 0.4
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

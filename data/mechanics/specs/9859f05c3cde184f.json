@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9859f05c3cde184f",
+  "passives": [
+    {
+      "id": 13019103,
+      "name": "Trap and Buff 3",
+      "text": "Powers up the user’s moves and sync move when the target is trapped."
+    },
+    {
+      "id": 13019105,
+      "name": "Trap and Buff 5",
+      "text": "Powers up the user’s moves and sync move when the target is trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves and sync move when the target is trapped.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "trapped"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13019103": 0.3,
+              "13019105": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

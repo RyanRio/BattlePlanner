@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "633a21ac1a05dfa3",
+  "passives": [
+    {
+      "id": 19050201,
+      "name": "G-Max Fireball: Sunny",
+      "text": "Makes the weather sunny after using the user’s G-Max Fireball."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes the weather sunny after using the user's G-Max Fireball.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self",
+          "moveType": "Fire"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sun"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

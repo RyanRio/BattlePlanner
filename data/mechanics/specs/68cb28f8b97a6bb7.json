@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "68cb28f8b97a6bb7",
+  "passives": [
+    {
+      "id": 18095301,
+      "name": "Team Alert Mind 1",
+      "text": "Raises the Defense of all allied sync pairs by one stat rank when the user’s HP drops to half or below."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense of all allied sync pairs by one stat rank when the user's HP drops to half or below.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

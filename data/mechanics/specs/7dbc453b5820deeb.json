@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7dbc453b5820deeb",
+  "passives": [
+    {
+      "id": 18042505,
+      "name": "Bounce Back 5",
+      "text": "Has a chance (60%) of raising the user’s Attack by one stat rank when any of its stats are lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (60%) of raising the user's Attack by one stat rank when any of its stats are lowered.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "stats-changed",
+          "by": "self",
+          "direction": "lowered"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

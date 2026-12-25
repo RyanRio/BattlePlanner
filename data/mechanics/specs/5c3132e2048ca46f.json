@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5c3132e2048ca46f",
+  "passives": [
+    {
+      "id": 18098709,
+      "name": "Morale Boost 9",
+      "text": "Raises the user’s Sp. Atk by one stat rank when its Trainer uses a move."
+    },
+    {
+      "id": 18101409,
+      "name": "Morale Boost+ 9",
+      "text": "Raises the user’s Sp. Atk by two stat ranks when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Sp. Atk by one stat rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e1319b511a429469",
+  "passives": [
+    {
+      "id": 18102002,
+      "name": "MAX Defense Crush 2",
+      "text": "Lowers the opponent’s Defense by two stat ranks after the user uses its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the opponent's Defense by two stat ranks after the user uses its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

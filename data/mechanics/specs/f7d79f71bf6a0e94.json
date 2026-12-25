@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f7d79f71bf6a0e94",
+  "passives": [
+    {
+      "id": 17049401,
+      "name": "Initial Pinch Special Boost 1",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank the first time it is in a pinch each battle."
+    },
+    {
+      "id": 17049402,
+      "name": "Initial Pinch Special Boost 2",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by one rank the first time it is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

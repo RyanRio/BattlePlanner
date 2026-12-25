@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "00c5cc8b9f3511b9",
+  "passives": [
+    {
+      "id": 18043801,
+      "name": "Shifty Striker 1",
+      "text": "Has a chance (20%) of raising the user’s evasiveness by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18043802,
+      "name": "Shifty Striker 2",
+      "text": "Has a chance (30%) of raising the user’s evasiveness by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18043803,
+      "name": "Shifty Striker 3",
+      "text": "Has a chance (40%) of raising the user’s evasiveness by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18043804,
+      "name": "Shifty Striker 4",
+      "text": "Has a chance (50%) of raising the user’s evasiveness by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the user's evasiveness by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "877a3b9cc409747c",
+  "passives": [
+    {
+      "id": 13017101,
+      "name": "Maximum Super Powered 1",
+      "text": "Powers up the user’s moves that are super effective. Powers up the user’s sync move that is super effective. Powers up the user’s max moves that are super effective."
+    },
+    {
+      "id": 13017105,
+      "name": "Maximum Super Powered 5",
+      "text": "Powers up the user’s moves that are super effective. Powers up the user’s sync move that is super effective. Powers up the user’s max moves that are super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves that are super effective.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "13017101": 0.1,
+              "13017105": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user's sync move that is super effective.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "13017101": 0.1,
+              "13017105": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user's max moves that are super effective.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "13017101": 0.1,
+              "13017105": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

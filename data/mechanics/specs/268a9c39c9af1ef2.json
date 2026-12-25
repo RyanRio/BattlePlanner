@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "268a9c39c9af1ef2",
+  "passives": [
+    {
+      "id": 16016005,
+      "name": "Wounded Sync-Up 5",
+      "text": "Powers up the user’s sync move when its HP is reduced."
+    },
+    {
+      "id": 16016009,
+      "name": "Wounded Sync-Up 9",
+      "text": "Powers up the user’s sync move when its HP is reduced."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when its HP is reduced.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-below-full"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "16016005": 0.5,
+              "16016009": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

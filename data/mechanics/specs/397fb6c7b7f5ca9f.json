@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "397fb6c7b7f5ca9f",
+  "passives": [
+    {
+      "id": 12022409,
+      "name": "Rainy Strike: MG ↑ 9",
+      "text": "Charges the user’s move gauge by one when its attack move hits while the weather is rainy. If the move has the Multistrike effect tag and the weather is rainy, charges the user’s move gauge by one for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by one when its attack move hits while the weather is rainy. If the move has the Multistrike effect tag and the weather is rainy, charges the user's move gauge by one for each hit.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

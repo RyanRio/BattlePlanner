@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4b61fbdcce482c1f",
+  "passives": [
+    {
+      "id": 18090804,
+      "name": "Acumen 4",
+      "text": "Has a chance (50%) of raising the user’s Sp. Def by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the user's Sp. Def by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

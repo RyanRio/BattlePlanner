@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "135931e236f09c6d",
+  "passives": [
+    {
+      "id": 18115409,
+      "name": "Take Hit: Team Sp. Atk ↑ 9",
+      "text": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

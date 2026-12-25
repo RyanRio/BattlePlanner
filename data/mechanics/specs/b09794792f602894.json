@@ -1,0 +1,70 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b09794792f602894",
+  "passives": [
+    {
+      "id": 18104409,
+      "name": "Stupefying Strike 9",
+      "text": "Lowers the target’s Sp. Def by one stat rank when the user’s Pokémon uses a move targeting that opponent. Lowers the target’s Sp. Def by one stat rank after using the user’s sync move targeting that opponent."
+    },
+    {
+      "id": 18111209,
+      "name": "P-Move/S-Move on Opp: Sp. Def ↓2 9",
+      "text": "Lowers the target’s Sp. Def by two stat ranks when the user’s Pokémon uses a move targeting that opponent. Lowers the target’s Sp. Def by two stat ranks after using the user’s sync move targeting that opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Sp. Def by one stat rank when the user's Pokémon uses a move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target's Sp. Def by one stat rank after using the user's sync move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

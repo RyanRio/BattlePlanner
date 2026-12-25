@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c16a980f167114ad",
+  "passives": [
+    {
+      "id": 15010801,
+      "name": "Pressure Cooker 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when it is in a pinch. This effect can activate only once per battle."
+    },
+    {
+      "id": 15010802,
+      "name": "Pressure Cooker 2",
+      "text": "Has a chance (30%) of reducing the user’s sync move countdown by one when it is in a pinch. This effect can activate only once per battle."
+    },
+    {
+      "id": 15010804,
+      "name": "Pressure Cooker 4",
+      "text": "Has a chance (50%) of reducing the user’s sync move countdown by one when it is in a pinch. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user's sync move countdown by one when it is in a pinch. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "limit": {
+          "perBattle": 1,
+          "countsActivations": true
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

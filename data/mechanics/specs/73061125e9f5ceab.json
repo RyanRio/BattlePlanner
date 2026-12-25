@@ -1,0 +1,83 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "73061125e9f5ceab",
+  "passives": [
+    {
+      "id": 18097804,
+      "name": "Team Tough Luck 4",
+      "text": "Has a chance (50%) of raising the Defense or Sp. Def—or both—of all allied sync pairs by one stat rank when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the Defense or Sp. Def—or both—of all allied sync pairs by one stat rank when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "raise-stat",
+                    "stat": "defense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "all-allies"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialDefense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "all-allies"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

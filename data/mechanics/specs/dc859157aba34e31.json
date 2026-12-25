@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dc859157aba34e31",
+  "passives": [
+    {
+      "id": 17015201,
+      "name": "Ghost Zone: Team Condition Nullification",
+      "text": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the zone is a Ghost Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the zone is a Ghost Zone.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4e2760913ae104d2",
+  "passives": [
+    {
+      "id": 17077409,
+      "name": "Use Psychic Wish: Team Special Boost ↑1 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user uses Psychic Wish."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user uses Psychic Wish.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 19720
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9da0338f43488f10",
+  "passives": [
+    {
+      "id": 13080902,
+      "name": "Pasio C (Defensive): Team P-Moves ↑ & S-Moves ↑ 2",
+      "text": "Powers up the moves and sync moves of all allied sync pairs when Pasio Circle (Defensive) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves and sync moves of all allied sync pairs when Pasio Circle (Defensive) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Pasio Circle (Defensive)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

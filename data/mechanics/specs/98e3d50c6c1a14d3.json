@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "98e3d50c6c1a14d3",
+  "passives": [
+    {
+      "id": 13083601,
+      "name": "Ally Crit: Power ↑ 1",
+      "text": "Powers up allies’ attacks when they become critical hits."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up allies' attacks when they become critical hits.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "all",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

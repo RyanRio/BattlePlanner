@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ff90526d41184c78",
+  "passives": [
+    {
+      "id": 99021201,
+      "name": "Tough as Weeds",
+      "text": "Reduces the user’s sync move countdown by one after your team’s sync pair uses their max move. Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks after your team’s sync pair uses their max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by one after your team's sync pair uses their max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks after your team's sync pair uses their max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

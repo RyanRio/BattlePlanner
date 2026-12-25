@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "de1921447c66c726",
+  "passives": [
+    {
+      "id": 16011401,
+      "name": "Hail Bringer",
+      "text": "Causes a hailstorm after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a hailstorm after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "hail"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

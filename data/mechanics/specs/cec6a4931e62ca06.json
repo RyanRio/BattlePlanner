@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cec6a4931e62ca06",
+  "passives": [
+    {
+      "id": 18092106,
+      "name": "Inclement Intellect 6",
+      "text": "Has a chance (70%) of raising the user’s Sp. Atk by one stat rank when its attack move is successful while the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (70%) of raising the user's Sp. Atk by one stat rank when its attack move is successful while the weather is rainy.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "rain"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1fb7190d92d8c0d8",
+  "passives": [
+    {
+      "id": 99019601,
+      "name": "Outbound Train Announcement",
+      "text": "Applies the Free Move Next effect to all allied sync pairs when the user’s max move targeting an opponent that is affected by a status condition is successful. Increases the user’s Physical Moves ↑ Next effect by two ranks when its max move targeting an opponent that is flinching, confused, or trapped is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to all allied sync pairs when the user's max move targeting an opponent that is affected by a status condition is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks when its max move targeting an opponent that is flinching, confused, or trapped is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "flinching",
+              "confused",
+              "trapped"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

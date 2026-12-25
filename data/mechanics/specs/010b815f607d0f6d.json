@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "010b815f607d0f6d",
+  "passives": [
+    {
+      "id": 13017503,
+      "name": "Obscuring Power 3",
+      "text": "Powers up the user’s moves when the target’s accuracy is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the target's accuracy is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "accuracy"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9fcd11eaff40c9c3",
+  "passives": [
+    {
+      "id": 19054403,
+      "name": "Poison DF Extension 3",
+      "text": "Extends the duration of Poison Damage Field when Poison Damage Field is applied to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of Poison Damage Field when Poison Damage Field is applied to the opponent's field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "damage-field",
+          "id": "Poison Damage Field",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10,
+            "ref": "docs/USER_CONFIRMED_RANK_RULES.md"
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

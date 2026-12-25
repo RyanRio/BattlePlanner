@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7e8eb5176611f873",
+  "passives": [
+    {
+      "id": 99028101,
+      "name": "Everlasting Rainbow",
+      "text": "Reduces the MP for the user’s Recover by one and fully restores its HP when its HP drops to half or below."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's Recover by one and fully restores its HP when its HP drops to half or below.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

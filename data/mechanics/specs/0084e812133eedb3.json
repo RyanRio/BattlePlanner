@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0084e812133eedb3",
+  "passives": [
+    {
+      "id": 17080102,
+      "name": "1st Status P-Move MP 0: Physical Boost 2",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks the first time the remaining MP for the status moves of its Pokémon is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks the first time the remaining MP for the status moves of its Pokémon is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moves": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

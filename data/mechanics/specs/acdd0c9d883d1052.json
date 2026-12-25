@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "acdd0c9d883d1052",
+  "passives": [
+    {
+      "id": 19056101,
+      "name": "1st T-Move: Paldea C (Def) on Field",
+      "text": "Applies Paldea Circle (Defensive) to the allied field of play the first time the user’s Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Paldea Circle (Defensive) to the allied field of play the first time the user's Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Paldea Circle (Defensive)"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

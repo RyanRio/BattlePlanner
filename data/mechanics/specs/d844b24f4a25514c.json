@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d844b24f4a25514c",
+  "passives": [
+    {
+      "id": 17096404,
+      "name": "S-Move: Special Boost ↑5 4",
+      "text": "Has a chance (50%) of increasing the user’s Special Moves ↑ Next effect by five ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of increasing the user's Special Moves ↑ Next effect by five ranks after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

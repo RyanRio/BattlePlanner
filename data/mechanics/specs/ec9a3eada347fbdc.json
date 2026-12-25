@@ -1,0 +1,56 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ec9a3eada347fbdc",
+  "passives": [
+    {
+      "id": 18042902,
+      "name": "Mind Swell 2",
+      "text": "Has a chance (30%) of raising the user’s Sp. Atk by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18042903,
+      "name": "Mind Swell 3",
+      "text": "Has a chance (40%) of raising the user’s Sp. Atk by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18042904,
+      "name": "Mind Swell 4",
+      "text": "Has a chance (50%) of raising the user’s Sp. Atk by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of raising the user's Sp. Atk by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "737bf3774611352a",
+  "passives": [
+    {
+      "id": 17071103,
+      "name": "Special Max Move: Special Boost 3",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks after using its special max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by three ranks after using its special max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

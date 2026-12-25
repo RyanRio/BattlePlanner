@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c120b9e1327b5e52",
+  "passives": [
+    {
+      "id": 15011309,
+      "name": "Super Countdown 9",
+      "text": "Reduces the user’s sync move countdown by one when its move is super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by one when its move is super effective.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

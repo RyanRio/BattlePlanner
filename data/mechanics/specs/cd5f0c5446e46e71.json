@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cd5f0c5446e46e71",
+  "passives": [
+    {
+      "id": 19063101,
+      "name": "1st Hit: Ice Zone",
+      "text": "Turns the field of play’s zone into an Ice Zone the first time the user’s attack move is successful each battle. (An Ice Zone powers up Ice-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into an Ice Zone the first time the user's attack move is successful each battle. (An Ice Zone powers up Ice-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ice Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

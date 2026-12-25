@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d8242ad21455f87a",
+  "passives": [
+    {
+      "id": 13019301,
+      "name": "Space Spreads over Hisui",
+      "text": "Protects all allied sync pairs from damage from a hailstorm. Powers up the moves of all allied sync pairs during a hailstorm. Quickly charges the move gauge during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs from damage from a hailstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Powers up the moves of all allied sync pairs during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-05: \"Powers up … moves during <field>\" without an amount is +50%; PoMaTools gives its sister 13019205 0.5",
+            "value": 0.5
+          }
+        }
+      }
+    },
+    {
+      "quote": "Quickly charges the move gauge during a hailstorm.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

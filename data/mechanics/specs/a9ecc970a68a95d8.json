@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a9ecc970a68a95d8",
+  "passives": [
+    {
+      "id": 19073801,
+      "name": "1st T-Move: Electric Terrain",
+      "text": "Turns the field of play’s terrain into Electric Terrain the first time the user’s Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Electric Terrain the first time the user's Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Electric Terrain"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

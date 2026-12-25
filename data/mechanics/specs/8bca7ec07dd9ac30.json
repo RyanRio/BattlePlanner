@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8bca7ec07dd9ac30",
+  "passives": [
+    {
+      "id": 17030202,
+      "name": "Healing Hand 2",
+      "text": "Has a chance (30%) of removing all status conditions from all allied sync pairs when the user’s Pokémon uses a move."
+    },
+    {
+      "id": 17030204,
+      "name": "Healing Hand 4",
+      "text": "Has a chance (50%) of removing all status conditions from all allied sync pairs when the user’s Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of removing all status conditions from all allied sync pairs when the user's Pokémon uses a move.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

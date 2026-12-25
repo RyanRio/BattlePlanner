@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e084bd4da79f35ce",
+  "passives": [
+    {
+      "id": 18041401,
+      "name": "Danger Dodge 1",
+      "text": "Raises the user’s evasiveness by one stat rank the first time its HP drops to half or below each battle."
+    },
+    {
+      "id": 18041402,
+      "name": "Danger Dodge 2",
+      "text": "Raises the user’s evasiveness by two stat ranks the first time its HP drops to half or below each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's evasiveness by one stat rank the first time its HP drops to half or below each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

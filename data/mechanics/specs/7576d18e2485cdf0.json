@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7576d18e2485cdf0",
+  "passives": [
+    {
+      "id": 13061209,
+      "name": "“Quick Move”: Restore T-Move MP 9",
+      "text": "Restores one MP for the user’s Trainer when it uses a move that has the quick move effect tag."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's Trainer when it uses a move that has the quick move effect tag.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "effectTag": "quick-move",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "trainer-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

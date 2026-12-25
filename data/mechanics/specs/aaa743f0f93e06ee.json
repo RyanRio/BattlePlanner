@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aaa743f0f93e06ee",
+  "passives": [
+    {
+      "id": 17042001,
+      "name": "Dynamic Entry",
+      "text": "Applies the Sure Hit Next effect to the user when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Sure Hit Next effect to the user when it enters a battle.",
+      "ignored": {
+        "category": "status",
+        "reason": "The engine doesn't roll for misses, so damage is the same either way."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

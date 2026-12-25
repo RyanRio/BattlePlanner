@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c17b74abef593531",
+  "passives": [
+    {
+      "id": 17071409,
+      "name": "Hit No-Stat ↑ Opp: Physical Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move is successful while none of the target’s stats are raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when its attack move is successful while none of the target's stats are raised.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-no-raised-stats"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

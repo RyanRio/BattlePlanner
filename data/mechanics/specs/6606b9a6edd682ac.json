@@ -1,0 +1,74 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6606b9a6edd682ac",
+  "passives": [
+    {
+      "id": 17091809,
+      "name": "S-Move: Team-Synced Special Boost 1–4 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one to four ranks at random after using the user’s sync move. (The increase is the same for all allied sync pairs.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one to four ranks at random after using the user's sync move. (The increase is the same for all allied sync pairs.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": {
+                  "source": "text",
+                  "value": 3
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": {
+                  "source": "text",
+                  "value": 4
+                },
+                "target": "all-allies"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

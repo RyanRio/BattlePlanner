@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fe7e65fdc2d19354",
+  "passives": [
+    {
+      "id": 19021509,
+      "name": "Weather Wipe 9",
+      "text": "Removes all weather conditions when the user’s Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all weather conditions when the user's Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "remove-fields",
+            "fields": [
+              "weather"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

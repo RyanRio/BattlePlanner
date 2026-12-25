@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b3ecdadec84cf9cd",
+  "passives": [
+    {
+      "id": 99037601,
+      "name": "Catch of a Lifetime",
+      "text": "The more the user’s stats are raised, the more it reduces damage when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user's stats are raised, the more it reduces damage when the user is hit by an attack move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4ad7025fba37f7c2",
+  "passives": [
+    {
+      "id": 99044601,
+      "name": "Soul-Clad Rage",
+      "text": "The user’s Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 50% when you only have one Pokémon on your team. Powers up the user’s moves and sync move when you only have one Pokémon on your team."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 50% when you only have one Pokémon on your team.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "last-ally-standing"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "attack",
+            "defense",
+            "specialAttack",
+            "specialDefense",
+            "speed"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.5
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user's moves and sync move when you only have one Pokémon on your team.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "last-ally-standing"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "app bundle special passives (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

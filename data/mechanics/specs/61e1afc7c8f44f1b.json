@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "61e1afc7c8f44f1b",
+  "passives": [
+    {
+      "id": 18101604,
+      "name": "Stupefier 4",
+      "text": "Has a chance (50%) of lowering the target’s Sp. Def by one stat rank when a move, sync move, or max move used by the user’s Pokémon targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of lowering the target's Sp. Def by one stat rank when a move, sync move, or max move used by the user's Pokémon targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "includeSyncAndMax": true,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

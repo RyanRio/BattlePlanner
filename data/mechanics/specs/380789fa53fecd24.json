@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "380789fa53fecd24",
+  "passives": [
+    {
+      "id": 99013901,
+      "name": "Factory Knowledge",
+      "text": "Powers up the moves of all allied sync pairs when attacking a target that is restrained. Applies the Restrain effect to the target when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when attacking a target that is restrained.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "restrained"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "app bundle special passives (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    },
+    {
+      "quote": "Applies the Restrain effect to the target when the user's attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "restrained",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

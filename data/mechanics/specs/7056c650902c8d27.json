@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7056c650902c8d27",
+  "passives": [
+    {
+      "id": 19059101,
+      "name": "1st Hit: Paldea C (Def) on Field",
+      "text": "Applies Paldea Circle (Defensive) to the allied field of play the first time the user’s attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Paldea Circle (Defensive) to the allied field of play the first time the user's attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Paldea Circle (Defensive)"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

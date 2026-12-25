@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c17fe43b1475c0c8",
+  "passives": [
+    {
+      "id": 18120201,
+      "name": "Earthquake: Attack ↓ 1",
+      "text": "Lowers the target’s Attack by one stat rank when the user’s Earthquake is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack by one stat rank when the user's Earthquake is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 89,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

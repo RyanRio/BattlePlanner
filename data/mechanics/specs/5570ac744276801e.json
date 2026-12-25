@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5570ac744276801e",
+  "passives": [
+    {
+      "id": 13061309,
+      "name": "Half HP: Restore MP Once 9",
+      "text": "Restores one MP for the user’s moves when its HP drops to half or below. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's moves when its HP drops to half or below. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

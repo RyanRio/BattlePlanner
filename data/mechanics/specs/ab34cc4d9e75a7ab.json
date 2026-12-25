@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ab34cc4d9e75a7ab",
+  "passives": [
+    {
+      "id": 19067705,
+      "name": "Physical & Special DR Extension 5",
+      "text": "Extends the duration of the Physical Damage Reduction effect when the Physical Damage Reduction effect is applied to the allied field of play. Extends the duration of the Special Damage Reduction effect when the Special Damage Reduction effect is applied to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of the Physical Damage Reduction effect when the Physical Damage Reduction effect is applied to the allied field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Extends the duration of the Special Damage Reduction effect when the Special Damage Reduction effect is applied to the allied field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

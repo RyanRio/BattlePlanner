@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "92d0cbc265b15bf1",
+  "passives": [
+    {
+      "id": 11012209,
+      "name": "Restoring Strike 9",
+      "text": "Restores the user’s HP when its attack move hits. If the move has the multistrike effect tag, restores the user’s HP for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores the user's HP when its attack move hits. If the move has the multistrike effect tag, restores the user's HP for each hit.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

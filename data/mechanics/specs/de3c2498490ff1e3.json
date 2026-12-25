@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "de3c2498490ff1e3",
+  "passives": [
+    {
+      "id": 17015001,
+      "name": "Team Burn Immunity",
+      "text": "Prevents all allied sync pairs from getting burned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from getting burned.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

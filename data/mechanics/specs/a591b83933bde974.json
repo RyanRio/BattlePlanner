@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a591b83933bde974",
+  "passives": [
+    {
+      "id": 17015401,
+      "name": "Ground Zone: Condition Nullification",
+      "text": "Prevents the user from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the zone is a Ground Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the zone is a Ground Zone.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

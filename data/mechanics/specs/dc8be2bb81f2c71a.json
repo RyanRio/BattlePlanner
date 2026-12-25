@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dc8be2bb81f2c71a",
+  "passives": [
+    {
+      "id": 13014305,
+      "name": "Dark Power 5",
+      "text": "Powers up the user’s Dark-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's Dark-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.5
+          },
+          "moveTypes": [
+            "Dark"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

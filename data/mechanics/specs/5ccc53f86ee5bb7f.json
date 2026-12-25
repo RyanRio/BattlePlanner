@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5ccc53f86ee5bb7f",
+  "passives": [
+    {
+      "id": 18111409,
+      "name": "Dark DF on Opp & Hit: Speed ↑ 9",
+      "text": "Raises the user’s Speed by one stat rank when its attack move is successful while Dark Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Speed by one stat rank when its attack move is successful while Dark Damage Field applies to the opponent's field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "opponent-damage-field",
+            "type": "Dark"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

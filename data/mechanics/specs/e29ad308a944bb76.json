@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e29ad308a944bb76",
+  "passives": [
+    {
+      "id": 99035301,
+      "name": "Poison Spikes Time to Shine",
+      "text": "Restores one MP of the user’s Ametrine Tera Blast when it nullifies an opponent’s move while in a defensive posture."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's Ametrine Tera Blast when it nullifies an opponent's move while in a defensive posture.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "nullified"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 4047,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

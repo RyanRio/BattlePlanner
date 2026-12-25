@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1bc989bbdb751786",
+  "passives": [
+    {
+      "id": 17068801,
+      "name": "Hit: Free Move Next/Special Boost ↑1",
+      "text": "Applies the Free Move Next effect to the user or increases its Special Moves ↑ Next effect by one rank when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user or increases its Special Moves ↑ Next effect by one rank when its attack move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c7b4f4c844d650a4",
+  "passives": [
+    {
+      "id": 99014001,
+      "name": "Amped and Vibed",
+      "text": "Turns the field of play’s zone into a Poison Zone the first time the user’s max move is used each battle. (A Poison Zone powers up Poison-type attacks.) Extends the duration of the Poison Zone when the zone turns into a Poison Zone while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Poison Zone the first time the user's max move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Poison Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "(A Poison Zone powers up Poison-type attacks.) Extends the duration of the Poison Zone when the zone turns into a Poison Zone while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "zone",
+          "id": "Poison Zone",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-04: field extensions are 30 seconds unless the text says otherwise",
+            "value": 30
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

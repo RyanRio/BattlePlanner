@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6145178e7ee1add3",
+  "passives": [
+    {
+      "id": 17044701,
+      "name": "MAX Regen",
+      "text": "Applies the Gradual Healing effect to the user after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Gradual Healing effect to the user after using its max move.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

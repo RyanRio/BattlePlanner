@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "38a92e9a918bd46b",
+  "passives": [
+    {
+      "id": 17061209,
+      "name": "Scorching Touch 9",
+      "text": "Leaves the target burned when the user’s attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target burned when the user's attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "burned",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

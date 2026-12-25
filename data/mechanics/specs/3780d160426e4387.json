@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3780d160426e4387",
+  "passives": [
+    {
+      "id": 99049201,
+      "name": "Vindictiveness of a Coldhearted Loser",
+      "text": "Reduces the MP for the user’s X Evasion by one and grants all of the following effects after your team’s sync pair uses their sync move: Raises the user’s evasiveness by two stat ranks. Increases the user’s Physical Moves ↑ Next effect by two ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's X Evasion by one and grants all of the following effects after your team's sync pair uses their sync move: Raises the user's evasiveness by two stat ranks. Increases the user's Physical Moves ↑ Next effect by two ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 19070
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 19070,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

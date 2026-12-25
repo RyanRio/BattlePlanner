@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "347885949d10b3b8",
+  "passives": [
+    {
+      "id": 17071509,
+      "name": "Poison-Type Hit: Poison 9",
+      "text": "Leaves the target poisoned when the user’s Poison-type attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target poisoned when the user's Poison-type attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "moveType": "Poison"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "poisoned",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

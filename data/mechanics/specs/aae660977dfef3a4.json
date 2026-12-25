@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aae660977dfef3a4",
+  "passives": [
+    {
+      "id": 17042202,
+      "name": "Venomous 2",
+      "text": "Has a chance (30%) of leaving the target badly poisoned when the user’s move targeting that opponent is successful."
+    },
+    {
+      "id": 17042204,
+      "name": "Venomous 4",
+      "text": "Has a chance (50%) of leaving the target badly poisoned when the user’s move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of leaving the target badly poisoned when the user's move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "badly poisoned",
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

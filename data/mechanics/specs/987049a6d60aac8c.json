@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "987049a6d60aac8c",
+  "passives": [
+    {
+      "id": 21010301,
+      "name": "Dark Zone: Team Crit Immunity",
+      "text": "Protects all allied sync pairs against critical hits when the zone is a Dark Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs against critical hits when the zone is a Dark Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e2cac18c343d9eda",
+  "passives": [
+    {
+      "id": 19020201,
+      "name": "Green Thumb",
+      "text": "Turns the field of play’s terrain into Grassy Terrain after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Grassy Terrain after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

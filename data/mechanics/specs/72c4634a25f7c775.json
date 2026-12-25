@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "72c4634a25f7c775",
+  "passives": [
+    {
+      "id": 19068501,
+      "name": "1st Hit: Grassy Terrain",
+      "text": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Grassy Terrain the first time the user's attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4713f93f8fe120c9",
+  "passives": [
+    {
+      "id": 17011501,
+      "name": "One with the Sun",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped when the weather is sunny.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

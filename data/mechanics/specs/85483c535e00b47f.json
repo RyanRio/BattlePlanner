@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "85483c535e00b47f",
+  "passives": [
+    {
+      "id": 17091709,
+      "name": "Hit Status Cond Opp: Sync Move Boost ↑3 9",
+      "text": "Increases the user’s Sync Move ↑ Next effect by three ranks when its attack move is successful against an opponent that is affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Sync Move ↑ Next effect by three ranks when its attack move is successful against an opponent that is affected by a status condition.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned",
+              "paralyzed",
+              "frozen",
+              "poisoned",
+              "badly poisoned",
+              "asleep"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

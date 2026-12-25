@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7e2d5277e65b0816",
+  "passives": [
+    {
+      "id": 13062009,
+      "name": "Hit: Restore Status P-Move MP Once 9",
+      "text": "Restores one MP for the status moves of the user’s Pokémon when the user’s attack move is successful. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the status moves of the user's Pokémon when the user's attack move is successful. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "status-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5c7f2d6d76a8f4b2",
+  "passives": [
+    {
+      "id": 19022703,
+      "name": "Persisting Barrier 3",
+      "text": "Extends the duration of the Special Damage Reduction effect when the Special Damage Reduction effect is applied to the allied field of play."
+    },
+    {
+      "id": 19022705,
+      "name": "Persisting Barrier 5",
+      "text": "Extends the duration of the Special Damage Reduction effect when the Special Damage Reduction effect is applied to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of the Special Damage Reduction effect when the Special Damage Reduction effect is applied to the allied field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

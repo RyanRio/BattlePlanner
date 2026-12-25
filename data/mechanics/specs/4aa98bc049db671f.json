@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4aa98bc049db671f",
+  "passives": [
+    {
+      "id": 12012605,
+      "name": "Physical/Special DR on Field: MG → 5",
+      "text": "Quickly charges the move gauge when the Physical Damage Reduction effect or the Special Damage Reduction effect applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Quickly charges the move gauge when the Physical Damage Reduction effect or the Special Damage Reduction effect applies to the allied field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

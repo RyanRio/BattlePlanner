@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d019d9136391ba45",
+  "passives": [
+    {
+      "id": 18102409,
+      "name": "Team Weird Sp. Def Drain 9",
+      "text": "Grants all of the following effects if the user’s attack move against the target is successful when the terrain is Psychic Terrain: Raises the Sp. Def of all allied sync pairs by one stat rank. Lowers the Sp. Def of all opposing sync pairs by one stat rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects if the user's attack move against the target is successful when the terrain is Psychic Terrain: Raises the Sp. Def of all allied sync pairs by one stat rank. Lowers the Sp. Def of all opposing sync pairs by one stat rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

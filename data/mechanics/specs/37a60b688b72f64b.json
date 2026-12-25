@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "37a60b688b72f64b",
+  "passives": [
+    {
+      "id": 13023302,
+      "name": "Ice Zone: Team Special DR 2",
+      "text": "Reduces special attack move damage taken by allies when the zone is an Ice Zone."
+    },
+    {
+      "id": 13023303,
+      "name": "Ice Zone: Team Special DR 3",
+      "text": "Reduces special attack move damage taken by allies when the zone is an Ice Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces special attack move damage taken by allies when the zone is an Ice Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

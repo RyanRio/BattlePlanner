@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f508a9889c4cdb91",
+  "passives": [
+    {
+      "id": 15010701,
+      "name": "Impatient 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user's sync move countdown by one when it is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

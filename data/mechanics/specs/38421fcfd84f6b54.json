@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "38421fcfd84f6b54",
+  "passives": [
+    {
+      "id": 99039601,
+      "name": "I’ll Give You Your Flowers",
+      "text": "Reduces the MP for the user’s Mini Potion All by one and restores the HP of all allied sync pairs by approximately 40% of their maximum HP when an ally is in a pinch. (This effect will only activate once even if the condition is met multiple times simultaneously.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's Mini Potion All by one and restores the HP of all allied sync pairs by approximately 40% of their maximum HP when an ally is in a pinch. (This effect will only activate once even if the condition is met multiple times simultaneously.)",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

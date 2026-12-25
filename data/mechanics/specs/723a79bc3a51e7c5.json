@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "723a79bc3a51e7c5",
+  "passives": [
+    {
+      "id": 19068305,
+      "name": "1st S-Move: Normal Zone & Extension 5",
+      "text": "Turns the field of play’s zone into a Normal Zone the first time the user’s sync move is used each battle. (A Normal Zone powers up Normal-type attacks.) Extends the duration of the Normal Zone when the zone turns into a Normal Zone while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Normal Zone the first time the user's sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Normal Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "(A Normal Zone powers up Normal-type attacks.) Extends the duration of the Normal Zone when the zone turns into a Normal Zone while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "zone",
+          "id": "Normal Zone",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10,
+            "ref": "docs/USER_CONFIRMED_RANK_RULES.md"
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

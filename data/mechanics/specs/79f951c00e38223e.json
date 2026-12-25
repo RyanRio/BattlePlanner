@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "79f951c00e38223e",
+  "passives": [
+    {
+      "id": 23012301,
+      "name": "While S-Tera: 5 Stats ↑ 1",
+      "text": "The user’s Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 10% while it is Sync Terastallized."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 10% while it is Sync Terastallized.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "sync-terastallized"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "attack",
+            "defense",
+            "specialAttack",
+            "specialDefense",
+            "speed"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

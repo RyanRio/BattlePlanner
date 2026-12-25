@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e11c1f9a8bc1109e",
+  "passives": [
+    {
+      "id": 17011301,
+      "name": "Torrential Tenacity",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped when the weather is rainy.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

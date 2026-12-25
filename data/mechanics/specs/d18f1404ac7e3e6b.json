@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d18f1404ac7e3e6b",
+  "passives": [
+    {
+      "id": 13061901,
+      "name": "1st Use Electric Terrain: Restore B-Move MP 1",
+      "text": "Restores one MP of the user’s buddy move the first time it uses Electric Terrain each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's buddy move the first time it uses Electric Terrain each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 604,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

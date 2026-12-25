@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f373428c050d0f40",
+  "passives": [
+    {
+      "id": 18104901,
+      "name": "Team Evasive Rush 1",
+      "text": "Raises the evasiveness of all allied sync pairs by one stat rank after using the user’s sync move."
+    },
+    {
+      "id": 18104902,
+      "name": "Team Evasive Rush 2",
+      "text": "Raises the evasiveness of all allied sync pairs by two stat ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the evasiveness of all allied sync pairs by one stat rank after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

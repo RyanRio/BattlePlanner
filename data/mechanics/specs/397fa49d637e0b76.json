@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "397fa49d637e0b76",
+  "passives": [
+    {
+      "id": 18102809,
+      "name": "Team Critical Command 9",
+      "text": "Raises the critical-hit rate of all allied sync pairs by one stat rank when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the critical-hit rate of all allied sync pairs by one stat rank when the user's Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

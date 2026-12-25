@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8fd2d397b7e2a7ba",
+  "passives": [
+    {
+      "id": 18047601,
+      "name": "Focus Rush 1",
+      "text": "Raises the user’s critical-hit rate by one stat rank after using its sync move."
+    },
+    {
+      "id": 18047603,
+      "name": "Focus Rush 3",
+      "text": "Raises the user’s critical-hit rate by three stat ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's critical-hit rate by one stat rank after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

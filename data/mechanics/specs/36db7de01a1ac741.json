@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "36db7de01a1ac741",
+  "passives": [
+    {
+      "id": 19053801,
+      "name": "User Sets Sunny W: Galar C (Def) on Field",
+      "text": "Applies Galar Circle (Defensive) to the allied field of play when the user turns the weather sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Galar Circle (Defensive) to the allied field of play when the user turns the weather sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "weather",
+          "id": "sun"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Galar Circle (Defensive)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

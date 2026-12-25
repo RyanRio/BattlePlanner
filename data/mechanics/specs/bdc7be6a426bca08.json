@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bdc7be6a426bca08",
+  "passives": [
+    {
+      "id": 17044602,
+      "name": "Freevenge 2",
+      "text": "Has a chance (30%) of applying the Free Move Next effect to the user when it is hit by an attack move."
+    },
+    {
+      "id": 17044604,
+      "name": "Freevenge 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of applying the Free Move Next effect to the user when it is hit by an attack move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

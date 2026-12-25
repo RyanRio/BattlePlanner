@@ -1,0 +1,56 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ed4404b6ef494afd",
+  "passives": [
+    {
+      "id": 18045201,
+      "name": "Hype Up 1",
+      "text": "Has a chance (20%) of raising the Sp. Atk of all allied sync pairs by one stat rank when the user’s Pokémon uses a move."
+    },
+    {
+      "id": 18045203,
+      "name": "Hype Up 3",
+      "text": "Has a chance (40%) of raising the Sp. Atk of all allied sync pairs by one stat rank when the user’s Pokémon uses a move."
+    },
+    {
+      "id": 18045204,
+      "name": "Hype Up 4",
+      "text": "Has a chance (50%) of raising the Sp. Atk of all allied sync pairs by one stat rank when the user’s Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the Sp. Atk of all allied sync pairs by one stat rank when the user's Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

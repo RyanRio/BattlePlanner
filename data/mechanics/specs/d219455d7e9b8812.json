@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d219455d7e9b8812",
+  "passives": [
+    {
+      "id": 18123909,
+      "name": "User Sets Unova C (Spec): Team Attack ↑2 9",
+      "text": "Raises the Attack of all allied sync pairs by two stat ranks when the user applies Unova Circle (Special) to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack of all allied sync pairs by two stat ranks when the user applies Unova Circle (Special) to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Unova Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

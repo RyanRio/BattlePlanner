@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f382312bbf329b2a",
+  "passives": [
+    {
+      "id": 17013301,
+      "name": "Team Takes Hit From P-/S-/Max Move: Ignore WTZ Power ↑",
+      "text": "Ignores the power-up effects of weather conditions, terrains, and zones when an ally is hit by an attack move, sync move, or max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Ignores the power-up effects of weather conditions, terrains, and zones when an ally is hit by an attack move, sync move, or max move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

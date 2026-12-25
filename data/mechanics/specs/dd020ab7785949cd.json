@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dd020ab7785949cd",
+  "passives": [
+    {
+      "id": 17092701,
+      "name": "Faint: Team Sync Move Boost 10",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by 10 ranks just before the user faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Sync Move ↑ Next effect of all allied sync pairs by 10 ranks just before the user faints.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "fainted",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

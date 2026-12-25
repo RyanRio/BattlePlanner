@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0c9e53bf907c370e",
+  "passives": [
+    {
+      "id": 99014501,
+      "name": "Psychic Performance",
+      "text": "Normal-type moves and sync moves become Psychic type. Raises the user’s Sp. Def by one stat rank when its move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves and sync moves become Psychic type.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Psychic",
+          "sync": true
+        }
+      }
+    },
+    {
+      "quote": "Raises the user's Sp. Def by one stat rank when its move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

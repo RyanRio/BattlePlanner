@@ -1,8 +1,9 @@
 import type { BattleEffect, EffectTarget, PairBattleState, PlannerAction, PlannerBattleState, SpecChoiceOffer, TimedField } from '../domain/battle-state.js';
-import type { TypedMechanic } from '../domain/mechanics.js';
-import { describeSpecEffect, type ResolvedSpecRule, type SpecEffect, type SpecTarget, type TriggerCondition } from '../domain/mechanic-spec.js';
+import type { RankStat, TypedMechanic } from '../domain/mechanics.js';
+import { describeSpecEffect, type MoveGroup, type Observation, type ResolvedSpecRule, type SpecEffect, type SpecTarget, type TriggerCondition } from '../domain/mechanic-spec.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
-import { effectiveProcChance, procEffectKind } from './proc-chance.js';
+import { effectiveProcChance, moveStatDropMultiplier, procEffectKind, shiftedTypeId, upgradesPoison } from './proc-chance.js';
+import { actionMoveId, mechanicsDuringAction, mechanicsForMove } from './bound-mechanics.js';
 import { pickedHits } from './multistrike.js';
 import { activeMechanics, formBeforeAction, formKindOf, megaFormOf } from './forms.js';
 
@@ -120,6 +121,8 @@ export function applyHpChange(current: PlannerBattleState, pairId: string, perce
   const choices = specChoices(selectedOutcomeIds);
   const applicationsBefore = state.fieldApplications?.length ?? 0;
   runSpecTriggers(state, { kind: 'hp-change', pairId, from, to: percent }, mechanicsByPair, { hit: [], all: opponents }, extend, choices);
+  if (percent === 0 && from > 0) runSpecTriggers(state, { kind: 'fainted', pairId }, mechanicsByPair, { hit: [], all: opponents }, extend, choices);
+  runStatChangeTriggers(state, current.pairStates, mechanicsByPair, { hit: [], all: opponents }, extend, choices);
   runFieldAppliedTriggers(state, applicationsBefore, mechanicsByPair, { hit: [], all: opponents }, extend, choices);
   runNextRankTriggers(state, mechanicsByPair, { hit: [], all: opponents }, extend, choices);
   runFormChangedTriggers(state, formsOf(current), unionAtStart, { hit: [], all: opponents }, extend, choices);
@@ -190,17 +193,38 @@ function pairState(state: PlannerBattleState, id: string): PairBattleState {
   return state.pairStates[id] ??= blankPairState();
 }
 
+const NEXT_KEYS = { physical: 'physicalMovesUpNext', special: 'specialMovesUpNext', sync: 'syncMoveUpNext' } as const;
+const RANK_KEYS = { attack: 'attackRank', specialAttack: 'specialAttackRank', defense: 'defenseRank', specialDefense: 'specialDefenseRank',
+  speed: 'speedRank', evasiveness: 'evasivenessRank', accuracy: 'accuracyRank', criticalRate: 'criticalRateRank' } as const;
+
+/**
+ * "The more the user's Defense is raised, the more it reduces its sync move countdown (… up to three maximum)": the text gives only the
+ * maximum. One for every two ranks (three at rank 6) is an assumption; it makes Ryan's Rock rotation (2026-12-25) come out, where Almighty
+ * Stone Edge at Defense +2 has to take one off the countdown for the last sync to be ready.
+ */
+export const scaledTimes = (ranks: number, max: number): number => Math.max(0, Math.min(max, Math.floor(ranks * max / 6)));
+
 function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairId: string): void {
   if (effect.kind === 'reduce-sync-countdown') state.syncCountdown = Math.max(0, state.syncCountdown - effect.ranks);
   if (effect.kind === 'grant-next') {
-    const key = effect.next === 'physical' ? 'physicalMovesUpNext'
-      : effect.next === 'special' ? 'specialMovesUpNext' : 'syncMoveUpNext';
+    const key = NEXT_KEYS[effect.next];
     for (const id of targets(state, actorPairId, effect.target)) {
       const pair = pairState(state, id);
       const ranks = pair[key] + effect.ranks;
       pair[key] = effect.next === 'sync' ? ranks : Math.max(0, Math.min(10, ranks));
     }
   }
+  if (effect.kind === 'per-stat-rank') {
+    const rank = pairState(state, actorPairId)[RANK_KEYS[effect.stat]] ?? 0;
+    const ranks = scaledTimes(effect.direction === 'raised' ? rank : -rank, effect.max);
+    if (ranks > 0) applyEffect(state, { ...effect.effect, ranks }, actorPairId);
+  }
+  if (effect.kind === 'remove-stat-raises') {
+    const pair = pairState(state, actorPairId);
+    for (const stat of effect.stats) pair[RANK_KEYS[stat]] = Math.min(0, pair[RANK_KEYS[stat]] ?? 0);
+  }
+  if (effect.kind === 'remove-next') pairState(state, actorPairId)[NEXT_KEYS[effect.next]] = 0;
+  if (effect.kind === 'grant-critical-next') for (const id of targets(state, actorPairId, effect.target)) pairState(state, id).criticalNext = true;
   if (effect.kind === 'grant-super-effective-up-next') {
     for (const id of targets(state, actorPairId, effect.target)) pairState(state, id).superEffectiveUpNext = true;
   }
@@ -208,12 +232,10 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     const cap = effect.stat === 'criticalRate' ? 3 : 6;
     for (const id of targets(state, actorPairId, effect.target)) {
       const pair = pairState(state, id);
-      const key = effect.stat === 'attack' ? 'attackRank' : effect.stat === 'specialAttack' ? 'specialAttackRank'
-        : effect.stat === 'defense' ? 'defenseRank' : effect.stat === 'specialDefense' ? 'specialDefenseRank'
-        : effect.stat === 'speed' ? 'speedRank' : effect.stat === 'evasiveness' ? 'evasivenessRank'
-        : effect.stat === 'accuracy' ? 'accuracyRank' : 'criticalRateRank';
+      const key = RANK_KEYS[effect.stat];
       if (effect.ranks < 0 && pair.statLoweringImmunities?.includes(effect.stat)) continue;
-      pair[key] = Math.max(-cap, Math.min(cap, (pair[key] ?? 0) + effect.ranks));
+      const change = effect.ranks < 0 && pair.flippedStatDrops?.includes(effect.stat) ? -effect.ranks : effect.ranks;
+      pair[key] = Math.max(-cap, Math.min(cap, (pair[key] ?? 0) + change * (change > 0 ? pair.statRaiseMultiplier ?? 1 : 1)));
     }
   }
   if (effect.kind === 'raise-type-rebuff') {
@@ -274,7 +296,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
 function withFormEffects(state: PlannerBattleState, action: PlannerAction): PlannerAction {
   const { formEffects, ...rest } = action;
   if (!formEffects || !state.pairStates[action.actorPairId]?.form?.endsWith(formEffects.form)) return rest;
-  return { ...rest, effects: formEffects.effects, firstUseEffects: formEffects.firstUseEffects };
+  const { textRules: _own, ...plain } = rest;
+  return { ...plain, effects: formEffects.effects, firstUseEffects: formEffects.firstUseEffects, ...(formEffects.textRules ? { textRules: formEffects.textRules } : {}) };
 }
 
 /** Whether the pair has this move now: its form's moves, and moves that turn into another one. MP and activation are separate. */
@@ -346,6 +369,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
   } else {
     state.syncCountdown = Math.max(0, state.syncCountdown - 1);
   }
+  if (action.damageCategory && actor.criticalNext) delete actor.criticalNext;
   for (const effect of action.effects) applyEffect(state, effect, action.actorPairId);
   if (priorUses === 0) for (const effect of action.firstUseEffects ?? []) applyEffect(state, effect, action.actorPairId);
   actor.actionUses[usageKey] = priorUses + 1;
@@ -374,6 +398,18 @@ export function resolveVariableGaugeAction(action: PlannerAction, gaugeUsed: num
 
 function withStatProtections(current: PlannerBattleState,
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): PlannerBattleState {
+  const rules = (id: string) => (mechanicsByPair.get(id) ?? []).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' ? [m.rule.modifier] : []);
+  const own = new Map(Object.keys(current.pairStates).map((id) => [id, {
+    ...rules(id).reduce((all, m) => m.kind === 'stat-raise-multiplier' && m.source === 'any'
+      ? { statRaiseMultiplier: (all.statRaiseMultiplier ?? 1) * m.multiplier } : all, {} as { statRaiseMultiplier?: number }),
+    ...rules(id).reduce((all, m) => m.kind === 'stat-drop-flip'
+      ? { flippedStatDrops: m.stats ?? Object.keys(RANK_KEYS) as RankStat[] } : all, {} as { flippedStatDrops?: RankStat[] }) }]));
+  const changes = Object.keys(current.pairStates).some((id) => Object.keys(own.get(id)!).length
+    || current.pairStates[id]!.statRaiseMultiplier !== undefined || current.pairStates[id]!.flippedStatDrops !== undefined);
+  if (changes) current = { ...current, pairStates: Object.fromEntries(Object.entries(current.pairStates).map(([id, pair]) => {
+    const { statRaiseMultiplier: _raise, flippedStatDrops: _flip, ...rest } = pair;
+    return [id, { ...rest, ...own.get(id) }];
+  })) };
   if (![...mechanicsByPair.values()].some(mechanics => mechanics.some(m => m.kind === 'stat-lowering-immunity'))) return current;
   return { ...current, pairStates: Object.fromEntries(
     Object.entries(current.pairStates).map(([id, pair]) => [id, { ...pair,
@@ -742,9 +778,9 @@ export function applyOpponentAction(
     else effects[category] = { ...effect, remainingMoves: effect.remainingMoves - 1 };
   }
   state.opponentBreaks![action.actorTargetId] = effects;
-  if (action.targetPairId && action.damageCategory && action.successful !== false
+  if (action.targetPairId && action.damageCategory
     && [...mechanicsByPair.values()].some((ms) => ms.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'trigger'
-      && m.rule.on.kind === 'hit-by-opponent-attack'))) {
+      && ['hit-by-opponent-attack', 'opponent-attack-avoided', 'stats-changed'].includes(m.rule.on.kind)))) {
     // Spec triggers mutate pair states; copy them so `current` is untouched.
     Object.assign(state, structuredClone({ pairStates: state.pairStates, fields: state.fields, fieldApplications: state.fieldApplications ?? [] }));
     const id = action.actorTargetId;
@@ -754,31 +790,62 @@ export function applyOpponentAction(
       ...(state.opponentStatRanks?.[id] ? { statRanks: state.opponentStatRanks[id] } : {}),
       ...(state.opponentConditions?.[id] ? { conditions: state.opponentConditions[id] } : {}) };
     const choices = specChoices(action.selectedOutcomeIds);
-    runSpecTriggers(state, { kind: 'opponent-hit', pairId: action.targetPairId }, mechanicsByPair,
-      { hit: [attacker], all: [attacker] }, (field) => withFieldExtension(field, mechanicsByPair), choices);
+    const landed = action.successful !== false && !action.nullified;
+    runSpecTriggers(state, landed ? { kind: 'opponent-hit', pairId: action.targetPairId, attack: action.kind, category: action.damageCategory }
+      : { kind: 'opponent-avoided', pairId: action.targetPairId, how: action.nullified ? 'nullified' : 'missed' }, mechanicsByPair,
+      { hit: [attacker], all: opponents.length ? opponents.map((o) => o.targetId === id ? attacker : o) : [attacker] },
+      (field) => withFieldExtension(field, mechanicsByPair), choices);
+    runStatChangeTriggers(state, current.pairStates, mechanicsByPair, { hit: [attacker], all: [attacker] },
+      (field) => withFieldExtension(field, mechanicsByPair), choices);
     runNextRankTriggers(state, mechanicsByPair, { hit: [attacker], all: [attacker] }, (field) => withFieldExtension(field, mechanicsByPair), choices);
     runFormChangedTriggers(state, formsOf(current), unionAtStart, { hit: [attacker], all: [attacker] }, (field) => withFieldExtension(field, mechanicsByPair), choices);
     state.specChoices = choices.offered;
   }
   return { state, additiveReduction, critical, damage: incomingDamage === undefined ? null
-    : action.successful === false || !action.damageCategory ? 0 : Math.floor(incomingDamage * (1 - additiveReduction)) };
+    : action.successful === false || action.nullified || !action.damageCategory ? 0 : Math.floor(incomingDamage * (1 - additiveReduction)) };
 }
 
 export type ScoreTransition = ((before: PlannerBattleState, action: PlannerAction, after: PlannerBattleState, accumulated: number) => number)
   & { attackTargets?: AttackTargetResolver };
+
+/** Stat Share ("a status move … raises its stats only, raises the same stats … for all allied sync pairs instead") and Double Buffer (×2). */
+function withMoveStatRaisePassives(action: PlannerAction, mechanics: readonly TypedMechanic[]): PlannerAction {
+  const modifiers = mechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' ? [m.rule.modifier] : []);
+  const multiplier = modifiers.reduce((product, m) => m.kind === 'stat-raise-multiplier'
+    && (m.source === 'user-moves' || m.source === 'user-status-moves' && action.pokemonStatusMove) ? product * m.multiplier : product, 1);
+  const all = [...action.effects, ...(action.firstUseEffects ?? [])];
+  const share = action.pokemonStatusMove === true && !action.unreadText && !action.textRules && modifiers.some((m) => m.kind === 'share-own-stat-raises')
+    && all.length > 0 && all.every((effect) => effect.kind === 'raise-stat' && effect.ranks > 0 && effect.target === 'self');
+  if (multiplier === 1 && !share) return action;
+  const change = (effect: BattleEffect): BattleEffect => effect.kind === 'raise-stat' && effect.ranks > 0
+    ? { ...effect, ranks: effect.ranks * multiplier, ...(share ? { target: 'all-allies' as const } : {}) } : effect;
+  return withTextEffects({ ...action, effects: action.effects.map(change), ...(action.firstUseEffects ? { firstUseEffects: action.firstUseEffects.map(change) } : {}) },
+    (effect) => effect.kind === 'raise-stat' && effect.ranks > 0 ? { ...effect, ranks: effect.ranks * multiplier } : effect);
+}
+
+/** The action with every effect of its text's rules changed, also those inside random picks. */
+function withTextEffects(action: PlannerAction, change: (effect: SpecEffect<number>) => SpecEffect<number>): PlannerAction {
+  if (!action.textRules) return action;
+  const deep = (effect: SpecEffect<number>): SpecEffect<number> => effect.kind === 'choose-one' ? { ...effect, options: effect.options.map(deep) }
+    : effect.kind === 'all-of' ? { ...effect, effects: effect.effects.map(deep) } : change(effect);
+  return { ...action, textRules: action.textRules.map((m) => m.kind === 'spec-rule' && m.rule.kind === 'trigger'
+    ? { ...m, rule: { ...m.rule, effects: m.rule.effects.map(deep) } } : m) };
+}
 
 /**
  * Targeting changes (spec target-expansion): a successful self/ally-targeted move of the owner's Pokémon reaches every
  * ally, so its own effects on the user or the targeted ally go to all allies.
  */
 function expandAllyTargets(action: PlannerAction, mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>): PlannerAction {
+  if (action.kind === 'move' && action.successful !== false) action = withMoveStatRaisePassives(action, mechanicsByPair.get(action.actorPairId) ?? []);
   if (action.kind !== 'move' || action.successful === false || !['Self', 'AllySingle'].includes(action.moveTarget ?? '')) return action;
   const expands = (mechanicsByPair.get(action.actorPairId) ?? []).some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
     && m.rule.modifier.kind === 'target-expansion'
     && (m.rule.modifier.moves === 'all' || (m.rule.modifier.moves === 'attack' && !!action.damageCategory)));
   if (!expands) return action;
   const widen = (effect: BattleEffect): BattleEffect => 'target' in effect && effect.target !== 'all-allies' ? { ...effect, target: 'all-allies' } : effect;
-  return { ...action, effects: action.effects.map(widen), ...(action.firstUseEffects ? { firstUseEffects: action.firstUseEffects.map(widen) } : {}) };
+  return withTextEffects({ ...action, effects: action.effects.map(widen), ...(action.firstUseEffects ? { firstUseEffects: action.firstUseEffects.map(widen) } : {}) },
+    (effect) => 'target' in effect && (effect.target === 'self' || effect.target === 'targeted-ally') ? { ...effect, target: 'all-allies' } as SpecEffect<number> : effect);
 }
 
 export function applyActionWithTeamTriggers(
@@ -794,7 +861,7 @@ export function applyActionWithTeamTriggers(
   const swapTo = formBeforeAction(current, action, union);
   if (swapTo) current = { ...current, pairStates: { ...current.pairStates, [action.actorPairId]: { ...current.pairStates[action.actorPairId]!, form: swapTo } },
     history: [...current.history, `form:${action.actorPairId}:${swapTo}`] };
-  mechanicsByPair = activeMechanics(current, union);
+  mechanicsByPair = mechanicsDuringAction(activeMechanics(current, union), action);
   // Resolved here because the steps below add to and widen the action's effects.
   action = expandAllyTargets(withFormEffects(current, action), mechanicsByPair);
   const rebuffMechanics = (mechanicsByPair.get(action.actorPairId) ?? [])
@@ -851,12 +918,16 @@ export function applyActionWithTeamTriggers(
     ...(action.syncField ? { syncField: extend(action.syncField) } : {}),
   };
   const state = applyActionWithTriggers(protectedState, extendedAction, mechanicsByPair.get(action.actorPairId) ?? [], availableActions, false);
+  // Supereffective ↑ Next waits for a supereffective attack (Bulbapedia's status list, read 2026-12-25; not checked in game).
+  if (current.pairStates[action.actorPairId]?.superEffectiveUpNext && action.damageCategory && targets.length
+    && targets.every((target) => target.weaknessTypeId !== undefined && target.weaknessTypeId !== attackTypeId(action, mechanicsByPair.get(action.actorPairId) ?? [], target.weaknessTypeId)))
+    pairState(state, action.actorPairId).superEffectiveUpNext = true;
   // Mega Evolution happens on the pair's first sync move (user-confirmed): its Mega form's passives apply from here on.
   const mega = action.kind === 'sync' && action.transformsActor ? megaFormOf(union, action.actorPairId) : undefined;
   if (mega && state.pairStates[action.actorPairId]?.form !== mega) {
     pairState(state, action.actorPairId).form = mega;
     state.history.push(`form:${action.actorPairId}:${mega}`);
-    mechanicsByPair = activeMechanics(state, union);
+    mechanicsByPair = mechanicsDuringAction(activeMechanics(state, union), action);
   }
   if (statusOnOpponent) for (const mechanic of statusEffects) {
     const owner = pairState(state, action.actorPairId);
@@ -1025,7 +1096,19 @@ export function applyActionWithTeamTriggers(
       choices.offered.push({ id: `hits:${action.id}:${n}`, label: `Hits: ${n}`, group: `hits:${action.id}` });
     if (!action.selectedOutcomeIds?.some((id) => id.startsWith(`hits:${action.id}:`))) state.history.push(`hits-minimum:${action.id}:${action.multistrike.min}`);
   }
-  runSpecTriggers(state, { kind: 'action', action }, mechanicsByPair, { hit: hitTargets, all: targets }, extend, choices);
+  const critical = !!action.damageCategory && (action.guaranteedCritical === true || current.pairStates[action.actorPairId]?.criticalNext === true
+    || action.kind !== 'sync' && (current.pairStates[action.actorPairId]?.criticalRateRank ?? 0) >= 3
+    || (mechanicsByPair.get(action.actorPairId) ?? []).some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && !m.rule.while.length
+      && m.rule.modifier.kind === 'guaranteed-critical' && (m.rule.modifier.scope === (action.kind === 'sync' ? 'sync' : 'move')
+        || m.rule.modifier.scope === (action.kind === 'max' ? 'sync-and-max' : 'move-and-sync'))));
+  const event: SpecEvent = { kind: 'action', action, critical, before: current.pairStates[action.actorPairId]! };
+  // The move's own conditional effects come before the passives that react to the move.
+  if (action.textRules?.length) runSpecTriggers(state, event, new Map([...mechanicsByPair].map(([id, mechanics]) => {
+    const passive = mechanics.filter((m) => m.kind !== 'spec-rule' || m.rule.kind !== 'trigger');
+    return [id, id === action.actorPairId ? [...action.textRules!, ...passive] : passive];
+  })), { hit: hitTargets, all: targets }, extend, choices);
+  runSpecTriggers(state, event, mechanicsByPair, { hit: hitTargets, all: targets }, extend, choices);
+  runStatChangeTriggers(state, current.pairStates, mechanicsByPair, { hit: hitTargets, all: targets }, extend, choices);
   runFieldAppliedTriggers(state, current.fieldApplications?.length ?? 0, mechanicsByPair, { hit: hitTargets, all: targets }, extend, choices);
   runNextRankTriggers(state, mechanicsByPair, { hit: hitTargets, all: targets }, extend, choices);
   runFormChangedTriggers(state, formsAtStart, union, { hit: hitTargets, all: targets }, extend, choices);
@@ -1039,10 +1122,15 @@ export function applyActionWithTeamTriggers(
 type SpecTriggerRule = Extract<ResolvedSpecRule, { kind: 'trigger' }>;
 /** Opponent contexts of the action: those hit, and every one supplied. */
 type SpecOpponents = { hit: readonly AttackTargetRebuffContext[]; all: readonly AttackTargetRebuffContext[] };
-type SpecEvent = { kind: 'entry' } | { kind: 'action'; action: PlannerAction }
+type SpecEvent = { kind: 'entry' } | { kind: 'action'; action: PlannerAction; /** Known to be a critical hit. */ critical?: boolean;
+      /** The user as it was when the move was selected. */ before?: PairBattleState }
   | { kind: 'field-applied'; pairId: string; field: TimedField['kind']; id: string }
   /** An opponent's attack hit this ally. */
-  | { kind: 'opponent-hit'; pairId: string }
+  | { kind: 'opponent-hit'; pairId: string; attack: 'move' | 'sync' | 'max'; category: 'physical' | 'special' }
+  /** An opponent's attack aimed at this ally missed or was nullified. */
+  | { kind: 'opponent-avoided'; pairId: string; how: 'missed' | 'nullified' }
+  | { kind: 'fainted'; pairId: string }
+  | { kind: 'stats-changed'; pairId: string; direction: 'raised' | 'lowered' }
   /** Check this pair's Next ranks against next-rank-reached triggers. */
   | { kind: 'next-check'; pairId: string }
   /** The pair's recorded HP changed. */
@@ -1063,7 +1151,7 @@ function withFieldExtension<T extends TimedField>(field: T, mechanicsByPair: Rea
   return { ...field, extensionSeconds: (field.extensionSeconds ?? 0) + seconds };
 }
 
-function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, event: SpecEvent, ownerPairId: string): boolean {
+function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, event: SpecEvent, ownerPairId: string, boundToMove = false): boolean {
   const on = rule.on;
   if (on.kind === 'form-changed' || event.kind === 'form-changed') {
     return on.kind === 'form-changed' && event.kind === 'form-changed' && event.pairId === ownerPairId
@@ -1084,7 +1172,8 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
     // Triggers run after the action is applied: its last MP was just used.
     const used = event.kind === 'action' ? event.action.id.split('@')[0]! : '';
     return event.kind === 'action' && event.action.actorPairId === ownerPairId && event.action.successful !== false
-      && (on.moveId === undefined || Number(used) === on.moveId) && state.pairStates[ownerPairId]?.remainingUses[used] === 0;
+      && (on.moveId === undefined || Number(used) === on.moveId) && state.pairStates[ownerPairId]?.remainingUses[used] === 0
+      && (on.moves === undefined || moveGroup(state, ownerPairId, on.moves).includes(used) && moveGroupMp(state, ownerPairId, on.moves) === 'zero');
   }
   const actorOk = (actorPairId: string) => on.by === 'any-ally' || (on.by === 'self') === (actorPairId === ownerPairId);
   if (on.kind === 'field-applied' || event.kind === 'field-applied') {
@@ -1093,11 +1182,17 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
       && (on.id === 'any' || sameFieldId(on.id, event.id));
   }
   if (on.kind === 'hit-by-opponent-attack' || event.kind === 'opponent-hit')
-    return on.kind === 'hit-by-opponent-attack' && event.kind === 'opponent-hit' && actorOk(event.pairId);
+    return on.kind === 'hit-by-opponent-attack' && event.kind === 'opponent-hit' && actorOk(event.pairId)
+      && (on.attack === undefined || on.attack === event.attack) && (on.category === undefined || on.category === event.category);
+  if (on.kind === 'opponent-attack-avoided' || event.kind === 'opponent-avoided')
+    return on.kind === 'opponent-attack-avoided' && event.kind === 'opponent-avoided' && actorOk(event.pairId) && on.how === event.how;
+  if (on.kind === 'fainted' || event.kind === 'fainted') return on.kind === 'fainted' && event.kind === 'fainted' && actorOk(event.pairId);
+  if (on.kind === 'stats-changed' || event.kind === 'stats-changed')
+    return on.kind === 'stats-changed' && event.kind === 'stats-changed' && actorOk(event.pairId) && on.direction === event.direction;
   const { action } = event;
   if (!actorOk(action.actorPairId)) return false;
   if (on.kind === 'sync-used') return action.kind === 'sync';
-  if (on.kind === 'max-used') return action.kind === 'max';
+  if (on.kind === 'max-used') return action.kind === 'max' && (on.moveType === undefined || action.typeId === typeIdByName(on.moveType));
   const moveId = Number(action.id.split('@')[0]);
   if (on.kind === 'trainer-move-used') return action.kind === 'trainer-move' && (on.moveId === undefined || moveId === on.moveId);
   if (on.includeSyncAndMax && (action.kind === 'sync' || action.kind === 'max')) {
@@ -1108,18 +1203,21 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
     if (on.category && on.category !== 'attack') return action.damageCategory === on.category;
     return true;
   }
-  if (action.kind !== 'move') return false;
+  // "When the user's move is successful" on a grid cell of a Trainer move ("Potion: …") is about that Trainer move.
+  if (action.kind !== 'move' && !((boundToMove || on.includeTrainer) && action.kind === 'trainer-move')) return false;
   if (on.requiresSuccess && action.successful === false) return false;
   if (on.moveId !== undefined && moveId !== on.moveId) return false;
   if (on.buddyMove && !action.buddyMove) return false;
   if (on.excludeBuddyMove && action.buddyMove) return false;
   if (on.effectTag === 'quick-move' && !action.effectTags?.includes('QuickMove')) return false;
   if (on.effectTag === 'shadow-presence' && !action.effectTags?.includes('ShadowPresence')) return false;
-  if (on.moveType !== undefined && (action.typeId === undefined || action.typeId !== typeIdByName(on.moveType))) return false;
+  if (on.effectTag === 'berry' && !action.effectTags?.includes('Berry') || on.effectTag === 'heals' && !action.effectTags?.includes('Heals')
+    || on.effectTag === 'absorbs' && !action.effectTags?.includes('Absorbs') || on.effectTag === 'recoil' && !action.effectTags?.includes('Recoil')) return false;
+  if (on.limitedUses && !action.maximumUses) return false;
   if (on.targets === 'ally' && !action.targetPairId) return false;
   if (on.targets === 'opponent' && !(action.targetsOpponents && !action.targetPairId)) return false;
   if (on.category === 'attack') return !!action.damageCategory;
-  if (on.category === 'status') return action.pokemonStatusMove === true;
+  if (on.category === 'status') return action.pokemonStatusMove === true || on.includeTrainer === true && action.kind === 'trainer-move' && !action.damageCategory;
   if (on.category) return action.damageCategory === on.category;
   return true;
 }
@@ -1129,12 +1227,61 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
  * targets to those with a listed condition), or null when a condition fails.
  */
 function specTriggerOpponents(state: PlannerBattleState, conditions: readonly TriggerCondition[], opponents: SpecOpponents,
-  ownerPairId: string, event?: SpecEvent, mechanicsByPair?: ReadonlyMap<string, readonly TypedMechanic[]>): SpecOpponents | null {
+  ownerPairId: string, event?: SpecEvent, mechanicsByPair?: ReadonlyMap<string, readonly TypedMechanic[]>, ownerForm?: string): SpecOpponents | null {
   let result = opponents;
   const owner = state.pairStates[ownerPairId];
   for (const condition of conditions) {
     if (condition.kind === 'user-status') {
       if (!(owner?.statusConditions ?? []).some((c) => condition.statuses.includes(c.trim().toLowerCase()))) return null;
+      continue;
+    }
+    // Settled in runSpecTriggers, which can offer them as a choice.
+    if (condition.kind === 'critical-hit' || condition.kind === 'observed') continue;
+    if (condition.kind === 'super-effective') {
+      if (event?.kind !== 'action') return null;
+      const { action } = event;
+      const hit = result.hit.filter((target) => target.weaknessTypeId !== undefined
+        && target.weaknessTypeId === attackTypeId(action, mechanicsByPair?.get(action.actorPairId) ?? [], target.weaknessTypeId));
+      if (!hit.length) return null;
+      result = { ...result, hit };
+      continue;
+    }
+    if (condition.kind === 'moves-mp') { if (moveGroupMp(state, ownerPairId, condition.moves) !== condition.state) return null; continue; }
+    if (condition.kind === 'target-weakness' || condition.kind === 'target-no-raised-stats') {
+      const hit = result.hit.filter((target) => condition.kind === 'target-weakness'
+        ? target.weaknessTypeId !== undefined && condition.types.some((type) => typeIdByName(type) === target.weaknessTypeId)
+        : !Object.values(state.opponentStatRanks?.[target.targetId] ?? target.statRanks ?? {}).some((rank) => (rank ?? 0) > 0));
+      if (!hit.length) return null;
+      result = { ...result, hit };
+      continue;
+    }
+    if (condition.kind === 'move-mp-is') { if (moveMpLeft(state, ownerPairId, condition.moveId) !== condition.count) return null; continue; }
+    if (condition.kind === 'used-move-mp') {
+      if (event?.kind !== 'action' || (event.before?.remainingUses[event.action.id.split('@')[0]!] ?? event.action.maximumUses) !== condition.count) return null;
+      continue;
+    }
+    if (condition.kind === 'allied-field-effect') {
+      if (!state.fields.some((f) => f.kind === 'effect' && f.side === 'allies' && f.id === condition.id)) return null;
+      continue;
+    }
+    if (condition.kind === 'user-next-raised') { if (!((owner?.[NEXT_KEYS[condition.next]] ?? 0) > 0)) return null; continue; }
+    if (condition.kind === 'hits-in-a-row') { if (event?.kind !== 'action' || pickedHits(event.action) < condition.min) return null; continue; }
+    if (condition.kind === 'user-mega') {
+      const mega = owner?.transformed === true || (ownerForm ?? owner?.form ?? '').startsWith('Mega ');
+      if (mega === (condition.not === true)) return null;
+      continue;
+    }
+    if (condition.kind === 'user-form') {
+      if (!(ownerForm ?? formOf(state, ownerPairId, mechanicsByPair?.get(ownerPairId) ?? []))?.endsWith(condition.form)) return null;
+      continue;
+    }
+    if (condition.kind === 'user-hp') {
+      const hp = owner?.currentHPPercent ?? 100;
+      if (hp < (condition.min ?? 0) || hp > (condition.max ?? 100)) return null;
+      continue;
+    }
+    if (condition.kind === 'user-interference') {
+      if (!condition.conditions.some((c) => owner?.[c as 'confused' | 'flinching' | 'trapped'])) return null;
       continue;
     }
     if (condition.kind === 'user-hp-full') {
@@ -1188,6 +1335,7 @@ function specTriggerOpponents(state: PlannerBattleState, conditions: readonly Tr
 function specFieldActive(state: PlannerBattleState, condition: Extract<TriggerCondition, { kind: 'field-active' }>): boolean {
   return state.fields.some((field) => field.kind === condition.field
     && (condition.field !== 'circle' || field.side === 'allies')
+    && (condition.variant !== 'ex' || field.variant === 'ex')
     && (condition.id === 'any' || field.id.toLowerCase() === condition.id.toLowerCase()));
 }
 
@@ -1205,7 +1353,7 @@ function specEffectTarget(target: SpecTarget, ownerPairId: string, event: SpecEv
     return { pairId: event.action.targetPairId };
   }
   if (target === 'acting-ally') {
-    if (event.kind === 'field-applied') return { pairId: event.pairId };
+    if (event.kind === 'field-applied' || event.kind === 'stats-changed' || event.kind === 'opponent-hit') return { pairId: event.pairId };
     if (event.kind !== 'action') throw new Error('acting-ally needs an action event.');
     return { pairId: event.action.actorPairId };
   }
@@ -1219,6 +1367,15 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       return applyEffect(state, { kind: 'raise-stat', stat: effect.stat, ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
     case 'grant-next':
       return applyEffect(state, { kind: 'grant-next', next: effect.next, ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
+    case 'double-next':
+      for (const pairId of targets(state, ownerPairId, specEffectTarget(effect.target, ownerPairId, event))) {
+        const pair = pairState(state, pairId);
+        const ranks = effect.next === 'physical' ? pair.physicalMovesUpNext : effect.next === 'special' ? pair.specialMovesUpNext : pair.syncMoveUpNext;
+        applyEffect(state, { kind: 'grant-next', next: effect.next, ranks, target: { pairId } }, ownerPairId);
+      }
+      return;
+    case 'grant-critical-next':
+      return applyEffect(state, { kind: 'grant-critical-next', target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
     case 'grant-super-effective-next':
       return applyEffect(state, { kind: 'grant-super-effective-up-next', target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
     case 'reduce-sync-countdown':
@@ -1233,6 +1390,24 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
     case 'all-of':
       for (const inner of effect.effects) applySpecEffect(state, inner, ownerPairId, event, opponents, extendField, ownerMechanics);
       return;
+    case 'double-lowered-stats':
+      if (!opponents.all.length) throw new Error('Opponent effects from mechanic specs require an explicit opponent target.');
+      state.opponentStatRanks = { ...state.opponentStatRanks };
+      for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit)
+        state.opponentStatRanks[target.targetId] = Object.fromEntries(Object.entries(state.opponentStatRanks[target.targetId] ?? target.statRanks ?? {})
+          .map(([stat, rank]) => [stat, (rank ?? 0) < 0 ? Math.max(-6, rank! * 2) : rank]));
+      return;
+    case 'toggle-form': {
+      const entry = ownerMechanics.find((m): m is Extract<TypedMechanic, { kind: 'form-mechanics' }> => m.kind === 'form-mechanics');
+      const current = formOf(state, ownerPairId, ownerMechanics);
+      const names = entry ? [entry.baseForm, ...entry.forms.map((form) => form.name)] : [];
+      const next = effect.forms.find((form) => !current?.endsWith(form));
+      const form = current && effect.forms.some((f) => current.endsWith(f)) ? names.find((name) => name.endsWith(next!)) : undefined;
+      if (!form) throw new Error(`Pair ${ownerPairId} cannot switch between ${effect.forms.join(' and ')}.`);
+      pairState(state, ownerPairId).form = form;
+      state.history.push(`form:${ownerPairId}:${form}`);
+      return;
+    }
     case 'change-form':
       pairState(state, ownerPairId).form = effect.form;
       state.history.push(`form:${ownerPairId}:${effect.form}`);
@@ -1249,6 +1424,10 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       owner[key] = 0;
       return applyEffect(state, { kind: 'grant-next', next: effect.next, ranks: raised, target: { pairId: ownerPairId } }, ownerPairId);
     }
+    case 'regrant-consumed-next': {
+      const used = event.kind === 'action' ? event.before?.[NEXT_KEYS[effect.next]] ?? 0 : 0;
+      return used > 0 ? applyEffect(state, { kind: 'grant-next', next: effect.next, ranks: used * effect.multiplier, target: { pairId: ownerPairId } }, ownerPairId) : undefined;
+    }
     case 'reset-lowered-stats': {
       const owner = pairState(state, ownerPairId);
       for (const key of ['attackRank', 'specialAttackRank', 'defenseRank', 'specialDefenseRank', 'speedRank', 'accuracyRank', 'evasivenessRank', 'criticalRateRank'] as const)
@@ -1263,6 +1442,12 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       const owner = pairState(state, ownerPairId);
       const key = String(effect.moveId);
       owner.remainingUses = { ...owner.remainingUses, [key]: Math.max(0, moveMpLeft(state, ownerPairId, effect.moveId) - effect.amount) };
+      return;
+    }
+    case 'reduce-moves-mp': {
+      const owner = pairState(state, ownerPairId);
+      for (const key of moveGroup(state, ownerPairId, effect.moves))
+        owner.remainingUses = { ...owner.remainingUses, [key]: Math.max(0, moveMpLeft(state, ownerPairId, Number(key)) - effect.amount) };
       return;
     }
     case 'sync-terastallize': {
@@ -1287,8 +1472,9 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       if (!opponents.all.length) throw new Error('Opponent effects from mechanic specs require an explicit opponent target.');
       for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit) {
         if (effect.kind === 'lower-opponent-rebuff') {
-          const typeId = effect.type === 'target-weakness' ? target.weaknessTypeId : typeIdByName(effect.type);
-          if (typeId === undefined) throw new Error('Lowering the target-weakness rebuff requires a known weakness type.');
+          const typeId = effect.type === 'target-weakness' ? target.weaknessTypeId
+            : effect.type === 'move-type' ? event.kind === 'action' ? attackTypeId(event.action, ownerMechanics, target.weaknessTypeId) : undefined : typeIdByName(effect.type);
+          if (typeId === undefined) throw new Error('Lowering this rebuff requires a known weakness or move type.');
           state.opponentRebuffRanks = { ...state.opponentRebuffRanks };
           const ranks = state.opponentRebuffRanks[target.targetId] = { ...(state.opponentRebuffRanks[target.targetId] ?? target.typeRebuffRanks) };
           ranks[typeId] = Math.max(-3, (ranks[typeId] ?? 0) - effect.ranks);
@@ -1333,6 +1519,8 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
         : effect.move === 'move-id' ? [String(effect.moveId)]
         : effect.move === 'all-moves' ? Object.keys(owner.moveMaximumUses ?? {}).filter((key) => !trainer.has(key))
         : effect.move === 'trainer-moves' ? [...trainer]
+        : effect.move === 'berry-moves' || effect.move === 'status-moves' || effect.move === 'heals-moves'
+          ? moveGroup(state, ownerPairId, effect.move.replace('-moves', '') as MoveGroup)
         : event.kind === 'action' && event.action.actorPairId === ownerPairId ? [event.action.id.split('@')[0]!] : [];
       // A move that was never used still has full MP, so only used moves can be restored.
       for (const key of keys) {
@@ -1358,12 +1546,37 @@ function moveMpLeft(state: PlannerBattleState, pairId: string, moveId: number): 
   return left;
 }
 
+/** Ids of a pair's limited moves of one group. */
+function moveGroup(state: PlannerBattleState, pairId: string, group: MoveGroup): readonly string[] {
+  const groups = state.pairStates[pairId]?.moveGroupIds;
+  if (!groups) throw new Error('The moves of this pair are unknown: record the team\'s move maximums (recordMoveMaximums) first.');
+  return groups[group];
+}
+/** Whether every limited move of the group is out of MP; null when the pair has none. */
+export function moveGroupMp(state: PlannerBattleState, pairId: string, group: MoveGroup): 'zero' | 'left' | null {
+  const ids = moveGroup(state, pairId, group);
+  return !ids.length ? null : ids.some((id) => moveMpLeft(state, pairId, Number(id)) > 0) ? 'left' : 'zero';
+}
+/** The type an attack has after the user's move-type-change passives ("Normal-type moves become Fairy-type moves"). */
+function attackTypeId(action: PlannerAction, mechanics: readonly TypedMechanic[], weaknessTypeId?: number): number | undefined {
+  return shiftedTypeId(mechanics, { id: actionMoveId(action), typeId: action.typeId, kind: action.kind === 'sync' ? 'sync' : action.kind === 'max' ? 'max' : 'move' }, weaknessTypeId)
+    ?? action.typeId;
+}
+/** The pair's form by name; its base form until it changes. */
+const formOf = (state: PlannerBattleState, pairId: string, mechanics: readonly TypedMechanic[]): string | undefined => state.pairStates[pairId]?.form
+  ?? mechanics.find((m): m is Extract<TypedMechanic, { kind: 'form-mechanics' }> => m.kind === 'form-mechanics')?.baseForm;
+
 /** Record every move's maximum MP up front, so passives can read the MP of moves not used yet. Mutates state. */
 export function recordMoveMaximums(state: PlannerBattleState, actions: readonly PlannerAction[]): void {
+  for (const pair of Object.values(state.pairStates)) pair.moveGroupIds ??= { berry: [], status: [], heals: [], trainer: [], buddy: [] };
   for (const action of actions) {
     if (action.maximumUses === undefined || !state.pairStates[action.actorPairId]) continue;
     const owner = state.pairStates[action.actorPairId]!;
     const key = action.id.split('@')[0]!;
+    const groups = owner.moveGroupIds ??= { berry: [], status: [], heals: [], trainer: [], buddy: [] };
+    const into = (group: MoveGroup, belongs: boolean | undefined) => { if (belongs && !groups[group].includes(key)) groups[group].push(key); };
+    into('berry', action.effectTags?.includes('Berry')); into('heals', action.effectTags?.includes('Heals'));
+    into('status', action.pokemonStatusMove); into('trainer', action.kind === 'trainer-move'); into('buddy', action.buddyMove);
     owner.moveMaximumUses = { ...owner.moveMaximumUses, [key]: owner.moveMaximumUses?.[key] ?? action.maximumUses };
   }
 }
@@ -1375,12 +1588,24 @@ export function recordMoveMaximums(state: PlannerBattleState, actions: readonly 
 export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
   mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>, opponents: SpecOpponents,
   extendField: <T extends TimedField>(field: T) => T, choices: SpecChoices = specChoices()): void {
+  // "when the user is in Aria Forme" is the form the event found it in, also when another passive has switched it since.
+  const forms = new Map([...mechanicsByPair].map(([id, mechanics]) => [id, formOf(state, id, mechanics)]));
+  // The parts of one move's text all look at the battle before any of them applied: "If the remaining MP is two …, reduces those MP by two" does
+  // not make "If the remaining MP is zero …" true.
+  const beforeText = [...mechanicsByPair.values()].some((ms) => ms.filter((m) => m.kind === 'spec-rule' && m.moveText).length > 1)
+    ? structuredClone({ ...state, history: [] }) : state;
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const [index, mechanic] of mechanics.entries()) {
     if (mechanic.kind !== 'spec-rule' || mechanic.rule.kind !== 'trigger') continue;
     const rule = mechanic.rule;
-    if (!specEventMatches(state, rule, event, ownerPairId)) continue;
-    const reached = specTriggerOpponents(state, rule.when, opponents, ownerPairId, event, mechanicsByPair);
+    // A grid cell's "<move>: <passive>" acts only when its owner uses that move.
+    const onlyMove = mechanic.onlyMove;
+    if (onlyMove !== undefined && !(event.kind === 'action' && event.action.actorPairId === ownerPairId && actionMoveId(event.action) === onlyMove)) continue;
+    if (!specEventMatches(state, rule, event, ownerPairId, onlyMove !== undefined)) continue;
+    const reached = specTriggerOpponents(mechanic.moveText ? beforeText : state, rule.when, opponents, ownerPairId, event, mechanicsByPair, forms.get(ownerPairId));
     if (!reached) continue;
+    // The type the move has in this attack ("Normal-type moves become …", Techno Blast in the target's weakness type).
+    if (rule.on.kind === 'move-used' && rule.on.moveType !== undefined && event.kind === 'action' && typeIdByName(rule.on.moveType)
+      !== attackTypeId(event.action, mechanicsByPair.get(event.action.actorPairId) ?? [], opponents.hit[0]?.weaknessTypeId)) continue;
     const owner = pairState(state, ownerPairId);
     const baseKey = rule.limit?.group ? `${mechanic.family}#${rule.limit.group}` : `${mechanic.family}#${index}`;
     const key = rule.limit?.perMove && event.kind === 'action' ? `${baseKey}@${event.action.id.split('@')[0]}` : baseKey;
@@ -1392,37 +1617,102 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     const base = `${prefix}@${occurrence}`;
     const offer = (id: string, label: string, group?: string) => choices.offered.push({ id: `${base}:${id}`, label, ...(group ? { group: `${base}:${group}` } : {}) });
     // "Raises the chance of …" passives of the owner; at 100% the proc is certain and not offered.
-    const chance = rule.chance === undefined ? undefined : effectiveProcChance(rule.chance, procEffectKind(rule.effects), mechanics);
+    const chance = rule.chance === undefined ? undefined : effectiveProcChance(rule.chance, procEffectKind(rule.effects),
+      mechanicsForMove(mechanics, event.kind === 'action' && event.action.actorPairId === ownerPairId ? actionMoveId(event.action) : NaN));
+    // A critical hit that isn't certain, or something only the player sees: a choice, and nothing happens until it is picked.
+    const open = rule.when.flatMap((condition): Array<[string, string]> => condition.kind === 'critical-hit'
+      ? event.kind === 'action' && event.critical ? [] : [['critical-hit', 'lands a critical hit']]
+      : condition.kind !== 'observed' || condition.what === 'user-misses' && event.kind === 'action' && event.action.successful === false
+        ? [] : [[condition.what, OBSERVED[condition.what]]]);
+    for (const [id, label] of open) offer(`if-${id}`, `If it ${label}: ${rule.effects.map(describeSpecEffect).join(', ')}`);
+    if (open.some(([id]) => !choices.selected.has(`${base}:if-${id}`))) {
+      state.history.push(`spec:${mechanic.family}:${ownerPairId}:condition-not-picked`);
+      continue;
+    }
+    // Multistrike: once per hit. A hit range ("two to five times") is the user's pick; unpicked, only the certain minimum.
+    const multistrike = rule.on.kind === 'move-used' && rule.on.perHit && event.kind === 'action' ? event.action.multistrike : undefined;
+    const hits = multistrike && event.kind === 'action' ? pickedHits({ ...event.action, selectedOutcomeIds: [...choices.selected] }) : 1;
+    // Every hit has its own roll and random pick; those of the hits that may still come are offered as well.
+    const rolls = multistrike && multistrike.max > 1 && (chance !== undefined && chance < 100 || rule.effects.some((effect) => effect.kind === 'choose-one'))
+      ? multistrike.max : 1;
+    // "When an ally leaves an opponent poisoned, leaves it badly poisoned instead."
+    const upgrade = upgradesPoison(mechanicsByPair);
+    const apply = (given: SpecEffect<number>, to: SpecOpponents = reached): void => {
+      const effect = upgrade ? withBadPoison(given) : given;
+      if (effect.kind === 'all-of') return effect.effects.forEach((part) => apply(part, to));
+      if (!mechanic.moveText || event.kind !== 'action' || effect.kind !== 'lower-opponent-stat' && effect.kind !== 'inflict-opponent-condition')
+        return applySpecEffect(state, effect, ownerPairId, event, to, extendField, mechanics);
+      // A move's own drops and conditions: spread to every opponent or multiplied by the user's passives, like those without a condition.
+      const { action } = event, status = action.pokemonStatusMove === true;
+      const spread = mechanics.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'spread-move-effects'
+        && m.rule.modifier.effects === (effect.kind === 'lower-opponent-stat' ? 'stat-drops' : 'status-conditions') && (m.rule.modifier.moves === 'all' || status));
+      for (const target of spread ? to.all : to.hit) applySpecEffect(state, effect.kind !== 'lower-opponent-stat' || action.kind === 'trainer-move' ? effect
+        : { ...effect, ranks: effect.ranks * moveStatDropMultiplier(actionMoveId(action), mechanics, status, state.opponentConditions?.[target.targetId] ?? target.conditions ?? []) },
+      ownerPairId, event, { hit: [target], all: to.all }, extendField, mechanics);
+    };
+    // Without "the same … for all targets", every opponent it reaches has a pick of its own.
+    const picksPerTarget = (effect: Extract<SpecEffect<number>, { kind: 'choose-one' }>): Array<{ suffix: string; label: string; to: SpecOpponents }> => {
+      const reach = (o: SpecEffect<number>): readonly AttackTargetRebuffContext[] => o.kind === 'all-of' ? o.effects.map(reach).sort((a, b) => b.length - a.length)[0] ?? []
+        : !('target' in o) ? [] : o.target === 'all-opponents' ? reached.all : o.target === 'attack-targets' ? reached.hit : [];
+      const targets = effect.sameForAllTargets ? [] : effect.options.map(reach).sort((a, b) => b.length - a.length)[0] ?? [];
+      return targets.length < 2 ? [{ suffix: '', label: '', to: reached }]
+        : targets.map((target) => ({ suffix: `@${target.targetId}`, label: ` (${target.targetId})`, to: { hit: [target], all: [target] } }));
+    };
+    let activated = false;
+    for (let roll = 0; roll < rolls; roll += 1) {
+    const at = rolls > 1 ? `h${roll + 1}:` : '', ofHit = rolls > 1 ? `Hit ${roll + 1}: ` : '';
     if (chance !== undefined && chance < 100)
-      offer('chance', `Proc (${chance === rule.chance ? '' : `${rule.chance}% → `}${Math.round(chance * 100) / 100}%): ${rule.effects.map(describeSpecEffect).join(', ')}`);
+      offer(`${at}chance`, `${ofHit}Proc (${chance === rule.chance ? '' : `${rule.chance}% → `}${Math.round(chance * 100) / 100}%): ${rule.effects.map(describeSpecEffect).join(', ')}`);
     rule.effects.forEach((effect, e) => {
       if (effect.kind !== 'choose-one') return;
-      for (let r = 0; r < (effect.times ?? 1); r += 1) effect.options.forEach((option, o) =>
-        offer(`e${e}r${r}o${o}`, `Random${(effect.times ?? 1) > 1 ? ` ${r + 1}/${effect.times}` : ''}: ${describeSpecEffect(option)}`, `e${e}r${r}`));
+      for (const { suffix, label } of picksPerTarget(effect)) for (let r = 0; r < (effect.times ?? 1); r += 1) effect.options.forEach((option, o) =>
+        offer(`${at}e${e}r${r}o${o}${suffix}`, `${ofHit}Random${(effect.times ?? 1) > 1 ? ` ${r + 1}/${effect.times}` : ''}${label}: ${describeSpecEffect(option)}`, `${at}e${e}r${r}${suffix}`));
     });
-    if (chance !== undefined && chance < 100 && !choices.selected.has(`${base}:chance`)) {
+    if (roll >= hits) continue;
+    if (chance !== undefined && chance < 100 && !choices.selected.has(`${base}:${at}chance`)) {
       state.history.push(`spec:${mechanic.family}:${ownerPairId}:chance-not-picked`);
       continue;
     }
-    owner.specTriggerUses = { ...owner.specTriggerUses, [key]: used + 1 };
-    // Multistrike: once per hit. A hit range ("two to five times") is the user's pick; unpicked, only the certain minimum.
-    const hits = rule.on.kind === 'move-used' && rule.on.perHit && event.kind === 'action'
-      ? pickedHits({ ...event.action, selectedOutcomeIds: [...choices.selected] }) : 1;
-    for (let hit = 0; hit < hits; hit += 1) rule.effects.forEach((effect, e) => {
-      if (effect.kind !== 'choose-one') return applySpecEffect(state, effect, ownerPairId, event, reached, extendField, mechanics);
-      for (let r = 0; r < (effect.times ?? 1); r += 1) {
-        const picked = effect.options.findIndex((_, o) => choices.selected.has(`${base}:e${e}r${r}o${o}`));
+    if (!activated) owner.specTriggerUses = { ...owner.specTriggerUses, [key]: used + 1 };
+    activated = true;
+    for (let hit = 0; hit < (rolls > 1 ? 1 : hits); hit += 1) rule.effects.forEach((effect, e) => {
+      if (effect.kind !== 'choose-one') return apply(effect);
+      for (const { suffix, to } of picksPerTarget(effect)) for (let r = 0; r < (effect.times ?? 1); r += 1) {
+        const picked = effect.options.findIndex((_, o) => choices.selected.has(`${base}:${at}e${e}r${r}o${o}${suffix}`));
         if (picked < 0) { state.history.push(`spec:${mechanic.family}:${ownerPairId}:random-not-picked`); continue; }
         const option = effect.options[picked]!;
-        const reach = (o: SpecEffect<number>): number => o.kind === 'all-of' ? Math.max(...o.effects.map(reach))
-          : !('target' in o) ? 0 : o.target === 'all-opponents' ? reached.all.length : o.target === 'attack-targets' ? reached.hit.length : 0;
-        if (!effect.sameForAllTargets && reach(option) > 1)
-          throw new Error(`${mechanic.family}: a random pick per target is not supported; this action reaches several opponents.`);
-        applySpecEffect(state, option, ownerPairId, event, reached, extendField, mechanics);
+        apply(option, to);
         state.history.push(`spec:${mechanic.family}:${ownerPairId}:picked:${describeSpecEffect(option)}`);
       }
     });
     state.history.push(`spec:${mechanic.family}:${ownerPairId}`);
+    }
+  }
+}
+const withBadPoison = (effect: SpecEffect<number>): SpecEffect<number> => effect.kind === 'all-of' ? { ...effect, effects: effect.effects.map(withBadPoison) }
+  : effect.kind === 'inflict-opponent-condition' && effect.condition === 'poisoned' ? { ...effect, condition: 'badly poisoned' } : effect;
+const OBSERVED: Record<Observation, string> = { 'knocks-out-opponent': 'knocks out an opponent', 'user-misses': 'misses',
+  'after-posture-or-preparation': 'follows a counterattacking posture or getting ready to attack',
+  'takes-posture-or-prepares': 'takes up a counterattacking posture or gets ready to attack' };
+
+/**
+ * Fire stats-changed triggers for the pairs whose own stat ranks differ from `before`: once per pair and direction, also for changes those
+ * triggers make. Mutates state.
+ */
+function runStatChangeTriggers(state: PlannerBattleState, before: PlannerBattleState['pairStates'],
+  mechanicsByPair: ReadonlyMap<string, readonly TypedMechanic[]>, opponents: SpecOpponents, extendField: <T extends TimedField>(field: T) => T, choices: SpecChoices): void {
+  if (![...mechanicsByPair.values()].some((ms) => ms.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'trigger' && m.rule.on.kind === 'stats-changed'))) return;
+  const done = new Set<string>();
+  for (let found = true; found;) {
+    found = false;
+    for (const pairId of Object.keys(state.pairStates)) for (const direction of ['raised', 'lowered'] as const) {
+      const change = direction === 'raised' ? 1 : -1;
+      if (done.has(`${pairId}:${direction}`) || !Object.values(RANK_KEYS).some((key) =>
+        ((state.pairStates[pairId]![key] ?? 0) - (before[pairId]?.[key] ?? 0)) * change > 0)) continue;
+      done.add(`${pairId}:${direction}`);
+      found = true;
+      runSpecTriggers(state, { kind: 'stats-changed', pairId, direction }, mechanicsByPair, opponents, extendField, choices);
+    }
   }
 }
 

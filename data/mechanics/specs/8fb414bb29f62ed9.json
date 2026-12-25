@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8fb414bb29f62ed9",
+  "passives": [
+    {
+      "id": 11015601,
+      "name": "Half HP: “Recover” MP ↓ & HP Recovery 5",
+      "text": "Reduces the MP for the user’s Recover by one and restores its HP by approximately 50% of its maximum HP when its HP drops to half or below."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's Recover by one and restores its HP by approximately 50% of its maximum HP when its HP drops to half or below.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "79ed46d2ad14b43e",
+  "passives": [
+    {
+      "id": 17097003,
+      "name": "1st “Fairy Wish” MP 0: Team Physical Boost 3",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by three ranks the first time the remaining MP for the user’s Fairy Wish is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by three ranks the first time the remaining MP for the user's Fairy Wish is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 19680
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

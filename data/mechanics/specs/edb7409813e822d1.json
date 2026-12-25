@@ -1,0 +1,211 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "edb7409813e822d1",
+  "passives": [
+    {
+      "id": 99027401,
+      "name": "The Die Has Been Cast!",
+      "text": "Grants all of the following effects when the user enters a battle: Raises the user’s Attack by one to six stat ranks at random. Raises the user’s Defense by one to six stat ranks at random. Raises the user’s Sp. Def by one to six stat ranks at random."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user enters a battle: Raises the user's Attack by one to six stat ranks at random. Raises the user's Defense by one to six stat ranks at random. Raises the user's Sp. Def by one to six stat ranks at random.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 3
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 4
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 5
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "value": 6
+                },
+                "target": "self"
+              }
+            ]
+          },
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 3
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 4
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 5
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "value": 6
+                },
+                "target": "self"
+              }
+            ]
+          },
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 2
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 3
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 4
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 5
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "value": 6
+                },
+                "target": "self"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

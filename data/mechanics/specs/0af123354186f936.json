@@ -1,0 +1,83 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0af123354186f936",
+  "passives": [
+    {
+      "id": 99014601,
+      "name": "Entrancing Melody",
+      "text": "Lowers the target’s Psychic Type Rebuff by one rank the first time the user uses a move targeting the opponent each battle when it is in Aria Forme. Lowers the target’s Fighting Type Rebuff by one rank the first time the user uses a move targeting the opponent each battle when it is in Pirouette Forme."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Psychic Type Rebuff by one rank the first time the user uses a move targeting the opponent each battle when it is in Aria Forme.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "user-form",
+            "form": "Aria Forme"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Psychic",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "Lowers the target's Fighting Type Rebuff by one rank the first time the user uses a move targeting the opponent each battle when it is in Pirouette Forme.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "opponent",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "user-form",
+            "form": "Pirouette Forme"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Fighting",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a100ca9246e91ea4",
+  "passives": [
+    {
+      "id": 19061301,
+      "name": "T-Move: Kanto C (Spec) on Field",
+      "text": "Applies Kanto Circle (Special) to the allied field of play when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Kanto Circle (Special) to the allied field of play when the user's Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Special)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

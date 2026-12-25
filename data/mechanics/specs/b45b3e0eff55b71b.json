@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b45b3e0eff55b71b",
+  "passives": [
+    {
+      "id": 18101009,
+      "name": "Shuddering Snarl 9",
+      "text": "Lowers the target’s Sp. Atk by two stat ranks when the user’s Pokémon uses a move targeting that opponent."
+    },
+    {
+      "id": 18122909,
+      "name": "P-Move on Opp: Sp. Atk ↓ 9",
+      "text": "Lowers the target’s Sp. Atk by one stat rank when the user’s Pokémon uses a move targeting that opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Sp. Atk by two stat ranks when the user's Pokémon uses a move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

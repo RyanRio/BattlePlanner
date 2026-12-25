@@ -10,7 +10,7 @@ import { connectedGridCells, gridEnergyLimit } from '../engine/grid.js';
 import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions } from './rotation-search.js';
 
 export interface RotationBuildOptions extends RotationSearchOptions {
-  /** Turns of a quick order search and grid changes; a full search and one more turn of grid changes follow. */
+  /** Turns of a quick order search and grid changes, between a full search on the given grids and one on the best grids found. */
   rounds?: number;
   /** Grid changes tried per turn, over all pairs. */
   gridTries?: number;
@@ -118,6 +118,8 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     }
     if (value > best.value) best = { builds, actions: [...actions], value };
   };
+  // A full search on the given grids comes first, so the result is never worse than keeping them.
+  tune(builds, searchRotation(startWith(builds), search).steps.map((step) => step.action));
   for (let round = 0; round <= rounds; round++) {
     const last = round === rounds;
     // Every other turn a few cells change at random and the order starts afresh: a cell can be worthless in every order found so far.

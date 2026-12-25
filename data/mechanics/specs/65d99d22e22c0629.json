@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "65d99d22e22c0629",
+  "passives": [
+    {
+      "id": 23011502,
+      "name": "Allied Field Effect Multiplier 2",
+      "text": "The user’s Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 20% when effects that apply only to the allied field of play are in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 20% when effects that apply only to the allied field of play are in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "allied-field-effect",
+            "id": "any"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "attack",
+            "defense",
+            "specialAttack",
+            "specialDefense",
+            "speed"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

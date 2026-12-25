@@ -1,0 +1,88 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f808238ca218d7b0",
+  "passives": [
+    {
+      "id": 99016901,
+      "name": "New Teacher’s Quick Wit",
+      "text": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move is successful. The more the user’s Physical Moves ↑ Next effect is increased, the more it powers up its moves. The more the user’s Physical Moves ↑ Next effect is increased, the more it powers up its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "The more the user's Physical Moves ↑ Next effect is increased, the more it powers up its moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "next-scaled-damage-boost",
+          "scope": "move",
+          "next": "physical",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app bundle special passives, BoostScaling (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.05
+          }
+        }
+      }
+    },
+    {
+      "quote": "The more the user's Physical Moves ↑ Next effect is increased, the more it powers up its sync move.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "next-scaled-damage-boost",
+          "scope": "sync",
+          "next": "physical",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app bundle special passives, BoostScaling (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

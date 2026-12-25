@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "162723ac32837c76",
+  "passives": [
+    {
+      "id": 17087509,
+      "name": "Fighting Zone & Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Fighting Zone.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

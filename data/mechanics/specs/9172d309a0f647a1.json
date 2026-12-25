@@ -1,0 +1,83 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9172d309a0f647a1",
+  "passives": [
+    {
+      "id": 18114509,
+      "name": "Take Hit: Opp 1 of 5 Stats ↓2 9",
+      "text": "Lowers one of the following stats of an opponent that attacked the user by two stat ranks at random when the user is hit by an attack move: Attack, Defense, Sp. Atk, Sp. Def, or Speed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers one of the following stats of an opponent that attacked the user by two stat ranks at random when the user is hit by an attack move: Attack, Defense, Sp. Atk, Sp. Def, or Speed.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "attack-targets"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

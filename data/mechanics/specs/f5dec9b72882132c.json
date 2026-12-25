@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f5dec9b72882132c",
+  "passives": [
+    {
+      "id": 18096403,
+      "name": "Pinch Hitter 3",
+      "text": "Raises the user’s Attack by three stat ranks the first time its HP drops to half or below each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Attack by three stat ranks the first time its HP drops to half or below each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

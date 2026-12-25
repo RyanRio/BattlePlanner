@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "22f1a90f70709416",
+  "passives": [
+    {
+      "id": 99016601,
+      "name": "Jacq’s Lesson",
+      "text": "Reduces MP by one for the user’s moves that have the Berry effect tag and raises its Sp. Atk and Sp. Def by two stat ranks when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces MP by one for the user's moves that have the Berry effect tag and raises its Sp. Atk and Sp. Def by two stat ranks when its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "moves-mp",
+            "moves": "berry",
+            "state": "left"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-moves-mp",
+            "moves": "berry",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

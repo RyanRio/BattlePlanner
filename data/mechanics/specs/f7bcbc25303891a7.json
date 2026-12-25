@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f7bcbc25303891a7",
+  "passives": [
+    {
+      "id": 17062009,
+      "name": "Destructive Touch 9",
+      "text": "Leaves an opponent that attacked the user poisoned, paralyzed, or asleep when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves an opponent that attacked the user poisoned, paralyzed, or asleep when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "poisoned",
+                "target": "attack-targets"
+              },
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "paralyzed",
+                "target": "attack-targets"
+              },
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "asleep",
+                "target": "attack-targets"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

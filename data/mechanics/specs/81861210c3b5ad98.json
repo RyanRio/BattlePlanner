@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "81861210c3b5ad98",
+  "passives": [
+    {
+      "id": 19062001,
+      "name": "B-Move Hit: Grassy Terrain",
+      "text": "Turns the field of play’s terrain into Grassy Terrain when the user successfully attacks with its buddy move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Grassy Terrain when the user successfully attacks with its buddy move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "buddyMove": true,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

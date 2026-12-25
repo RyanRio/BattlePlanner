@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "335830279a6d342b",
+  "passives": [
+    {
+      "id": 19052101,
+      "name": "1st “Berry” MP 0: Steel Zone",
+      "text": "Turns the field of play’s zone into a Steel Zone the first time the remaining MP for the user’s moves that have the Berry effect tag is zero each battle. (A Steel Zone powers up Steel-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Steel Zone the first time the remaining MP for the user's moves that have the Berry effect tag is zero each battle. (A Steel Zone powers up Steel-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moves": "berry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Steel Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bf5d48631870a9ca",
+  "passives": [
+    {
+      "id": 17067104,
+      "name": "Dark DF on Opp & Hit: Free Move Next 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful while Dark Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful while Dark Damage Field applies to the opponent's field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eaecdaee646b6a1e",
+  "passives": [
+    {
+      "id": 17050102,
+      "name": "Scorcher 2",
+      "text": "Increases the amount of damage an opponent takes from being burned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the amount of damage an opponent takes from being burned.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage over time on opponents isn't simulated."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

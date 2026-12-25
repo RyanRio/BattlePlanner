@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bb59f1261c3fea65",
+  "passives": [
+    {
+      "id": 17046809,
+      "name": "Team Brainstorm 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a status move while its remaining HP is at half or below."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user's Pokémon uses a status move while its remaining HP is at half or below.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [
+          {
+            "kind": "user-hp",
+            "max": 50
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

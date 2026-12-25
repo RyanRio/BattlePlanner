@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "74fd89a646e87ed2",
+  "passives": [
+    {
+      "id": 18021601,
+      "name": "Team Electric Current",
+      "text": "Stats cannot be lowered for all allied sync pairs when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Stats cannot be lowered for all allied sync pairs when the terrain is Electric Terrain.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

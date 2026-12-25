@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c17e3248c8b9fdb8",
+  "passives": [
+    {
+      "id": 17068601,
+      "name": "S-Move on Opp: Paralyze",
+      "text": "Leaves the target paralyzed when the user’s sync move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target paralyzed when the user's sync move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "paralyzed",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

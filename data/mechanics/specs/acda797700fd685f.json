@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "acda797700fd685f",
+  "passives": [
+    {
+      "id": 13080402,
+      "name": "WTZ Change: Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "any-of",
+            "conditions": [
+              {
+                "kind": "weather",
+                "weather": "any"
+              },
+              {
+                "kind": "terrain",
+                "terrain": "any"
+              },
+              {
+                "kind": "zone",
+                "zone": "any"
+              }
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

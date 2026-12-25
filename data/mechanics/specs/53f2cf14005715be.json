@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "53f2cf14005715be",
+  "passives": [
+    {
+      "id": 99027901,
+      "name": "Memories of Undella",
+      "text": "Applies the Damage Guard Next effect to the user when it uses Sinnoh Solidarity. Applies the Take Next \"All\" Move effect to the user when it uses Sinnoh Solidarity."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user when it uses Sinnoh Solidarity.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Applies the Take Next \"All\" Move effect to the user when it uses Sinnoh Solidarity.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

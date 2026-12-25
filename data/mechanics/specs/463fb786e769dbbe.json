@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "463fb786e769dbbe",
+  "passives": [
+    {
+      "id": 99017801,
+      "name": "Herba Mystica Effects",
+      "text": "Except in certain circumstances, reduces damage when the user is hit by an attack move while the remaining MP for its moves that have the Berry effect tag is zero."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, reduces damage when the user is hit by an attack move while the remaining MP for its moves that have the Berry effect tag is zero.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fb2c2a13abc1ceca",
+  "passives": [
+    {
+      "id": 16020809,
+      "name": "Pinch: Restore “Quick Move” MP Once 9",
+      "text": "Restores one MP for the user’s moves that have the quick move effect tag when it is in a pinch. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's moves that have the quick move effect tag when it is in a pinch. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "quick-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

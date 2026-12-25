@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b29f6f3f4d453b53",
+  "passives": [
+    {
+      "id": 99018601,
+      "name": "We’ve Been through Enough",
+      "text": "Reduces damage when the user is hit by an attack move or sync move when its HP is full. Restores the user’s HP when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move or sync move when its HP is full.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Restores the user's HP when its attack move is successful.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

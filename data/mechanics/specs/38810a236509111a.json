@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "38810a236509111a",
+  "passives": [
+    {
+      "id": 17041002,
+      "name": "Toxic Chance 2",
+      "text": "Has a chance (30%) of leaving the target poisoned when a move targeting that opponent is successful."
+    },
+    {
+      "id": 17041003,
+      "name": "Toxic Chance 3",
+      "text": "Has a chance (40%) of leaving the target poisoned when a move targeting that opponent is successful."
+    },
+    {
+      "id": 17041004,
+      "name": "Toxic Chance 4",
+      "text": "Has a chance (50%) of leaving the target poisoned when a move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of leaving the target poisoned when a move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "poisoned",
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ad640e66dae76afe",
+  "passives": [
+    {
+      "id": 17042509,
+      "name": "Follow-Through 9",
+      "text": "Applies the Critical Hit Next effect to the user when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Critical Hit Next effect to the user when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-critical-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

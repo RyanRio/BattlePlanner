@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8eb7b115064df256",
+  "passives": [
+    {
+      "id": 17012501,
+      "name": "Rainy Immunity",
+      "text": "Status conditions cannot be inflicted on the user when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user when the weather is rainy.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

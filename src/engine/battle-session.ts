@@ -11,7 +11,9 @@ import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, ene
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
   applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
   mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
-import { effectiveProcChance, moveStatDropMultiplier } from './proc-chance.js';
+import { actionMoveId, mechanicsForMove } from './bound-mechanics.js';
+import { withMinimumHits } from './multistrike.js';
+import { effectiveProcChance, moveStatDropMultiplier, upgradesPoison } from './proc-chance.js';
 import { readMoveText, textInForm } from './move-text.js';
 import { findPairMove } from './pair-moves.js';
 import { mechanicsByTeam } from './pair-mechanics.js';
@@ -187,7 +189,8 @@ export function startSession(setup: SessionSetup): BattleSession {
     battle.fields = battle.fields.filter((existing) => existing.kind !== field.kind);
     battle.fields.push(clone(field));
   }
-  const actions = actionsForBuilds(builds);
+  const actions = actionsForBuilds(builds).map((action) => withMinimumHits(action,
+    mechanicsForMove(mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action))));
   // Passives read the MP of moves not used yet (auto-Potion passives).
   recordMoveMaximums(battle, actions);
   return { builds, actions, mechanicsByPair, battle, enemies, target: enemies[0]!.id, initialBattle: clone(battle), initialEnemies: clone(enemies),
@@ -207,13 +210,13 @@ export function moveOutcomes(action: PlannerAction, builds: readonly PairBuildSe
   const build = builds.find((entry) => entry.pair.id === action.actorPairId);
   const move = build ? moveForAction(action, build) : null;
   const outcomes: OutcomeOption[] = [];
-  const actorMechanics = mechanicsByPair.get(action.actorPairId) ?? [];
+  const actorMechanics = mechanicsForMove(mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action));
   // The Bridge Between Pokémon and Humans (×6) / "Lunge" Stat ↓×3 multiply drops from the user's own move effects.
-  const dropMultiplier = move && action.kind !== 'trainer-move' ? moveStatDropMultiplier(move.id, actorMechanics) : 1;
+  const dropMultiplier = move && action.kind !== 'trainer-move' ? moveStatDropMultiplier(move.id, actorMechanics, action.pokemonStatusMove === true) : 1;
   for (const effect of textInForm(readMoveText(move?.description ?? null), form).enemy) {
     const interference = effect.kind === 'condition' && INTERFERENCE.includes(effect.condition);
     // The base chance, raised by the user's On a Roll / Aggravation passives.
-    const chance = effect.chance === 100 ? 100 : effectiveProcChance(effect.chance, effect.kind === 'stat' ? 'stat-lowering' : interference ? 'interference' : null, actorMechanics);
+    const chance = effect.chance === 100 ? 100 : effectiveProcChance(effect.chance, effect.kind === 'stat' ? 'stat-lowering' : interference ? 'interference' : effect.kind === 'condition' ? 'status' : null, actorMechanics);
     const optional = chance < 100;
     const proc = optional ? `Proc (${Math.round(chance * 100) / 100}%): ` : '';
     const common = { optional, ...(effect.firstUseOnly ? { firstUseOnly: true } : {}) };
@@ -255,7 +258,7 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
   const dry = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds));
   // Move effects land on each hit enemy separately (each target has its own roll), unless a passive spreads them to
   // every enemy (Ripple Effect: stat drops of any move; Go Viral: status conditions of status moves).
-  const spreads = (s.mechanicsByPair.get(action.actorPairId) ?? []).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+  const spreads = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action)).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
     && m.rule.modifier.kind === 'spread-move-effects' ? [m.rule.modifier] : []);
   const spread = (outcome: OutcomeOption) => spreads.some((m) => (m.effects === 'stat-drops' ? outcome.effect === 'stat-drop' : outcome.effect === 'status-condition')
     && (m.moves === 'all' || action.pokemonStatusMove === true));
@@ -270,6 +273,14 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     ? [...hitIds.flatMap((id) => procs.filter((o) => !o.enemyId && o.apply).map((o): OutcomeOption => ({ ...o, id: `${o.id}@${id}`, label: `${enemyLabel(s, id)}: ${o.label}`, enemyId: id }))),
       ...procs.filter((o) => o.enemyId || !o.apply)]
     : procs.map((o): OutcomeOption => o.enemyId || !o.apply ? o : { ...o, enemyId: hitIds[0] ?? selectedEnemy(s).id });
+  // Drops multiplied only on some targets ("When a poisoned or badly poisoned opponent's stat is lowered by a status move …").
+  const multiplied = placed.map((o): OutcomeOption => {
+    if (o.apply?.kind !== 'enemy-stat' || action.kind === 'trainer-move') return o;
+    const mechanics = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action));
+    const drop = (conditions: readonly string[]) => moveStatDropMultiplier(actionMoveId(action), mechanics, action.pokemonStatusMove === true, conditions);
+    const more = drop(s.enemies.find((enemy) => enemy.id === o.enemyId)?.conditions ?? []) / drop([]);
+    return more === 1 ? o : { ...o, label: o.label.replace(/−\d+$/, `−${o.apply.ranks * more}`), apply: { ...o.apply, ranks: o.apply.ranks * more } };
+  });
   // Effects an enemy is immune to never land, so they are not offered (or applied as guaranteed).
   const lands = (outcome: OutcomeOption): boolean => {
     const enemy = s.enemies.find((e) => e.id === outcome.enemyId);
@@ -279,19 +290,20 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     return !enemy.statDropImmunities?.includes(outcome.apply.key.replace(/Rank$/, '') as RankStat);
   };
   // Passive chance procs and random picks: applied by the engine only when ticked.
-  const choices = (dry.specChoices ?? []).map((choice): OutcomeOption => ({ id: choice.id, label: `Passive ${choice.label}`, optional: true,
+  const choices = (dry.specChoices ?? []).map((choice): OutcomeOption => ({ id: choice.id, optional: true,
+    label: `${choice.id.startsWith('spec:') && !choice.id.includes(':move ') ? 'Passive ' : ''}${s.enemies.reduce((label, enemy) => label.replace(`(${enemy.id})`, `(${enemy.label})`), choice.label)}`,
     ...(choice.group ? { group: choice.group } : {}) }));
-  return { action, damage, across, hitIds, outcomes: [...placed.filter(lands), ...choices] };
+  return { action, damage, across, hitIds, outcomes: [...multiplied.filter(lands), ...choices] };
 }
 
 /** The outcomes ticked by default: every guaranteed one. */
 export const defaultSelection = (preview: ActionPreview) => preview.outcomes.filter((o) => !o.optional).map((o) => o.id);
 
-/** Commit a previewed action with the user's picks. Returns a new session. */
+/** Commit a previewed action with the user's picks. Returns a new session. `record: false` leaves the turn out of its history (for searches). */
 export function commitAction(current: BattleSession, preview: ActionPreview,
-  pick: { selected: readonly string[]; observedDamage?: number | null; durationSeconds?: number; note?: string }): BattleSession {
+  pick: { selected: readonly string[]; observedDamage?: number | null; durationSeconds?: number; note?: string; record?: boolean }): BattleSession {
   const s = cloneSession(current);
-  const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+  const { battle: before, enemies: enemiesBefore } = pick.record === false ? s : clone({ battle: s.battle, enemies: s.enemies });
   const rolls = preview.across ? preview.across.total.map((option) => ({ ...option })) : [];
   const range: [number, number] | null = rolls.length ? [rolls[0]!.damage, rolls.at(-1)!.damage] : null;
   const perEnemy: PerEnemyDamage = (preview.across?.perEnemy ?? []).map((hit) => ({ targetId: hit.targetId, rolls: hit.rolls.map((roll) => ({ ...roll })),
@@ -309,11 +321,15 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
       [outcome.apply.typeId]: Math.max(-3, (enemy.typeRebuffRanks[outcome.apply.typeId] ?? 0) - outcome.apply.ranks) };
     else if (outcome.apply.kind === 'enemy-break') s.battle.opponentBreaks = { ...s.battle.opponentBreaks, [enemy.id]: {
       ...s.battle.opponentBreaks?.[enemy.id], [outcome.apply.category]: { multiplier: MOVE_BREAK.multiplier, remainingMoves: MOVE_BREAK.opponentMoves } } };
-    else if (!enemy.conditions.includes(outcome.apply.condition)) enemy.conditions.push(outcome.apply.condition);
+    else {
+      const condition = outcome.apply.condition === 'Poisoned' && upgradesPoison(s.mechanicsByPair) ? 'Badly Poisoned' : outcome.apply.condition;
+      if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition);
+    }
   }
   writeEnemies(s);
   const durationSeconds = pick.durationSeconds ?? 0;
   s.battle = advanceBattleTime(s.battle, durationSeconds);
+  if (pick.record === false) return s;
   s.history.push({ action, before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies),
     targetId: preview.hitIds.length ? selectedEnemy(s).id : null, perEnemy, calculatedDamage: range?.[1] ?? 0,
     observedDamage: pick.observedDamage ?? null, durationSeconds, note: pick.note ?? '', selectedOutcomeIds: [...selected], range, rolls,

@@ -1,0 +1,71 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f58c0053ca7b4404",
+  "passives": [
+    {
+      "id": 99026401,
+      "name": "Song and Dance Performance",
+      "text": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s Trainer uses a move each battle when the user is in Aria Forme. Turns the field of play’s zone into a Fighting Zone the first time the user’s Trainer uses a move each battle when the user is in Pirouette Forme. (A Fighting Zone powers up Fighting-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Psychic Terrain the first time the user's Trainer uses a move each battle when the user is in Aria Forme.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "user-form",
+            "form": "Aria Forme"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "Turns the field of play's zone into a Fighting Zone the first time the user's Trainer uses a move each battle when the user is in Pirouette Forme. (A Fighting Zone powers up Fighting-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "user-form",
+            "form": "Pirouette Forme"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fighting Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

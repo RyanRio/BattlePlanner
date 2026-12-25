@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7ded6b7fab9ec339",
+  "passives": [
+    {
+      "id": 18100901,
+      "name": "Tripping Strike 1",
+      "text": "Has a chance (20%) of lowering the target’s Speed by one stat rank when the user’s attack move against it hits. If the move has the multistrike effect tag, has a chance (20%) of lowering the target’s Speed by one stat rank for each hit."
+    },
+    {
+      "id": 18100904,
+      "name": "Tripping Strike 4",
+      "text": "Has a chance (50%) of lowering the target’s Speed by one stat rank when the user’s attack move against it hits. If the move has the multistrike effect tag, has a chance (50%) of lowering the target’s Speed by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of lowering the target's Speed by one stat rank when the user's attack move against it hits. If the move has the multistrike effect tag, has a chance (20%) of lowering the target's Speed by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

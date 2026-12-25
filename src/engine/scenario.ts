@@ -1,13 +1,14 @@
 import type { AttackEvaluation, AttackScenario, EnemyDamageRule, ScenarioWarning } from '../domain/scenario.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
-import type { ModifierCondition } from '../domain/mechanic-spec.js';
+import type { ModifierCondition, SpecModifier } from '../domain/mechanic-spec.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { namedTerrainTypeId } from './terrain.js';
 import { calculateDamage } from './damage.js';
 import { resolveMovePowerMultipliers } from './move-power-multiplier.js';
-import { targetProtectionBypasses } from './proc-chance.js';
+import { shiftedTypeId, targetProtectionBypasses } from './proc-chance.js';
 import { multistrikeOf } from './multistrike.js';
+import { decodeMoveBattleEffects, hasTag } from './decode-move-effects.js';
 import { findPairMove, isSyncMove } from './pair-moves.js';
 import { resolveMoveTextPower } from './move-text-power.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
@@ -68,6 +69,15 @@ function fieldMultiplier(move: StructuredMove, scenario: AttackScenario): Array<
   return result;
 }
 
+/** PoMaTools (app bundle, read 2026-12-25): power added by the total of all raised (lowered) stat ranks. */
+const TOTAL_STAT_BOOSTS = {
+  sync: [0, 0.07, 0.13, 0.2, 0.27, 0.33, 0.4, 0.47, 0.53, 0.6, 0.67, 0.73, 0.8, 0.87, 0.93, 1, 1.07, 1.13, 1.2],
+  move: [0, 0.02, 0.05, 0.07, 0.1, 0.13, 0.15, 0.18, 0.2, 0.23, 0.26, 0.28, 0.31, 0.33, 0.36, 0.39, 0.41, 0.44, 0.46, 0.49, 0.52, 0.54, 0.57, 0.59, 0.62,
+    0.65, 0.67, 0.7, 0.72, 0.75, 0.78, 0.8, 0.83, 0.85, 0.88, 0.91, 0.93, 0.96, 0.98, 1.01, 1.04, 1.06, 1.09, 1.1],
+} as const;
+/** PoMaTools: Sync Power Flux by move gauge slots. */
+const GAUGE_SYNC_BOOSTS = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1] as const;
+
 export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLookup): AttackEvaluation {
   const currentHPPercent = scenario.state.currentHPPercent ?? 100;
   if (!Number.isFinite(currentHPPercent) || currentHPPercent < 0 || currentHPPercent > 100) {
@@ -118,7 +128,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       .flatMap((cell) => {
         const effect = mechanics.gridAbilities.get(cell.abilityId);
         return effect?.kind === 'passive-reference'
-          || (effect?.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : [];
+          // A teammate's move-specific cell is about the teammate's move, even when both pairs know the move.
+          || (build === scenario.focal && effect?.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : [];
       });
     return [...build.pair.passiveSkillIds, ...gridPassiveIds, ...superawakeningBonuses(build).passiveSkillIds]
       .flatMap((id) => mechanics.passives.get(id) ?? []);
@@ -126,20 +137,17 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     || (effect.kind === 'damage-boost' && effect.target === 'all-allies') || isTeamSpecModifier(effect));
   const passiveMechanics: TypedMechanic[] = [...personalMechanics, ...teamWideMechanics];
   // "Normal-type moves become Psychic-type moves": the move counts as the new type everywhere below (no power change).
-  const typeChange = personalMechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
-    && m.rule.modifier.kind === 'move-type-change' ? [m.rule.modifier] : [])
-    .find((change) => POKEMON_TYPES.some(([id, name]) => id === rawMove.typeId && name === change.from));
-  const shiftedTypeId = typeChange ? POKEMON_TYPES.find(([, name]) => name === typeChange.to)?.[0] : undefined;
-  if (typeChange && shiftedTypeId === undefined) throw new Error(`Unknown type ${typeChange.to} in move-type-change.`);
-  if (typeChange && scenario.state.weaknessTypeId === undefined) throw new Error('A move type change needs the opponent weakness type.');
-  const move = shiftedTypeId === undefined ? rawMove : { ...rawMove, typeId: shiftedTypeId };
+  const newTypeId = shiftedTypeId(personalMechanics, { id: rawMove.id, typeId: rawMove.typeId,
+    kind: isSync ? 'sync' : /max/i.test(rawMove.group) ? 'max' : 'move' }, scenario.state.weaknessTypeId);
+  if (newTypeId !== undefined && scenario.state.weaknessTypeId === undefined) throw new Error('A move type change needs the opponent weakness type.');
+  const move = newTypeId === undefined ? rawMove : { ...rawMove, typeId: newTypeId };
   // Targeting changes: the attack hits every opponent, with no multi-target decay.
   const isMaxMove = /max/i.test(rawMove.group);
   const expanded = personalMechanics.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'target-expansion'
     && (isSync ? m.rule.modifier.syncMove : isMaxMove ? m.rule.modifier.maxMove
       : m.rule.modifier.moves !== 'none' && rawMove.target === 'OpponentSingle' && (rawMove.category === 'Physical' || rawMove.category === 'Special')));
   if (expanded) { targetsHit = scenario.state.targetCount; ignoresAoeDecay = true; }
-  const superEffective = shiftedTypeId === undefined ? scenario.state.superEffective : shiftedTypeId === scenario.state.weaknessTypeId;
+  const superEffective = newTypeId === undefined ? scenario.state.superEffective : newTypeId === scenario.state.weaknessTypeId;
   // Sync Tera from battle state (spec passives); the legacy entry Tera multiplier is already in the passive mechanics.
   // Stellar Tera (Terapagos): its ordinary moves are Stellar as well as their own type (user-confirmed): the Tera ×1.5 and
   // the Stellar rebuff apply on top of everything their own type gets; Stellar is never super effective.
@@ -203,7 +211,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
           : condition.stat === 'specialAttack' ? scenario.state.specialAttackRank
           : condition.stat === 'defense' ? (scenario.state.defenseRank ?? 0)
           : condition.stat === 'specialDefense' ? (scenario.state.specialDefenseRank ?? 0)
-          : condition.stat === 'speed' ? (scenario.state.speedRank ?? 0) : 0)
+          : condition.stat === 'speed' ? (scenario.state.speedRank ?? 0) : (condition.stat as string) === 'accuracy' ? (scenario.state.accuracyRank ?? 0) : 0)
         : (condition.stat === 'defense' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank);
       return condition.direction === 'raised' ? rank > 0 : rank < 0;
     }
@@ -214,7 +222,7 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
   const attackerRank = (stat: string): number => stat === 'evasiveness' ? (scenario.state.evasivenessRank ?? 0)
     : stat === 'attack' ? scenario.state.attackRank : stat === 'specialAttack' ? scenario.state.specialAttackRank
     : stat === 'defense' ? (scenario.state.defenseRank ?? 0) : stat === 'specialDefense' ? (scenario.state.specialDefenseRank ?? 0)
-    : stat === 'speed' ? (scenario.state.speedRank ?? 0) : 0;
+    : stat === 'speed' ? (scenario.state.speedRank ?? 0) : stat === 'accuracy' ? (scenario.state.accuracyRank ?? 0) : 0;
   const specConditionApplies = (condition: ModifierCondition): boolean => {
     if (condition.kind === 'any-of') return condition.conditions.some(specConditionApplies);
     if (condition.kind === 'attacker-stat-rank') return conditionApplies({ kind: 'stat-rank', subject: 'user',
@@ -222,9 +230,39 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
     if (condition.kind === 'allied-circle') return (scenario.state.alliedCircleIds ?? []).includes(condition.circle);
     if (condition.kind === 'opponent-damage-field') return (scenario.state.opponentDamageFields ?? []).includes(`${condition.type} Damage Field`);
     if (condition.kind === 'first-sync-use') return (scenario.state.syncsUsed ?? 0) === 0;
+    if (condition.kind === 'user-status-any') return (scenario.state.userStatusConditions ?? []).some((c) => condition.statuses.includes(c.trim().toLowerCase()));
+    if (condition.kind === 'user-interference-any') return (scenario.state.userInterference ?? []).some((c) => condition.conditions.includes(c));
+    if (condition.kind === 'user-hp-range') return currentHPPercent >= (condition.min ?? 0) && currentHPPercent <= (condition.max ?? 100);
+    if (condition.kind === 'no-weather') return scenario.state.weather === 'none';
+    if (condition.kind === 'not-super-effective') return !superEffective;
+    if (condition.kind === 'last-ally-standing') return scenario.state.lastAllyStanding === true;
+    if (condition.kind === 'user-form') return scenario.state.userForm?.endsWith(condition.form) === true;
+    if (condition.kind === 'allied-field-effect') return condition.id === 'any'
+      ? scenario.state.alliedCircleActive === true || (scenario.state.alliedFieldEffects ?? []).length > 0 : (scenario.state.alliedFieldEffects ?? []).includes(condition.id);
+    if (condition.kind === 'moves-mp') return scenario.state.moveGroupsMp?.[condition.moves] === condition.state;
+    if (condition.kind === 'move-tag') return condition.tag === 'recoil' ? hasTag(rawMove, 'Recoil') : condition.tag === 'absorbs' ? hasTag(rawMove, 'Absorbs')
+      : decodeMoveBattleEffects(rawMove, '').effectTags?.includes('QuickMove') === true;
+    if (condition.kind === 'sync-terastallized') return scenario.state.syncTeraTypeId !== undefined;
     if (condition.kind !== 'target-stat-lowered') return conditionApplies(condition);
     const rank = scenario.enemy[`${condition.stat}Rank`] ?? 0;
     return Number.isFinite(rank) && rank < 0;
+  };
+  /** The boosts that grow with every raised or lowered stat, a Next effect, HP or the move gauge. */
+  const scaledSpecBoost = (m: SpecModifier<number>): number => {
+    if (m.kind === 'gauge-scaled-sync-boost') return isSync ? GAUGE_SYNC_BOOSTS[Math.max(0, Math.min(6, Math.floor(scenario.state.moveGaugeUsed ?? 6)))]! : 0;
+    if (m.kind !== 'total-rank-scaled-damage-boost' && m.kind !== 'next-scaled-damage-boost' && m.kind !== 'hp-scaled-damage-boost' || !scopeApplies(m.scope)) return 0;
+    if (m.kind === 'next-scaled-damage-boost') return m.perRank
+      * scenario.state[({ physical: 'physicalMovesUpNext', special: 'specialMovesUpNext', sync: 'syncMoveUpNext' } as const)[m.next]];
+    if (m.kind === 'hp-scaled-damage-boost') {
+      const step = currentHPPercent >= 100 ? 0 : currentHPPercent > 50 ? 1 : currentHPPercent > 33 ? 2 : 3;
+      return Math.ceil(m.amount * (m.direction === 'higher' ? [1, 0.5, 0.25, 0] : [0, 0.25, 0.5, 1])[step]! * 100 - 1e-9) / 100;
+    }
+    const total = (m.subject === 'target' ? ENEMY_RANK_KEYS.map((key) => scenario.enemy[key] ?? 0)
+      : [scenario.state.attackRank, scenario.state.specialAttackRank, scenario.state.defenseRank, scenario.state.specialDefenseRank, scenario.state.speedRank,
+        scenario.state.accuracyRank, scenario.state.evasivenessRank, scenario.state.criticalRateRank].map((rank) => rank ?? 0))
+      .reduce((sum, rank) => sum + Math.max(0, Number.isFinite(rank) ? Math.trunc(m.direction === 'raised' ? rank : -rank) : 0), 0);
+    const table = TOTAL_STAT_BOOSTS[m.scope];
+    return table[Math.min(total, table.length - 1)]!;
   };
   const specModifiers = passiveMechanics.flatMap(effect => effect.kind === 'spec-rule' && effect.rule.kind === 'modifier'
     && effect.rule.while.every(specConditionApplies) ? [{ family: effect.family, modifier: effect.rule.modifier }] : []);
@@ -276,6 +314,13 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       if (value > 0) {
         additivePowerBoosts.push({ label: `Spec ${effect.family}`, value });
         appliedPassiveLabels.push(`Spec ${effect.family} +${Math.round(value * 100)}% (${ranks} ranks)`);
+      }
+    }
+    if (effect.kind === 'spec-rule' && effect.rule.kind === 'modifier' && effect.rule.while.every(specConditionApplies)) {
+      const scaled = scaledSpecBoost(effect.rule.modifier);
+      if (scaled > 0) {
+        additivePowerBoosts.push({ label: `Spec ${effect.family}`, value: scaled });
+        appliedPassiveLabels.push(`Spec ${effect.family} +${Math.round(scaled * 100)}%`);
       }
     }
     if (effect.kind === 'damage-boost' && scopeApplies(effect.scope) && conditionApplies(effect.condition)) {
@@ -389,7 +434,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       ...(formStat ? [{ label: 'In-battle form', value: formStat }] : []), { label: 'Team Skills', value: teamStat },
       { label: 'Grid', value: gridStat }],
     attackRank: offensiveStat === 'attack' ? scenario.state.attackRank : scenario.state.specialAttackRank,
-    attackStatMultipliers: [],
+    attackStatMultipliers: specModifiers.flatMap(({ family, modifier }) => modifier.kind === 'stat-multiplier' && modifier.stats.includes(offensiveStat)
+      ? [{ label: `Spec ${family}`, value: 1 + modifier.amount }] : []),
     defenseStat: enemyStat,
     defenseRank: enemyRank,
     ...(defenseMitigation === undefined ? {} : { defenseStatReductionMitigation: defenseMitigation }),

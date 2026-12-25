@@ -434,8 +434,13 @@ test('chance procs and random picks apply only what the user picked', () => {
   const both = applyActionWithTeamTriggers(start(), { ...attack, selectedOutcomeIds: [offered[0]!.id, defense.id] }, team, [], [enemy()]);
   assert.equal(both.opponentStatRanks?.enemy?.defense, -1);
   assert.deepEqual(both.specChoices!.map((o) => o.id), offered.map((o) => o.id));
-  // A different random stat per target is not expressible: refuse rather than guess.
-  assert.throws(() => applyActionWithTeamTriggers(start(), { ...attack, selectedOutcomeIds: [offered[0]!.id, defense.id] }, team, [], [enemy('a'), enemy('b')]), /per target/);
+  // Every target has a random stat of its own unless the text says "the same stat".
+  const two = applyActionWithTeamTriggers(start(), attack, team, [], [enemy('a'), enemy('b')]).specChoices!;
+  assert.equal(new Set(two.flatMap((o) => o.group ?? [])).size, 2);
+  const onB = two.filter((o) => !o.group || o.id.endsWith('@b') && /Defense/.test(o.label)).map((o) => o.id);
+  const picked = applyActionWithTeamTriggers(start(), { ...attack, selectedOutcomeIds: onB }, team, [], [enemy('a'), enemy('b')]).opponentStatRanks!;
+  assert.equal(picked.b!.defense, -1);
+  assert.equal(picked.a!.defense ?? 0, 0);
 
   // times: one pick per repetition; same stat for every ally when the text says so.
   const twice = oneClause('Raises one of the following stats of all allied sync pairs by two stat ranks at random two times.', { kind: 'trigger',
@@ -518,6 +523,11 @@ test('small blocks: damage fields from passives, multi-kind field events, user s
   assert.equal(run(noBuff, attack, (s) => { s.syncBuffRanks = 2; }).pairStates.owner!.specialMovesUpNext, 0);
   const buff = run(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'raise-sync-buff', ranks: { source: 'text', value: 1 } }], { limit: { perBattle: 1 } })), sync);
   assert.equal(buff.syncBuffRanks, 2, 'one from the sync, one from the passive');
+
+  // Do Your Thing, Technology!: everyone's own ranks, up to 10.
+  const doubled = run(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'double-next', next: 'special', target: 'all-allies' }], { limit: { perBattle: 1 } })), sync,
+    (s) => { s.pairStates.owner!.specialMovesUpNext = 7; s.pairStates.ally!.specialMovesUpNext = 3; });
+  assert.deepEqual([doubled.pairStates.owner!.specialMovesUpNext, doubled.pairStates.ally!.specialMovesUpNext], [10, 6]);
 
   // 1st Special Boost ≥ 6: Special Boost 3, once per battle and checked after the action.
   const threshold = oneClause('x.', trigger({ kind: 'next-rank-reached', next: 'special', ranks: 6 }, [grant('special', 3)], { limit: { perBattle: 1 } }));

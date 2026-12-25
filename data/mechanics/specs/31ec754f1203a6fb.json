@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "31ec754f1203a6fb",
+  "passives": [
+    {
+      "id": 99015201,
+      "name": "Fear the Snowy Mountain",
+      "text": "Reduces physical attack move damage taken by allies when the zone is an Ice Zone. Quickly charges the move gauge when the zone is an Ice Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces physical attack move damage taken by allies when the zone is an Ice Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Quickly charges the move gauge when the zone is an Ice Zone.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

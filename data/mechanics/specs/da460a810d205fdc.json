@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "da460a810d205fdc",
+  "passives": [
+    {
+      "id": 13018203,
+      "name": "Static Boost 3",
+      "text": "Powers up the user’s moves and sync move when the target is paralyzed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves and sync move when the target is paralyzed.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "paralyzed"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1b1ffbbab0adf05b",
+  "passives": [
+    {
+      "id": 99027801,
+      "name": "Becalming Beauty",
+      "text": "The user’s Defense and Sp. Def increase 50% when it is affected by a status condition. Protects the user from damage due to being burned. Except in certain circumstances, removes all status conditions from the user and fully restores its HP just before it faints the first time each battle while it is affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Defense and Sp. Def increase 50% when it is affected by a status condition.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-status-any",
+            "statuses": [
+              "burned",
+              "paralyzed",
+              "frozen",
+              "poisoned",
+              "badly poisoned",
+              "asleep"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "defense",
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.5
+          }
+        }
+      }
+    },
+    {
+      "quote": "Protects the user from damage due to being burned.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "The engine doesn't lower Attack for a burn, so there is nothing to offset."
+      }
+    },
+    {
+      "quote": "Except in certain circumstances, removes all status conditions from the user and fully restores its HP just before it faints the first time each battle while it is affected by a status condition.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

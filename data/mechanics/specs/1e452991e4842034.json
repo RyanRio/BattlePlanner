@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1e452991e4842034",
+  "passives": [
+    {
+      "id": 18070509,
+      "name": "Speed Leech 9",
+      "text": "Lowers the target’s Speed by one stat rank and raises the user’s Speed by the same amount when the user’s attack move against the target is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Speed by one stat rank and raises the user's Speed by the same amount when the user's attack move against the target is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

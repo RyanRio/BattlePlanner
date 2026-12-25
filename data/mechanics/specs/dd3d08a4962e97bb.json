@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dd3d08a4962e97bb",
+  "passives": [
+    {
+      "id": 13088005,
+      "name": "Dark Zone: P-Moves & S-Moves ↑ 5",
+      "text": "Powers up the user’s moves and sync move when the zone is a Dark Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves and sync move when the zone is a Dark Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Dark"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

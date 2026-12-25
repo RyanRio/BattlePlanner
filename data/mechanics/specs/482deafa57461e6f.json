@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "482deafa57461e6f",
+  "passives": [
+    {
+      "id": 18043502,
+      "name": "Shook 2",
+      "text": "Raises the user’s Speed by two stat ranks the first time its HP drops to half or below each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Speed by two stat ranks the first time its HP drops to half or below each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "34de284442394869",
+  "passives": [
+    {
+      "id": 16015506,
+      "name": "Demoralizing Sync 6",
+      "text": "Powers up the user’s sync move when the target’s Sp. Atk is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the target's Sp. Atk is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "specialAttack"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.6
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

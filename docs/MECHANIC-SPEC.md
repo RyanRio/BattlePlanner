@@ -81,7 +81,7 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   `user-hp-below-full`, `user-hp-in-pinch`): the validator asks for `attacker-stat-rank` instead.
 - **Effects**: `raise-stat`, `grant-next`, `grant-super-effective-next`, `reduce-sync-countdown`,
   `raise-type-rebuff`, `apply-field` (duration extensions apply; `damage-field` puts "<Type> Damage Field" on the
-  opponents' side), `raise-sync-buff` (no cap, like the engine's own sync buffs), `reduce-mp` (moveId, amount), `change-form` (exact form name), `remove-fields` (weather / terrain / zone), `reset-lowered-stats`, `apply-opponent-field-effect` (No Stat Increases, recorded on
+  opponents' side), `double-next` (each pair's current ranks × 2, at most 10), `raise-sync-buff` (no cap, like the engine's own sync buffs), `reduce-mp` (moveId, amount), `change-form` (exact form name), `remove-fields` (weather / terrain / zone), `reset-lowered-stats`, `apply-opponent-field-effect` (No Stat Increases, recorded on
   the opponents' side until cleared), `sync-terastallize` (×1.5 to the owner's ordinary moves of
   that type for the rest of the battle; user-confirmed), `lower-opponent-rebuff` (fixed type or
   `target-weakness`), `lower-opponent-stat`, `apply-opponent-break` (Physical/Special Move Break: ×1.5 for the
@@ -90,7 +90,7 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   stays until the user clears it in the simulator, since when it ends is not modelled), `restore-mp` (the owner's `buddy` move, the `used-move`, `all-moves` of its
   Pokémon or its `trainer-moves` or its `quick-moves`, capped at each maximum; a move never used is still full), `choose-one` ("one of the following … at random": options,
   optional `times`, `sameForAllTargets`; an option may be `all-of` several effects for "X or Y—or both"; the user picks which option happened for each repetition, nothing applies
-  until picked, and a different pick per target is refused). `raise-stat` includes accuracy and evasiveness. On
+  until picked; without `sameForAllTargets` every opponent it reaches has a pick of its own). `raise-stat` includes accuracy and evasiveness. On
   `entry`, opponent effects must target `all-opponents`; the caller supplies the opponents to
   `applyTeamEntryMechanics` (the simulator passes its enemy), and the engine throws without them.
 - **Modifiers**: `damage-boost` (scope, amount as a fraction, optional move types or move ids), `guaranteed-critical`, `proc-chance-boost` (self; chances of the user's stat-lowering or interference procs — moves, sync moves and passive
@@ -121,6 +121,24 @@ only one is active at a time (user-confirmed). Protection clauses for our side (
 immunity, weather damage, immunity to our stats being lowered) are ignored with category `incoming-damage` (user
 policy). Each missing block becomes available once a coding session adds it to the vocabulary, validator and
 interpreter together.
+
+#### Added December 25, 2026
+
+- **Events**: `fainted`, `opponent-attack-avoided` (missed / nullified), `stats-changed` (raised / lowered; once per pair and step);
+  `max-used` `moveType`; `move-mp-depleted` also for a group of moves (`berry`, `status`, `heals`, `trainer`, `buddy`).
+- **Trigger conditions**: `critical-hit` (certain at +3 critical-hit rate or with a guarantee, otherwise the user's pick), `super-effective`,
+  `target-weakness`, `target-no-raised-stats`, `moves-mp`, `user-form` (the form at the start of the event), `user-hp`, `user-interference`,
+  `observed` (only the player sees it, such as a knock-out: a choice, never assumed).
+- **Effects**: `grant-critical-next`, `double-lowered-stats`, `toggle-form`, `reduce-moves-mp`, `convert-stat-raises-to-next`; `lower-opponent-rebuff`
+  type `move-type`.
+- **Modifiers**: `move-type-to-weakness`, `poison-upgrade`, `stat-raise-multiplier`, `stat-drop-flip`, `share-own-stat-raises`, `multistrike-minimum`,
+  `stat-multiplier`, and the scaled boosts (`total-rank-`, `next-`, `hp-`, `gauge-scaled-…`).
+
+#### Move texts
+
+A move's own text is read by `engine/move-text.ts`, one whole sentence at a time. Parts with a condition, a chance on the user's side or a random
+pick become triggers of that move (`textRules` on the action) and run before the passives that react to the move. All parts of one text look at the
+battle after the move's unconditional effects and before any of the other parts. A sentence no pattern covers is listed in `unreadText`.
 
 ### Every number says where it came from
 

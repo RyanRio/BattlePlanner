@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8039d5d8ad3f3b7d",
+  "passives": [
+    {
+      "id": 13050401,
+      "name": "Fire Shift",
+      "text": "Normal-type moves become Fire-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Fire-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Fire"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

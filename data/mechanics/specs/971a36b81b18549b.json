@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "971a36b81b18549b",
+  "passives": [
+    {
+      "id": 13021803,
+      "name": "Team Whimsical Special DR 3",
+      "text": "Reduces special attack move damage taken by allies when the zone is a Fairy Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces special attack move damage taken by allies when the zone is a Fairy Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

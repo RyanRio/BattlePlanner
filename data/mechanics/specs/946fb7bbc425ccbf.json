@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "946fb7bbc425ccbf",
+  "passives": [
+    {
+      "id": 19061401,
+      "name": "1st S-Move: Flying Zone",
+      "text": "Turns the field of play’s zone into a Flying Zone the first time the user’s sync move is used each battle. (A Flying Zone powers up Flying-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Flying Zone the first time the user's sync move is used each battle. (A Flying Zone powers up Flying-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Flying Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

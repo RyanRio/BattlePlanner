@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0867b3b3e1ec9b66",
+  "passives": [
+    {
+      "id": 13018005,
+      "name": "Whimsical Power 5",
+      "text": "Powers up the user’s moves when the zone is a Fairy Zone."
+    },
+    {
+      "id": 13018009,
+      "name": "Whimsical Power 9",
+      "text": "Powers up the user’s moves when the zone is a Fairy Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the zone is a Fairy Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Fairy"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13018005": 0.5,
+              "13018009": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

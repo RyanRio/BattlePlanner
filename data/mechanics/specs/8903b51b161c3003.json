@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8903b51b161c3003",
+  "passives": [
+    {
+      "id": 16021501,
+      "name": "Max Move: Restore “Super Effective ↑” MP 1",
+      "text": "Restores one MP of the user’s Super Effective ↑ after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's Super Effective ↑ after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 19160,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

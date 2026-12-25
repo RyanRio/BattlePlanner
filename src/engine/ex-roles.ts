@@ -1,3 +1,4 @@
+import { moveTextRules } from './decode-move-effects.js';
 import { readMoveText } from './move-text.js';
 import type { PlannerAction } from '../domain/battle-state.js';
 import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
@@ -22,6 +23,7 @@ export interface SyncActionBuild {
 export function createSyncAction(pair: StructuredPair, build: SyncActionBuild, syncMove: StructuredMove | null = pair.syncMove): PlannerAction {
   if (!syncMove) throw new Error(`${pair.displayName} has no sync move.`);
   const text = readMoveText(syncMove.description);
+  const own = moveTextRules(syncMove, text, pair.moves), unread = [...text.unread, ...own.unread];
   const syncRoles: ExRole[] = [];
   const baseRole = roleForId(pair.roleId);
   if (build.isEx && baseRole) syncRoles.push(baseRole);
@@ -41,7 +43,8 @@ export function createSyncAction(pair: StructuredPair, build: SyncActionBuild, s
     ...(grassField ? { syncField: grassField } : {}),
     effects: text.effects,
     ...(text.firstUseEffects.length ? { firstUseEffects: text.firstUseEffects } : {}),
-    ...(text.unread.length ? { unreadText: text.unread } : {}),
+    ...(own.rules.length ? { textRules: own.rules } : {}),
+    ...(unread.length ? { unreadText: unread } : {}),
   };
 }
 

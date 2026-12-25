@@ -23,7 +23,13 @@ export type MechanicCondition =
   | { kind: 'team-theme-count'; theme: string; minimum: number }
   | { kind: 'super-effective' };
 
-export type TypedMechanic =
+/**
+ * What a passive does. `onlyMove`: it came from a sync-grid cell that adds the passive to one move ("Rock Slide: Propulsion 1"), so only
+ * that move's use can bring it about (engine/bound-mechanics.ts).
+ */
+export type TypedMechanic = MechanicKind & { onlyMove?: number };
+
+export type MechanicKind =
   | { kind: 'ignored-passive'; category: 'move-gauge' | 'status' | 'incoming-damage'; reason: string }
   | { kind: 'ignored-healing'; reason: string }
   | { kind: 'attack-success-free-move-next'; target: 'self'; condition: { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }
@@ -89,7 +95,9 @@ export type TypedMechanic =
       selfSyncNext: number; teamPhysicalNext: number; teamSpecialNext: number; teamSyncNext: number }
   | { kind: 'circle-applies-damage-reduction'; circle: string; physical: boolean; special: boolean }
   /** A rule compiled from a mechanic spec (data/mechanics/specs); see docs/MECHANIC-SPEC.md. */
-  | { kind: 'spec-rule'; family: string; rule: import('./mechanic-spec.js').ResolvedSpecRule }
+  | { kind: 'spec-rule'; family: string; rule: import('./mechanic-spec.js').ResolvedSpecRule;
+      /** Part of a move's own text: passives that change move effects (multiplied or spread stat drops) reach it. */
+      moveText?: true }
   /** Every in-battle form's mechanics for a pair with forms; the engine uses the pair's current form (engine/forms.ts). */
   | { kind: 'form-mechanics'; baseForm: string; forms: Array<{ name: string; kind: string; mechanics: TypedMechanic[] }> }
   | { kind: 'unsupported'; sourceId: string; reason: string };

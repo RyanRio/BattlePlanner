@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "521fba7a704997ba",
+  "passives": [
+    {
+      "id": 25010101,
+      "name": "Ancient Scream",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when it uses Booster Energy or an ally turns the weather sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks when it uses Booster Energy or an ally turns the weather sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 19170
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks when it uses Booster Energy or an ally turns the weather sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "weather",
+          "id": "sun"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

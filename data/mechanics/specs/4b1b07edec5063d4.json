@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4b1b07edec5063d4",
+  "passives": [
+    {
+      "id": 13070204,
+      "name": "Recoil Removal 4",
+      "text": "Has a chance (50%) of negating recoil damage when using moves that have the recoil effect tag."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of negating recoil damage when using moves that have the recoil effect tag.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

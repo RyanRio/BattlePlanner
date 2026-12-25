@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cb4c24b587e1ae6c",
+  "passives": [
+    {
+      "id": 13050701,
+      "name": "Rock Shift",
+      "text": "Normal-type moves become Rock-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Rock-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Rock"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "93230d0f5c443979",
+  "passives": [
+    {
+      "id": 21010601,
+      "name": "Psychic Terrain: Crit Immunity",
+      "text": "Protects the user against critical hits when the terrain is Psychic Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user against critical hits when the terrain is Psychic Terrain.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

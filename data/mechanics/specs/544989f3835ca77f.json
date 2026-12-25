@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "544989f3835ca77f",
+  "passives": [
+    {
+      "id": 18108409,
+      "name": "Evasive Strike 9",
+      "text": "Raises the user’s evasiveness by one stat rank when its attack move hits. If the move has the Multistrike effect tag, raises the user’s evasiveness by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's evasiveness by one stat rank when its attack move hits. If the move has the Multistrike effect tag, raises the user's evasiveness by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

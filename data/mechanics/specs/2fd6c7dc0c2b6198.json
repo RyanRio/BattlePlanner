@@ -3,14 +3,19 @@
   "family": "2fd6c7dc0c2b6198",
   "passives": [
     {
+      "id": 17048709,
+      "name": "Brain Gain 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its move is successful."
+    },
+    {
       "id": 17066409,
       "name": "Move: Special Boost ↑2 9",
       "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when its move is successful."
     },
     {
-      "id": 17048709,
-      "name": "Brain Gain 9",
-      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its move is successful."
+      "id": 17101309,
+      "name": "Move: Special Boost ↑5 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by five ranks when its move is successful."
     }
   ],
   "clauses": [

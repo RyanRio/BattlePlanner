@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "da7158852654af8d",
+  "passives": [
+    {
+      "id": 17047709,
+      "name": "Desperate Team Freebie 9",
+      "text": "Applies the Free Move Next effect to all allied sync pairs when the user’s HP drops to half or below. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to all allied sync pairs when the user's HP drops to half or below. This effect can activate only once per battle.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

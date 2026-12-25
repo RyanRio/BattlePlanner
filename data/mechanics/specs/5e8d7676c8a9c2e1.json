@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5e8d7676c8a9c2e1",
+  "passives": [
+    {
+      "id": 13023501,
+      "name": "Opp Poisoned: Team P-Moves & S-Moves DR 1",
+      "text": "Reduces damage when an ally is hit by an attack move or sync move from an opponent that is poisoned or badly poisoned."
+    },
+    {
+      "id": 13023502,
+      "name": "Opp Poisoned: Team P-Moves & S-Moves DR 2",
+      "text": "Reduces damage when an ally is hit by an attack move or sync move from an opponent that is poisoned or badly poisoned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when an ally is hit by an attack move or sync move from an opponent that is poisoned or badly poisoned.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -5,6 +5,11 @@ import { superawakeningBonuses } from './superawakening.js';
 import { activeGridCells } from './grid.js';
 import { pairInForm } from './forms.js';
 
+/** Kinds that carry their own optional move id; every other kind a grid cell adds to one move gets `onlyMove`. */
+const BY_MOVE_ID = new Set<TypedMechanic['kind']>(['move-gauge-refresh', 'mp-refresh', 'move-success-self-stat', 'attack-success-target-stat',
+  'attack-success-free-move-next', 'first-status-move-countdown', 'first-status-self-stat', 'first-mp-exhaustion', 'first-move-mp-restore',
+  'move-success-field', 'first-status-opponent-effects']);
+
 export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLookup): TypedMechanic[] {
   const mechanics = [...build.pair.passiveSkillIds, ...(build.luckySkillId ? [build.luckySkillId] : [])]
     .flatMap((id) => lookup.passives.get(id) ?? []);
@@ -14,11 +19,9 @@ export function mechanicsForBuild(build: PairBuildSelection, lookup: MechanicsLo
     if (!grid) continue;
     mechanics.push(grid);
     if (grid.kind === 'passive-reference' || grid.kind === 'additional-move-effect') {
-      mechanics.push(...(lookup.passives.get(grid.passiveSkillId) ?? []).map((mechanic) =>
-        grid.kind === 'additional-move-effect' && (mechanic.kind === 'move-gauge-refresh' || mechanic.kind === 'mp-refresh' || mechanic.kind === 'move-success-self-stat'
-          || mechanic.kind === 'attack-success-target-stat' || mechanic.kind === 'attack-success-free-move-next' || mechanic.kind === 'first-status-move-countdown' || mechanic.kind === 'first-status-self-stat' || mechanic.kind === 'first-mp-exhaustion' || mechanic.kind === 'first-move-mp-restore'
-          || mechanic.kind === 'move-success-field' || mechanic.kind === 'first-status-opponent-effects')
-          ? { ...mechanic, moveId: grid.moveId } : mechanic));
+      mechanics.push(...(lookup.passives.get(grid.passiveSkillId) ?? []).map((mechanic): TypedMechanic =>
+        grid.kind !== 'additional-move-effect' ? mechanic
+          : BY_MOVE_ID.has(mechanic.kind) ? { ...mechanic, moveId: grid.moveId } as TypedMechanic : { ...mechanic, onlyMove: grid.moveId }));
     }
   }
   return mechanics;

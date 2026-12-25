@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0eb45ee4d7bbf37b",
+  "passives": [
+    {
+      "id": 16021102,
+      "name": "Max Move: Restore Status P-Move MP 2",
+      "text": "Restores two MP for the status moves of the user’s Pokémon after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores two MP for the status moves of the user's Pokémon after using the user's max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "status-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

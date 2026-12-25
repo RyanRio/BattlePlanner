@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6bb6dcd265e482f4",
+  "passives": [
+    {
+      "id": 17081902,
+      "name": "Team Fighting Moves ↑ 2",
+      "text": "Powers up the Fighting-type moves of all allied sync pairs."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the Fighting-type moves of all allied sync pairs.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.2
+          },
+          "moveTypes": [
+            "Fighting"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0df925c35390e4fb",
+  "passives": [
+    {
+      "id": 19053001,
+      "name": "Use Electric Terrain: Poison Zone",
+      "text": "Turns the field of play’s zone into a Poison Zone when the user uses Electric Terrain. (A Poison Zone powers up Poison-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Poison Zone when the user uses Electric Terrain. (A Poison Zone powers up Poison-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 604,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Poison Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

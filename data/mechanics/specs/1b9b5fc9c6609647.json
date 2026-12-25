@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1b9b5fc9c6609647",
+  "passives": [
+    {
+      "id": 17080801,
+      "name": "1st “Berry” MP 0: Team Physical Boost 1",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank the first time the remaining MP for the user’s moves that have the Berry effect tag is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank the first time the remaining MP for the user's moves that have the Berry effect tag is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moves": "berry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

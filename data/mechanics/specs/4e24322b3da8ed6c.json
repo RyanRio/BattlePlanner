@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4e24322b3da8ed6c",
+  "passives": [
+    {
+      "id": 13023202,
+      "name": "Opp Rebuff ↓: Team Attack Move DR 2",
+      "text": "Reduces attack move damage taken by allies when the Type Rebuff of an opponent that attacked them is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces attack move damage taken by allies when the Type Rebuff of an opponent that attacked them is lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

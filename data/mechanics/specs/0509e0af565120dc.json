@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0509e0af565120dc",
+  "passives": [
+    {
+      "id": 13061401,
+      "name": "S-Move: Restore “Berry” MP 1",
+      "text": "Restores one MP of the user’s moves that have the Berry effect tag after using its sync move."
+    },
+    {
+      "id": 13061403,
+      "name": "S-Move: Restore “Berry” MP 3",
+      "text": "Restores three MP of the user’s moves that have the Berry effect tag after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's moves that have the Berry effect tag after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "berry-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,4 +1,4 @@
-import type { RankStat } from './mechanics.js';
+import type { RankStat, TypedMechanic } from './mechanics.js';
 
 export type Side = 'allies' | 'opponents';
 
@@ -85,6 +85,11 @@ export interface PairBattleState {
   buddyMoveIds?: string[];
   /** Ids of the pair's Quick Move-tagged moves seen so far. */
   quickMoveIds?: string[];
+  /** Ids of the pair's limited-use moves by kind, recorded up front (recordMoveMaximums). */
+  moveGroupIds?: Record<'berry' | 'status' | 'heals' | 'trainer' | 'buddy', string[]>;
+  /** What passives do to changes of the pair's own stats: raises multiplied, drops turned into raises. */
+  statRaiseMultiplier?: number;
+  flippedStatDrops?: RankStat[];
   /** Ids of the pair's trainer moves seen so far. */
   trainerMoveIds?: string[];
   /** Explicit HP input, retained across actions; no damage/healing is inferred. */
@@ -110,6 +115,8 @@ export interface PairBattleState {
   specialMovesUpNext: number;
   syncMoveUpNext: number;
   superEffectiveUpNext: boolean;
+  /** Critical Hit Next: the next damaging move, sync or max move is a critical hit, then it ends (docs/OPEN-QUESTIONS.md). */
+  criticalNext?: boolean;
   freeMoveNext?: boolean;
   remainingUses: Record<string, number>;
   actionUses: Record<string, number>;
@@ -127,6 +134,8 @@ export interface OpponentAction {
   kind: 'move' | 'sync' | 'max';
   damageCategory?: 'physical' | 'special';
   successful?: boolean;
+  /** The target nullified the attack while in a defensive posture (it does no damage). */
+  nullified?: boolean;
   targetPairId?: string;
   baseDamage?: number;
   /** Explicit critical outcome; baseDamage is the corresponding noncritical damage. */
@@ -141,9 +150,16 @@ export type BattleEffect =
   | { kind: 'reduce-sync-countdown'; ranks: number }
   | { kind: 'grant-next'; next: 'physical' | 'special' | 'sync'; ranks: number; target: EffectTarget }
   | { kind: 'grant-super-effective-up-next'; target: EffectTarget }
+  | { kind: 'grant-critical-next'; target: EffectTarget }
   | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'accuracy' | 'evasiveness' | 'criticalRate'; ranks: number; target: EffectTarget }
   | { kind: 'raise-type-rebuff'; typeId: number; ranks: number; target: EffectTarget }
-  | { kind: 'apply-field'; field: TimedField };
+  | { kind: 'apply-field'; field: TimedField }
+  /** The effect once per two ranks the user's stat is raised or lowered, up to `max` times (see scaledTimes in battle-state.ts). */
+  | { kind: 'per-stat-rank'; stat: RankStat; direction: 'raised' | 'lowered'; max: number; effect: Extract<BattleEffect, { kind: 'reduce-sync-countdown' | 'grant-next' }> }
+  /** "Removes all of the user's Defense increases": raised ranks go back to 0, lowered ones stay. */
+  | { kind: 'remove-stat-raises'; stats: RankStat[] }
+  /** "Removes all of the user's Sync Move ↑ Next effect ranks." */
+  | { kind: 'remove-next'; next: 'physical' | 'special' | 'sync' };
 
 export interface PlannerAction {
   moveName?: string;
@@ -155,7 +171,7 @@ export interface PlannerAction {
   /** The move's own target (Self, AllySingle, OpponentSingle, …), for targeting changes. */
   moveTarget?: string;
   /** Multistrike moves (effect tag Continues): hits per use, from "Attacks twice / two to five times in a row". */
-  multistrike?: { min: number; max: number; escalating?: true };
+  multistrike?: { min: number; max: number; escalating?: true; /** A passive raised `min`. */ raised?: true };
   targetsOpponents?: boolean;
   effectTags?: string[];
   id: string;
@@ -176,7 +192,9 @@ export interface PlannerAction {
   maximumUses?: number;
   firstUseEffects?: BattleEffect[];
   /** Replaces effects and firstUseEffects while the user's in-battle form ends with this name ("Stellar Form"). */
-  formEffects?: { form: string; effects: BattleEffect[]; firstUseEffects: BattleEffect[] };
+  formEffects?: { form: string; effects: BattleEffect[]; firstUseEffects: BattleEffect[]; textRules?: TypedMechanic[] };
+  /** Effects of the move's own text with a condition, a chance on the user's side or a random pick, as spec triggers. */
+  textRules?: TypedMechanic[];
   /** Sentences of the move's text about stats, Next effects, countdown or fields that the engine does not apply. */
   unreadText?: string[];
   /** A move that takes another one's place once that one has been used (Glorious Thunder: The Original Thunder's id). */

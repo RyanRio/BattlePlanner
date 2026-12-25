@@ -158,7 +158,10 @@ test('real Drayton and Dawn grids resolve their selected passives and retain mov
       const effects = mechanicsForBuild(build, { passives, gridAbilities });
       assert.ok(effects.some(m => m.kind === decode(passive)[0]!.kind));
       const initial = initialBattleState([pair.id, 'ally']);
-      const action = { ...(passive.id === status.id ? useStatus : attack), actorPairId: pair.id };
+      const cellMechanic = gridAbilities.get(cell.abilityId)!;
+      // "<move>: <passive>" acts only when that move is used.
+      const action = { ...(passive.id === status.id ? useStatus : attack), actorPairId: pair.id,
+        ...(cellMechanic.kind === 'additional-move-effect' ? { id: String(cellMechanic.moveId) } : {}) };
       const result = applyActionWithTeamTriggers(initial, action, new Map([[pair.id, effects]]), [action]);
       if (passive.id === status.id) assert.equal(result.pairStates[pair.id]!.specialAttackRank, 2);
       else assert.equal(result.fields.find(f => f.kind === 'circle')?.id, 'Sinnoh Circle (Special)');

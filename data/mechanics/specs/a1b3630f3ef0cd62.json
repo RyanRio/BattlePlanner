@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a1b3630f3ef0cd62",
+  "passives": [
+    {
+      "id": 18112702,
+      "name": "Strike: Attack ↓ 2",
+      "text": "Has a chance (30%) of lowering the target’s Attack by one stat rank when the user’s attack move against it hits. If the move has the multistrike effect tag, has a chance (30%) of lowering the target’s Attack by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of lowering the target's Attack by one stat rank when the user's attack move against it hits. If the move has the multistrike effect tag, has a chance (30%) of lowering the target's Attack by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

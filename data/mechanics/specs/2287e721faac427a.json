@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2287e721faac427a",
+  "passives": [
+    {
+      "id": 17089401,
+      "name": "1st Use Status P-Move: Team Free Move Next",
+      "text": "Applies the Free Move Next effect to all allied sync pairs the first time the user’s Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to all allied sync pairs the first time the user's Pokémon uses a status move each battle.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

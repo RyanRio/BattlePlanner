@@ -1,0 +1,30 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7f17acad875871dc",
+  "passives": [
+    {
+      "id": 17064601,
+      "name": "Ally Poisons: Badly Poisoned",
+      "text": "Except in certain circumstances, when an ally leaves an opponent poisoned, leaves it badly poisoned instead."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, when an ally leaves an opponent poisoned, leaves it badly poisoned instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [],
+        "modifier": {
+          "kind": "poison-upgrade"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

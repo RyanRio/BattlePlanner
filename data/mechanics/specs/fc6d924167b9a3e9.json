@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fc6d924167b9a3e9",
+  "passives": [
+    {
+      "id": 18041209,
+      "name": "Look Alive 9",
+      "text": "Raises the user’s evasiveness by one stat rank when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's evasiveness by one stat rank when it is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

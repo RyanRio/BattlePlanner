@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ed96f2b803ac152d",
+  "passives": [
+    {
+      "id": 15012103,
+      "name": "Pinch Push 3",
+      "text": "Reduces the sync move countdown by three the first time the user is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the sync move countdown by three the first time the user is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

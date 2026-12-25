@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5feee50dca4f2c63",
+  "passives": [
+    {
+      "id": 19051601,
+      "name": "1st P-Move: Psychic Terrain",
+      "text": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s Pokémon uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Psychic Terrain the first time the user's Pokémon uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

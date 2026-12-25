@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cca6f2d4b3563d34",
+  "passives": [
+    {
+      "id": 99051201,
+      "name": "Let’s Get to It!",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Fighting Zone. Restores one MP of the user’s buddy move when an ally turns the field of play’s zone into a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by one rank when an ally turns the field of play's zone into a Fighting Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Fighting Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Restores one MP of the user's buddy move when an ally turns the field of play's zone into a Fighting Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Fighting Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

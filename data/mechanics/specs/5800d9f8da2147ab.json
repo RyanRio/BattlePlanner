@@ -1,0 +1,153 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5800d9f8da2147ab",
+  "passives": [
+    {
+      "id": 18070709,
+      "name": "Retaliatory Stat Steal 9",
+      "text": "Lowers one of the following stats of an opponent that attacked the user by one stat rank at random when the user is hit by an attack move: Attack, Defense, Sp. Atk, Sp. Def, or Speed. Raises the user’s stat by the same amount."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers one of the following stats of an opponent that attacked the user by one stat rank at random when the user is hit by an attack move: Attack, Defense, Sp. Atk, Sp. Def, or Speed. Raises the user's stat by the same amount.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  }
+                ]
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "defense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "defense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  }
+                ]
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  }
+                ]
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialDefense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialDefense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  }
+                ]
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "speed",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "speed",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

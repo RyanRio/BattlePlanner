@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "00f106a0e4908589",
+  "passives": [
+    {
+      "id": 13017702,
+      "name": "Metallic Power 2",
+      "text": "Powers up the user’s moves when the zone is a Steel Zone."
+    },
+    {
+      "id": 13017703,
+      "name": "Metallic Power 3",
+      "text": "Powers up the user’s moves when the zone is a Steel Zone."
+    },
+    {
+      "id": 13017705,
+      "name": "Metallic Power 5",
+      "text": "Powers up the user’s moves when the zone is a Steel Zone."
+    },
+    {
+      "id": 13017709,
+      "name": "Metallic Power 9",
+      "text": "Powers up the user’s moves when the zone is a Steel Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the zone is a Steel Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Steel"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13017702": 0.2,
+              "13017703": 0.3,
+              "13017705": 0.5,
+              "13017709": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

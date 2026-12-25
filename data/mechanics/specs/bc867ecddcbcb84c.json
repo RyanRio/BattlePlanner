@@ -1,0 +1,69 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bc867ecddcbcb84c",
+  "passives": [
+    {
+      "id": 99015601,
+      "name": "Piqued Curiosity",
+      "text": "The user’s moves never miss. When the user uses Normal-type attack moves, those moves become Fairy-type moves. Turns the field of play’s zone into a Fairy Zone the first time the user’s Pokémon uses a status move each battle. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    },
+    {
+      "quote": "When the user uses Normal-type attack moves, those moves become Fairy-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Fairy"
+        }
+      }
+    },
+    {
+      "quote": "Turns the field of play's zone into a Fairy Zone the first time the user's Pokémon uses a status move each battle. (A Fairy Zone powers up Fairy-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

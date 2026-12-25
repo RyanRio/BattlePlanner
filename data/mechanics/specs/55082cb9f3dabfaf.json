@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "55082cb9f3dabfaf",
+  "passives": [
+    {
+      "id": 18043401,
+      "name": "Emergency Huddle 1",
+      "text": "Raises the Defense of all allied sync pairs by one stat rank the first time the user is in a pinch each battle."
+    },
+    {
+      "id": 18043402,
+      "name": "Emergency Huddle 2",
+      "text": "Raises the Defense of all allied sync pairs by two stat ranks the first time the user is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense of all allied sync pairs by one stat rank the first time the user is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

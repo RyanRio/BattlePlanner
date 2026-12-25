@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4ce6b8a6683ad5c5",
+  "passives": [
+    {
+      "id": 24012401,
+      "name": "Group Grass Guard",
+      "text": "Reduces the damage all allied sync pairs take when attacked by Grass-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the damage all allied sync pairs take when attacked by Grass-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

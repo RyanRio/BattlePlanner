@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "84e27d351f0c8993",
+  "passives": [
+    {
+      "id": 16019902,
+      "name": "Rainy: Team S-Moves ↑ 2",
+      "text": "Powers up the sync moves of all allied sync pairs when the weather is rainy."
+    },
+    {
+      "id": 16019903,
+      "name": "Rainy: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when the weather is rainy.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "rain"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16019902": 0.2,
+              "16019903": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cf1a647d8c09f23f",
+  "passives": [
+    {
+      "id": 13084601,
+      "name": "Ice Beam Power ×2",
+      "text": "The power of the user’s Ice Beam is doubled."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user's Ice Beam is doubled.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "text",
+            "value": 1
+          },
+          "moveIds": [
+            58
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

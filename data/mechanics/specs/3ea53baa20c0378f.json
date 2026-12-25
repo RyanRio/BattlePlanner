@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3ea53baa20c0378f",
+  "passives": [
+    {
+      "id": 17075309,
+      "name": "Max Move Hit: Team Interference 9",
+      "text": "Leaves all opposing sync pairs flinching, confused, and trapped when the user’s max move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves all opposing sync pairs flinching, confused, and trapped when the user's max move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "flinching",
+            "target": "all-opponents"
+          },
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "confused",
+            "target": "all-opponents"
+          },
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "trapped",
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

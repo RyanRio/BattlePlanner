@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7b915235b65a7d4a",
+  "passives": [
+    {
+      "id": 12022609,
+      "name": "Ally Hits Confused Opp: MG ↑2 9",
+      "text": "Charges an ally’s move gauge by two when its attack move is successful against a confused opponent."
+    },
+    {
+      "id": 12022709,
+      "name": "Ally Hits Confused Opp: MG ↑ 9",
+      "text": "Charges an ally’s move gauge by one when its attack move is successful against a confused opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges an ally's move gauge by two when its attack move is successful against a confused opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

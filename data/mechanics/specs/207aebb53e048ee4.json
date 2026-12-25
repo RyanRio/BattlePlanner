@@ -1,0 +1,80 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "207aebb53e048ee4",
+  "passives": [
+    {
+      "id": 99038201,
+      "name": "My Sweet Pokémon Are Ready!",
+      "text": "Restores one MP of the user’s buddy move after your team’s sync pair uses their sync move. Reduces the MP for the user’s Kanto Analysis by one and grants all of the following effects after your team’s sync pair uses their sync move: Applies Kanto Circle (Special) to the allied field of play. Increases the Special Moves ↑ Next effect of all allied sync pairs by two ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's buddy move after your team's sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Reduces the MP for the user's Kanto Analysis by one and grants all of the following effects after your team's sync pair uses their sync move: Applies Kanto Circle (Special) to the allied field of play. Increases the Special Moves ↑ Next effect of all allied sync pairs by two ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 8201
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 8201,
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Special)"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

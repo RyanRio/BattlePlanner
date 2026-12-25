@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "609bcdd476f1b029",
+  "passives": [
+    {
+      "id": 17084909,
+      "name": "Ally Sets Circle: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when an ally applies a circle to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when an ally applies a circle to the allied field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

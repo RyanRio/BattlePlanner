@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "12cc9810401fb7c4",
+  "passives": [
+    {
+      "id": 19022805,
+      "name": "Persisting Immunity 5",
+      "text": "Extends the duration of the Status Condition Defense effect when the Status Condition Defense effect is applied to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of the Status Condition Defense effect when the Status Condition Defense effect is applied to the allied field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

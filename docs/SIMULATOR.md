@@ -84,8 +84,30 @@ It only uses moves that are possible at that point: activation conditions (`src/
 countdown and, if the session enforces it, gauge. A condition the battle state can't answer counts as not met. Damage is the average
 roll with the 9,999,999 cap per hit, optionally limited to each enemy's HP. Chance effects never happen.
 
-The result is a strong rotation, not a proven best one. There is no clock: `maxActions` and `maxGauge` stand for how long the team
-survives and how much gauge it gets, and both are the caller's assumptions. All single-target attacks go to the session's target.
+The result is a strong rotation, not a proven best one. `maxActions` and `maxGauge` stand for how long the team survives and how much
+gauge it gets, and both are the caller's assumptions. All single-target attacks go to the session's target.
+
+### Attacks with two and three tickets
+
+A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three times the actions. The numbers below come from real
+3-ticket runs (2026-12-25): Ryan's Rock rotation (24 actions) and Bug rotation (30), and two published Rock runs (26 and 29).
+
+| Tickets | Seconds | Sync buffs at the start | `maxActions: actionsInTime(seconds)` | `maxGauge: gaugeInTime(seconds)` |
+| --- | --- | --- | --- | --- |
+| 1 | 90 | 0 | 9 | 13 |
+| 2 | 180 | 2 | 18 | 27 |
+| 3 | 270 | 5 | 27 | 40 |
+
+- `secondsPerAction: FIELD_SECONDS_PER_ACTION` lets weather, zones and damage fields run out. A field uses up 6.5 s of its duration per
+  action, less than the 10 s of battle timer. The boss's endless sun or rain goes too when the team replaces it with its own.
+- `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how
+  likely they are together, and `RotationStep.lucky` which outcome to tick when the step is replayed.
+- Without a gauge limit the search only repeats the strongest all-target attack.
+- The 9,999,999 cap counts for the damage done, not only for the number shown: the hits of the C15 run add up to its score only with it.
+  So power beyond the cap is wasted, and an attack on three targets is worth more than its number suggests.
+
+Checked against those runs (`tests/three-ticket-rotation.test.ts`): sync buffs match at every step, single hits to about a third, and
+the total of the C15 run comes out 12% low with grids that were guessed.
 
 Type rebuff stays on the enemies between the runs of a conga (Ryan, 2026-12-24), so a later run starts with
 `enemy.typeRebuffRanks` set to what the runs before it left.

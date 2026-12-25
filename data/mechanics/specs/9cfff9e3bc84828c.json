@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9cfff9e3bc84828c",
+  "passives": [
+    {
+      "id": 17064004,
+      "name": "Shocked Hit Freebie 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful against a paralyzed opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful against a paralyzed opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

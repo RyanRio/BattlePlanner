@@ -1,0 +1,67 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1281fade382f2c35",
+  "passives": [
+    {
+      "id": 13016505,
+      "name": "Power Hold 5",
+      "text": "Powers up the user’s moves when the target is restrained. Powers up the user’s sync move when the target is restrained."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the target is restrained.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "restrained"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.5
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user's sync move when the target is restrained.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "restrained"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "24309dbe00f48554",
+  "passives": [
+    {
+      "id": 13023702,
+      "name": "Team Physical Damage Reduction 2",
+      "text": "Reduces physical attack move damage taken by allies."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces physical attack move damage taken by allies.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

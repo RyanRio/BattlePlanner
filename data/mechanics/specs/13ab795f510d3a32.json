@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "13ab795f510d3a32",
+  "passives": [
+    {
+      "id": 17013101,
+      "name": "Take Hit: Ignore Attack ↑ & Sp. Atk ↑",
+      "text": "Except in certain circumstances, ignores the opponent’s raised Attack and Sp. Atk when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, ignores the opponent's raised Attack and Sp. Atk when the user is hit by an attack move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

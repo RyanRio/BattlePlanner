@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "577dd9c36c67cda7",
+  "passives": [
+    {
+      "id": 13051201,
+      "name": "Dark Shift",
+      "text": "Normal-type moves become Dark-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Dark-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Dark"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

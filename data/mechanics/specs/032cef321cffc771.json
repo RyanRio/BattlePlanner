@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "032cef321cffc771",
+  "passives": [
+    {
+      "id": 12022004,
+      "name": "Charging Confusion 4",
+      "text": "Has a chance (50%) of charging the user’s move gauge by two when its attack move is successful against a confused opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of charging the user's move gauge by two when its attack move is successful against a confused opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

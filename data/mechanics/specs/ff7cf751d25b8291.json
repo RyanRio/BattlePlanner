@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ff7cf751d25b8291",
+  "passives": [
+    {
+      "id": 99044301,
+      "name": "Plenty of Energy!",
+      "text": "Reduces the MP for the user’s Sitrus Berry by one and grants all of the following effects after your team’s sync pair uses their sync move: Makes the weather rainy. Restores the user’s HP by approximately 30% of its maximum HP."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's Sitrus Berry by one and grants all of the following effects after your team's sync pair uses their sync move: Makes the weather rainy. Restores the user's HP by approximately 30% of its maximum HP.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 18500
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 18500,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "rain"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Restores the user's HP by approximately 30% of its maximum HP.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

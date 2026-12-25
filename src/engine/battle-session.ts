@@ -290,7 +290,8 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     return !enemy.statDropImmunities?.includes(outcome.apply.key.replace(/Rank$/, '') as RankStat);
   };
   // Passive chance procs and random picks: applied by the engine only when ticked.
-  const choices = (dry.specChoices ?? []).map((choice): OutcomeOption => ({ id: choice.id, label: `Passive ${choice.label}`, optional: true,
+  const choices = (dry.specChoices ?? []).map((choice): OutcomeOption => ({ id: choice.id, optional: true,
+    label: `${choice.id.startsWith('spec:') && !choice.id.includes(':move ') ? 'Passive ' : ''}${s.enemies.reduce((label, enemy) => label.replace(`(${enemy.id})`, `(${enemy.label})`), choice.label)}`,
     ...(choice.group ? { group: choice.group } : {}) }));
   return { action, damage, across, hitIds, outcomes: [...multiplied.filter(lands), ...choices] };
 }

@@ -96,7 +96,7 @@ export type Observation = 'knocks-out-opponent' | 'user-misses' | 'after-posture
 export type FieldKind = 'weather' | 'terrain' | 'zone' | 'circle';
 /** Conditions a trigger can check against battle state when its event fires. */
 export type TriggerCondition =
-  | { kind: 'field-active'; field: FieldKind; id: string | 'any' }
+  | { kind: 'field-active'; field: FieldKind; id: string | 'any'; /** Only the EX version (move texts). */ variant?: 'ex' }
   /** A damage field of this type is on the opponents' field (type "Fire" for Fire Damage Field). */
   | { kind: 'opponent-damage-field'; type: string }
   /**
@@ -134,7 +134,20 @@ export type TriggerCondition =
   | { kind: 'user-interference'; conditions: string[] }
   | { kind: 'observed'; what: Observation }
   /** sync-used only: the sync move hit exactly `count` opponents (1, or every opponent on the field when it hits all). */
-  | { kind: 'opponents-hit'; count: number };
+  | { kind: 'opponents-hit'; count: number }
+  /* The rest is only for conditions in a move's own text (engine/move-text.ts), never in a passive's spec. */
+  /** The move `moveId` of the owner has exactly `count` MP, or none, when the attack is made. */
+  | { kind: 'move-mp-is'; moveId: number; count: number }
+  /** The move being used had this much MP when it was selected. */
+  | { kind: 'used-move-mp'; count: number }
+  /** An effect such as Physical Damage Reduction applies to the allied field of play. */
+  | { kind: 'allied-field-effect'; id: string }
+  /** The owner's Moves ↑ Next effect of this kind is increased. */
+  | { kind: 'user-next-raised'; next: 'physical' | 'special' | 'sync' }
+  /** The owner's Pokémon has (or, with `not`, has not) Mega Evolved. */
+  | { kind: 'user-mega'; not?: true }
+  /** The attack hit at least this many times in a row. */
+  | { kind: 'hits-in-a-row'; min: number };
 
 export type SpecEffect<A = Amount> =
   | { kind: 'raise-stat'; stat: SpecStat; ranks: A; target: SpecTarget }
@@ -190,6 +203,8 @@ export type SpecEffect<A = Amount> =
   | { kind: 'reset-lowered-stats' }
   /** "Removes all of the user's Speed increases, and increases its Physical Moves ↑ Next effect by the same amount". */
   | { kind: 'convert-stat-raises-to-next'; stat: SpecStat; next: 'physical' | 'special' | 'sync' }
+  /** Move texts only: "Increases the user's Physical Moves ↑ Next effect by double the number of ranks consumed when using this move." */
+  | { kind: 'regrant-consumed-next'; next: 'physical' | 'special'; multiplier: A }
   /** "Removes all weather conditions and terrains": clears those allied-side fields. */
   | { kind: 'remove-fields'; fields: Array<'weather' | 'terrain' | 'zone'> }
   /** "If the target's stats are lowered, the amount of decrease is doubled": every lowered stat ×2, down to −6. */
@@ -1116,6 +1131,7 @@ export function describeSpecEffect(effect: SpecEffect<number>): string {
     case 'reduce-moves-mp': return `${effect.moves} moves MP −${effect.amount}`;
     case 'reset-lowered-stats': return 'lowered stats reset';
     case 'convert-stat-raises-to-next': return `${effect.stat} raises → ${effect.next} Next`;
+    case 'regrant-consumed-next': return `user ${effect.next} Next +${effect.multiplier}× the ranks used`;
     case 'remove-fields': return `removes ${effect.fields.join(', ')}`;
     case 'double-lowered-stats': return `${who(effect.target)} lowered stats doubled`;
     case 'toggle-form': return `switches between ${effect.forms.join(' and ')}`;

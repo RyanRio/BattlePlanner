@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ff7fa64f90515812",
+  "passives": [
+    {
+      "id": 13083301,
+      "name": "Opp Status Cond: Hex Power ×2",
+      "text": "The power of the user’s Hex is doubled when the target is affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user's Hex is doubled when the target is affected by a status condition.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status-any"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "text",
+            "value": 1
+          },
+          "moveIds": [
+            506
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

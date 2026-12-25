@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2f45030cf96e1d49",
+  "passives": [
+    {
+      "id": 18104109,
+      "name": "Team Precision Strike 9",
+      "text": "Raises the accuracy of all allied sync pairs by one stat rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the accuracy of all allied sync pairs by one stat rank when the user's attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "985b55613b8da619",
+  "passives": [
+    {
+      "id": 13061009,
+      "name": "Underhanded Refresh 9",
+      "text": "Restores one MP for the user’s moves when its attack move is successful against targets that are affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's moves when its attack move is successful against targets that are affected by a status condition.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned",
+              "paralyzed",
+              "frozen",
+              "poisoned",
+              "badly poisoned",
+              "asleep"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

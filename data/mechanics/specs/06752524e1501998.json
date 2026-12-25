@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "06752524e1501998",
+  "passives": [
+    {
+      "id": 18042803,
+      "name": "Last Dash 3",
+      "text": "Raises the user’s Speed by three stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042804,
+      "name": "Last Dash 4",
+      "text": "Raises the user’s Speed by four stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042806,
+      "name": "Last Dash 6",
+      "text": "Raises the user’s Speed by six stat ranks the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Speed by three stat ranks the first time it is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

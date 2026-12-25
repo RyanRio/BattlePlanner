@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8ad326d1a34d9750",
+  "passives": [
+    {
+      "id": 13080103,
+      "name": "Poison Zone: Moves ↑ 3",
+      "text": "Powers up the user’s moves when the zone is a Poison Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the zone is a Poison Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Poison"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

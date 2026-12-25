@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1fd5834c5bfad15a",
+  "passives": [
+    {
+      "id": 17098109,
+      "name": "Ice Zone Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is an Ice Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is an Ice Zone.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

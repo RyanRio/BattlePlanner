@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b1693ee151b5d230",
+  "passives": [
+    {
+      "id": 17076709,
+      "name": "User Sets Flying Zone: Team Special Boost ↑1 9",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user turns the field of play’s zone into a Flying Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user turns the field of play's zone into a Flying Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "zone",
+          "id": "Flying Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

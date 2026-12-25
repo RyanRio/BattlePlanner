@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6fc5b15db2e6ea72",
+  "passives": [
+    {
+      "id": 18107809,
+      "name": "Team Altered Field Dodge 9",
+      "text": "Raises the evasiveness of all allied sync pairs by one stat rank when an ally activates a weather, terrain, or zone effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the evasiveness of all allied sync pairs by one stat rank when an ally activates a weather, terrain, or zone effect.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": [
+            "weather",
+            "terrain",
+            "zone"
+          ],
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

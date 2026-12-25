@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "db605293b5b8eb69",
+  "passives": [
+    {
+      "id": 17040801,
+      "name": "Selfless",
+      "text": "Makes opponents target the user for a short time when the user’s move is successful while it is in a pinch."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes opponents target the user for a short time when the user's move is successful while it is in a pinch.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

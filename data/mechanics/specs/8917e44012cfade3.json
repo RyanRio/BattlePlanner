@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8917e44012cfade3",
+  "passives": [
+    {
+      "id": 13086901,
+      "name": "Take Hit: Team Reduce Special P-, S-, Max Moves",
+      "text": "Reduces the damage opponents deal with special attack moves, special sync moves, and special max moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the damage opponents deal with special attack moves, special sync moves, and special max moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

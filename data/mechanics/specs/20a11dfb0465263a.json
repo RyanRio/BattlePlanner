@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "20a11dfb0465263a",
+  "passives": [
+    {
+      "id": 16031202,
+      "name": "Fighting Zone: Team S-Moves ↑ 2",
+      "text": "Powers up the sync moves of all allied sync pairs when the zone is a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when the zone is a Fighting Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Fighting"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

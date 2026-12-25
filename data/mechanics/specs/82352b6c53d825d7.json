@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "82352b6c53d825d7",
+  "passives": [
+    {
+      "id": 17085109,
+      "name": "Team S-Move: Team Phys & Spec Boost ↑1 9",
+      "text": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank after your team’s sync pair uses their sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank after your team's sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

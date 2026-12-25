@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "02e73953c5cb9220",
+  "passives": [
+    {
+      "id": 17092609,
+      "name": "Move on Ally: Damage Guard Next 9",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, applies the Damage Guard Next effect to the allied sync pair affected by the move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's move targeting an allied sync pair (excluding field effects) is successful, applies the Damage Guard Next effect to the allied sync pair affected by the move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

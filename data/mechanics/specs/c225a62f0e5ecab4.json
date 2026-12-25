@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c225a62f0e5ecab4",
+  "passives": [
+    {
+      "id": 17046002,
+      "name": "Super Freebie 2",
+      "text": "Has a chance (30%) of applying the Free Move Next effect to the user when its move is super effective."
+    },
+    {
+      "id": 17046004,
+      "name": "Super Freebie 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when its move is super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of applying the Free Move Next effect to the user when its move is super effective.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

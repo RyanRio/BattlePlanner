@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9fc746a896fe3cf2",
+  "passives": [
+    {
+      "id": 13020705,
+      "name": "Healthy Buffer 5",
+      "text": "Reduces damage when the user is hit by an attack move when its HP is full."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move when its HP is full.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

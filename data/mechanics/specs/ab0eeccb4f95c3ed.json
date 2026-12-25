@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ab0eeccb4f95c3ed",
+  "passives": [
+    {
+      "id": 99018001,
+      "name": "Energetic Student Council President",
+      "text": "Reduces the user’s sync move countdown by one when its Pokémon uses a status move. Applies Paldea Circle (Physical) to the allied field of play when the user’s Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by one when its Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Applies Paldea Circle (Physical) to the allied field of play when the user's Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Paldea Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

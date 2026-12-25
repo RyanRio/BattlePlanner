@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aca037a05bc42ddb",
+  "passives": [
+    {
+      "id": 24011101,
+      "name": "Psychic Guard",
+      "text": "Reduces damage when the user is attacked by Psychic-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Psychic-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

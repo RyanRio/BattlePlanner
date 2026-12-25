@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "808994662b35a6f2",
+  "passives": [
+    {
+      "id": 16017109,
+      "name": "Unova C (Phys): S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when Unova Circle (Physical) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when Unova Circle (Physical) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Unova Circle (Physical)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

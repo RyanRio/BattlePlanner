@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "648bcf8f5a9d452f",
+  "passives": [
+    {
+      "id": 17012201,
+      "name": "Team Staring Contest",
+      "text": "Prevents all allied sync pairs from flinching."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from flinching.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

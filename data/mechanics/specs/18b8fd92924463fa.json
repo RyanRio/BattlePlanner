@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "18b8fd92924463fa",
+  "passives": [
+    {
+      "id": 17062801,
+      "name": "Team First Super Sync",
+      "text": "Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user's sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

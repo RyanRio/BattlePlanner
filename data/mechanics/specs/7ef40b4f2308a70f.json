@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7ef40b4f2308a70f",
+  "passives": [
+    {
+      "id": 19024709,
+      "name": "Physical Damage Reducer 9",
+      "text": "Applies the Physical Damage Reduction effect to the allied field of play when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Physical Damage Reduction effect to the allied field of play when the user's move is successful.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

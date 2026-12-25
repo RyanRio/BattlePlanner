@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4956cc6c2ac93a16",
+  "passives": [
+    {
+      "id": 16030809,
+      "name": "Fighting Zone: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the zone is a Fighting Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the zone is a Fighting Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Fighting"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

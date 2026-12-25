@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ca7d976f9c6c91d9",
+  "passives": [
+    {
+      "id": 18099702,
+      "name": "Team Body-Bracing Infliction 2",
+      "text": "Raises the Defense of all allied sync pairs by two stat ranks the first time the user’s Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense of all allied sync pairs by two stat ranks the first time the user's Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

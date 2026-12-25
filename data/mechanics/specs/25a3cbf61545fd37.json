@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "25a3cbf61545fd37",
+  "passives": [
+    {
+      "id": 17030401,
+      "name": "Fainting Cleanse",
+      "text": "Removes all status conditions from all allied sync pairs other than the user just before the user faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all status conditions from all allied sync pairs other than the user just before the user faints.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

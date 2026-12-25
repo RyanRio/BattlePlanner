@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3c60dd715df7a0d4",
+  "passives": [
+    {
+      "id": 18099309,
+      "name": "Team Viral Hustle 9",
+      "text": "Raises the Speed of all allied sync pairs by one stat rank when the user’s Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed of all allied sync pairs by one stat rank when the user's Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

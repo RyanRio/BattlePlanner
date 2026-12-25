@@ -1,0 +1,70 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bc36e3be3ceb867c",
+  "passives": [
+    {
+      "id": 18104309,
+      "name": "Disenchanting Strike 9",
+      "text": "Lowers the target’s Sp. Atk by one stat rank when the user’s Pokémon uses a move targeting that opponent. Lowers the target’s Sp. Atk by one stat rank after using the user’s sync move targeting that opponent."
+    },
+    {
+      "id": 18112209,
+      "name": "P-Move/S-Move on Opp: Sp. Atk ↓2 9",
+      "text": "Lowers the target’s Sp. Atk by two stat ranks when the user’s Pokémon uses a move targeting that opponent. Lowers the target’s Sp. Atk by two stat ranks after using the user’s sync move targeting that opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Sp. Atk by one stat rank when the user's Pokémon uses a move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target's Sp. Atk by one stat rank after using the user's sync move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "792e05a7931d43f7",
+  "passives": [
+    {
+      "id": 18119303,
+      "name": "Max Move Hit: Sp. Def ↓ 3",
+      "text": "Lowers the target’s Sp. Def by three stat ranks when the user’s max move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Sp. Def by three stat ranks when the user's max move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

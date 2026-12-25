@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2c190d393f329df0",
+  "passives": [
+    {
+      "id": 17083309,
+      "name": "Ally Sets Circle: Sync Move Boost ↑3 9",
+      "text": "Increases the user’s Sync Move ↑ Next effect by three ranks when an ally applies a circle to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Sync Move ↑ Next effect by three ranks when an ally applies a circle to the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "circle",
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c1f99047cef2cb61",
+  "passives": [
+    {
+      "id": 17063301,
+      "name": "Team Rebuff ↓ Command (Dark)",
+      "text": "Lowers the Dark Type Rebuff of all opposing sync pairs by one rank the first time the user’s Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Dark Type Rebuff of all opposing sync pairs by one rank the first time the user's Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Dark",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

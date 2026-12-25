@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "89412bf4519bcb54",
+  "passives": [
+    {
+      "id": 17073609,
+      "name": "S-Move: Sync Move Boost ↑5 9",
+      "text": "Increases the user’s Sync Move ↑ Next effect by five ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Sync Move ↑ Next effect by five ranks after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

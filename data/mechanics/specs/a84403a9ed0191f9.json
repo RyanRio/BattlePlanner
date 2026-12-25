@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a84403a9ed0191f9",
+  "passives": [
+    {
+      "id": 16030909,
+      "name": "Sunny: S-Moves & Max Moves ↑ 9",
+      "text": "Powers up the user’s sync move and max move when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move and max move when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user's sync move and max move when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

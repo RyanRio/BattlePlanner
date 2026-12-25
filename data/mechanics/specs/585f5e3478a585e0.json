@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "585f5e3478a585e0",
+  "passives": [
+    {
+      "id": 99020601,
+      "name": "Let’s Get Fired Up",
+      "text": "The user’s stats cannot be lowered when the remaining MP for its Explosive Mystical Fire is zero."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's stats cannot be lowered when the remaining MP for its Explosive Mystical Fire is zero.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

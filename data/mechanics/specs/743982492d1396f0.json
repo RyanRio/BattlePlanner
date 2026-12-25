@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "743982492d1396f0",
+  "passives": [
+    {
+      "id": 15015702,
+      "name": "1st Ghost Wish MP 0: Sync CD ↓ 2",
+      "text": "Reduces the user’s sync move countdown by two the first time the remaining MP for its Ghost Wish is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by two the first time the remaining MP for its Ghost Wish is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 19640
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

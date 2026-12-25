@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cf4b86c71191bba7",
+  "passives": [
+    {
+      "id": 18096209,
+      "name": "Group Morale Boost 9",
+      "text": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user’s Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Atk of all allied sync pairs by one stat rank when the user's Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "af75f0bfa8932cdc",
+  "passives": [
+    {
+      "id": 13062701,
+      "name": "Use Unova Analysis: Restore B-Move MP 1",
+      "text": "Restores one MP of the user’s buddy move when it uses Unova Analysis."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's buddy move when it uses Unova Analysis.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 8213
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

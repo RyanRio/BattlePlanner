@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "363171ea3a14f126",
+  "passives": [
+    {
+      "id": 99054001,
+      "name": "The True Start of Our Adventure!",
+      "text": "Reduces the MP for the user’s Move Gauge Boost by one and grants all of the following effects after your team’s sync pair uses their sync move: Reduces the user’s sync move countdown by three. Charges the user’s move gauge by six."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's Move Gauge Boost by one and grants all of the following effects after your team's sync pair uses their sync move: Reduces the user's sync move countdown by three. Charges the user's move gauge by six.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 19100
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 19100,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Charges the user's move gauge by six.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

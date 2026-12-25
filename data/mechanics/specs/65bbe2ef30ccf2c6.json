@@ -1,0 +1,84 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "65bbe2ef30ccf2c6",
+  "passives": [
+    {
+      "id": 18107409,
+      "name": "Randomizer’s Raise 9",
+      "text": "Raises one of the user’s following stats by one stat rank at random when the user’s move is successful: Attack, Defense, Sp. Atk, Sp. Def, or Speed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises one of the user's following stats by one stat rank at random when the user's move is successful: Attack, Defense, Sp. Atk, Sp. Def, or Speed.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

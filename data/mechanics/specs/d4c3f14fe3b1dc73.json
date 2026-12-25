@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d4c3f14fe3b1dc73",
+  "passives": [
+    {
+      "id": 24012101,
+      "name": "Group Fire Guard",
+      "text": "Reduces the damage all allied sync pairs take when attacked by Fire-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the damage all allied sync pairs take when attacked by Fire-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

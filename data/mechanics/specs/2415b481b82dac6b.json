@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2415b481b82dac6b",
+  "passives": [
+    {
+      "id": 18117509,
+      "name": "Move: Sp. Atk ↑2 & Crit Rate ↑1 9",
+      "text": "Grants all of the following effects when the user’s move is successful: Raises the user’s Sp. Atk by two stat ranks. Raises the user’s critical-hit rate by one stat rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user's move is successful: Raises the user's Sp. Atk by two stat ranks. Raises the user's critical-hit rate by one stat rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "40df1126aff17181",
+  "passives": [
+    {
+      "id": 19050601,
+      "name": "1st S-Move: Ice Zone",
+      "text": "Turns the field of play’s zone into an Ice Zone the first time the user’s sync move is used each battle. (An Ice Zone powers up Ice-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into an Ice Zone the first time the user's sync move is used each battle. (An Ice Zone powers up Ice-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ice Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

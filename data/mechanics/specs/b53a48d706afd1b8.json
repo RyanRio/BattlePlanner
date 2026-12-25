@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b53a48d706afd1b8",
+  "passives": [
+    {
+      "id": 16016305,
+      "name": "Unbuffed Foe Sync-Up 5",
+      "text": "Powers up the user’s sync move when none of the target’s stats are raised."
+    },
+    {
+      "id": 16016309,
+      "name": "Unbuffed Foe Sync-Up 9",
+      "text": "Powers up the user’s sync move when none of the target’s stats are raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when none of the target's stats are raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-no-raised-stats"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16016305": 0.5,
+              "16016309": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

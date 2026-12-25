@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6c6dbfa19ef47b6c",
+  "passives": [
+    {
+      "id": 19051501,
+      "name": "Max Move: Poison Zone",
+      "text": "Turns the field of play’s zone into a Poison Zone after using the user’s max move. (A Poison Zone powers up Poison-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Poison Zone after using the user's max move. (A Poison Zone powers up Poison-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Poison Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

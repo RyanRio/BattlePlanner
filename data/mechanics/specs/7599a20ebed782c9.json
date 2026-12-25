@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7599a20ebed782c9",
+  "passives": [
+    {
+      "id": 21010201,
+      "name": "Team Rain Coat",
+      "text": "Protects all allied sync pairs against critical hits when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs against critical hits when the weather is rainy.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

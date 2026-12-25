@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5301520690e40405",
+  "passives": [
+    {
+      "id": 99013601,
+      "name": "Proton’s Plan",
+      "text": "Charges the user’s move gauge by one when its move is successful. Charges the user’s move gauge by one when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by one when its move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "Charges the user's move gauge by one when it is hit by an attack move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "88024e119c8e7052",
+  "passives": [
+    {
+      "id": 19057601,
+      "name": "S-Move: Field Special DR",
+      "text": "Applies the Special Damage Reduction effect to the allied field of play after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Special Damage Reduction effect to the allied field of play after using the user's sync move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

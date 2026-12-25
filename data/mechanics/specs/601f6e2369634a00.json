@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "601f6e2369634a00",
+  "passives": [
+    {
+      "id": 18042002,
+      "name": "Special Reserves 2",
+      "text": "Raises the user’s Sp. Atk by two stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042003,
+      "name": "Special Reserves 3",
+      "text": "Raises the user’s Sp. Atk by three stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042004,
+      "name": "Special Reserves 4",
+      "text": "Raises the user’s Sp. Atk by four stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18042006,
+      "name": "Special Reserves 6",
+      "text": "Raises the user’s Sp. Atk by six stat ranks the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Sp. Atk by two stat ranks the first time it is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

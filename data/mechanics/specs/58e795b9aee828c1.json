@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "58e795b9aee828c1",
+  "passives": [
+    {
+      "id": 19069001,
+      "name": "Team S-Move: “Fairy Wish” MP ↓ & Fairy Zone",
+      "text": "Reduces the MP for the user’s Fairy Wish by one and turns the field of play’s zone into a Fairy Zone after your team’s sync pair uses their sync move. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the MP for the user's Fairy Wish by one and turns the field of play's zone into a Fairy Zone after your team's sync pair uses their sync move. (A Fairy Zone powers up Fairy-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 19680
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 19680,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

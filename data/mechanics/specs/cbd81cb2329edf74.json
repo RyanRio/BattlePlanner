@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cbd81cb2329edf74",
+  "passives": [
+    {
+      "id": 19060601,
+      "name": "Ally Sets Sunny W: Ground Zone",
+      "text": "Turns the field of play’s zone into a Ground Zone when an ally turns the weather sunny. (A Ground Zone powers up Ground-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Ground Zone when an ally turns the weather sunny. (A Ground Zone powers up Ground-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "weather",
+          "id": "sun"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ground Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

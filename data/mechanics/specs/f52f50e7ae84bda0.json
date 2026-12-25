@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f52f50e7ae84bda0",
+  "passives": [
+    {
+      "id": 18093609,
+      "name": "Team Fast-Track 9",
+      "text": "Raises the Speed of all allied sync pairs by one stat rank when the user’s Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed of all allied sync pairs by one stat rank when the user's Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

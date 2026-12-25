@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0dc9e02875778d38",
+  "passives": [
+    {
+      "id": 13060901,
+      "name": "Ballonlea Teachings",
+      "text": "Restores one MP of the user’s moves after your team’s sync pair uses their sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's moves after your team's sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

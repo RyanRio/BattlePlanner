@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5086480456883654",
+  "passives": [
+    {
+      "id": 18041309,
+      "name": "Posthaste 9",
+      "text": "Raises the user’s Speed by two stat ranks when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Speed by two stat ranks when it is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

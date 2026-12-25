@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cd076bc18b7211b5",
+  "passives": [
+    {
+      "id": 17090001,
+      "name": "1st Hit: Fire Rebuff ↓",
+      "text": "Lowers the target’s Fire Type Rebuff by one rank the first time the user’s attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Fire Type Rebuff by one rank the first time the user's attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Fire",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "739793304c748ae4",
+  "passives": [
+    {
+      "id": 16017505,
+      "name": "Rock Zone: S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when the zone is a Rock Zone."
+    },
+    {
+      "id": 16017509,
+      "name": "Rock Zone: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the zone is a Rock Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the zone is a Rock Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Rock"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16017505": 0.5,
+              "16017509": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

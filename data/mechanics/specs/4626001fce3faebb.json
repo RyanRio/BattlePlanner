@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4626001fce3faebb",
+  "passives": [
+    {
+      "id": 13012102,
+      "name": "Dirty Fighting 2",
+      "text": "Powers up the user’s moves against targets that are affected by a status condition."
+    },
+    {
+      "id": 13012105,
+      "name": "Dirty Fighting 5",
+      "text": "Powers up the user’s moves against targets that are affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves against targets that are affected by a status condition.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status-any"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13012102": 0.2,
+              "13012105": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "058003bf5041bbda",
+  "passives": [
+    {
+      "id": 17078209,
+      "name": "Pinch: Damage Guard Next Once 9",
+      "text": "Applies the Damage Guard Next effect to the user when it is in a pinch. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user when it is in a pinch. This effect can activate only once per battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

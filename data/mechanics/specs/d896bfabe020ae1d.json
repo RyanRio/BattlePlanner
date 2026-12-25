@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d896bfabe020ae1d",
+  "passives": [
+    {
+      "id": 16014603,
+      "name": "MAX Double Down 3",
+      "text": "Powers up the user’s max moves that are super effective."
+    },
+    {
+      "id": 16014605,
+      "name": "MAX Double Down 5",
+      "text": "Powers up the user’s max moves that are super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's max moves that are super effective.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16014603": 0.3,
+              "16014605": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

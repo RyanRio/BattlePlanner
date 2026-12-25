@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d6225937c3d57b25",
+  "passives": [
+    {
+      "id": 16030109,
+      "name": "Rainy: Max Moves ↑ 9",
+      "text": "Powers up the user’s max move when the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's max move when the weather is rainy.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "rain"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

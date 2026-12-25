@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ca793676a7133302",
+  "passives": [
+    {
+      "id": 18122709,
+      "name": "Sunny Ally Hit: Team Speed ↑ 9",
+      "text": "Raises the Speed of all allied sync pairs by one stat rank when an ally’s attack move is successful while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed of all allied sync pairs by one stat rank when an ally's attack move is successful while the weather is sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "any-ally",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sun"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

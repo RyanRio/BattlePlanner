@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "06f397198444dd72",
+  "passives": [
+    {
+      "id": 13015603,
+      "name": "Sand Superiority 3",
+      "text": "Powers up the user’s moves during a sandstorm. Protects the user from damage from a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    },
+    {
+      "quote": "Protects the user from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

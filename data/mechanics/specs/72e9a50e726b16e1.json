@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "72e9a50e726b16e1",
+  "passives": [
+    {
+      "id": 17088909,
+      "name": "Johto C (Spec) & Move: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its move is successful while Johto Circle (Special) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its move is successful while Johto Circle (Special) applies to the allied field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

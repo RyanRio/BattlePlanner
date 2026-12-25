@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b9581b392d6a7665",
+  "passives": [
+    {
+      "id": 19023501,
+      "name": "Power Plant",
+      "text": "Turns the field of play’s terrain into Electric Terrain after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Electric Terrain after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Electric Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

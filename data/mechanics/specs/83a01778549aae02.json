@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "83a01778549aae02",
+  "passives": [
+    {
+      "id": 18130304,
+      "name": "S-Tera: Team Attack ↓ 4",
+      "text": "Lowers the Attack of all opposing sync pairs by four stat ranks when the user Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

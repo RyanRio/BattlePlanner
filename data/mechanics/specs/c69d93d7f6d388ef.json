@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c69d93d7f6d388ef",
+  "passives": [
+    {
+      "id": 16012002,
+      "name": "Freezer Burn 2",
+      "text": "Powers up the user’s sync move when the target is frozen."
+    },
+    {
+      "id": 16012005,
+      "name": "Freezer Burn 5",
+      "text": "Powers up the user’s sync move when the target is frozen."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the target is frozen.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "frozen"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16012002": 0.2,
+              "16012005": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -528,7 +528,7 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
         c.fail(path, 'used-move needs a move-used event by self or move-mp-depleted');
       if ((v.move === 'move-id') !== (v.moveId !== undefined)) c.fail(path, 'moveId goes with move move-id (and only with it)');
       if (v.moveId !== undefined && !(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
-      c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
+      c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 99 }); break; // "Restores 50 MP" refills the move
     default: c.fail(path, `unknown effect kind ${JSON.stringify(v.kind)}`);
   }
   if (isObj(v) && v.target === 'acting-ally' && (event?.kind === 'entry' || event?.kind === 'hit-by-opponent-attack' || event?.kind === 'hp-at-or-below'))

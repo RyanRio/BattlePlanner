@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0516c0583004e204",
+  "passives": [
+    {
+      "id": 19069201,
+      "name": "1st T-Move: EX Steel Zone",
+      "text": "Turns the field of play’s zone into an EX Steel Zone the first time the user’s Trainer uses a move each battle. (An EX Steel Zone powers up Steel-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into an EX Steel Zone the first time the user's Trainer uses a move each battle. (An EX Steel Zone powers up Steel-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Steel Zone",
+            "variant": "ex"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

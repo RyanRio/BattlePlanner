@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "efc207077d71aac1",
+  "passives": [
+    {
+      "id": 17083609,
+      "name": "Ally Hits Flinching Opp: Phys & Spec Boost ↑1 9",
+      "text": "Increases an ally’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move is successful against a flinching opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases an ally's Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its attack move is successful against a flinching opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "flinching"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "acting-ally"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "acting-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

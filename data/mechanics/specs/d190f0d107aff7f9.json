@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d190f0d107aff7f9",
+  "passives": [
+    {
+      "id": 13019405,
+      "name": "Speed ↑: Moves ↑ 5",
+      "text": "Powers up the user’s moves when its Speed is raised."
+    },
+    {
+      "id": 13019409,
+      "name": "Speed ↑: Moves ↑ 9",
+      "text": "Powers up the user’s moves when its Speed is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when its Speed is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "stat-rank",
+            "subject": "user",
+            "stat": "speed",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13019405": 0.5,
+              "13019409": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

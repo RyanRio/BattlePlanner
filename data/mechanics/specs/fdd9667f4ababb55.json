@@ -1,0 +1,95 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fdd9667f4ababb55",
+  "passives": [
+    {
+      "id": 18113109,
+      "name": "Max Move Hit: 7 Stats ↓ 9",
+      "text": "Lowers the target’s Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness by one stat rank when the user’s max move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness by one stat rank when the user's max move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "accuracy",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

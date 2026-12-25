@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c2c57f891d33de61",
+  "passives": [
+    {
+      "id": 13021505,
+      "name": "Ready for Anything 5",
+      "text": "Reduces damage when the user is hit by an attack move or sync move while it is in a counter attacking posture or ready to attack."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by an attack move or sync move while it is in a counter attacking posture or ready to attack.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

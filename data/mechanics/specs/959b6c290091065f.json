@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "959b6c290091065f",
+  "passives": [
+    {
+      "id": 17083801,
+      "name": "1st Use Status P-Move: Damage Guard Next",
+      "text": "Applies the Damage Guard Next effect to the user the first time its Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user the first time its Pokémon uses a status move each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

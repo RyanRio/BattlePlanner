@@ -1,0 +1,103 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9472f1fd49c27672",
+  "passives": [
+    {
+      "id": 18040909,
+      "name": "Fortuitous 9",
+      "text": "Raises one of the user’s following stats by one stat rank at random when its attack move is successful: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises one of the user's following stats by one stat rank at random when its attack move is successful: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

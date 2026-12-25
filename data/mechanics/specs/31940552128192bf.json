@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "31940552128192bf",
+  "passives": [
+    {
+      "id": 13060609,
+      "name": "Searing Quick Combo 9",
+      "text": "Restores one MP for the user’s moves that have the quick move effect tag when its attack move is successful while the target is burned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's moves that have the quick move effect tag when its attack move is successful while the target is burned.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "quick-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

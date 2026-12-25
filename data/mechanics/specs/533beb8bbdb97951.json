@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "533beb8bbdb97951",
+  "passives": [
+    {
+      "id": 16017803,
+      "name": "Opp Poisoned: Max Moves ↑ 3",
+      "text": "Powers up the user’s max move when the target is poisoned or badly poisoned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's max move when the target is poisoned or badly poisoned.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "any-of",
+            "conditions": [
+              {
+                "kind": "target-status",
+                "status": "poisoned"
+              },
+              {
+                "kind": "target-status",
+                "status": "badly poisoned"
+              }
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

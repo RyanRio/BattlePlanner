@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "992e89072055ecc1",
+  "passives": [
+    {
+      "id": 18104702,
+      "name": "Team Brain Buff 2",
+      "text": "Raises the Sp. Def of all allied sync pairs by two stat ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Def of all allied sync pairs by two stat ranks after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

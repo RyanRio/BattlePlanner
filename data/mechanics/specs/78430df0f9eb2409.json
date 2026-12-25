@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "78430df0f9eb2409",
+  "passives": [
+    {
+      "id": 17070109,
+      "name": "Allied Field Effect & Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while effects that apply only to the allied field of play are in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while effects that apply only to the allied field of play are in effect.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

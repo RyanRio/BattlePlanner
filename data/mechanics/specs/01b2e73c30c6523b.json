@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "01b2e73c30c6523b",
+  "passives": [
+    {
+      "id": 17044102,
+      "name": "Twofer 2",
+      "text": "Has a chance (30%) of applying the Free Move Next effect to the user when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of applying the Free Move Next effect to the user when its Pokémon uses a move.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

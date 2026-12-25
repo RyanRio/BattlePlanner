@@ -1,0 +1,78 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "550a544dc8d0b382",
+  "passives": [
+    {
+      "id": 13017003,
+      "name": "Baffle Buff 3",
+      "text": "Powers up the user’s moves when the target is confused. Powers up the user’s sync move when the target is confused."
+    },
+    {
+      "id": 13017009,
+      "name": "Baffle Buff 9",
+      "text": "Powers up the user’s moves when the target is confused. Powers up the user’s sync move when the target is confused."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the target is confused.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13017003": 0.3,
+              "13017009": 0.9
+            }
+          }
+        }
+      }
+    },
+    {
+      "quote": "Powers up the user's sync move when the target is confused.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13017003": 0.3,
+              "13017009": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

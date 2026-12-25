@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5924f99bd7402a6e",
+  "passives": [
+    {
+      "id": 12022509,
+      "name": "Hit Restrained Opp: MG ↑2 9",
+      "text": "Charges the user’s move gauge by two when its attack move is successful against a restrained opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by two when its attack move is successful against a restrained opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

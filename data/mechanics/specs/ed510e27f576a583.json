@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ed510e27f576a583",
+  "passives": [
+    {
+      "id": 13020502,
+      "name": "Brain Brawn 2",
+      "text": "Reduces damage when the user is hit by a special attack move."
+    },
+    {
+      "id": 13020503,
+      "name": "Brain Brawn 3",
+      "text": "Reduces damage when the user is hit by a special attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by a special attack move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

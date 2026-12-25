@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f057758eb799b1a1",
+  "passives": [
+    {
+      "id": 18022001,
+      "name": "Fairy Zone: Team All Stats ↓ Immunity",
+      "text": "Stats cannot be lowered for all allied sync pairs when the zone is a Fairy Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Stats cannot be lowered for all allied sync pairs when the zone is a Fairy Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

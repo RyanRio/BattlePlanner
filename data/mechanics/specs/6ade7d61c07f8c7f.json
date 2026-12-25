@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6ade7d61c07f8c7f",
+  "passives": [
+    {
+      "id": 13020403,
+      "name": "Standfast 3",
+      "text": "Reduces recoil damage received from using moves that have the recoil effect tag."
+    },
+    {
+      "id": 13020405,
+      "name": "Standfast 5",
+      "text": "Reduces recoil damage received from using moves that have the recoil effect tag."
+    },
+    {
+      "id": 13020407,
+      "name": "Standfast 7",
+      "text": "Reduces recoil damage received from using moves that have the recoil effect tag."
+    },
+    {
+      "id": 13020409,
+      "name": "Standfast 9",
+      "text": "Reduces recoil damage received from using moves that have the recoil effect tag."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces recoil damage received from using moves that have the recoil effect tag.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2734a15c0e6213a3",
+  "passives": [
+    {
+      "id": 17031109,
+      "name": "MAX Group Therapy 9",
+      "text": "Removes all status conditions from all allied sync pairs after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all status conditions from all allied sync pairs after using the user's max move.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

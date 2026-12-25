@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8ab27bab954cecf1",
+  "passives": [
+    {
+      "id": 18046301,
+      "name": "Fanfare 1",
+      "text": "Raises the Attack of all allied sync pairs by one stat rank after using the user’s sync move."
+    },
+    {
+      "id": 18046302,
+      "name": "Fanfare 2",
+      "text": "Raises the Attack of all allied sync pairs by two stat ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack of all allied sync pairs by one stat rank after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

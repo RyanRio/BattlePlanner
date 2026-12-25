@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "af189218a5195b9e",
+  "passives": [
+    {
+      "id": 13082702,
+      "name": "Opp Speed ↓: Team P-Moves, S-Moves, Max Moves ↑ 2",
+      "text": "Powers up the moves, sync moves, and max moves of all allied sync pairs when the target’s Speed is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves, sync moves, and max moves of all allied sync pairs when the target's Speed is lowered.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-stat-lowered",
+            "stat": "speed"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "all",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

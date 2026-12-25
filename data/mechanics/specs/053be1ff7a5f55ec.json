@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "053be1ff7a5f55ec",
+  "passives": [
+    {
+      "id": 19051201,
+      "name": "Max Move: Ghost Zone",
+      "text": "Turns the field of play’s zone into a Ghost Zone after using the user’s max move. (A Ghost Zone powers up Ghost-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Ghost Zone after using the user's max move. (A Ghost Zone powers up Ghost-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ghost Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c74e2a6fde9a600c",
+  "passives": [
+    {
+      "id": 18091502,
+      "name": "Brainy Rush 2",
+      "text": "Raises the user’s Sp. Atk by two stat ranks after using its sync move."
+    },
+    {
+      "id": 18091506,
+      "name": "Brainy Rush 6",
+      "text": "Raises the user’s Sp. Atk by six stat ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Sp. Atk by two stat ranks after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

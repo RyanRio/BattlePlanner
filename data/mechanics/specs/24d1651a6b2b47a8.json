@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "24d1651a6b2b47a8",
+  "passives": [
+    {
+      "id": 17076309,
+      "name": "Steel Zone Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Steel Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while the zone is a Steel Zone.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

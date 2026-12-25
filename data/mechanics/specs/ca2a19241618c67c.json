@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ca2a19241618c67c",
+  "passives": [
+    {
+      "id": 17012801,
+      "name": "Grassy Tenacity",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped when the terrain is Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped when the terrain is Grassy Terrain.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

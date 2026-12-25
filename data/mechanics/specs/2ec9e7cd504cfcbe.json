@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2ec9e7cd504cfcbe",
+  "passives": [
+    {
+      "id": 19055405,
+      "name": "MG → Field Extension 5",
+      "text": "Extends the duration of the Move Gauge Acceleration effect when the Move Gauge Acceleration effect is applied to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of the Move Gauge Acceleration effect when the Move Gauge Acceleration effect is applied to the allied field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

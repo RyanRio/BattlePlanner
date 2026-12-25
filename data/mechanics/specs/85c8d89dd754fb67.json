@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "85c8d89dd754fb67",
+  "passives": [
+    {
+      "id": 17064501,
+      "name": "Max Move Hit: Team Poison Rebuff ↓ 1",
+      "text": "Lowers the Poison Type Rebuff of all opposing sync pairs by one rank when the user’s max move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Poison Type Rebuff of all opposing sync pairs by one rank when the user's max move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Poison",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

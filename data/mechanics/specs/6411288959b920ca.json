@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6411288959b920ca",
+  "passives": [
+    {
+      "id": 19061101,
+      "name": "1st Use Status P-Move: EX Ice Zone",
+      "text": "Turns the field of play’s zone into an EX Ice Zone the first time the user’s Pokémon uses a status move each battle. (An EX Ice Zone powers up Ice-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into an EX Ice Zone the first time the user's Pokémon uses a status move each battle. (An EX Ice Zone powers up Ice-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Ice Zone",
+            "variant": "ex"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

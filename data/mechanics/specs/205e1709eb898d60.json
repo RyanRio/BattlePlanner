@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "205e1709eb898d60",
+  "passives": [
+    {
+      "id": 18049309,
+      "name": "Opportunistic 9",
+      "text": "Lowers the target’s Defense by one stat rank when the user’s attack move is successful against a confused opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Defense by one stat rank when the user's attack move is successful against a confused opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

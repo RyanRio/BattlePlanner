@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b97c99780fb6074d",
+  "passives": [
+    {
+      "id": 17084409,
+      "name": "Sunny Ally Hit: Special Boost ↑1 9",
+      "text": "Increases an ally’s Special Moves ↑ Next effect by one rank when its attack move is successful while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases an ally's Special Moves ↑ Next effect by one rank when its attack move is successful while the weather is sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sun"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "acting-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

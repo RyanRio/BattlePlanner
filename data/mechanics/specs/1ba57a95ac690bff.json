@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1ba57a95ac690bff",
+  "passives": [
+    {
+      "id": 17041801,
+      "name": "Inspire Ire",
+      "text": "Makes opponents target the user for a short time when a move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes opponents target the user for a short time when a move is successful.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

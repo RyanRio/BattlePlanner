@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "823b3276884b280f",
+  "passives": [
+    {
+      "id": 17014001,
+      "name": "Circle: Status Immunity",
+      "text": "Status conditions cannot be inflicted on the user when a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user when a circle applies to the allied field of play.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

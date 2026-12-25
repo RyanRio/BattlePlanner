@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "46b2b52d3197713d",
+  "passives": [
+    {
+      "id": 19052801,
+      "name": "1st P-Move: Sandstorm",
+      "text": "Causes a sandstorm the first time the user’s Pokémon uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a sandstorm the first time the user's Pokémon uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

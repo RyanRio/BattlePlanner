@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f40476e134ca49e4",
+  "passives": [
+    {
+      "id": 19055701,
+      "name": "1st Use Paldea Solidarity: Fairy Zone",
+      "text": "Turns the field of play’s zone into a Fairy Zone the first time the user uses Paldea Solidarity each battle. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Fairy Zone the first time the user uses Paldea Solidarity each battle. (A Fairy Zone powers up Fairy-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 8226
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

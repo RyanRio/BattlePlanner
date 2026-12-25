@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3367a4a4511b4d8e",
+  "passives": [
+    {
+      "id": 12021005,
+      "name": "Propelling Strike 5",
+      "text": "Has a chance (60%) of charging the user’s move gauge by one when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (60%) of charging the user's move gauge by one when its attack move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

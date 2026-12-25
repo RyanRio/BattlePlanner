@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f82b4398f7d82ff5",
+  "passives": [
+    {
+      "id": 17075509,
+      "name": "Max Move Hit: Team Apply Paralysis 9",
+      "text": "Leaves all opposing sync pairs paralyzed when the user’s max move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves all opposing sync pairs paralyzed when the user's max move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "paralyzed",
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

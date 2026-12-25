@@ -1,0 +1,82 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "87e353d340a1ba20",
+  "passives": [
+    {
+      "id": 25010201,
+      "name": "Ancient Flutter",
+      "text": "Grants all of the following effects when the user uses Booster Energy or an ally turns the weather sunny: Increases the user’s Special Moves ↑ Next effect by one rank. Restores one MP of the user’s buddy move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user uses Booster Energy or an ally turns the weather sunny: Increases the user's Special Moves ↑ Next effect by one rank. Restores one MP of the user's buddy move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 19170
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Grants all of the following effects when the user uses Booster Energy or an ally turns the weather sunny: Increases the user's Special Moves ↑ Next effect by one rank. Restores one MP of the user's buddy move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "weather",
+          "id": "sun"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

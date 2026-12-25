@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "53d54135bba94c4f",
+  "passives": [
+    {
+      "id": 13020902,
+      "name": "Survivor Mentality 2",
+      "text": "Reduces damage when the user is hit by a special attack move while it is in a pinch."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is hit by a special attack move while it is in a pinch.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

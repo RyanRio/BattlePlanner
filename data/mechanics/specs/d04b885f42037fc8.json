@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d04b885f42037fc8",
+  "passives": [
+    {
+      "id": 17088701,
+      "name": "1st Time User Sets Johto C (Spec): Team Endure",
+      "text": "Applies the Enduring effect to all allied sync pairs the first time the user applies Johto Circle (Special) to the allied field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Enduring effect to all allied sync pairs the first time the user applies Johto Circle (Special) to the allied field of play each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "88c8c10f595cdae2",
+  "passives": [
+    {
+      "id": 17061404,
+      "name": "Toxic Freebie 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when the user’s attack move is successful against a poisoned or badly poisoned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Free Move Next effect to the user when the user's attack move is successful against a poisoned or badly poisoned opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

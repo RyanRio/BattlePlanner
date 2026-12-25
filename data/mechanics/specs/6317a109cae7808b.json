@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6317a109cae7808b",
+  "passives": [
+    {
+      "id": 18119404,
+      "name": "1st Time User Sets Sinnoh C (Spec): Sp. Atk ↑ 4",
+      "text": "Raises the user’s Sp. Atk by four stat ranks the first time it applies Sinnoh Circle (Special) to the allied field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Sp. Atk by four stat ranks the first time it applies Sinnoh Circle (Special) to the allied field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Sinnoh Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

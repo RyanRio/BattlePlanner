@@ -1,0 +1,62 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d32df49cef0b2ea4",
+  "passives": [
+    {
+      "id": 13060709,
+      "name": "MP Regain 9",
+      "text": "Restores one MP for the user when its Pokémon uses a move. Restores one MP for the user after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Restores one MP for the user after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

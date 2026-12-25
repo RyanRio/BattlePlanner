@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e72ceabc52db0282",
+  "passives": [
+    {
+      "id": 18095501,
+      "name": "MAX Slip Up 1",
+      "text": "Lowers the Speed of all opposing sync pairs by one stat rank after using the user’s max move."
+    },
+    {
+      "id": 18095502,
+      "name": "MAX Slip Up 2",
+      "text": "Lowers the Speed of all opposing sync pairs by two stat ranks after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Speed of all opposing sync pairs by one stat rank after using the user's max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

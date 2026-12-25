@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "59b247853004a21d",
+  "passives": [
+    {
+      "id": 19064001,
+      "name": "Move: Rainy",
+      "text": "Makes the weather rainy when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes the weather rainy when the user's move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "rain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

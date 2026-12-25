@@ -1,0 +1,65 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "16bdb7fb8d45d893",
+  "passives": [
+    {
+      "id": 99013301,
+      "name": "Archer’s Proposal",
+      "text": "Lowers the Speed of all opposing sync pairs by one stat rank when the user’s attack move is successful. Lowers the Speed of all opposing sync pairs by two stat ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Speed of all opposing sync pairs by one stat rank when the user's attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the Speed of all opposing sync pairs by two stat ranks after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

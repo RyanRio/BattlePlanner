@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4ffc57372cf824a7",
+  "passives": [
+    {
+      "id": 12022009,
+      "name": "Charging Confusion 9",
+      "text": "Charges the user’s move gauge by two when its attack move is successful against a confused opponent."
+    },
+    {
+      "id": 12022809,
+      "name": "Hit Confused Opp: MG ↑ 9",
+      "text": "Charges the user’s move gauge by one when its attack move is successful against a confused opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by two when its attack move is successful against a confused opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

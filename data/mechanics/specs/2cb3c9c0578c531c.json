@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2cb3c9c0578c531c",
+  "passives": [
+    {
+      "id": 17070209,
+      "name": "Hit Rebuff ↓ Opp: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while the target’s Type Rebuff is lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while the target's Type Rebuff is lowered.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

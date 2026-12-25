@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d7dcec74c5905aca",
+  "passives": [
+    {
+      "id": 18122609,
+      "name": "Use Status P-Move: Speed ↑6 9",
+      "text": "Raises the user’s Speed by six stat ranks when its Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Speed by six stat ranks when its Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3c30a701e95f68d5",
+  "passives": [
+    {
+      "id": 17030701,
+      "name": "Group Therapy",
+      "text": "Removes all status conditions from all allied sync pairs when a move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all status conditions from all allied sync pairs when a move is successful.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "580a61a25c449edb",
+  "passives": [
+    {
+      "id": 11014609,
+      "name": "Pinch-Burned Hit: HP Recovery (M) 9",
+      "text": "Restores the user’s HP when its attack move is successful while burned and in a pinch."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores the user's HP when its attack move is successful while burned and in a pinch.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

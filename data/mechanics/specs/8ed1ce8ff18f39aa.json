@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8ed1ce8ff18f39aa",
+  "passives": [
+    {
+      "id": 17080509,
+      "name": "T-Move MP 0 & Hit: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while the remaining MP for its Trainer’s moves is zero."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while the remaining MP for its Trainer's moves is zero.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

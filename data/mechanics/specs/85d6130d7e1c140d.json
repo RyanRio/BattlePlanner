@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "85d6130d7e1c140d",
+  "passives": [
+    {
+      "id": 13050301,
+      "name": "Water Shift",
+      "text": "Normal-type moves become Water-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Water-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Water"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e0fbae418cfe85a9",
+  "passives": [
+    {
+      "id": 17082709,
+      "name": "Move: Team Free Move Next 9",
+      "text": "Applies the Free Move Next effect to all allied sync pairs when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to all allied sync pairs when the user's move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

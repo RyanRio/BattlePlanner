@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "433ec5a400d847f7",
+  "passives": [
+    {
+      "id": 18116302,
+      "name": "Max Move Hit: Team Sp. Def ↓ 2",
+      "text": "Lowers the Sp. Def of all opposing sync pairs by two stat ranks when the user’s max move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Sp. Def of all opposing sync pairs by two stat ranks when the user's max move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

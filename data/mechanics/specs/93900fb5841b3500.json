@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "93900fb5841b3500",
+  "passives": [
+    {
+      "id": 13022201,
+      "name": "Bug Zone: Team Attack Move DR 1",
+      "text": "Reduces attack move damage taken by allies when the zone is a Bug Zone."
+    },
+    {
+      "id": 13022202,
+      "name": "Bug Zone: Team Attack Move DR 2",
+      "text": "Reduces attack move damage taken by allies when the zone is a Bug Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces attack move damage taken by allies when the zone is a Bug Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

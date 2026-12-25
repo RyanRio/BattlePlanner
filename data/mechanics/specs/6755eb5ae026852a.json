@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6755eb5ae026852a",
+  "passives": [
+    {
+      "id": 16014802,
+      "name": "Brawn Sync 2",
+      "text": "Powers up the user’s sync move when its Attack is raised."
+    },
+    {
+      "id": 16014809,
+      "name": "Brawn Sync 9",
+      "text": "Powers up the user’s sync move when its Attack is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when its Attack is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "stat-rank",
+            "subject": "user",
+            "stat": "attack",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16014802": 0.2,
+              "16014809": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

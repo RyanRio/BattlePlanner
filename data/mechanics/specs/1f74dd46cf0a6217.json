@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1f74dd46cf0a6217",
+  "passives": [
+    {
+      "id": 19053701,
+      "name": "User Sets Grassy Terrain: Galar C (Phys) on Field",
+      "text": "Applies Galar Circle (Physical) to the allied field of play when the user turns the field of play’s terrain into Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Galar Circle (Physical) to the allied field of play when the user turns the field of play's terrain into Grassy Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "terrain",
+          "id": "Grassy Terrain"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Galar Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

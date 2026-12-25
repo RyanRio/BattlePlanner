@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a22b01888a556afe",
+  "passives": [
+    {
+      "id": 17064801,
+      "name": "Initial Injured Damage Guard",
+      "text": "Applies the Damage Guard Next effect to the user the first time its HP drops to 60% or below each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user the first time its HP drops to 60% or below each battle.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1e825d6df0bd9a60",
+  "passives": [
+    {
+      "id": 17080909,
+      "name": "Hit Burned Opp: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful against a burned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful against a burned opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

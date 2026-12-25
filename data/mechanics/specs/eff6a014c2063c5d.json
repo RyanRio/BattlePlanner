@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eff6a014c2063c5d",
+  "passives": [
+    {
+      "id": 19059601,
+      "name": "S-Tera: Dark Zone",
+      "text": "Turns the field of play’s zone into a Dark Zone when the user Sync Terastallizes. (A Dark Zone powers up Dark-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Dark Zone when the user Sync Terastallizes. (A Dark Zone powers up Dark-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Dark Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

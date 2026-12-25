@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "379bf95273c0bcee",
+  "passives": [
+    {
+      "id": 13090001,
+      "name": "“Poison Jab” Power ×3",
+      "text": "The power of the user’s Poison Jab is tripled."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user's Poison Jab is tripled.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "text",
+            "value": 2
+          },
+          "moveIds": [
+            398
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

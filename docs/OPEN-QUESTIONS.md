@@ -34,17 +34,27 @@ Resolved: Team Skills always use level 4 and therefore do not need an owned-rost
 
 ## Entry passives the data leaves open
 
-These act when a pair enters the battle and stay `unsupported`, because the game text doesn't state what the engine needs:
-
-- Burst In (17041201), Party Crashers (17042701): Critical Hit Next. Not stated: whether a sync or max move uses it up. Pomatools doesn't
-  settle it: a critical hit is a checkbox there.
-- Dynamic Entry (17042001): Sure Hit Next. The engine doesn't roll for misses, so damage is the same either way.
-- Leg Up 1 and 2 (15010501, 15010502): a 20% or 30% chance on entry. Lucky Entry 2 (18090602), Team Lucky Entry 1 (18091401), Entry: Team
-  Stat ↓ 1 (18112301), The Die Has Been Cast! (99027401): a random stat or rank on entry. The text is clear, but the simulator has nowhere
-  to pick the outcome of an entry passive.
+- Leg Up, Lucky Entry, Team Lucky Entry, Entry: Team Stat ↓ and The Die Has Been Cast! are read, but the simulator has nowhere to pick what
+  happened on entry, so nothing of theirs applies yet.
+- Dynamic Entry: Sure Hit Next. The engine doesn't roll for misses, so damage is the same either way.
 
 Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows over Hisui (13019205) +50% to moves in sun; Seeing Is Believing
 (99020301) moves ×1.5; Top Champion's Talent (99016401) Mortal Spin and Blooming Mortal Spin ×2. Pomatools has none of the passives above.
+
+## Readings of December 25, 2026, not checked in game
+
+- Critical Hit Next is used up by the next damaging move, sync move or max move. Supereffective ↑ Next stays until a supereffective attack.
+  Source: [Bulbapedia's status list](https://bulbapedia.bulbagarden.net/wiki/Draft:Status_condition_(Masters)).
+- "When the user's stats are raised / lowered" counts once per pair and action, however many stats changed.
+- "Lands a critical hit" is a choice unless the critical hit is certain.
+- "The first time … against that target each battle" (Hilbert & Genesect's rebuff) counts once per battle, not once per target.
+- Hilbert & Genesect's Normal moves are Bug moves, except against Fire, Water, Electric or Ice weakness, where they take that type.
+- "by one to four ranks at random" on two effects at once: each effect has its own pick.
+- "If the remaining MP for the user's Sunny Day is one or more …, reduces those MP by one and …" needs MP left and uses it on every hit of the move.
+- "Raises the chance of …" without an amount (Selene & Nihilego, May & Latias, Brendan & Latios, Emmet & Eelektross) stays unread: by how much is
+  not stated.
+- "The smaller the user's HP / the more the target's stats are lowered, the more it reduces the countdown (up to four)": the steps in between are
+  not stated, so these stay unread.
 
 ## Data/provider questions
 

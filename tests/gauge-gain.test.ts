@@ -74,3 +74,11 @@ test('free moves from a move\'s own text and from a zone: Sygna Suit Lear and Po
   const zone = { ...s, battle: { ...s.battle, fields: [{ kind: 'zone' as const, id: 'Steel Zone', side: 'entire' as const, remainingActions: null }] } };
   assert.deepEqual(gaugeGain(zone as unknown as typeof s, beam).freeNext, [poppy]);
 });
+
+test('a trainer move can give a free move too: Rock-Hard Bond!', () => {
+  const builds = ['002|0095|2', '237|0058', '258|0500'].map((id) => ({ pair: pairs.find((pair) => pair.trackerPairId === id)!, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: 0, luckySkillId: null,
+    selectedGridCellIds: [], isEx: true, exRoleUnlocked: true, gear: { attack: 0, specialAttack: 0 } })) as unknown as Builds;
+  const s = startSession({ builds, lookup, opponentCount: 3, weaknessTypeId: 13, syncCountdown: 9, syncBuffRanks: 5, enforceGauge: false,
+    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} } } as SessionSetup);
+  assert.deepEqual(gaugeGain(s, named(s, 'Rock-Hard Bond!')).freeNext, [builds[0].pair.id]);
+});

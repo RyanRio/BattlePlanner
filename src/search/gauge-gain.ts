@@ -116,7 +116,8 @@ export function gaugeGains(lookup: MechanicsLookup, passives: ReadonlyArray<{ id
       gain.slots += (rule.slots ?? 0) * (rule.perAlly ? team.length : 1);
       if (rule.free) gain.freeNext.push(...(rule.free === 'team' ? team : [actor.pair.id]));
     }
-    if (action.kind === 'move') gain.freeNext.push(...freeByMove(actor.pair, action, team));
+    // Trainer moves too, such as Arc Suit Brock's Rock-Hard Bond!.
+    if (action.kind !== 'sync') gain.freeNext.push(...freeByMove(actor.pair, action, team));
     return gain;
   };
 }

@@ -62,7 +62,8 @@ const PUBLISHED: Step[] = [[PAXTON, 'Sunny Day'], [PERRIN, 'Stealth Rock'], [BRO
 
 test('three tickets give 27 actions and 40 gauge, one gives 9 and 13', () => {
   assert.deepEqual([90, 180, 270].map(actionsInTime), [9, 18, 27]);
-  assert.deepEqual([90, 180, 270].map(gaugeInTime), [13, 27, 40]);
+  assert.deepEqual([90, 180, 270].map((seconds) => gaugeInTime(seconds)), [13, 27, 40]);
+  assert.deepEqual([90, 180, 270].map((seconds) => gaugeInTime(seconds, true)), [12, 25, 37]);
 });
 
 test('every step of Ryan\'s 24 actions is possible, the last sync just in time, for 35 gauge and two MP refreshes', () => {

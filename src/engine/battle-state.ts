@@ -204,7 +204,16 @@ const RANK_KEYS = { attack: 'attackRank', specialAttack: 'specialAttackRank', de
  */
 export const scaledTimes = (ranks: number, max: number): number => Math.max(0, Math.min(max, Math.floor(ranks * max / 6)));
 
+/** The effects of a spend-mp: the MP it costs and what that buys, or nothing when the move has too few left. */
+function spendMp(state: PlannerBattleState, action: PlannerAction, effect: Extract<BattleEffect, { kind: 'spend-mp' }>, actions: readonly PlannerAction[]): BattleEffect[] {
+  const paid = actions.find((own) => own.actorPairId === action.actorPairId && own.moveName === effect.moveName);
+  if (!paid?.maximumUses) return [];
+  const moveId = paid.id.split('@')[0]!, left = (state.pairStates[action.actorPairId]?.remainingUses[moveId] ?? paid.maximumUses) - effect.amount;
+  return left < 0 ? [] : [{ kind: 'set-uses', moveId, left }, ...effect.effects];
+}
+
 function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairId: string): void {
+  if (effect.kind === 'set-uses') { const pair = pairState(state, actorPairId); pair.remainingUses = { ...pair.remainingUses, [effect.moveId]: effect.left }; }
   if (effect.kind === 'reduce-sync-countdown') state.syncCountdown = Math.max(0, state.syncCountdown - effect.ranks);
   if (effect.kind === 'grant-next') {
     const key = NEXT_KEYS[effect.next];
@@ -900,7 +909,7 @@ export function applyActionWithTeamTriggers(
   const protectedState = withStatProtections(current, mechanicsByPair);
   const extendedAction: PlannerAction = {
     ...action,
-    effects: action.effects.map((effect) => effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect),
+    effects: action.effects.flatMap((effect) => effect.kind === 'spend-mp' ? spendMp(current, action, effect, availableActions) : [effect]).map((effect) => effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect),
     ...(action.firstUseEffects ? { firstUseEffects: action.firstUseEffects.map((effect) =>
       effect.kind === 'apply-field' ? { ...effect, field: extend(effect.field) } : effect) } : {}),
     ...(action.syncField ? { syncField: extend(action.syncField) } : {}),

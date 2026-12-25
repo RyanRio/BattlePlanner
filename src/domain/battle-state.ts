@@ -159,7 +159,11 @@ export type BattleEffect =
   /** "Removes all of the user's Defense increases": raised ranks go back to 0, lowered ones stay. */
   | { kind: 'remove-stat-raises'; stats: RankStat[] }
   /** "Removes all of the user's Sync Move ↑ Next effect ranks." */
-  | { kind: 'remove-next'; next: 'physical' | 'special' | 'sync' };
+  | { kind: 'remove-next'; next: 'physical' | 'special' | 'sync' }
+  /** "If the remaining MP for the user's Rock Wish is one or more, reduces those MP by one and turns …": `effects` only for the MP. */
+  | { kind: 'spend-mp'; moveName: string; amount: number; effects: BattleEffect[] }
+  /** What the engine turns a possible spend-mp into: the uses the move then has left. */
+  | { kind: 'set-uses'; moveId: string; left: number };
 
 export interface PlannerAction {
   moveName?: string;

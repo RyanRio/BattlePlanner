@@ -62,3 +62,8 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - Can PoMaTools provide documented test vectors or a licensed engine/data export?
 - Which SyncPairsTracker field is canonical across alternate costumes and forms?
 - How should monthly data diffs be reviewed rather than silently replacing mechanics?
+- **Buddy moves with "Deactivation Condition: When this move is used"** (Sygna Suit Lear's Precious Make It Rain, Sygna Suit Kieran's Courage to
+  Continue Ice Beam, Sygna Suit Lysandre (Alt.)'s Firescourge Inferno and others): do two sync moves in a row allow two uses? The engine says no since
+  2026-12-25: the move is active or not, and the count starts again after a use. The
+  [game's announcement](https://pokemonmasters-game.com/en-US/announcements/Update_4080_1W_8) describes one counter that runs down until the
+  move can be used. Not checked in game; before that, unused syncs were saved up.

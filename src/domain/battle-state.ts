@@ -121,6 +121,8 @@ export interface PairBattleState {
   remainingUses: Record<string, number>;
   actionUses: Record<string, number>;
   actionsTaken: number;
+  /** Per buddy move, the counts right after its last use: what counts towards its Activation Condition starts again from there. */
+  countsAtLastUse?: Record<string, { syncs: number; teamSyncs: number; actions: number; teamActions: number; uses: Record<string, number> }>;
   transformed: boolean;
   typeRebuffRanks: Record<number, number>;
   syncsUsed: number;

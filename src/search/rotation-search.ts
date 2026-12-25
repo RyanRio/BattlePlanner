@@ -4,8 +4,7 @@
 // zones and damage fields end in long battles. Chance effects are left out, except MP refreshes when the caller allows some (luck).
 import type { PlannerAction } from '../domain/battle-state.js';
 import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
-import { aliveEnemies, commitAction, damagePreview, defaultSelection, previewAction, type BattleSession } from '../engine/battle-session.js';
-import { activeMechanics } from '../engine/forms.js';
+import { aliveEnemies, commitAction, damagePreview, defaultSelection, mechanicsForAction, previewAction, type BattleSession } from '../engine/battle-session.js';
 import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
 import type { GaugeGainOf } from './gauge-gain.js';
 
@@ -27,9 +26,10 @@ export const actionsInTime = (seconds: number): number => Math.floor(seconds / S
 
 /**
  * Move gauge a team has for its moves in that time. Three real 3-ticket Rock rotations spent 32, 35 and 41, 1-ticket electric ones 8 and 9.
- * Without a limit the search only repeats the strongest attack.
+ * Without a limit the search only repeats the strongest attack. `returnsCounted`: the search has `gaugeGain`. Free moves then cost nothing
+ * in those runs either (27, 30 and 37 spent), so the budget is smaller.
  */
-export const gaugeInTime = (seconds: number): number => Math.floor(seconds * 0.15);
+export const gaugeInTime = (seconds: number, returnsCounted = false): number => Math.floor(seconds * (returnsCounted ? 0.139 : 0.15));
 
 export interface RotationSearchOptions {
   maxActions: number;
@@ -158,7 +158,8 @@ function step(node: Node, action: PlannerAction, options: RotationSearchOptions)
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
   const after: BattleSession = { ...committed, battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const s = settle ? settle(after, perEnemy) : after;
-  const refresh = options.luck ? mpRefreshOutcomes(action, activeMechanics(node.s.battle, node.s.mechanicsByPair).get(action.actorPairId) ?? [])[0] : undefined;
+  // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
+  const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
   const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}) }], total = credited(perEnemy, hp);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck };

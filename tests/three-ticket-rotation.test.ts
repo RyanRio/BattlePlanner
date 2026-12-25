@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
+import { previewAction, startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { attacksAtOnce, moveActive } from '../src/engine/move-activation.js';
 import { pairMoves } from '../src/engine/pair-moves.js';
@@ -62,7 +62,8 @@ const PUBLISHED: Step[] = [[PAXTON, 'Sunny Day'], [PERRIN, 'Stealth Rock'], [BRO
 
 test('three tickets give 27 actions and 40 gauge, one gives 9 and 13', () => {
   assert.deepEqual([90, 180, 270].map(actionsInTime), [9, 18, 27]);
-  assert.deepEqual([90, 180, 270].map(gaugeInTime), [13, 27, 40]);
+  assert.deepEqual([90, 180, 270].map((seconds) => gaugeInTime(seconds)), [13, 27, 40]);
+  assert.deepEqual([90, 180, 270].map((seconds) => gaugeInTime(seconds, true)), [12, 25, 37]);
 });
 
 test('every step of Ryan\'s 24 actions is possible, the last sync just in time, for 35 gauge and two MP refreshes', () => {
@@ -166,4 +167,17 @@ test('an order does not count on an MP refresh of Fairy Wish, because Diantha\'s
   const { steps } = searchRotation(session, { ...THREE_TICKETS, maxActions: 9, beamWidth: 0, starts: 0, tries: 0,
     from: [[...Array(6).fill(wish), session.actions.find((action) => action.label === 'Dazzling Gleam')!]] });
   assert.equal(steps.filter((step) => step.action === wish).length, wish.maximumUses);
+
+test('a lucky MP refresh gives the use back in another form too', () => {
+  const brassius = pairOf('243|0185'), potion = 19000;
+  const refresh = [Math.floor(brassius.grid[0]!.cellId / 1000) * 1000 + 50]; // Potion: MP Refresh
+  const builds = [brassius, pairOf(PERRIN), pairOf(PAXTON)].map((pair) => ({ ...setup().builds[0], pair, luckySkillId: null, superawakeningLevel: 0, isEx: false, exRoleUnlocked: false,
+    selectedGridCellIds: pair === brassius ? refresh : [] })) as unknown as Builds;
+  const session = startSession({ ...setup(), builds });
+  const heal = session.actions.find((action) => action.actorPairId === brassius.id && action.label.startsWith('Potion'))!;
+  assert.notEqual(session.battle.pairStates[brassius.id]!.form, undefined);
+  const uses = (state: typeof session) => state.battle.pairStates[brassius.id]!.remainingUses[String(potion)];
+  const chance = previewAction(session, heal).outcomes.find((outcome) => outcome.id.includes(':mp-refresh:'))!;
+  assert.equal(uses(replay(session, [heal])), heal.maximumUses! - 1);
+  assert.equal(uses(replay(session, [{ action: heal, damage: [], gauge: 0, lucky: { id: chance.id, chance: 0.4 } }])), heal.maximumUses);
 });

@@ -3,6 +3,7 @@
 // teams built on such attacks come out far too low. Opt-in through RotationSearchOptions.gaugeGain.
 import type { PlannerAction } from '../domain/battle-state.js';
 import type { PairBuildSelection } from '../domain/scenario.js';
+import type { StructuredPair } from '../domain/structured-pair.js';
 import type { BattleSession } from '../engine/battle-session.js';
 import { activeGridCells } from '../engine/grid.js';
 import { superawakeningBonuses } from '../engine/superawakening.js';
@@ -16,7 +17,7 @@ export interface GaugeGain {
 }
 export type GaugeGainOf = (before: BattleSession, action: PlannerAction) => GaugeGain;
 
-type Trigger = 'move' | 'attack' | 'status-move' | 'sync' | 'entry';
+type Trigger = 'move' | 'attack' | 'status-move' | 'trainer-move' | 'sync' | 'entry';
 interface Rule {
   on: Trigger;
   /** Average slots; `perAlly`: for each pair of the team. */
@@ -26,6 +27,10 @@ interface Rule {
   /** An opponent that is hit must have one of these (lower case). */
   against?: readonly string[];
   circle?: boolean;
+  /** This field must be up, an EX one counts too (Grassy Terrain). */
+  field?: string;
+  /** Only while the zone is of this type. */
+  zone?: string;
   /** Once per battle. */
   first?: boolean;
   /** A grid cell's effect that only this move has. */
@@ -34,7 +39,7 @@ interface Rule {
 const STATUS = ['paralyzed', 'poisoned', 'badly poisoned', 'burned', 'frozen', 'asleep'];
 const INTERFERED = ['flinching', 'confused', 'trapped'];
 
-/** By passive id, from the passive's text. Chances are averages. Critical hits, field conditions and faster charging are not listed. */
+/** By passive id, from the passive's text. Chances are averages. Critical hits, weather, terrain, damage fields and faster charging are not listed. */
 const RULES: Readonly<Record<number, Rule>> = {
   12020101: { on: 'move', slots: 0.2 }, 12020102: { on: 'move', slots: 0.3 }, 12020103: { on: 'move', slots: 0.4 },
   12020104: { on: 'move', slots: 0.5 }, 12020105: { on: 'move', slots: 0.6 }, 12020109: { on: 'move', slots: 1 },
@@ -52,8 +57,21 @@ const RULES: Readonly<Record<number, Rule>> = {
   17060709: { on: 'status-move', free: 'user' }, 17061409: { on: 'attack', free: 'user', against: ['poisoned', 'badly poisoned'] },
   17064009: { on: 'attack', free: 'user', against: ['paralyzed'] }, 17066909: { on: 'attack', free: 'user', against: ['restrained'] },
   17067809: { on: 'attack', free: 'user', against: STATUS }, 17073209: { on: 'attack', free: 'user', circle: true },
+  17068109: { on: 'trainer-move', free: 'team' }, 17046309: { on: 'trainer-move', free: 'user' }, 17078109: { on: 'attack', free: 'user', field: 'Grassy Terrain' },
+  17076309: { on: 'attack', free: 'user', zone: 'Steel Zone' }, 17079009: { on: 'attack', free: 'user', zone: 'Ground Zone' },
+  17087509: { on: 'attack', free: 'user', zone: 'Fighting Zone' }, 17098109: { on: 'attack', free: 'user', zone: 'Ice Zone' },
   17080909: { on: 'attack', free: 'user', against: ['burned'] }, 17082709: { on: 'move', free: 'team' }, 17086609: { on: 'attack', free: 'user', against: INTERFERED },
 };
+
+/** Free moves that the move's own text gives without a condition ("Applies the Free Move Next effect to all allied sync pairs."). */
+function freeByMove(pair: StructuredPair, action: PlannerAction, team: readonly string[]): string[] {
+  const id = Number(action.id.split('@')[0]);
+  const move = pair.moves.find((entry) => entry.id === id) ?? pair.inBattleMoves?.find((entry) => entry.move.id === id)?.move;
+  const target = /(?:^|\. |\n)Applies the Free Move Next effect to (the user|an ally|all allied sync pairs)\./.exec((move?.description ?? '').replaceAll('\u00a0', ' '))?.[1];
+  if (!target) return [];
+  if (target === 'all allied sync pairs') return [...team];
+  return [target === 'the user' ? pair.id : action.targetPairId ?? pair.id];
+}
 
 function rulesOf(build: PairBuildSelection, lookup: MechanicsLookup, parts: ReadonlyMap<number, readonly number[]>): Rule[] {
   const found: Array<{ id: number; moveId?: number }> = [...build.pair.passiveSkillIds, ...superawakeningBonuses(build).passiveSkillIds].map((id) => ({ id }));
@@ -87,14 +105,19 @@ export function gaugeGains(lookup: MechanicsLookup, passives: ReadonlyArray<{ id
     const conditions = before.enemies.flatMap((enemy) => enemy.fainted ? [] : enemy.conditions.map((condition) => condition.toLowerCase()));
     for (const rule of rulesFor(actor)) {
       const happens = rule.on === 'sync' ? action.kind === 'sync'
+        : rule.on === 'trainer-move' ? action.kind === 'trainer-move'
         : action.kind === 'move' && (rule.on === 'move' || (rule.on === 'attack' ? Boolean(action.damageCategory) : rule.on === 'status-move' && !action.damageCategory));
       if (!happens || (rule.first && state.syncsUsed > 0)) continue;
       if (rule.moveId !== undefined && rule.moveId !== Number(action.id.split('@')[0])) continue;
       if (rule.against && !rule.against.some((condition) => conditions.includes(condition))) continue;
       if (rule.circle && !before.battle.fields.some((field) => field.kind === 'circle')) continue;
+      if (rule.field && !before.battle.fields.some((field) => field.id.endsWith(rule.field!))) continue;
+      if (rule.zone && !before.battle.fields.some((field) => field.kind === 'zone' && field.id === rule.zone)) continue;
       gain.slots += (rule.slots ?? 0) * (rule.perAlly ? team.length : 1);
       if (rule.free) gain.freeNext.push(...(rule.free === 'team' ? team : [actor.pair.id]));
     }
+    // Trainer moves too, such as Arc Suit Brock's Rock-Hard Bond!.
+    if (action.kind !== 'sync') gain.freeNext.push(...freeByMove(actor.pair, action, team));
     return gain;
   };
 }

@@ -107,6 +107,7 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   grid cells give back. The battle engine ignores those passives, so without it an attack such as Arc Suit Blue's Sacred Hurricane (four slots,
   two back with its grid) costs twice too much, and the team came out at 24M where recorded runs did 38 to 40M; with it one quick search gives
   38M. Chances count as averages. Faster charging (`… Acceleration`) and critical-hit conditions are not in it. The search doesn't use it unless asked.
+  With it, use `gaugeInTime(seconds, true)` (12, 25 and 37): the recorded runs had free moves too, which the other budget counts as paid.
 - The 9,999,999 cap counts for the damage done, not only for the number shown: the hits of the C15 run add up to its score only with it.
   So power beyond the cap is wasted, and an attack on three targets is worth more than its number suggests.
 

@@ -10,8 +10,9 @@ import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, ene
   type ActionDamageContext, type EnemyTarget } from './action-damage.js';
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
   applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
-  mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
+  mpRefreshOutcomes, recordMoveMaximums, withCondition } from './battle-state.js';
 import { actionMoveId, mechanicsForMove } from './bound-mechanics.js';
+import { activeMechanics } from './forms.js';
 import { withMinimumHits } from './multistrike.js';
 import { effectiveProcChance, moveStatDropMultiplier, upgradesPoison } from './proc-chance.js';
 import { readMoveText, textInForm } from './move-text.js';
@@ -264,7 +265,7 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     && (m.moves === 'all' || action.pokemonStatusMove === true));
   const allIds = aliveEnemies(s).map((enemy) => enemy.id);
   const actor = s.battle.pairStates[action.actorPairId];
-  const own = moveOutcomes(action, s.builds, s.mechanicsByPair, actor?.form)
+  const own = moveOutcomes(action, s.builds, activeMechanics(s.battle, s.mechanicsByPair), actor?.form)
     .filter((outcome) => !outcome.firstUseOnly || !actor?.actionUses[action.id.split('@')[0]!]);
   const procs = own.flatMap((outcome): OutcomeOption[] => spread(outcome)
     ? allIds.map((id) => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label} (spread)`, enemyId: id }))
@@ -323,7 +324,7 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
       ...s.battle.opponentBreaks?.[enemy.id], [outcome.apply.category]: { multiplier: MOVE_BREAK.multiplier, remainingMoves: MOVE_BREAK.opponentMoves } } };
     else {
       const condition = outcome.apply.condition === 'Poisoned' && upgradesPoison(s.mechanicsByPair) ? 'Badly Poisoned' : outcome.apply.condition;
-      if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition);
+      enemy.conditions = withCondition(enemy.conditions, condition);
     }
   }
   writeEnemies(s);

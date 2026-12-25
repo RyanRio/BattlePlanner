@@ -7,6 +7,14 @@ import { actionMoveId, mechanicsDuringAction, mechanicsForMove } from './bound-m
 import { pickedHits } from './multistrike.js';
 import { activeMechanics, formBeforeAction, formKindOf, megaFormOf } from './forms.js';
 
+const STATUS_CONDITIONS = ['poisoned', 'badly poisoned', 'burned', 'paralyzed', 'asleep', 'frozen'];
+/** An opponent's conditions after it gets another one. One status at a time: a target that already has a status keeps it. */
+export function withCondition(current: readonly string[], condition: string): string[] {
+  const has = current.map((c) => c.trim().toLowerCase()), added = condition.trim().toLowerCase();
+  const blocked = has.includes(added) || STATUS_CONDITIONS.includes(added) && has.some((c) => STATUS_CONDITIONS.includes(c));
+  return blocked ? [...current] : [...current, condition];
+}
+
 export interface CombatantMechanics {
   pairId: string;
   themes: string[];
@@ -1508,16 +1516,11 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       if (!opponents.all.length) throw new Error('Opponent effects from mechanic specs require an explicit opponent target.');
       // Same spelling as the simulator's condition checkboxes ("Flinching"); conditions compare case-insensitively.
       const label = effect.condition.split(' ').map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ');
-      const statuses = ['poisoned', 'badly poisoned', 'burned', 'paralyzed', 'asleep', 'frozen'];
-      const isStatus = statuses.includes(effect.condition);
       state.opponentConditions = { ...state.opponentConditions };
       for (const target of effect.target === 'all-opponents' ? opponents.all : opponents.hit) {
         if (target.conditionImmunities?.includes(effect.condition)) continue;
         const current = state.opponentConditions[target.targetId] ?? [...(target.conditions ?? [])];
-        const has = (c: string) => c.trim().toLowerCase() === effect.condition;
-        // One status at a time: a target that already has a status keeps it.
-        const blocked = isStatus && current.some((c) => statuses.includes(c.trim().toLowerCase()));
-        state.opponentConditions[target.targetId] = current.some(has) || blocked ? current : [...current, label];
+        state.opponentConditions[target.targetId] = withCondition(current, label);
       }
       return;
     }

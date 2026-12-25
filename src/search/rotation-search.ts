@@ -5,6 +5,7 @@
 import type { PlannerAction } from '../domain/battle-state.js';
 import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { aliveEnemies, commitAction, damagePreview, defaultSelection, previewAction, type BattleSession } from '../engine/battle-session.js';
+import { activeMechanics } from '../engine/forms.js';
 import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
 
 /** The game's cap on one hit's damage to one opponent. */
@@ -55,6 +56,8 @@ export interface RotationSearchOptions {
 }
 export interface RotationStep {
   action: PlannerAction; damage: number[]; gauge: number;
+  /** The MP refresh this use may bring (its id depends on the user's form at that moment). */
+  refresh?: { id: string; chance: number };
   /** Chance outcomes the order counts on (MP refreshes), as commitAction's `selected`, with their chance. */
   lucky?: { id: string; chance: number };
 }
@@ -109,15 +112,13 @@ function spentOtherwise(node: Node, action: PlannerAction): boolean {
 /** The latest use of this move that can have brought its MP back, when the order may still count on luck; -1 if there is none. */
 function refreshedBy(node: Node, action: PlannerAction, luck: number): number {
   if (node.luck >= luck || !action.maximumUses || usesLeft(node.s, action) > 0 || spentOtherwise(node, action)) return -1;
-  if (!mpRefreshOutcomes(action, node.s.mechanicsByPair.get(action.actorPairId) ?? []).length) return -1;
-  return node.steps.reduce((last, step, index) => step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
+  return node.steps.reduce((last, step, index) => step.refresh && step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
 }
 
 /** The node with one MP back for a move without any, from a refresh on an earlier use. */
 function withRefresh(node: Node, action: PlannerAction, at: number): Node {
   const { s } = node, state = s.battle.pairStates[action.actorPairId]!, used = node.steps[at]!;
-  const { id, chance } = mpRefreshOutcomes(used.action, s.mechanicsByPair.get(action.actorPairId) ?? [])[0]!;
-  return { ...node, luck: node.luck + 1, steps: node.steps.map((step, index) => (index === at ? { ...used, lucky: { id, chance } } : step)),
+  return { ...node, luck: node.luck + 1, steps: node.steps.map((step, index) => (index === at ? { ...used, lucky: used.refresh! } : step)),
     s: { ...s, battle: { ...s.battle, pairStates: { ...s.battle.pairStates, [action.actorPairId]: { ...state, remainingUses: { ...state.remainingUses, [moveKey(action)]: 1 } } } } } };
 }
 
@@ -143,7 +144,8 @@ const allActions = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).lengt
   .map((action) => action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action);
 
 /** One step, without keeping the battle's history (the search only needs the state). */
-function step(node: Node, action: PlannerAction, { enemyHp: hp, settle, maxActions, secondsPerAction }: RotationSearchOptions): Node {
+function step(node: Node, action: PlannerAction, options: RotationSearchOptions): Node {
+  const { enemyHp: hp, settle, maxActions, secondsPerAction } = options;
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: secondsPerAction ?? 0, record: false });
   const damage = damageOf(node.s, preview);
@@ -151,7 +153,8 @@ function step(node: Node, action: PlannerAction, { enemyHp: hp, settle, maxActio
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
   const after: BattleSession = { ...committed, battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const s = settle ? settle(after, perEnemy) : after;
-  const steps = [...node.steps, { action, damage, gauge }], total = credited(perEnemy, hp);
+  const refresh = options.luck ? mpRefreshOutcomes(action, activeMechanics(node.s.battle, node.s.mechanicsByPair).get(action.actorPairId) ?? [])[0] : undefined;
+  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}) }], total = credited(perEnemy, hp);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: node.gauge + gauge, promise: 0, luck: node.luck };
 }

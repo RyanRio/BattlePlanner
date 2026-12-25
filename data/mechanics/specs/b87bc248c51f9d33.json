@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b87bc248c51f9d33",
+  "passives": [
+    {
+      "id": 18119504,
+      "name": "S-Move: User Defense ↓ & Sp. Def ↓ 4",
+      "text": "Lowers the user’s Defense and Sp. Def by four stat ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the user's Defense and Sp. Def by four stat ranks after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "value": -4
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "value": -4
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

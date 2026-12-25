@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9acf164d8a99d653",
+  "passives": [
+    {
+      "id": 17044204,
+      "name": "Super Infliction 4",
+      "text": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

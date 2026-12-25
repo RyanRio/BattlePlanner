@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "711dabf537ff27dc",
+  "passives": [
+    {
+      "id": 18040301,
+      "name": "Amped Up 1",
+      "text": "Raises the user’s Speed by one stat rank when it lands a critical hit."
+    },
+    {
+      "id": 18040302,
+      "name": "Amped Up 2",
+      "text": "Raises the user’s Speed by two stat ranks when it lands a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Speed by one stat rank when it lands a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

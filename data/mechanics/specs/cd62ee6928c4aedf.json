@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cd62ee6928c4aedf",
+  "passives": [
+    {
+      "id": 18092009,
+      "name": "Team Riposte 9",
+      "text": "Raises the Attack of all allied sync pairs by one stat rank when the user nullifies an opponent’s move while in a defensive posture."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack of all allied sync pairs by one stat rank when the user nullifies an opponent's move while in a defensive posture.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "nullified"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

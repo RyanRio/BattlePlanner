@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1be976467c5cfa46",
+  "passives": [
+    {
+      "id": 19028309,
+      "name": "Move: No Stat ↑ on Field 9",
+      "text": "Applies the No Stat Increases effect to the opponents’ field of play when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the No Stat Increases effect to the opponents' field of play when the user's move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-opponent-field-effect",
+            "id": "No Stat Increases"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

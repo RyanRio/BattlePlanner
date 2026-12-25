@@ -1,0 +1,82 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "efe68350c0739ac5",
+  "passives": [
+    {
+      "id": 99019501,
+      "name": "Inbound Train Announcement",
+      "text": "Reduces the user’s sync move countdown by two when its max move targeting an opponent that is affected by a status condition is successful. Increases the user’s Special Moves ↑ Next effect by two ranks when its max move targeting an opponent that is flinching, confused, or trapped is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by two when its max move targeting an opponent that is affected by a status condition is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned",
+              "paralyzed",
+              "frozen",
+              "poisoned",
+              "badly poisoned",
+              "asleep"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by two ranks when its max move targeting an opponent that is flinching, confused, or trapped is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "flinching",
+              "confused",
+              "trapped"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

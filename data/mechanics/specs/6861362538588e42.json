@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6861362538588e42",
+  "passives": [
+    {
+      "id": 15011001,
+      "name": "Block and Lunge 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when the user nullifies an opponent’s move while in a defensive posture."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user's sync move countdown by one when the user nullifies an opponent's move while in a defensive posture.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "nullified"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5010be558d661bc8",
+  "passives": [
+    {
+      "id": 18103109,
+      "name": "Weakening Fire 9",
+      "text": "Lowers the target’s Attack by one stat rank when the user’s Fire-type move against the target is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack by one stat rank when the user's Fire-type move against the target is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "moveType": "Fire"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

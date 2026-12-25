@@ -1,0 +1,85 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "811ba439a2a21cbc",
+  "passives": [
+    {
+      "id": 18042702,
+      "name": "Supercharger 2",
+      "text": "Has a chance (30%) of raising the user’s Attack or Sp. Atk—or both—by one stat rank when its move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of raising the user's Attack or Sp. Atk—or both—by one stat rank when its move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "raise-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "self"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

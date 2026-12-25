@@ -1,0 +1,63 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8a418d940370851f",
+  "passives": [
+    {
+      "id": 17075809,
+      "name": "S-Move/Max Move: Physical Boost ↑2 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks after using its sync move or max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks after using its sync move or max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks after using its sync move or max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e067ae6033d3c322",
+  "passives": [
+    {
+      "id": 23010903,
+      "name": "Fortify 3",
+      "text": "The user’s Defense and Sp. Def increase 30% when its remaining HP is at half or below."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Defense and Sp. Def increase 30% when its remaining HP is at half or below.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-range",
+            "max": 50
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "defense",
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

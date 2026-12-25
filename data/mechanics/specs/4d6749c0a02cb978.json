@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4d6749c0a02cb978",
+  "passives": [
+    {
+      "id": 17077601,
+      "name": "Max Move Hit: Same-Type Rebuff ↓ 1",
+      "text": "Lowers the opponent’s Type Rebuff by one rank when the user’s max move targeting that opponent is successful. The Type Rebuff lowered is the same type as the max move used."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the opponent's Type Rebuff by one rank when the user's max move targeting that opponent is successful. The Type Rebuff lowered is the same type as the max move used.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "move-type",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

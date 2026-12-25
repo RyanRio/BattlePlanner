@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "823ee8cf5eeee6cf",
+  "passives": [
+    {
+      "id": 15010901,
+      "name": "Queue Cutter 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when an opponent’s attack move targeting the user misses."
+    },
+    {
+      "id": 15010902,
+      "name": "Queue Cutter 2",
+      "text": "Has a chance (30%) of reducing the user’s sync move countdown by one when an opponent’s attack move targeting the user misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user's sync move countdown by one when an opponent's attack move targeting the user misses.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "missed"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

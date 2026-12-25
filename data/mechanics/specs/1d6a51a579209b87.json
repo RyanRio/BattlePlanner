@@ -1,0 +1,100 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1d6a51a579209b87",
+  "passives": [
+    {
+      "id": 18090602,
+      "name": "Lucky Entry 2",
+      "text": "Raises one of the user’s following stats by two stat ranks at random when it enters a battle: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises one of the user's following stats by two stat ranks at random when it enters a battle: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "self"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

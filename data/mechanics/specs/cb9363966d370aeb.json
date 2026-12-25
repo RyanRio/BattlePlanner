@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cb9363966d370aeb",
+  "passives": [
+    {
+      "id": 18020801,
+      "name": "Steady Aim",
+      "text": "Critical-hit rate cannot be lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Critical-hit rate cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

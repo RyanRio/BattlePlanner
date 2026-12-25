@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "72d4ff34f758ab67",
+  "passives": [
+    {
+      "id": 18103709,
+      "name": "Team Dauntless Defender 9",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user nullifies an opponent’s move while in a defensive posture."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user nullifies an opponent's move while in a defensive posture.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "nullified"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

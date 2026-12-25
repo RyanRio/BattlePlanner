@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d3b2c7f0212c926c",
+  "passives": [
+    {
+      "id": 13011703,
+      "name": "Confusion Boon 3",
+      "text": "Powers up the user’s moves when it is confused."
+    },
+    {
+      "id": 13011705,
+      "name": "Confusion Boon 5",
+      "text": "Powers up the user’s moves when it is confused."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when it is confused.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-interference-any",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "13011703": 0.3,
+              "13011705": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

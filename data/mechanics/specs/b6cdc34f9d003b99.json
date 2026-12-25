@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b6cdc34f9d003b99",
+  "passives": [
+    {
+      "id": 18095904,
+      "name": "Mind Afflicter 4",
+      "text": "Has a chance (50%) of lowering the Sp. Atk of all opposing sync pairs by one stat rank when a status move used by the user’s Pokémon is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of lowering the Sp. Atk of all opposing sync pairs by one stat rank when a status move used by the user's Pokémon is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

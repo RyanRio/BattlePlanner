@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "53d886d16477c729",
+  "passives": [
+    {
+      "id": 18096504,
+      "name": "Team Smart Infliction 4",
+      "text": "Has a chance (50%) of raising the Sp. Atk of all allied sync pairs by one stat rank when the user’s Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the Sp. Atk of all allied sync pairs by one stat rank when the user's Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

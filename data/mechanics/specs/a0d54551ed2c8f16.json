@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a0d54551ed2c8f16",
+  "passives": [
+    {
+      "id": 17078809,
+      "name": "B-Move MP 0 & Non-B-Move Hit: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move (except its buddy move) is successful while the remaining MP for its buddy move is zero."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by one rank when its attack move (except its buddy move) is successful while the remaining MP for its buddy move is zero.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "excludeBuddyMove": true
+        },
+        "when": [
+          {
+            "kind": "buddy-move-mp-zero"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

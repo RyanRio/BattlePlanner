@@ -1,0 +1,79 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8af2ffcf7eb3c9f4",
+  "passives": [
+    {
+      "id": 18091009,
+      "name": "Team Shout 9",
+      "text": "Raises the Attack or Sp. Atk—or both—of all allied sync pairs by one stat rank when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack or Sp. Atk—or both—of all allied sync pairs by one stat rank when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "raise-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "all-allies"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "all-allies"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

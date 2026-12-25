@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "184d519b93386d0f",
+  "passives": [
+    {
+      "id": 13062605,
+      "name": "Hit: B-Move MP Recovery (32) 5",
+      "text": "Has a chance (60%) of restoring 32 MP of the user’s buddy move when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (60%) of restoring 32 MP of the user's buddy move when its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

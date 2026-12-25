@@ -1,0 +1,30 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f3f8d1711141e751",
+  "passives": [
+    {
+      "id": 18095201,
+      "name": "Downside Up",
+      "text": "When the user’s stats would be lowered, raises the user’s stats by the same amount instead."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's stats would be lowered, raises the user's stats by the same amount instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "stat-drop-flip"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

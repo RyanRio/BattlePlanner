@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7382d4ffbb825d93",
+  "passives": [
+    {
+      "id": 18070109,
+      "name": "Power Siphon 9",
+      "text": "Lowers the Attack of an opponent that attacked the user by one stat rank and raises the user’s Attack by the same amount when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack of an opponent that attacked the user by one stat rank and raises the user's Attack by the same amount when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

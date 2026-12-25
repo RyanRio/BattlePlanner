@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c2b914597d1ed46b",
+  "passives": [
+    {
+      "id": 17045201,
+      "name": "Tenacity 1",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move misses."
+    },
+    {
+      "id": 17045203,
+      "name": "Tenacity 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when its attack move misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when its attack move misses.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "observed",
+            "what": "user-misses"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

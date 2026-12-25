@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ab24087f08ff1a05",
+  "passives": [
+    {
+      "id": 13024305,
+      "name": "EX Rain: Fire P-, S-, Max Moves DR 5",
+      "text": "Reduces the following Fire-type damage the user takes when the weather is EX rainy: - Moves - Sync moves - Max moves"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the following Fire-type damage the user takes when the weather is EX rainy: - Moves - Sync moves - Max moves",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

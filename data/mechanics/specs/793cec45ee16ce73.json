@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "793cec45ee16ce73",
+  "passives": [
+    {
+      "id": 18010205,
+      "name": "Trained Body 5",
+      "text": "When the user’s Defense is lowered, mitigates the reduction of Defense."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's Defense is lowered, mitigates the reduction of Defense.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5b06fcee4355b930",
+  "passives": [
+    {
+      "id": 99011401,
+      "name": "Ash’s Passion",
+      "text": "Powers up the user’s Thunder. Decreases the amount of move gauge slots the user needs to use Thunder by one. The user’s Thunder never misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's Thunder.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-power-multiplier",
+          "multiplier": {
+            "source": "pomatools",
+            "ref": "app bundle special passives, SpecialMulti (PoMaTools, 2026-12-25); not checked in game",
+            "value": 1.3
+          },
+          "moveIds": [
+            87
+          ]
+        }
+      }
+    },
+    {
+      "quote": "Decreases the amount of move gauge slots the user needs to use Thunder by one.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "The user's Thunder never misses.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

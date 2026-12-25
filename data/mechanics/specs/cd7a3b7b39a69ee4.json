@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cd7a3b7b39a69ee4",
+  "passives": [
+    {
+      "id": 18043601,
+      "name": "Eagle Eye 1",
+      "text": "Has a chance (20%) of raising the user’s critical-hit rate by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18043602,
+      "name": "Eagle Eye 2",
+      "text": "Has a chance (30%) of raising the user’s critical-hit rate by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18043603,
+      "name": "Eagle Eye 3",
+      "text": "Has a chance (40%) of raising the user’s critical-hit rate by one stat rank when its Pokémon uses a move."
+    },
+    {
+      "id": 18043604,
+      "name": "Eagle Eye 4",
+      "text": "Has a chance (50%) of raising the user’s critical-hit rate by one stat rank when its Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the user's critical-hit rate by one stat rank when its Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

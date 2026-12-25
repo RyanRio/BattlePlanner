@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6b793dc53402f9ca",
+  "passives": [
+    {
+      "id": 17049602,
+      "name": "Hot to the Touch 2",
+      "text": "Has a chance (30%) of leaving an opponent that attacked the user burned when the user is hit by an attack move."
+    },
+    {
+      "id": 17049604,
+      "name": "Hot to the Touch 4",
+      "text": "Has a chance (50%) of leaving an opponent that attacked the user burned when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of leaving an opponent that attacked the user burned when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "burned",
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

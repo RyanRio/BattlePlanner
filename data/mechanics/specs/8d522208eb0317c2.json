@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8d522208eb0317c2",
+  "passives": [
+    {
+      "id": 99027301,
+      "name": "High Risk, High Return",
+      "text": "Grants all of the following effects the first time the user’s sync move is used each battle: Applies the Damage Guard Next effect to the user. Increases the user’s Physical Moves ↑ Next effect by six ranks. The user takes damage equal to 60% of its remaining HP."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Damage Guard Next effect to the user.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Grants all of the following effects the first time the user's sync move is used each battle: Applies the Damage Guard Next effect to the user. Increases the user's Physical Moves ↑ Next effect by six ranks. The user takes damage equal to 60% of its remaining HP.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "The user takes damage equal to 60% of its remaining HP.",
+      "ignored": {
+        "category": "healing",
+        "reason": "The user's HP changes are recorded by the player."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

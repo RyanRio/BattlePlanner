@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6b35a3351ee0e1d6",
+  "passives": [
+    {
+      "id": 99016701,
+      "name": "Rules of the Enchanted Land",
+      "text": "The user’s Defense and Sp. Def increase 20% when effects that apply only to the allied field of play are in effect. Extends the duration of the Critical-Hit Defense effect when the Critical-Hit Defense effect is applied to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Defense and Sp. Def increase 20% when effects that apply only to the allied field of play are in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "allied-field-effect",
+            "id": "any"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "defense",
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.2
+          }
+        }
+      }
+    },
+    {
+      "quote": "Extends the duration of the Critical-Hit Defense effect when the Critical-Hit Defense effect is applied to the allied field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

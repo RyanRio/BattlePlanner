@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "91b6ad63d98eba3b",
+  "passives": [
+    {
+      "id": 17073109,
+      "name": "Hit: “Berry” MP ↓ & Special Boost ↑3 9",
+      "text": "Reduces MP by one for the user’s moves that have the Berry effect tag and increases its Special Moves ↑ Next effect by three ranks when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces MP by one for the user's moves that have the Berry effect tag and increases its Special Moves ↑ Next effect by three ranks when its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "moves-mp",
+            "moves": "berry",
+            "state": "left"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-moves-mp",
+            "moves": "berry",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

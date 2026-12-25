@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4d36ecc1b106a868",
+  "passives": [
+    {
+      "id": 13013604,
+      "name": "HP Trade-Off 4",
+      "text": "The smaller the user’s percentage of remaining HP, the more it powers up the user’s moves."
+    },
+    {
+      "id": 13013605,
+      "name": "HP Trade-Off 5",
+      "text": "The smaller the user’s percentage of remaining HP, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The smaller the user's percentage of remaining HP, the more it powers up the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "hp-scaled-damage-boost",
+          "scope": "move",
+          "direction": "lower",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json HPScaling, rank × 5% (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "13013604": 0.2,
+              "13013605": 0.25
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

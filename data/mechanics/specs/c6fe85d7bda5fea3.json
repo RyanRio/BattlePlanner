@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c6fe85d7bda5fea3",
+  "passives": [
+    {
+      "id": 99036101,
+      "name": "Appetizing Super-Spicy Cooking",
+      "text": "Reduces MP by one for the user’s moves that have the Berry effect tag and reduces its sync move countdown by one after your team’s sync pair uses their sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces MP by one for the user's moves that have the Berry effect tag and reduces its sync move countdown by one after your team's sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "moves-mp",
+            "moves": "berry",
+            "state": "left"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-moves-mp",
+            "moves": "berry",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

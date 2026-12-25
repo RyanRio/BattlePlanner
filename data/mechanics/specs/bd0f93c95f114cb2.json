@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bd0f93c95f114cb2",
+  "passives": [
+    {
+      "id": 13061609,
+      "name": "B-Move: Restore T-Move MP 9",
+      "text": "Restores one MP for the user’s Trainer when it uses a buddy move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's Trainer when it uses a buddy move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "buddyMove": true,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "trainer-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

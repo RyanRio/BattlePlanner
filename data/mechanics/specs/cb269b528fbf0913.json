@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cb269b528fbf0913",
+  "passives": [
+    {
+      "id": 17072801,
+      "name": "Ally Faints: Physical Boost 1",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when an ally faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when an ally faints.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "fainted",
+          "by": "other-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

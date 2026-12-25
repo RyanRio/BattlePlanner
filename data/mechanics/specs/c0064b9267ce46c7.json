@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c0064b9267ce46c7",
+  "passives": [
+    {
+      "id": 18100909,
+      "name": "Tripping Strike 9",
+      "text": "Lowers the target’s Speed by one stat rank when the user’s attack move against it hits. If the move has the Multistrike effect tag, lowers the target’s Speed by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Speed by one stat rank when the user's attack move against it hits. If the move has the Multistrike effect tag, lowers the target's Speed by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

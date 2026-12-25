@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4ebf7950ac8e2ba1",
+  "passives": [
+    {
+      "id": 13014201,
+      "name": "Power Loving",
+      "text": "The more the target’s stats are lowered, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the target's stats are lowered, the more it powers up the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "total-rank-scaled-damage-boost",
+          "scope": "move",
+          "subject": "target",
+          "direction": "lowered"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c4f7423bc36e693d",
+  "passives": [
+    {
+      "id": 16020301,
+      "name": "Sync Heal Refill 1",
+      "text": "Restores one MP for the user’s moves that have the heals effect tag the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's moves that have the heals effect tag the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "heals-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

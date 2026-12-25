@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "98dc4027cb512614",
+  "passives": [
+    {
+      "id": 99016101,
+      "name": "Top Champion’s Radiance",
+      "text": "Charges the user’s move gauge by one when its attack move hits. Increases the user’s Physical Moves ↑ Next effect by one rank when its attack move hits."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by one when its attack move hits.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when its attack move hits.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

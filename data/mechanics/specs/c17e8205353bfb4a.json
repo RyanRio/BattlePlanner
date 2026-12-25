@@ -1,0 +1,70 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c17e8205353bfb4a",
+  "passives": [
+    {
+      "id": 99019901,
+      "name": "Giovanni’s Greed",
+      "text": "When a status move used by the user’s Pokémon raises its stats only, raises the same stats by the same amount for all allied sync pairs instead. When an ally’s stat is raised by a status move used by the user’s Pokémon, it is raised by three times the stat ranks. Increases the Sync Move ↑ Next effect of all allied sync pairs by two ranks when the user’s Pokémon uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When a status move used by the user's Pokémon raises its stats only, raises the same stats by the same amount for all allied sync pairs instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "share-own-stat-raises"
+        }
+      }
+    },
+    {
+      "quote": "When an ally's stat is raised by a status move used by the user's Pokémon, it is raised by three times the stat ranks.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "stat-raise-multiplier",
+          "source": "user-status-moves",
+          "multiplier": {
+            "source": "text",
+            "value": 3
+          }
+        }
+      }
+    },
+    {
+      "quote": "Increases the Sync Move ↑ Next effect of all allied sync pairs by two ranks when the user's Pokémon uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

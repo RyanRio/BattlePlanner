@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e392ea2d73604b38",
+  "passives": [
+    {
+      "id": 23010301,
+      "name": "Weird Shield",
+      "text": "The user’s Sp. Def increases 50% when the terrain is Psychic Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Sp. Def increases 50% when the terrain is Psychic Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Psychic"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

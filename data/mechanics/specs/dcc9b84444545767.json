@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dcc9b84444545767",
+  "passives": [
+    {
+      "id": 16030203,
+      "name": "MG → On Field: Team S-Moves ↑ 3",
+      "text": "Powers up the sync moves of all allied sync pairs when the Move Gauge Acceleration effect applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the sync moves of all allied sync pairs when the Move Gauge Acceleration effect applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-field-effect",
+            "id": "Move Gauge Acceleration"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

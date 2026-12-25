@@ -1,0 +1,35 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b511886ad4a7031d",
+  "passives": [
+    {
+      "id": 17041201,
+      "name": "Burst In",
+      "text": "Applies the Critical Hit Next effect to the user when it enters a battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Critical Hit Next effect to the user when it enters a battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-critical-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

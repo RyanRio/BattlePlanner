@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7bb471f44b3d898f",
+  "passives": [
+    {
+      "id": 17042304,
+      "name": "Move on Opp: Sleep 4",
+      "text": "Has a chance (50%) of putting the target to sleep when the user’s move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of putting the target to sleep when the user's move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "asleep",
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

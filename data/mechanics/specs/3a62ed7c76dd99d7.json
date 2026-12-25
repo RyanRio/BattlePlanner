@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3a62ed7c76dd99d7",
+  "passives": [
+    {
+      "id": 18080204,
+      "name": "Stat Reboot 4",
+      "text": "Has a chance (50%) of returning the user’s lowered stats to normal when it is in a pinch. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of returning the user's lowered stats to normal when it is in a pinch. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reset-lowered-stats"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "limit": {
+          "perBattle": 1,
+          "countsActivations": true
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

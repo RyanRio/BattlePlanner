@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b1e0350e1406dfdd",
+  "passives": [
+    {
+      "id": 18030201,
+      "name": "Benefactor",
+      "text": "Transfers this sync pair’s stat increases to the sync pair that will switch in when this sync pair switches out."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Transfers this sync pair's stat increases to the sync pair that will switch in when this sync pair switches out.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Switching sync pairs in and out is not simulated."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "161d4099cd219e3a",
+  "passives": [
+    {
+      "id": 18114601,
+      "name": "1st S-Move on Opp: Stat Ranks ↓ ×2",
+      "text": "If the target’s stats are lowered, the amount of decrease is doubled the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "If the target's stats are lowered, the amount of decrease is doubled the first time the user's sync move targeting the opponent is successful each battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "double-lowered-stats",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

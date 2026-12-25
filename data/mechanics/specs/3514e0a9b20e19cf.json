@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3514e0a9b20e19cf",
+  "passives": [
+    {
+      "id": 15010501,
+      "name": "Leg Up 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when it enters a battle. This effect can activate only once per battle."
+    },
+    {
+      "id": 15010502,
+      "name": "Leg Up 2",
+      "text": "Has a chance (30%) of reducing the user’s sync move countdown by one when it enters a battle. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user's sync move countdown by one when it enters a battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        },
+        "limit": {
+          "perBattle": 1,
+          "countsActivations": true
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

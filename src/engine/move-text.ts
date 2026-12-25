@@ -111,11 +111,13 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
     }
     m = sentence.match(new RegExp(`^Applies the Supereffective ↑ Next effect to (?:the )?${TARGETS}\\.$`, 'i'));
     if (m) return [{ kind: 'grant-super-effective-up-next', target: targetOf(m[1]!) }];
+    m = sentence.match(new RegExp(`^Applies the Critical Hit Next effect to (?:the )?${TARGETS}\\.$`, 'i'));
+    if (m) return [{ kind: 'grant-critical-next', target: targetOf(m[1]!) }];
     m = sentence.match(/^Applies (.+) to the allied field of play\.$/i);
     if (m) {
       const parts = m[1]!.split(/,\s*and\s+|,\s*|\s+and\s+/);
       if (parts.every((part) => /^\w+ Circle \(\w+\)$/.test(part))) return parts.map((id) => field({ kind: 'circle', id }));
-      const effect = m[1]!.match(/^the ((?:Physical|Special) Damage Reduction) effect$/i);
+      const effect = m[1]!.match(/^the ((?:Physical|Special) Damage Reduction|Move Gauge Acceleration) effect$/i);
       return effect ? [field({ kind: 'effect', id: effect[1]! })] : null;
     }
     m = sentence.match(/^Applies (\w+ Damage Field) to the opponents?’s? field of play\.$/i);

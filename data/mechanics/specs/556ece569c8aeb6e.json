@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "556ece569c8aeb6e",
+  "passives": [
+    {
+      "id": 17047104,
+      "name": "Super Command 4",
+      "text": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

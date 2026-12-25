@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0aec78013bbe188a",
+  "passives": [
+    {
+      "id": 13016701,
+      "name": "Added Insult",
+      "text": "The more the target’s Sp. Atk and Sp. Def are lowered, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the target's Sp. Atk and Sp. Def are lowered, the more it powers up the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "rank-scaled-damage-boost",
+          "scope": "move",
+          "subject": "target",
+          "stat": "specialAttack",
+          "direction": "lowered",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app bundle SINGLE_STAT_MOVE_MULTIPLIERS  (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.05
+          }
+        }
+      }
+    },
+    {
+      "quote": "The more the target's Sp. Atk and Sp. Def are lowered, the more it powers up the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "rank-scaled-damage-boost",
+          "scope": "move",
+          "subject": "target",
+          "stat": "specialDefense",
+          "direction": "lowered",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app bundle SINGLE_STAT_MOVE_MULTIPLIERS  (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.05
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

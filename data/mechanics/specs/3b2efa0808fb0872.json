@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3b2efa0808fb0872",
+  "passives": [
+    {
+      "id": 23011101,
+      "name": "Weather Buff",
+      "text": "The user’s Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 30% when weather conditions are in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Attack, Defense, Sp. Atk, Sp. Def, and Speed increase 30% when weather conditions are in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "any"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "attack",
+            "defense",
+            "specialAttack",
+            "specialDefense",
+            "speed"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

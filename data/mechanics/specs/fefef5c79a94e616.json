@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fefef5c79a94e616",
+  "passives": [
+    {
+      "id": 18095804,
+      "name": "Might Afflicter 4",
+      "text": "Has a chance (50%) of lowering the Attack of all opposing sync pairs by one stat rank when a status move used by the user’s Pokémon is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of lowering the Attack of all opposing sync pairs by one stat rank when a status move used by the user's Pokémon is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a04abce71d7b885c",
+  "passives": [
+    {
+      "id": 99029801,
+      "name": "Memory Emulator",
+      "text": "Changes the type of the user’s move to that of a single target’s weakness when the user attacks with Hyper Beam Z."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Changes the type of the user's move to that of a single target's weakness when the user attacks with Hyper Beam Z.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-to-weakness",
+          "moveIds": [
+            6141
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

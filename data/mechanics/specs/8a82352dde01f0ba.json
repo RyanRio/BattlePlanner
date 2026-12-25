@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8a82352dde01f0ba",
+  "passives": [
+    {
+      "id": 18049806,
+      "name": "Critical Will 6",
+      "text": "Has a chance (70%) of raising the user’s Sp. Def by one stat rank when its move is a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (70%) of raising the user's Sp. Def by one stat rank when its move is a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

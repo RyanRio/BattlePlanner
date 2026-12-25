@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8bf1399045f1ea69",
+  "passives": [
+    {
+      "id": 19028901,
+      "name": "1st Time Half HP: Hail",
+      "text": "Causes a hailstorm the first time the user’s HP drops to half or below each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a hailstorm the first time the user's HP drops to half or below each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "hail"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

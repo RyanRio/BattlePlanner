@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "48f96d8035267553",
+  "passives": [
+    {
+      "id": 18041501,
+      "name": "Arresting Glare 1",
+      "text": "Has a chance (20%) of lowering the Speed of an opponent that attacked the user by one stat rank when the user is hit by a physical attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of lowering the Speed of an opponent that attacked the user by one stat rank when the user is hit by a physical attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self",
+          "category": "physical"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

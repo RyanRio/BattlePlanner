@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "72c322e4ddae92aa",
+  "passives": [
+    {
+      "id": 11015904,
+      "name": "Take P/S-Move Hit & Half HP: Use Berry & HP Recovery 4",
+      "text": "Reduces MP by one for the user’s moves that have the Berry effect tag and restores its HP by approximately 40% of its maximum HP when its HP is left at half or below after it is hit by an attack move or sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces MP by one for the user's moves that have the Berry effect tag and restores its HP by approximately 40% of its maximum HP when its HP is left at half or below after it is hit by an attack move or sync move.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

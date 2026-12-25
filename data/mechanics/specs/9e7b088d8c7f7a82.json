@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9e7b088d8c7f7a82",
+  "passives": [
+    {
+      "id": 13080602,
+      "name": "Not Super Effective: Moves ↑ 2",
+      "text": "Powers up the user’s moves that are not super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves that are not super effective.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "not-super-effective"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

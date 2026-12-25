@@ -1,0 +1,60 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f6a1c1aca869a9a9",
+  "passives": [
+    {
+      "id": 17067603,
+      "name": "Hit Poisoned Opp: Special Boost ↑1 3",
+      "text": "Has a chance (40%) of increasing the user’s Special Moves ↑ Next effect by one rank when its attack move is successful against a poisoned or badly poisoned opponent."
+    },
+    {
+      "id": 17067604,
+      "name": "Hit Poisoned Opp: Special Boost ↑1 4",
+      "text": "Has a chance (50%) of increasing the user’s Special Moves ↑ Next effect by one rank when its attack move is successful against a poisoned or badly poisoned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (40%) of increasing the user's Special Moves ↑ Next effect by one rank when its attack move is successful against a poisoned or badly poisoned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "poisoned",
+              "badly poisoned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

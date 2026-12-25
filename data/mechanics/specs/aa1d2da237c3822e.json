@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aa1d2da237c3822e",
+  "passives": [
+    {
+      "id": 17083709,
+      "name": "Take Hit: Trap Opponent 9",
+      "text": "Leaves an opponent that attacked the user trapped when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves an opponent that attacked the user trapped when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "trapped",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

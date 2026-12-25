@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "942b088e02045281",
+  "passives": [
+    {
+      "id": 17031209,
+      "name": "Friend Care 9",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, removes the flinching, confused, and trapped conditions from the allied sync pair affected by the move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's move targeting an allied sync pair (excluding field effects) is successful, removes the flinching, confused, and trapped conditions from the allied sync pair affected by the move.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

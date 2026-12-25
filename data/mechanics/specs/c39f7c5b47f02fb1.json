@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c39f7c5b47f02fb1",
+  "passives": [
+    {
+      "id": 16015101,
+      "name": "Critical Sync",
+      "text": "Except in certain circumstances, the user’s sync move lands as a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Except in certain circumstances, the user's sync move lands as a critical hit.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "guaranteed-critical",
+          "scope": "sync"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

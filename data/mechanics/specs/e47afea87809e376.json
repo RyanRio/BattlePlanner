@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e47afea87809e376",
+  "passives": [
+    {
+      "id": 18041001,
+      "name": "Indomitable 1",
+      "text": "Has a chance (20%) of raising the user’s Sp. Atk by one stat rank when any of its stats are lowered."
+    },
+    {
+      "id": 18041005,
+      "name": "Indomitable 5",
+      "text": "Has a chance (60%) of raising the user’s Sp. Atk by one stat rank when any of its stats are lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the user's Sp. Atk by one stat rank when any of its stats are lowered.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "stats-changed",
+          "by": "self",
+          "direction": "lowered"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6e8145df98794183",
+  "passives": [
+    {
+      "id": 11012801,
+      "name": "Spikemuth Grit",
+      "text": "Restores the user’s HP by approximately 40% of its maximum HP the first time its HP drops to half or below each battle. Increases the user’s Special Moves ↑ Next effect by three ranks the first time its HP drops to half or below each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores the user's HP by approximately 40% of its maximum HP the first time its HP drops to half or below each battle.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by three ranks the first time its HP drops to half or below each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 50
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

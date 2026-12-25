@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9ba786069007cd62",
+  "passives": [
+    {
+      "id": 15011809,
+      "name": "Risky Counter 9",
+      "text": "Reduces the user’s sync move countdown by one when its attack move, which was conducted after leaving the counterattacking posture by being hit by an attack move, is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by one when its attack move, which was conducted after leaving the counterattacking posture by being hit by an attack move, is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "observed",
+            "what": "after-posture-or-preparation"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

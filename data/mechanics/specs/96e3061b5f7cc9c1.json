@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "96e3061b5f7cc9c1",
+  "passives": [
+    {
+      "id": 13015401,
+      "name": "Healthy Power-Up 1",
+      "text": "Powers up moves when the user’s HP is full."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up moves when the user's HP is full.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-range",
+            "min": 100
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

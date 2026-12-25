@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "aff8c84ab546d478",
+  "passives": [
+    {
+      "id": 99022801,
+      "name": "Primordial Ocean of Myths",
+      "text": "Grants all of the following effects when the user’s Kyogre becomes Primal Kyogre: Reduces the user’s sync move countdown by three. Makes the weather EX rainy. Raises the user’s Sp. Atk by six stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user's Kyogre becomes Primal Kyogre: Reduces the user's sync move countdown by three. Makes the weather EX rainy. Raises the user's Sp. Atk by six stat ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "primal"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "rain",
+            "variant": "ex"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

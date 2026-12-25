@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3381327961dbd511",
+  "passives": [
+    {
+      "id": 16012401,
+      "name": "Rising Tide",
+      "text": "The more the user’s stats are raised, the more it powers up the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user's stats are raised, the more it powers up the user's sync move.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "total-rank-scaled-damage-boost",
+          "scope": "sync",
+          "subject": "attacker",
+          "direction": "raised"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

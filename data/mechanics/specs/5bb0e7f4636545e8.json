@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5bb0e7f4636545e8",
+  "passives": [
+    {
+      "id": 17020409,
+      "name": "Lessen Burn 9",
+      "text": "Reduces damage from being burned. Mitigates the reduction of Attack due to being burned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage from being burned.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Mitigates the reduction of Attack due to being burned.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "The engine doesn't lower Attack for a burn, so there is nothing to offset."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

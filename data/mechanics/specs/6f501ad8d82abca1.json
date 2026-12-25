@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6f501ad8d82abca1",
+  "passives": [
+    {
+      "id": 18096704,
+      "name": "Weigh Down 4",
+      "text": "Has a chance (50%) of lowering the evasiveness of all opposing sync pairs by one stat rank when the user’s move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of lowering the evasiveness of all opposing sync pairs by one stat rank when the user's move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

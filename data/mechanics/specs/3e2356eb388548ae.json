@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3e2356eb388548ae",
+  "passives": [
+    {
+      "id": 17041901,
+      "name": "Cold Snap 1",
+      "text": "Has a chance (20%) of leaving the target frozen when the user’s move targeting that opponent is successful."
+    },
+    {
+      "id": 17041902,
+      "name": "Cold Snap 2",
+      "text": "Has a chance (30%) of leaving the target frozen when the user’s move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of leaving the target frozen when the user's move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "frozen",
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

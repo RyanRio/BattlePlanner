@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f64dd5d9ca7bef4a",
+  "passives": [
+    {
+      "id": 23010401,
+      "name": "Sedimentary",
+      "text": "Protects the user from damage from a sandstorm. The user’s Defense and Sp. Def increase 30% during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "The user's Defense and Sp. Def increase 30% during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "defense",
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "22726ca5a71ec6af",
+  "passives": [
+    {
+      "id": 16013701,
+      "name": "Sync Power Flux",
+      "text": "The fuller the move gauge when the user’s sync move is selected, the more this powers up the sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The fuller the move gauge when the user's sync move is selected, the more this powers up the sync move.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "gauge-scaled-sync-boost"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

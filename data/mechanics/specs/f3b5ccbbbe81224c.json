@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f3b5ccbbbe81224c",
+  "passives": [
+    {
+      "id": 18123701,
+      "name": "Close Combat: Attack ↓ & Sp. Atk ↓ 1",
+      "text": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s Close Combat is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack and Sp. Atk by one stat rank when the user's Close Combat is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 370,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

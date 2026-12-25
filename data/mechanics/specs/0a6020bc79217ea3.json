@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0a6020bc79217ea3",
+  "passives": [
+    {
+      "id": 17049102,
+      "name": "Team Limited Special Boost 2",
+      "text": "Has a chance (30%) of increasing the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user uses a move with a limited number of uses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of increasing the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user uses a move with a limited number of uses.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "limitedUses": true,
+          "includeTrainer": true,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

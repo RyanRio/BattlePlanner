@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { PlannerAction } from '../src/domain/battle-state.js';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { startSession, type BattleSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
@@ -11,7 +12,7 @@ import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { moveActive } from '../src/engine/move-activation.js';
 import { readMoveText } from '../src/engine/move-text.js';
 import { changeGrid, searchRotationAndGrids } from '../src/search/rotation-builds.js';
-import { keepsUp, screenTeams, setupFirst } from '../src/search/screen-teams.js';
+import { keepsUp, lookAt, screenTeams, setupFirst } from '../src/search/screen-teams.js';
 import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation } from '../src/search/rotation-search.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
@@ -242,11 +243,16 @@ test('trying third pairs: weak teams are dropped after a short look, and nobody 
   assert.ok(known.some((action) => action.actorPairId === pairId(KIERAN)) && syncFirst!.at(-1)!.actorPairId !== pairId(HILBERT));
 
   const short = { beamWidth: 1, starts: 1, tries: 10, rounds: 0, gridTries: 5 };
-  const once = screenTeams(setups, options, known, [{ effort: short, share: 1, atLeast: 1 }]);
-  const ranked = screenTeams(setups, options, known, [{ effort: short, share: 1, atLeast: 1 }, { effort: { ...short, tries: 40 }, share: 0, atLeast: 1 }]);
+  const once = screenTeams(setups, options, [known], [{ effort: short, share: 1, atLeast: 1 }]);
+  const ranked = screenTeams(setups, options, [known], [{ effort: short, share: 1, atLeast: 1 }, { effort: { ...short, tries: 40 }, share: 0, atLeast: 1 }]);
   assert.deepEqual(ranked.map((team) => team.stages), [2, 1, 1]);
   assert.equal(ranked[0]!.id, once[0]!.id);
   assert.ok(ranked[0]!.found.total >= once[0]!.found.total);
+
+  // Several orders: with nothing else to go on, the search ends at least as high as each order brings it.
+  const still = { effort: { ...short, tries: 0, gridTries: 0, starts: 0 }, share: 1, atLeast: 1 }, team = setups[1]!.setup, other = [...known].reverse();
+  const from = (...orders: PlannerAction[][]) => lookAt(team, options, still, orders).total;
+  assert.ok(from(known, other) >= Math.max(from(known), from(other)) - 1);
 });
 
 test('move text: a sentence about stats that no pattern covers completely is reported, not applied', () => {

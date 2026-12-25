@@ -95,7 +95,11 @@ each, 2 tickets, against longer searches of every pair:
   Gloria 5th and all ten best partners in the first 42. That is what the rule is set to.
 - **Checked on another core** (Arc Suit Diantha and Lacey, 172 pairs), which the rule was not chosen on: the ten best partners were all in the
   first 31, and the best four in the first four. The 11th best came 72nd and would be dropped.
-- One search still varies by 10 to 30%, so the last ones left deserve several `seed`s.
+- **One known order is not enough.** On Rock special (Sygna Suit Lusamine (Alt.) and Perrin, 391 third pairs, 3 tickets), Anniversary 2026
+  Juliana ended at 70M but showed 36M after both stages, and Arc Suit Kieran (67M) showed 41M. From Juliana's order the same short search
+  gave Arc Suit Kieran 55M. So `known` takes several orders: give two or three good ones that differ, which takes longer in proportion.
+- **After the stages**, search the best 50 to 70 again, not only the top few, and repeat the best over several rounds, each starting from the
+  best orders so far. One search still varies by 10 to 30%, so use several `seed`s.
 
 It only uses moves that are possible at that point: activation conditions (`src/engine/move-activation.ts`), remaining uses, sync
 countdown and, if the session enforces it, gauge. A condition the battle state can't answer counts as not met. Damage is the average

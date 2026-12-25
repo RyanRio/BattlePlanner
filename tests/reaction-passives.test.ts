@@ -146,3 +146,14 @@ test('Rosa & Meloetta: Relic Song switches the form and the type of moves and sy
   assert.equal(commit(after, song).battle.pairStates[rosa.id]!.form, 'Meloetta Aria Forme');
   assert.equal(commit(after, song).enemies[0]!.typeRebuffRanks[7], -1, 'Pirouette Forme: Fighting rebuff');
 });
+test('Oleana & Garbodor: poison becomes bad poison, and status moves lower a poisoned enemy’s stats threefold', () => {
+  const oleana = find(/^Oleana & Garbodor/);
+  const mechanics = new Map([[oleana.id, passive(18108102, 17064601)]]);
+  const session = battle(oleana, 11, ['Poisoned']);
+  const withPassives: BattleSession = { ...session, mechanicsByPair: new Map([...session.mechanicsByPair, ...mechanics]) };
+  const drench = action(session, oleana, /Venom Drench/);
+  const drops = (s: BattleSession) => commit(s, drench).enemies[0]!.attackRank;
+  assert.equal(drops({ ...session, mechanicsByPair: new Map([...session.mechanicsByPair, [oleana.id, []]]) }), -1);
+  assert.equal(drops(withPassives), -3);
+  assert.equal(commit(battle(oleana, 11), drench).enemies[0]!.attackRank ?? 0, 0, 'fails on an enemy that is not poisoned');
+});

@@ -1,6 +1,8 @@
 import { multistrikeOf } from './multistrike.js';
-import { readMoveText } from './move-text.js';
+import { readMoveText, type MoveText } from './move-text.js';
 import type { PlannerAction } from '../domain/battle-state.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
+import type { BattleEventSpec, SpecEffect, TriggerCondition } from '../domain/mechanic-spec.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 
 const TAG_BITS = { Heals: 256, Absorbs: 512, Recoil: 2048 } as const;
@@ -8,9 +10,39 @@ const TAG_BITS = { Heals: 256, Absorbs: 512, Recoil: 2048 } as const;
 export const hasTag = (move: Pick<StructuredMove, 'tags'>, tag: keyof typeof TAG_BITS): boolean =>
   String(move.tags) === tag || ((Number(move.tags) & TAG_BITS[tag]) !== 0);
 
-export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: string, targetPairId?: string): PlannerAction {
+/**
+ * The rules of a move's text as triggers of that move. `pairMoves`: the user's moves, for "If the remaining MP for the user's Sunny Day is one
+ * or more …"; a rule about a move that isn't among them is reported as unread.
+ */
+export function moveTextRules(move: Pick<StructuredMove, 'id' | 'group' | 'category' | 'typeId'>, text: MoveText,
+  pairMoves: readonly Pick<StructuredMove, 'id' | 'name'>[] = []): { rules: TypedMechanic[]; unread: string[] } {
+  const rules: TypedMechanic[] = [], unread: string[] = [];
+  const on: BattleEventSpec = move.group === 'Sync' ? { kind: 'sync-used', by: 'self' }
+    : move.category === 'Status' && move.typeId === 0 ? { kind: 'trainer-move-used', by: 'self', moveId: move.id }
+    : { kind: 'move-used', by: 'self', moveId: move.id, requiresSuccess: true };
+  const plainName = (name: string) => name.replace(/['’]/g, '’').trim().toLowerCase();
+  for (const [index, rule] of text.rules.entries()) {
+    const when: TriggerCondition[] = [...rule.when], effects: SpecEffect<number>[] = [...rule.effects];
+    if (rule.mp) {
+      const spent = pairMoves.find((candidate) => plainName(candidate.name) === plainName(rule.mp!.move));
+      if (!spent) { unread.push(rule.sentence); continue; }
+      when.push(rule.mp.count === 'left' ? { kind: 'move-mp-left', moveId: spent.id } : { kind: 'move-mp-is', moveId: spent.id, count: rule.mp.count });
+      if (rule.mp.spend) effects.unshift({ kind: 'reduce-mp', moveId: spent.id, amount: rule.mp.spend });
+    }
+    rules.push({ kind: 'spec-rule', family: `move ${move.id}`, moveText: true, rule: { kind: 'trigger',
+      on: rule.perHit && on.kind === 'move-used' ? { ...on, perHit: true } : on, when,
+      ...(rule.chance !== undefined ? { chance: rule.chance } : {}), effects,
+      ...(rule.firstUseOnly ? { limit: { perBattle: 1, group: `${move.id}:${index}` } } : {}) } });
+  }
+  return { rules, unread };
+}
+
+export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: string, targetPairId?: string,
+  pairMoves?: readonly StructuredMove[]): PlannerAction {
   const description = move.description ?? '';
   const text = readMoveText(move.description, targetPairId ? { pairId: targetPairId } : 'self');
+  const own = moveTextRules(move, text, pairMoves), inForm = text.inForm && moveTextRules(move, text.inForm, pairMoves);
+  const unread = [...text.unread, ...own.unread];
   const requiresPriorActions = /Activation Condition:\s*When the user uses any move once/i.test(description) ? 1 : undefined;
   const fieldActivation = description.match(/Activation Condition:\s*When an? (\w+) Circle is applied/i);
   return {
@@ -37,8 +69,10 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
       : move.category === 'Special' ? { damageCategory: 'special' as const } : {}),
     ...(move.uses > 0 ? { maximumUses: move.uses } : {}),
     ...(text.firstUseEffects.length ? { firstUseEffects: text.firstUseEffects } : {}),
-    ...(text.inForm ? { formEffects: { form: text.inForm.form, effects: text.inForm.effects, firstUseEffects: text.inForm.firstUseEffects } } : {}),
-    ...(text.unread.length ? { unreadText: text.unread } : {}),
+    ...(text.inForm ? { formEffects: { form: text.inForm.form, effects: text.inForm.effects, firstUseEffects: text.inForm.firstUseEffects,
+      ...(inForm!.rules.length ? { textRules: inForm!.rules } : {}) } } : {}),
+    ...(own.rules.length ? { textRules: own.rules } : {}),
+    ...(unread.length ? { unreadText: unread } : {}),
     ...(requiresPriorActions ? { requiresPriorActions } : {}),
     ...(fieldActivation ? { requiresFieldPrefix: `${fieldActivation[1]} Circle` } : {}),
     ...(/successful hits with this attack become critical hits/i.test(description) ? { guaranteedCritical: true } : {}),

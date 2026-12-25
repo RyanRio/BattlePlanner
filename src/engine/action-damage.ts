@@ -50,6 +50,7 @@ export interface ActionDamageContext {
 
 export function actionsForBuilds(builds: readonly PairBuildSelection[]): PlannerAction[] {
   return builds.flatMap((build) => {
+    const moves = pairMoves(build.pair).map((entry) => entry.move);
     return pairMoves(build.pair).flatMap(({ move, inBattle }) => {
       const without = formsWithout(build.pair, move.id);
       const during = {
@@ -63,11 +64,11 @@ export function actionsForBuilds(builds: readonly PairBuildSelection[]): Planner
       }, move), ...during }];
       if (/\ban ally\b/i.test(move.description ?? '')) {
         return builds.map((target) => ({
-          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id), ...during,
+          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id, moves), ...during,
           label: `${move.name} → ${target.pair.displayName}`,
         }));
       }
-      return [{ ...decodeMoveBattleEffects(move, build.pair.id), ...during }];
+      return [{ ...decodeMoveBattleEffects(move, build.pair.id, undefined, moves), ...during }];
     });
   });
 }

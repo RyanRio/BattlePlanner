@@ -1,4 +1,4 @@
-import type { RankStat } from './mechanics.js';
+import type { RankStat, TypedMechanic } from './mechanics.js';
 
 export type Side = 'allies' | 'opponents';
 
@@ -196,7 +196,9 @@ export interface PlannerAction {
   maximumUses?: number;
   firstUseEffects?: BattleEffect[];
   /** Replaces effects and firstUseEffects while the user's in-battle form ends with this name ("Stellar Form"). */
-  formEffects?: { form: string; effects: BattleEffect[]; firstUseEffects: BattleEffect[] };
+  formEffects?: { form: string; effects: BattleEffect[]; firstUseEffects: BattleEffect[]; textRules?: TypedMechanic[] };
+  /** Effects of the move's own text with a condition, a chance on the user's side or a random pick, as spec triggers. */
+  textRules?: TypedMechanic[];
   /** Sentences of the move's text about stats, Next effects, countdown or fields that the engine does not apply. */
   unreadText?: string[];
   /** A move that takes another one's place once that one has been used (Glorious Thunder: The Original Thunder's id). */

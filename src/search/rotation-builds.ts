@@ -7,7 +7,7 @@ import type { StructuredPair } from '../domain/structured-pair.js';
 import { resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { startSession, type BattleSession, type Builds, type SessionSetup } from '../engine/battle-session.js';
 import { connectedGridCells, gridEnergyLimit } from '../engine/grid.js';
-import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions } from './rotation-search.js';
+import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions, type RotationStep } from './rotation-search.js';
 
 export interface RotationBuildOptions extends RotationSearchOptions {
   /** Turns of a quick order search and grid changes, between a full search on the given grids and one on the best grids found. */
@@ -25,6 +25,9 @@ const neighbours = (pair: StructuredPair, cell: Cell) =>
   pair.grid.filter((other) => Math.max(Math.abs(cell.x - other.x), Math.abs(cell.y - other.y), Math.abs(cell.z - other.z)) === 1);
 /** Cells changed at random before an order is searched afresh. */
 const SHAKE = 4;
+/** How often `tune` repeats an order's strongest attack after it. */
+const REPEATS = 6;
+const sum = (list: readonly number[]) => list.reduce((total, value) => total + value, 0);
 const isCentral = (cell: Cell) => Math.max(Math.abs(cell.x), Math.abs(cell.y), Math.abs(cell.z)) <= 1;
 
 /** Selected cells that cost energy; free ones turn on by themselves. */
@@ -106,8 +109,13 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
   let builds = setup.builds.map((build) => ({ ...build, selectedGridCellIds: paidCells(build.pair, build.selectedGridCellIds) })) as Builds;
   let best = { builds, actions: [] as PlannerAction[], value: -1 };
   /** Changes cells of `from` for the order; among grids that do equally well it stays near the grids it was given. */
-  const tune = (from: Builds, actions: readonly PlannerAction[]) => {
+  const tune = (from: Builds, found: readonly RotationStep[]) => {
     builds = from;
+    // A cell that gives move gauge back is worth nothing to an order that already fits the gauge, only to a longer one. So the order's
+    // strongest attack that can be repeated follows a few more times, where time and gauge allow it; what doesn't fit is left out.
+    const repeated = search.gaugeGain ? found.filter((step) => step.action.kind === 'move' && !step.action.maximumUses)
+      .sort((a, b) => sum(b.damage) - sum(a.damage))[0]?.action : undefined;
+    const actions = [...found.map((step) => step.action), ...(repeated ? Array<PlannerAction>(REPEATS).fill(repeated) : [])];
     let value = valueOf(builds, actions);
     for (let attempt = 0; attempt < gridTries; attempt++) {
       const index = Math.floor(random() * 3), build = builds[index]!;
@@ -119,7 +127,7 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     if (value > best.value) best = { builds, actions: [...actions], value };
   };
   // A full search on the given grids comes first, so the result is never worse than keeping them.
-  tune(builds, searchRotation(startWith(builds), search).steps.map((step) => step.action));
+  tune(builds, searchRotation(startWith(builds), search).steps);
   for (let round = 0; round <= rounds; round++) {
     const last = round === rounds;
     // Every other turn a few cells change at random and the order starts afresh: a cell can be worthless in every order found so far.
@@ -132,7 +140,7 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     const session = startWith(from);
     const effort = last ? {} : { beamWidth: Math.ceil((search.beamWidth ?? 40) / 3), tries: Math.ceil((search.tries ?? 3_000) / 6) };
     const found = searchRotation(session, { ...search, ...effort, ...(best.actions.length && !afresh ? { from: [sameActions(session, best.actions)] } : {}) });
-    tune(from, found.steps.map((step) => step.action));
+    tune(from, found.steps);
   }
   builds = best.builds;
   builds.forEach((build, index) => {

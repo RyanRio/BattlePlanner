@@ -102,9 +102,19 @@ const gaugeCost = (s: BattleSession, action: PlannerAction) => effectiveAttackGa
 const moveKey = (action: PlannerAction) => action.id.split('@')[0]!;
 const usesLeft = (s: BattleSession, action: PlannerAction) => s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
 
+/**
+ * Whether something other than using the move takes its MP: a passive (Diantha & Gardevoir's syncs spend Fairy Wish), or another move's
+ * text, which shows as MP gone without a use. A refresh would then have changed what happened in between, so the order can't count on one.
+ */
+function spentOtherwise(node: Node, action: PlannerAction): boolean {
+  const key = moveKey(action), uses = node.steps.filter((step) => step.action.actorPairId === action.actorPairId && moveKey(step.action) === key).length;
+  return uses < action.maximumUses! || (node.s.mechanicsByPair.get(action.actorPairId) ?? []).some((mechanic) => mechanic.kind === 'spec-rule'
+    && 'effects' in mechanic.rule && mechanic.rule.effects.some((effect) => effect.kind === 'reduce-mp' && String(effect.moveId) === key));
+}
+
 /** The latest use of this move that can have brought its MP back, when the order may still count on luck; -1 if there is none. */
 function refreshedBy(node: Node, action: PlannerAction, luck: number): number {
-  if (node.luck >= luck || !action.maximumUses || usesLeft(node.s, action) > 0) return -1;
+  if (node.luck >= luck || !action.maximumUses || usesLeft(node.s, action) > 0 || spentOtherwise(node, action)) return -1;
   return node.steps.reduce((last, step, index) => step.refresh && step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
 }
 

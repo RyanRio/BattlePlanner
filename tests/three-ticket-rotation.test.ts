@@ -158,6 +158,17 @@ test('Sygna Suit Lusamine\'s Meteor Beam renews the Rock Zone with an MP of Rock
   assert.deepEqual(seen, [[1, true, 3], [0, true, 3], [0, false, 0]]);
 });
 
+test('an order does not count on an MP refresh of Fairy Wish, because Diantha\'s syncs spend its MP too', () => {
+  const builds = ['120|0282|2', '227|0210', '103|0730'].map((id) => ({ ...setup().builds[0], pair: pairOf(id), superawakeningLevel: 0, selectedGridCellIds: [], isEx: false, exRoleUnlocked: false })) as unknown as Builds;
+  // MP Refresh 2 and the way to it.
+  const base = Math.floor(builds[0].pair.grid[0]!.cellId / 1000) * 1000;
+  builds[0] = { ...builds[0], selectedGridCellIds: [20, 22, 26].map((cell) => base + cell) };
+  const session = startSession({ ...setup(), builds }), wish = session.actions.find((action) => action.label === 'Fairy Wish')!;
+  const { steps } = searchRotation(session, { ...THREE_TICKETS, maxActions: 9, beamWidth: 0, starts: 0, tries: 0,
+    from: [[...Array(6).fill(wish), session.actions.find((action) => action.label === 'Dazzling Gleam')!]] });
+  assert.equal(steps.filter((step) => step.action === wish).length, wish.maximumUses);
+});
+
 test('a lucky MP refresh gives the use back in another form too', () => {
   const brassius = pairOf('243|0185'), potion = 19000;
   const refresh = [Math.floor(brassius.grid[0]!.cellId / 1000) * 1000 + 50]; // Potion: MP Refresh
@@ -170,4 +181,10 @@ test('a lucky MP refresh gives the use back in another form too', () => {
   const chance = previewAction(session, heal).outcomes.find((outcome) => outcome.id.includes(':mp-refresh:'))!;
   assert.equal(uses(replay(session, [heal])), heal.maximumUses! - 1);
   assert.equal(uses(replay(session, [{ action: heal, damage: [], gauge: 0, lucky: { id: chance.id, chance: 0.4 } }])), heal.maximumUses);
+});
+
+test('Drayton\'s first Thunder Wave breaks only the opponent it targets', () => {
+  const builds = ['245|1018', PERRIN, PAXTON].map((id) => ({ ...setup().builds[0], pair: pairOf(id), superawakeningLevel: 0, selectedGridCellIds: [], isEx: false, exRoleUnlocked: false })) as unknown as Builds;
+  const session = startSession({ ...setup(), builds }), after = replay(session, [session.actions.find((action) => action.label === 'Thunder Wave')!]);
+  assert.deepEqual(after.enemies.map((enemy) => Boolean(after.battle.opponentBreaks?.[enemy.id]?.special)), [true, false, false]);
 });

@@ -59,3 +59,18 @@ test('Gloria\'s Get Excited! gives the whole team a free move with its grid cell
   assert.equal(gaugeGain(s, action('trainer-move')).freeNext.length, 3);
   assert.equal(gaugeGain(s, action('move')).freeNext.length, 0);
 });
+
+test('free moves from a move\'s own text and from a zone: Sygna Suit Lear and Poppy', () => {
+  const builds = ['136|1000', '204|0990', '084|0025|2'].map((id) => ({ pair: pairs.find((pair) => pair.trackerPairId === id)!, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: 0, luckySkillId: null,
+    // Poppy: Steel Zone Hit: Free Move Next 9, with the way to it.
+    selectedGridCellIds: id === '204|0990' ? [115, 116, 117, 119, 120, 121, 123, 125].map((cellId) => 1030300000 + cellId) : [],
+    isEx: true, exRoleUnlocked: true, gear: { attack: 0, specialAttack: 0 } })) as unknown as Builds;
+  const s = startSession({ builds, lookup, opponentCount: 3, weaknessTypeId: 17, syncCountdown: 9, syncBuffRanks: 2, enforceGauge: false,
+    enemy: { defense: 83, specialDefense: 83, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} } } as SessionSetup);
+  const poppy = builds[1].pair.id, beam = named(s, 'Steel Beam');
+  assert.deepEqual(gaugeGain(s, named(s, 'Precious Make It Rain')).freeNext, builds.map((build) => build.pair.id));
+  assert.deepEqual(gaugeGain(s, named(s, 'Make It Rain')).freeNext, []);
+  assert.deepEqual(gaugeGain(s, beam).freeNext, []);
+  const zone = { ...s, battle: { ...s.battle, fields: [{ kind: 'zone' as const, id: 'Steel Zone', side: 'entire' as const, remainingActions: null }] } };
+  assert.deepEqual(gaugeGain(zone as unknown as typeof s, beam).freeNext, [poppy]);
+});

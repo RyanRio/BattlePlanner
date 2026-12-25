@@ -9,7 +9,7 @@ import { previewAction, startSession, type Builds, type SessionSetup } from '../
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { attacksAtOnce, moveActive } from '../src/engine/move-activation.js';
 import { pairMoves } from '../src/engine/pair-moves.js';
-import { actionsInTime, FIELD_SECONDS_PER_ACTION, gaugeInTime, orderValue, replay, searchRotation, type RotationResult } from '../src/search/rotation-search.js';
+import { actionsInTime, battleClock, FIELD_SECONDS_PER_ACTION, gaugeInTime, orderValue, replay, searchRotation, type RotationResult } from '../src/search/rotation-search.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
@@ -95,6 +95,20 @@ test('without luck a move that has no MP left is not used, and fields run out on
   const waiting = ['Stealth Rock', ...Array<string>(8).fill(SLIDE)];
   const holds = (options = {}) => play(waiting, options).session.battle.fields.some((field) => field.id === 'Rock Damage Field');
   assert.deepEqual([holds(), holds({ secondsPerAction: FIELD_SECONDS_PER_ACTION })], [true, false]);
+});
+
+test('with a battle clock, 4-gauge moves wait for the gauge, and the wait costs time and field duration', () => {
+  const session = startSession(setup()), slide = session.actions.find((action) => action.label === SLIDE)!;
+  const cost = slide.gaugeCost, names = Array<typeof slide>(27).fill(slide);
+  assert.ok(cost > 0);
+  const play = (clock?: ReturnType<typeof battleClock>) => searchRotation(session, { maxActions: 27, beamWidth: 0, starts: 0, tries: 0, from: [names], luck: 0, ...(clock ? { clock } : {}) });
+  const clock = battleClock(270), timed = play(clock);
+  // 3 at the start and 0.15 a second: no more than 43 gauge in 270 seconds, however cheap the last action.
+  assert.ok(timed.gauge <= 3 + clock.gaugePerSecond * 270 + cost, String(timed.gauge));
+  assert.ok(timed.steps.length < play().steps.length);
+  // After the gauge at the start is spent, each action takes as long as its gauge needs to fill.
+  const seconds = timed.steps.at(-1)!.fieldSeconds! / clock.fieldRate;
+  assert.ok(Math.abs(seconds - Math.max(8, cost / clock.gaugePerSecond)) < 1e-6, String(seconds));
 });
 
 test('the search finds a better order than Ryan\'s by itself', () => {

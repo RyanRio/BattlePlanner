@@ -117,6 +117,9 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
 
 - `secondsPerAction: FIELD_SECONDS_PER_ACTION` lets weather, zones and damage fields run out. A field uses up 6.5 s of its duration per
   action, less than the 10 s of battle timer. The boss's endless sun or rain goes too when the team replaces it with its own.
+- `clock: battleClock(seconds)` replaces `secondsPerAction` and also makes the gauge refill (0.15 a second, 3 at the start, at least 8 s per
+  action). Without it an order can use several 4-gauge attacks in a row that the gauge would not allow yet. The start gauge and the 8 s are
+  estimates.
 - `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how
   likely they are together, and `RotationStep.lucky` which outcome to tick when the step is replayed.
 - Without a gauge limit the search only repeats the strongest all-target attack.

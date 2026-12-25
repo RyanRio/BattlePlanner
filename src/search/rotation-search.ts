@@ -31,6 +31,26 @@ export const actionsInTime = (seconds: number): number => Math.floor(seconds / S
  */
 export const gaugeInTime = (seconds: number, returnsCounted = false): number => Math.floor(seconds * (returnsCounted ? 0.139 : 0.15));
 
+/**
+ * A battle timer with a move gauge that refills. Without it an order may spend its gauge in one go, four 4-gauge attacks in a row;
+ * with it an action waits until the gauge is there, and the wait costs battle time and field duration.
+ */
+export interface BattleClock {
+  /** Battle time. An action still counts when it starts by then (one queued in time lands after 0:00). */
+  seconds: number;
+  /** The least an action takes, without waiting for gauge. */
+  secondsPerAction: number;
+  gaugePerSecond: number;
+  startGauge: number;
+  /** Seconds a field loses per second of battle time. */
+  fieldRate: number;
+}
+/** The gauge bar holds six slots. */
+const GAUGE_SLOTS = 6;
+/** The clock that goes with actionsInTime and gaugeInTime: the same gauge in all, but not before it has filled. Start and minimum are estimates. */
+export const battleClock = (seconds: number, returnsCounted = false): BattleClock =>
+  ({ seconds, secondsPerAction: 8, gaugePerSecond: gaugeInTime(270, returnsCounted) / 270, startGauge: 3, fieldRate: FIELD_SECONDS_PER_ACTION / SECONDS_PER_ACTION });
+
 export interface RotationSearchOptions {
   maxActions: number;
   /** States kept after each action. More finds better orders and takes longer. */
@@ -44,6 +64,8 @@ export interface RotationSearchOptions {
   gaugeGain?: GaugeGainOf;
   /** What each action takes off the duration of fields (FIELD_SECONDS_PER_ACTION in a gym battle). Left out: fields never run out. */
   secondsPerAction?: number;
+  /** Battle timer with a gauge that refills; it replaces secondsPerAction. */
+  clock?: BattleClock;
   /** How many MP refreshes (moves with a chance to get their MP back) the order may count on. The result says how likely they are. */
   luck?: number;
   /** HP per opponent, in the session's order: damage beyond it does not count. */
@@ -63,6 +85,8 @@ export interface RotationStep {
   refresh?: { id: string; chance: number };
   /** Chance outcomes the order counts on (MP refreshes), as commitAction's `selected`, with their chance. */
   lucky?: { id: string; chance: number };
+  /** What this action took off the duration of fields, when a clock ran. */
+  fieldSeconds?: number;
 }
 export interface RotationResult {
   session: BattleSession;
@@ -75,7 +99,7 @@ export interface RotationResult {
   chance: number;
 }
 
-interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number; luck: number }
+interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number; luck: number; time: number; stored: number }
 
 /** Once every opponent is down, each action left over is worth this share of the damage: of two orders that win, the shorter one is better. */
 const SPARE_ACTION = 0.01;
@@ -86,7 +110,7 @@ const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined
 /** What the next actions depend on; the order that led here does not matter. */
 function stateKey(node: Node): string {
   const { history: _history, fieldApplications: _applications, specChoices: _choices, elapsedSeconds: _elapsed, actionIndex: _index, fields, ...battle } = node.s.battle;
-  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck]);
+  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck, Math.round(node.time), Math.round(node.stored * 2)]);
 }
 
 /** Average capped damage of an action to each opponent, in the session's enemy order. */
@@ -129,7 +153,7 @@ function withRefresh(node: Node, action: PlannerAction, at: number): Node {
 function ready(node: Node, action: PlannerAction, options: RotationSearchOptions): Node | null {
   const at = refreshedBy(node, action, options.luck ?? 0);
   const from = at < 0 ? node : withRefresh(node, action, at);
-  return canUse(from.s, action) ? from : null;
+  return canUse(from.s, action) && inTime(from, action, options.clock) ? from : null;
 }
 
 /** Whether the action is possible now: unlocked, sync countdown at 0, uses left, enough gauge. */
@@ -148,22 +172,33 @@ const allActions = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).lengt
 
 /** One step, without keeping the battle's history (the search only needs the state). */
 function step(node: Node, action: PlannerAction, options: RotationSearchOptions): Node {
-  const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain } = options;
+  const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain, clock } = options;
+  const cost = gaugeCost(node.s, action);
+  const spent = clock ? waitFor(node, cost, clock) + clock.secondsPerAction : 0;
+  const fieldSeconds = clock ? spent * clock.fieldRate : secondsPerAction ?? 0;
   const preview = previewAction(node.s, action);
-  const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: secondsPerAction ?? 0, record: false });
+  const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: fieldSeconds, record: false });
   const damage = damageOf(node.s, preview);
   const gain = gaugeGain?.(node.s, action);
-  const gauge = gaugeCost(node.s, action) - (gain?.slots ?? 0);
+  const gauge = cost - (gain?.slots ?? 0);
   for (const id of gain?.freeNext ?? []) committed.battle.pairStates[id]!.freeMoveNext = true;
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
   const after: BattleSession = { ...committed, battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const s = settle ? settle(after, perEnemy) : after;
   // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
   const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
-  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}) }], total = credited(perEnemy, hp);
+  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(clock ? { fieldSeconds } : {}) }];
+  const total = credited(perEnemy, hp);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
-  return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck };
+  return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck,
+    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0 };
 }
+
+/** Seconds until the gauge is enough for a move. */
+const waitFor = (node: Node, cost: number, clock: BattleClock) => Math.max(0, (cost - node.stored) / clock.gaugePerSecond);
+/** Whether the action can still start before the battle timer ends. */
+const inTime = (node: Node, action: PlannerAction, clock: BattleClock | undefined) =>
+  !clock || node.time + waitFor(node, gaugeCost(node.s, action), clock) <= clock.seconds;
 
 /**
  * How much the team's three strongest attacks would do from here. Setup moves deal no damage themselves, so the beam ranks by this
@@ -197,13 +232,13 @@ export function randomNumbers(seed: number): () => number {
   };
 }
 
-const emptyNode = (start: BattleSession): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0 });
+const emptyNode = (start: BattleSession, clock?: BattleClock): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0, time: 0, stored: clock?.startGauge ?? 0 });
 
 export function searchRotation(start: BattleSession, options: RotationSearchOptions): RotationResult {
   const allow = options.allow ?? (() => true);
   const beamWidth = options.beamWidth ?? 40;
   const maxGauge = options.maxGauge ?? Infinity;
-  const empty = emptyNode(start);
+  const empty = emptyNode(start, options.clock);
   let frontier = [empty];
   const found: Node[] = [empty];
   /** Orders after which nobody is left standing. The first ones are the shortest, so the beam stops there. */
@@ -302,16 +337,16 @@ function pathOf(empty: Node, actions: readonly PlannerAction[], unchanged: numbe
 
 /** What the search thinks of an order: its damage, and more when every opponent is down sooner. Actions that are not possible when their turn comes are left out. */
 export function orderValue(start: BattleSession, actions: readonly PlannerAction[], options: RotationSearchOptions): number {
-  return pathOf(emptyNode(start), actions, 0, [], options, options.maxGauge ?? Infinity).at(-1)!.value;
+  return pathOf(emptyNode(start, options.clock), actions, 0, [], options, options.maxGauge ?? Infinity).at(-1)!.value;
 }
 
 /** The same actions on the full session, with history: what the simulator shows and saves. */
 export function replay(start: BattleSession, actions: ReadonlyArray<PlannerAction | RotationStep>, settle?: RotationSearchOptions['settle'], secondsPerAction?: number): BattleSession {
   let perEnemy = start.enemies.map(() => 0);
   return actions.reduce<BattleSession>((s, entry) => {
-    const { action, lucky } = 'action' in entry ? entry : { action: entry, lucky: undefined };
+    const { action, lucky, fieldSeconds } = 'action' in entry ? entry : { action: entry, lucky: undefined, fieldSeconds: undefined };
     const preview = previewAction(s, action);
-    const after = commitAction(s, preview, { selected: [...defaultSelection(preview), ...(lucky ? [lucky.id] : [])], durationSeconds: secondsPerAction ?? 0 });
+    const after = commitAction(s, preview, { selected: [...defaultSelection(preview), ...(lucky ? [lucky.id] : [])], durationSeconds: fieldSeconds ?? secondsPerAction ?? 0 });
     if (!settle) return after;
     const damage = damageOf(s, preview);
     perEnemy = perEnemy.map((sum, index) => sum + damage[index]!);

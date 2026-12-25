@@ -143,7 +143,13 @@ export type BattleEffect =
   | { kind: 'grant-super-effective-up-next'; target: EffectTarget }
   | { kind: 'raise-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'accuracy' | 'evasiveness' | 'criticalRate'; ranks: number; target: EffectTarget }
   | { kind: 'raise-type-rebuff'; typeId: number; ranks: number; target: EffectTarget }
-  | { kind: 'apply-field'; field: TimedField };
+  | { kind: 'apply-field'; field: TimedField }
+  /** The effect once per two ranks the user's stat is raised or lowered, up to `max` times (see scaledTimes in battle-state.ts). */
+  | { kind: 'per-stat-rank'; stat: RankStat; direction: 'raised' | 'lowered'; max: number; effect: Extract<BattleEffect, { kind: 'reduce-sync-countdown' | 'grant-next' }> }
+  /** "Removes all of the user's Defense increases": raised ranks go back to 0, lowered ones stay. */
+  | { kind: 'remove-stat-raises'; stats: RankStat[] }
+  /** "Removes all of the user's Sync Move ↑ Next effect ranks." */
+  | { kind: 'remove-next'; next: 'physical' | 'special' | 'sync' };
 
 export interface PlannerAction {
   moveName?: string;

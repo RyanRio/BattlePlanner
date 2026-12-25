@@ -190,17 +190,37 @@ function pairState(state: PlannerBattleState, id: string): PairBattleState {
   return state.pairStates[id] ??= blankPairState();
 }
 
+const NEXT_KEYS = { physical: 'physicalMovesUpNext', special: 'specialMovesUpNext', sync: 'syncMoveUpNext' } as const;
+const RANK_KEYS = { attack: 'attackRank', specialAttack: 'specialAttackRank', defense: 'defenseRank', specialDefense: 'specialDefenseRank',
+  speed: 'speedRank', evasiveness: 'evasivenessRank', accuracy: 'accuracyRank', criticalRate: 'criticalRateRank' } as const;
+
+/**
+ * "The more the user's Defense is raised, the more it reduces its sync move countdown (… up to three maximum)": the text gives only the
+ * maximum. One for every two ranks (three at rank 6) is an assumption; it makes Ryan's Rock rotation (2026-12-25) come out, where Almighty
+ * Stone Edge at Defense +2 has to take one off the countdown for the last sync to be ready.
+ */
+export const scaledTimes = (ranks: number, max: number): number => Math.max(0, Math.min(max, Math.floor(ranks * max / 6)));
+
 function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairId: string): void {
   if (effect.kind === 'reduce-sync-countdown') state.syncCountdown = Math.max(0, state.syncCountdown - effect.ranks);
   if (effect.kind === 'grant-next') {
-    const key = effect.next === 'physical' ? 'physicalMovesUpNext'
-      : effect.next === 'special' ? 'specialMovesUpNext' : 'syncMoveUpNext';
+    const key = NEXT_KEYS[effect.next];
     for (const id of targets(state, actorPairId, effect.target)) {
       const pair = pairState(state, id);
       const ranks = pair[key] + effect.ranks;
       pair[key] = effect.next === 'sync' ? ranks : Math.max(0, Math.min(10, ranks));
     }
   }
+  if (effect.kind === 'per-stat-rank') {
+    const rank = pairState(state, actorPairId)[RANK_KEYS[effect.stat]] ?? 0;
+    const ranks = scaledTimes(effect.direction === 'raised' ? rank : -rank, effect.max);
+    if (ranks > 0) applyEffect(state, { ...effect.effect, ranks }, actorPairId);
+  }
+  if (effect.kind === 'remove-stat-raises') {
+    const pair = pairState(state, actorPairId);
+    for (const stat of effect.stats) pair[RANK_KEYS[stat]] = Math.min(0, pair[RANK_KEYS[stat]] ?? 0);
+  }
+  if (effect.kind === 'remove-next') pairState(state, actorPairId)[NEXT_KEYS[effect.next]] = 0;
   if (effect.kind === 'grant-super-effective-up-next') {
     for (const id of targets(state, actorPairId, effect.target)) pairState(state, id).superEffectiveUpNext = true;
   }
@@ -208,10 +228,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     const cap = effect.stat === 'criticalRate' ? 3 : 6;
     for (const id of targets(state, actorPairId, effect.target)) {
       const pair = pairState(state, id);
-      const key = effect.stat === 'attack' ? 'attackRank' : effect.stat === 'specialAttack' ? 'specialAttackRank'
-        : effect.stat === 'defense' ? 'defenseRank' : effect.stat === 'specialDefense' ? 'specialDefenseRank'
-        : effect.stat === 'speed' ? 'speedRank' : effect.stat === 'evasiveness' ? 'evasivenessRank'
-        : effect.stat === 'accuracy' ? 'accuracyRank' : 'criticalRateRank';
+      const key = RANK_KEYS[effect.stat];
       if (effect.ranks < 0 && pair.statLoweringImmunities?.includes(effect.stat)) continue;
       pair[key] = Math.max(-cap, Math.min(cap, (pair[key] ?? 0) + effect.ranks));
     }

@@ -111,6 +111,21 @@ function damageForm(before: PlannerBattleState, action: PlannerAction, build: Pa
   return swaps ? build.pair.forms.find((form) => form.kind === 'sync-variant' && form.name.endsWith(`: ${typeName}`))?.name ?? current : current;
 }
 
+const pairForms = new WeakMap<StructuredPair, Map<string | undefined, StructuredPair>>();
+/** pairInForm, kept: a search asks for the same few forms on every step. */
+function knownForm(pair: StructuredPair, form: string | undefined): StructuredPair {
+  const known = pairForms.get(pair) ?? new Map<string | undefined, StructuredPair>();
+  pairForms.set(pair, known);
+  if (!known.has(form)) known.set(form, pairInForm(pair, form));
+  return known.get(form)!;
+}
+const limited = new WeakMap<StructuredPair, PlannerAction[]>();
+/** The pair's moves with limited uses. */
+function limitedMoves(build: PairBuildSelection): PlannerAction[] {
+  if (!limited.has(build.pair)) limited.set(build.pair, actionsForBuilds([build]).filter((action) => action.maximumUses));
+  return limited.get(build.pair)!;
+}
+
 export function evaluateActionDamage(
   before: PlannerBattleState,
   action: PlannerAction,
@@ -118,7 +133,7 @@ export function evaluateActionDamage(
 ): AttackEvaluation | null {
   if (!action.damageCategory) return null;
   // Every pair fights in its current form; the actor in the form it has when the move lands.
-  const builds = context.builds.map((build) => ({ ...build, pair: pairInForm(build.pair, damageForm(before, action, build, context)) }));
+  const builds = context.builds.map((build) => ({ ...build, pair: knownForm(build.pair, damageForm(before, action, build, context)) }));
   const focal = builds.find((build) => build.pair.id === action.actorPairId);
   if (!focal) return null;
   // Ally-target variants retain the move ID before their target suffix.
@@ -155,7 +170,7 @@ export function evaluateActionDamage(
     enemy: { ...enemyWithBattleRanks(context.enemy, before, context.targetId), typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
       ?? context.enemy.typeRebuffRanks },
     state: {
-      moveUsesByName: Object.fromEntries(actionsForBuilds([focal]).filter(candidate => candidate.maximumUses)
+      moveUsesByName: Object.fromEntries(limitedMoves(focal)
         .map(candidate => [candidate.moveName ?? candidate.label,
           pairState?.remainingUses[candidate.id.split('@')[0]!] ?? candidate.maximumUses!])),
       targetMoveBreaks: Object.fromEntries(Object.entries(before.opponentBreaks?.[context.targetId ?? 'enemy'] ?? {})
@@ -237,8 +252,12 @@ export function evaluateActionDamageAcross(before: PlannerBattleState, action: P
   const first = evaluate(selected);
   if (!first) return null;
   const hit = first.targetsHit > 1 ? [...enemies] : [selected];
+  // Everything of an enemy that its damage depends on: enemies in the same state take the same damage.
+  const stateOf = ({ id, ...enemy }: EnemyTarget) => JSON.stringify([{ ...enemyWithBattleRanks(enemy, before, id), label: null, maxHp: null }, before.opponentRebuffRanks?.[id], before.opponentBreaks?.[id]]);
+  const evaluations = new Map([[stateOf(selected), first]]);
   const perEnemy = hit.map((enemy): PerEnemyDamage => {
-    const evaluation = enemy === selected ? first : evaluate(enemy)!;
+    const state = stateOf(enemy), evaluation = evaluations.get(state) ?? evaluate(enemy)!;
+    evaluations.set(state, evaluation);
     // scoreRolls already multiply one target's damage by the targets hit; take one target's share.
     return { targetId: enemy.id, evaluation, rolls: evaluation.scoreRolls.map((roll) => ({ roll: roll.roll, damage: roll.damage / evaluation.targetsHit })) };
   });

@@ -94,6 +94,21 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
       const kinds = nextList(next.what);
       return kinds && kinds.map((kind) => ({ kind: 'grant-next', next: kind, ranks: count(next.rest[0]!), target: targetOf(next.target) }));
     }
+    // "The more the user's Defense is raised, the more it …" (the text keeps how much to itself: scaledTimes in battle-state.ts).
+    m = sentence.match(new RegExp(`^The more the user’s (.+?) is (raised|lowered), the more it (?:reduces its sync move countdown \\(can be reduced|increases its (.+?) ↑ Next effect \\(can be increased) by up to ${NUMBER} (?:ranks )?maximum\\)\\.$`, 'i'));
+    if (m) {
+      const [stat, ...others] = statList(m[1]!) ?? [], next = m[3] ? NEXT[m[3].toLowerCase()] : undefined;
+      if (!stat || others.length || m[3] && !next) return null;
+      return [{ kind: 'per-stat-rank', stat, direction: m[2]!.toLowerCase() as 'raised' | 'lowered', max: count(m[4]!),
+        effect: next ? { kind: 'grant-next', next, ranks: 1, target: 'self' } : { kind: 'reduce-sync-countdown', ranks: 1 } }];
+    }
+    m = sentence.match(/^Removes all of the user’s (?:(.+?) increases|(.+?) ↑ Next effect ranks)\.$/i);
+    if (m) {
+      const next = m[2] ? NEXT[m[2].toLowerCase()] : undefined;
+      if (m[2]) return next ? [{ kind: 'remove-next', next }] : null;
+      const stats = m[1] === 'stat' ? Object.values(STATS) : statList(m[1]!);
+      return stats && [{ kind: 'remove-stat-raises', stats }];
+    }
     m = sentence.match(new RegExp(`^Applies the Supereffective ↑ Next effect to (?:the )?${TARGETS}\\.$`, 'i'));
     if (m) return [{ kind: 'grant-super-effective-up-next', target: targetOf(m[1]!) }];
     m = sentence.match(/^Applies (.+) to the allied field of play\.$/i);

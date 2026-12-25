@@ -287,11 +287,11 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
 /** The outcomes ticked by default: every guaranteed one. */
 export const defaultSelection = (preview: ActionPreview) => preview.outcomes.filter((o) => !o.optional).map((o) => o.id);
 
-/** Commit a previewed action with the user's picks. Returns a new session. */
+/** Commit a previewed action with the user's picks. Returns a new session. `record: false` leaves the turn out of its history (for searches). */
 export function commitAction(current: BattleSession, preview: ActionPreview,
-  pick: { selected: readonly string[]; observedDamage?: number | null; durationSeconds?: number; note?: string }): BattleSession {
+  pick: { selected: readonly string[]; observedDamage?: number | null; durationSeconds?: number; note?: string; record?: boolean }): BattleSession {
   const s = cloneSession(current);
-  const before = clone(s.battle); const enemiesBefore = clone(s.enemies);
+  const { battle: before, enemies: enemiesBefore } = pick.record === false ? s : clone({ battle: s.battle, enemies: s.enemies });
   const rolls = preview.across ? preview.across.total.map((option) => ({ ...option })) : [];
   const range: [number, number] | null = rolls.length ? [rolls[0]!.damage, rolls.at(-1)!.damage] : null;
   const perEnemy: PerEnemyDamage = (preview.across?.perEnemy ?? []).map((hit) => ({ targetId: hit.targetId, rolls: hit.rolls.map((roll) => ({ ...roll })),
@@ -314,6 +314,7 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
   writeEnemies(s);
   const durationSeconds = pick.durationSeconds ?? 0;
   s.battle = advanceBattleTime(s.battle, durationSeconds);
+  if (pick.record === false) return s;
   s.history.push({ action, before, enemiesBefore, after: clone(s.battle), enemiesAfter: clone(s.enemies),
     targetId: preview.hitIds.length ? selectedEnemy(s).id : null, perEnemy, calculatedDamage: range?.[1] ?? 0,
     observedDamage: pick.observedDamage ?? null, durationSeconds, note: pick.note ?? '', selectedOutcomeIds: [...selected], range, rolls,

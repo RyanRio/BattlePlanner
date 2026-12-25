@@ -22,12 +22,24 @@ const touchesCenter = (cell: StructuredPair['grid'][number]): boolean => Math.ma
  */
 export function connectedGridCells(pair: StructuredPair, selectedCellIds: Iterable<number>, moveLevel: number): Set<number> {
   const selected = new Set(selectedCellIds);
+  // Every damage calculation asks this for all three pairs, so the last answers are kept.
+  const known = connections.get(pair) ?? new Map<string, readonly number[]>(), key = `${moveLevel}:${[...selected].join()}`;
+  connections.set(pair, known);
+  if (known.size >= KEPT_SELECTIONS) known.clear();
+  if (!known.has(key)) known.set(key, walkConnections(pair, selected, moveLevel));
+  return new Set(known.get(key)!);
+}
+
+const KEPT_SELECTIONS = 200;
+const connections = new WeakMap<StructuredPair, Map<string, readonly number[]>>();
+
+function walkConnections(pair: StructuredPair, selected: ReadonlySet<number>, moveLevel: number): number[] {
   const waiting = new Set(pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && (cell.energyCost === 0 || selected.has(cell.cellId))));
   const on = [...waiting].filter(touchesCenter);
   for (const cell of on) waiting.delete(cell);
   // `on` grows while it is walked.
   for (const cell of on) for (const next of waiting) if (adjacent(cell, next)) { waiting.delete(next); on.push(next); }
-  return new Set(on.map((cell) => cell.cellId));
+  return on.map((cell) => cell.cellId);
 }
 
 export function validateGridSelection(

@@ -182,3 +182,9 @@ test('a lucky MP refresh gives the use back in another form too', () => {
   assert.equal(uses(replay(session, [heal])), heal.maximumUses! - 1);
   assert.equal(uses(replay(session, [{ action: heal, damage: [], gauge: 0, lucky: { id: chance.id, chance: 0.4 } }])), heal.maximumUses);
 });
+
+test('Drayton\'s first Thunder Wave breaks only the opponent it targets', () => {
+  const builds = ['245|1018', PERRIN, PAXTON].map((id) => ({ ...setup().builds[0], pair: pairOf(id), superawakeningLevel: 0, selectedGridCellIds: [], isEx: false, exRoleUnlocked: false })) as unknown as Builds;
+  const session = startSession({ ...setup(), builds }), after = replay(session, [session.actions.find((action) => action.label === 'Thunder Wave')!]);
+  assert.deepEqual(after.enemies.map((enemy) => Boolean(after.battle.opponentBreaks?.[enemy.id]?.special)), [true, false, false]);
+});

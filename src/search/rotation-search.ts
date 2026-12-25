@@ -4,8 +4,9 @@
 // zones and damage fields end in long battles. Chance effects are left out, except MP refreshes when the caller allows some (luck).
 import type { PlannerAction } from '../domain/battle-state.js';
 import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
-import { aliveEnemies, commitAction, damagePreview, defaultSelection, previewAction, type BattleSession } from '../engine/battle-session.js';
+import { aliveEnemies, commitAction, damagePreview, defaultSelection, mechanicsForAction, previewAction, type BattleSession } from '../engine/battle-session.js';
 import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
+import type { GaugeGainOf } from './gauge-gain.js';
 
 /** The game's cap on one hit's damage to one opponent. */
 export const DAMAGE_CAP = 9_999_999;
@@ -25,9 +26,10 @@ export const actionsInTime = (seconds: number): number => Math.floor(seconds / S
 
 /**
  * Move gauge a team has for its moves in that time. Three real 3-ticket Rock rotations spent 32, 35 and 41, 1-ticket electric ones 8 and 9.
- * Without a limit the search only repeats the strongest attack.
+ * Without a limit the search only repeats the strongest attack. `returnsCounted`: the search has `gaugeGain`. Free moves then cost nothing
+ * in those runs either (27, 30 and 37 spent), so the budget is smaller.
  */
-export const gaugeInTime = (seconds: number): number => Math.floor(seconds * 0.15);
+export const gaugeInTime = (seconds: number, returnsCounted = false): number => Math.floor(seconds * (returnsCounted ? 0.139 : 0.15));
 
 /**
  * A battle timer with a move gauge that refills. Without it an order may spend its gauge in one go, four 4-gauge attacks in a row;
@@ -46,8 +48,8 @@ export interface BattleClock {
 /** The gauge bar holds six slots. */
 const GAUGE_SLOTS = 6;
 /** The clock that goes with actionsInTime and gaugeInTime: the same gauge in all, but not before it has filled. Start and minimum are estimates. */
-export const battleClock = (seconds: number): BattleClock =>
-  ({ seconds, secondsPerAction: 8, gaugePerSecond: 0.15, startGauge: 3, fieldRate: FIELD_SECONDS_PER_ACTION / SECONDS_PER_ACTION });
+export const battleClock = (seconds: number, returnsCounted = false): BattleClock =>
+  ({ seconds, secondsPerAction: 8, gaugePerSecond: gaugeInTime(270, returnsCounted) / 270, startGauge: 3, fieldRate: FIELD_SECONDS_PER_ACTION / SECONDS_PER_ACTION });
 
 export interface RotationSearchOptions {
   maxActions: number;
@@ -58,6 +60,8 @@ export interface RotationSearchOptions {
   tries?: number;
   /** Move gauge the whole rotation may spend (the engine has no gauge refill). */
   maxGauge?: number;
+  /** Move gauge and free moves the team's own passives give back (gauge-gain.ts). Left out: they give nothing, so maxGauge must cover them. */
+  gaugeGain?: GaugeGainOf;
   /** What each action takes off the duration of fields (FIELD_SECONDS_PER_ACTION in a gym battle). Left out: fields never run out. */
   secondsPerAction?: number;
   /** Battle timer with a gauge that refills; it replaces secondsPerAction. */
@@ -77,6 +81,8 @@ export interface RotationSearchOptions {
 }
 export interface RotationStep {
   action: PlannerAction; damage: number[]; gauge: number;
+  /** The MP refresh this use may bring (its id depends on the user's form at that moment). */
+  refresh?: { id: string; chance: number };
   /** Chance outcomes the order counts on (MP refreshes), as commitAction's `selected`, with their chance. */
   lucky?: { id: string; chance: number };
   /** What this action took off the duration of fields, when a clock ran. */
@@ -123,15 +129,13 @@ const usesLeft = (s: BattleSession, action: PlannerAction) => s.battle.pairState
 /** The latest use of this move that can have brought its MP back, when the order may still count on luck; -1 if there is none. */
 function refreshedBy(node: Node, action: PlannerAction, luck: number): number {
   if (node.luck >= luck || !action.maximumUses || usesLeft(node.s, action) > 0) return -1;
-  if (!mpRefreshOutcomes(action, node.s.mechanicsByPair.get(action.actorPairId) ?? []).length) return -1;
-  return node.steps.reduce((last, step, index) => step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
+  return node.steps.reduce((last, step, index) => step.refresh && step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
 }
 
 /** The node with one MP back for a move without any, from a refresh on an earlier use. */
 function withRefresh(node: Node, action: PlannerAction, at: number): Node {
   const { s } = node, state = s.battle.pairStates[action.actorPairId]!, used = node.steps[at]!;
-  const { id, chance } = mpRefreshOutcomes(used.action, s.mechanicsByPair.get(action.actorPairId) ?? [])[0]!;
-  return { ...node, luck: node.luck + 1, steps: node.steps.map((step, index) => (index === at ? { ...used, lucky: { id, chance } } : step)),
+  return { ...node, luck: node.luck + 1, steps: node.steps.map((step, index) => (index === at ? { ...used, lucky: used.refresh! } : step)),
     s: { ...s, battle: { ...s.battle, pairStates: { ...s.battle.pairStates, [action.actorPairId]: { ...state, remainingUses: { ...state.remainingUses, [moveKey(action)]: 1 } } } } } };
 }
 
@@ -157,20 +161,27 @@ const allActions = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).lengt
   .map((action) => action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action);
 
 /** One step, without keeping the battle's history (the search only needs the state). */
-function step(node: Node, action: PlannerAction, { enemyHp: hp, settle, maxActions, secondsPerAction, clock }: RotationSearchOptions): Node {
+function step(node: Node, action: PlannerAction, options: RotationSearchOptions): Node {
+  const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain, clock } = options;
   const cost = gaugeCost(node.s, action);
   const spent = clock ? waitFor(node, cost, clock) + clock.secondsPerAction : 0;
   const fieldSeconds = clock ? spent * clock.fieldRate : secondsPerAction ?? 0;
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: fieldSeconds, record: false });
   const damage = damageOf(node.s, preview);
+  const gain = gaugeGain?.(node.s, action);
+  const gauge = cost - (gain?.slots ?? 0);
+  for (const id of gain?.freeNext ?? []) committed.battle.pairStates[id]!.freeMoveNext = true;
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
   const after: BattleSession = { ...committed, battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const s = settle ? settle(after, perEnemy) : after;
-  const steps = [...node.steps, { action, damage, gauge: cost, ...(clock ? { fieldSeconds } : {}) }], total = credited(perEnemy, hp);
+  // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
+  const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
+  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(clock ? { fieldSeconds } : {}) }];
+  const total = credited(perEnemy, hp);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
-  return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: node.gauge + cost, promise: 0, luck: node.luck,
-    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - cost) : 0 };
+  return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck,
+    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0 };
 }
 
 /** Seconds until the gauge is enough for a move. */

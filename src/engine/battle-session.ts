@@ -10,8 +10,9 @@ import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, ene
   type ActionDamageContext, type EnemyTarget } from './action-damage.js';
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
   applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
-  mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
+  mpRefreshOutcomes, recordMoveMaximums, withCondition } from './battle-state.js';
 import { actionMoveId, mechanicsForMove } from './bound-mechanics.js';
+import { activeMechanics, formBeforeAction } from './forms.js';
 import { withMinimumHits } from './multistrike.js';
 import { effectiveProcChance, moveStatDropMultiplier, upgradesPoison } from './proc-chance.js';
 import { readMoveText, textInForm } from './move-text.js';
@@ -252,19 +253,27 @@ export function damagePreview(s: BattleSession, battle: PlannerBattleState, acti
   return { across, damage, hitIds };
 }
 
+/** Each pair's passives for this action: those of its current form, or of the form the user takes just before the move. */
+export function mechanicsForAction({ battle, mechanicsByPair }: BattleSession, action: PlannerAction): ReadonlyMap<string, readonly TypedMechanic[]> {
+  const form = formBeforeAction(battle, action, mechanicsByPair);
+  return activeMechanics(form ? { ...battle, pairStates: { ...battle.pairStates, [action.actorPairId]: { ...battle.pairStates[action.actorPairId]!, form } } } : battle, mechanicsByPair);
+}
+
 /** Preview an action: damage, the enemies it reaches, and every outcome to confirm (move effects, passive choices). */
 export function previewAction(s: BattleSession, action: PlannerAction): ActionPreview {
   const { across, damage, hitIds } = damagePreview(s, s.battle, action);
   const dry = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds));
+  // The passives the engine reads for this action: those of the user's form, after a swap just before the move.
+  const mechanicsByPair = mechanicsForAction(s, action);
   // Move effects land on each hit enemy separately (each target has its own roll), unless a passive spreads them to
   // every enemy (Ripple Effect: stat drops of any move; Go Viral: status conditions of status moves).
-  const spreads = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action)).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+  const spreads = mechanicsForMove(mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action)).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
     && m.rule.modifier.kind === 'spread-move-effects' ? [m.rule.modifier] : []);
   const spread = (outcome: OutcomeOption) => spreads.some((m) => (m.effects === 'stat-drops' ? outcome.effect === 'stat-drop' : outcome.effect === 'status-condition')
     && (m.moves === 'all' || action.pokemonStatusMove === true));
   const allIds = aliveEnemies(s).map((enemy) => enemy.id);
   const actor = s.battle.pairStates[action.actorPairId];
-  const own = moveOutcomes(action, s.builds, s.mechanicsByPair, actor?.form)
+  const own = moveOutcomes(action, s.builds, mechanicsByPair, actor?.form)
     .filter((outcome) => !outcome.firstUseOnly || !actor?.actionUses[action.id.split('@')[0]!]);
   const procs = own.flatMap((outcome): OutcomeOption[] => spread(outcome)
     ? allIds.map((id) => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label} (spread)`, enemyId: id }))
@@ -276,7 +285,7 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
   // Drops multiplied only on some targets ("When a poisoned or badly poisoned opponent's stat is lowered by a status move …").
   const multiplied = placed.map((o): OutcomeOption => {
     if (o.apply?.kind !== 'enemy-stat' || action.kind === 'trainer-move') return o;
-    const mechanics = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action));
+    const mechanics = mechanicsForMove(mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action));
     const drop = (conditions: readonly string[]) => moveStatDropMultiplier(actionMoveId(action), mechanics, action.pokemonStatusMove === true, conditions);
     const more = drop(s.enemies.find((enemy) => enemy.id === o.enemyId)?.conditions ?? []) / drop([]);
     return more === 1 ? o : { ...o, label: o.label.replace(/−\d+$/, `−${o.apply.ranks * more}`), apply: { ...o.apply, ranks: o.apply.ranks * more } };
@@ -323,7 +332,7 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
       ...s.battle.opponentBreaks?.[enemy.id], [outcome.apply.category]: { multiplier: MOVE_BREAK.multiplier, remainingMoves: MOVE_BREAK.opponentMoves } } };
     else {
       const condition = outcome.apply.condition === 'Poisoned' && upgradesPoison(s.mechanicsByPair) ? 'Badly Poisoned' : outcome.apply.condition;
-      if (!enemy.conditions.includes(condition)) enemy.conditions.push(condition);
+      enemy.conditions = withCondition(enemy.conditions, condition);
     }
   }
   writeEnemies(s);

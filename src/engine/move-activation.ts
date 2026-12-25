@@ -26,7 +26,7 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
   const condition = text[1]!, user = s.battle.pairStates[action.actorPairId]!;
   const usesSoFar = user.actionUses[key] ?? 0;
   // "Cannot be deactivated": once used it has been active. "When this move is used": the count starts again after each use, and what
-  // happens while the move is already active is not saved up for the next time (docs/OPEN-QUESTIONS.md).
+  // happens while the move is already active is not saved up for the next time (docs/USER_CONFIRMED_RANK_RULES.md).
   if (usesSoFar && /Cannot be deactivated/.test(text[2]!)) return true;
   const since = usesSoFar && /When this move is used/.test(text[2]!) ? user.countsAtLastUse?.[key] : undefined;
   let m: RegExpMatchArray | null;

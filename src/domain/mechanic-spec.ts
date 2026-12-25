@@ -142,6 +142,8 @@ export type SpecEffect<A = Amount> =
   | { kind: 'all-of'; effects: SpecEffect<A>[] }
   /** Raises the team's sync buff ("Raises the sync buff of the user's team by one rank"). */
   | { kind: 'raise-sync-buff'; ranks: A }
+  /** "Doubles the current number of Physical/Special Moves ↑ Next effect ranks": each pair's own ranks, up to the usual 10. */
+  | { kind: 'double-next'; next: 'physical' | 'special' | 'sync'; target: SpecTarget }
   /** Uses up MP of one of the owner's moves ("Reduces the MP for the user's Potion by one"); never below 0. */
   | { kind: 'reduce-mp'; moveId: number; amount: A }
   /** "Returns the user's lowered stats to normal": every negative stat rank of the owner back to 0. */
@@ -520,6 +522,10 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
       c.keys(v, path, ['kind', 'moveId', 'amount']);
       if (!(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
       c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
+    case 'double-next':
+      c.keys(v, path, ['kind', 'next', 'target']); target();
+      if (!['physical', 'special', 'sync'].includes(String(v.next))) c.fail(path, 'next must be physical/special/sync');
+      break;
     case 'raise-sync-buff': c.keys(v, path, ['kind', 'ranks']); c.amount(v.ranks, `${path}.ranks`, { integer: true, min: 1, max: 5 }); break;
     case 'restore-mp':
       c.keys(v, path, ['kind', 'move', 'moveId', 'amount']);
@@ -894,6 +900,7 @@ export function describeSpecEffect(effect: SpecEffect<number>): string {
     case 'restore-mp': return `MP +${effect.amount} (${effect.move})`;
     case 'choose-one': return `one of: ${effect.options.map(describeSpecEffect).join(' / ')}`;
     case 'all-of': return effect.effects.map(describeSpecEffect).join(' + ');
+    case 'double-next': return `${who(effect.target)} ${effect.next} Next doubled`;
     case 'raise-sync-buff': return `sync buff +${effect.ranks}`;
     case 'sync-terastallize': return `Sync Terastallize (${effect.type})`;
     case 'reduce-mp': return `move ${effect.moveId} MP −${effect.amount}`;

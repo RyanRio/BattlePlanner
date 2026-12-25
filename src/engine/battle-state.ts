@@ -1219,6 +1219,13 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       return applyEffect(state, { kind: 'raise-stat', stat: effect.stat, ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
     case 'grant-next':
       return applyEffect(state, { kind: 'grant-next', next: effect.next, ranks: effect.ranks, target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
+    case 'double-next':
+      for (const pairId of targets(state, ownerPairId, specEffectTarget(effect.target, ownerPairId, event))) {
+        const pair = pairState(state, pairId);
+        const ranks = effect.next === 'physical' ? pair.physicalMovesUpNext : effect.next === 'special' ? pair.specialMovesUpNext : pair.syncMoveUpNext;
+        applyEffect(state, { kind: 'grant-next', next: effect.next, ranks, target: { pairId } }, ownerPairId);
+      }
+      return;
     case 'grant-super-effective-next':
       return applyEffect(state, { kind: 'grant-super-effective-up-next', target: specEffectTarget(effect.target, ownerPairId, event) }, ownerPairId);
     case 'reduce-sync-countdown':

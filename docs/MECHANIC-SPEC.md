@@ -81,7 +81,7 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   `user-hp-below-full`, `user-hp-in-pinch`): the validator asks for `attacker-stat-rank` instead.
 - **Effects**: `raise-stat`, `grant-next`, `grant-super-effective-next`, `reduce-sync-countdown`,
   `raise-type-rebuff`, `apply-field` (duration extensions apply; `damage-field` puts "<Type> Damage Field" on the
-  opponents' side), `raise-sync-buff` (no cap, like the engine's own sync buffs), `reduce-mp` (moveId, amount), `change-form` (exact form name), `remove-fields` (weather / terrain / zone), `reset-lowered-stats`, `apply-opponent-field-effect` (No Stat Increases, recorded on
+  opponents' side), `double-next` (each pair's current ranks × 2, at most 10), `raise-sync-buff` (no cap, like the engine's own sync buffs), `reduce-mp` (moveId, amount), `change-form` (exact form name), `remove-fields` (weather / terrain / zone), `reset-lowered-stats`, `apply-opponent-field-effect` (No Stat Increases, recorded on
   the opponents' side until cleared), `sync-terastallize` (×1.5 to the owner's ordinary moves of
   that type for the rest of the battle; user-confirmed), `lower-opponent-rebuff` (fixed type or
   `target-weakness`), `lower-opponent-stat`, `apply-opponent-break` (Physical/Special Move Break: ×1.5 for the

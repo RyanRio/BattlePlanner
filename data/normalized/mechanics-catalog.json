@@ -67439,9 +67439,33 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99019101",
-          "reason": "Passive semantics not fully decoded: Royal Fortune"
+          "kind": "spec-rule",
+          "family": "b93bd9b97c8aaf3e",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "allied-circle",
+                "circle": "Pasio Circle (Defensive)"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "move-and-sync",
+              "amount": 0.4
+            }
+          }
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "incoming-damage",
+          "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "status",
+          "reason": "Only protects our side from conditions; ignored by simulation policy."
         }
       ]
     },
@@ -70670,9 +70694,75 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99037101",
-          "reason": "Passive semantics not decoded: Extreme Typeboost"
+          "kind": "spec-rule",
+          "family": "bafe7af43cff9a39",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Normal",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Fire",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Water",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Electric",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Grass",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Ice",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Psychic",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Dark",
+                "ranks": 1,
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Fairy",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -71570,9 +71660,31 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99042201",
-          "reason": "Passive semantics not decoded: Do Your Thing, Technology!"
+          "kind": "spec-rule",
+          "family": "a96da690ebc36b69",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "double-next",
+                "next": "physical",
+                "target": "all-allies"
+              },
+              {
+                "kind": "double-next",
+                "next": "special",
+                "target": "all-allies"
+              }
+            ]
+          }
         }
       ]
     },

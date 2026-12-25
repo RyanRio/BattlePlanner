@@ -1,6 +1,6 @@
 # Poison teams for Gym Battle 6
 
-Damage engine only (BattlePlanner main 9f439aa, 2026-12-25); no order here was tried in game. Millions over all three enemies, average rolls. Differences under 10% are a tie.
+Damage engine only (BattlePlanner main 9f439aa, 2026-12-25); no order here was tried in game. All 12 orders are on the live site's Rotations tab since 2026-12-25; no order uses a buddy move twice on one sync. Millions over all three enemies, average rolls. Differences under 10% are a tie.
 
 Settings: 5/5 EX with EX role unless noted, Super Powered 3 on everyone, +100 attack gear, 20% move and 4% sync gear, one cheer (+50%), sync countdown 9. Tickets give 9 / 18 / 27 actions, 12 / 25 / 37 gauge and 0 / 2 / 5 sync buffs. Enemies have 83 Defense and Sp. Def and no passives. Circuit 7 rules: only supereffective attacks do damage, and only to enemies with a condition. No physical damage unless noted. Enemy attacks and survival are not modeled.
 
@@ -38,9 +38,9 @@ Where physical damage is allowed:
 - **It barely needs a setup run.** Geeta poisons everyone on entry, which covers the "unaffected take no damage" rule, and the team lowers Sp. Def itself. From a fresh enemy (110): Poison rebuff -1 gives 122, lowered defenses alone 114, both 123 to 125. A rebuff left by an earlier Poison run is worth having; a ticket spent only on setup is not.
 - **Teams without Geeta need the setup** (NC Lucas, Juliana, SS Kieran, Red, Drayton), and do a quarter to 45% less without it.
 - **Don't paralyze before a Poison team.** An enemy keeps its first status, so poison no longer lands and Irida's and Carmine's poison bonuses are lost. Main team: 110 on paralyzed enemies against 127 to 139 on poisoned ones. NC Lucas team, 2 tickets: 63 against 74.
-- A setup run for Poison: Arc Geeta's Almighty Mortal Spin three times (Def and Sp. Def -6 and poison on all three, rebuff -1 on entry), plus Atticus' Crafty Poisonous Smog for another rebuff. They are the only two EX pairs whose own passives or ordinary moves lower Poison rebuff; Oleana needs a max move. Where physical damage is blocked, Mortal Spin's effects depend on a no-damage attack still counting (see NC Lucas below).
+- A setup run for Poison: Arc Geeta's Almighty Mortal Spin three times (Def and Sp. Def -6 and poison on all three, rebuff -1 on entry), plus Atticus' Crafty Poisonous Smog for another rebuff. They are the only two EX pairs whose own passives or ordinary moves lower Poison rebuff; Oleana needs a max move. Its effects still happen where physical damage is blocked (confirmed by Ryan).
 - **Why it works:** Carmine gets Corrosive Malignant Chain back after every sync by anyone on the team, so other pairs' syncs turn into her biggest hit. Irida's Amethyst Tera Blast hits all three for one gauge without a use limit and gives an ally Moves Up Next.
-- With NC Lucas, Brilliant Diamond Roar of Time takes 9 off the countdown for two syncs almost in a row. It does no damage here, so this relies on such an attack still counting. That is not confirmed in game.
+- With NC Lucas, Brilliant Diamond Roar of Time takes 9 off the countdown for two syncs almost in a row. It does no damage here; Ryan confirmed on 2026-12-25 that such an attack still lowers the countdown and triggers its effects.
 - Checked against a recorded 3-ticket run (Carmine, Irida, Red): sync 1.17 calculated and 1.23 seen, Graceful Hyper Beam 2.4 and 2.2, Corrosive Malignant Chain at the cap and 7.9 to 10. That replay assumed Special Break and rebuff -3 at the start and an earlier first sync than the engine allows.
 
 ## Orders

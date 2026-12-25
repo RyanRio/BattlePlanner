@@ -3,6 +3,7 @@ import type { TypedMechanic } from '../domain/mechanics.js';
 import { describeSpecEffect, type ResolvedSpecRule, type SpecEffect, type SpecTarget, type TriggerCondition } from '../domain/mechanic-spec.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { effectiveProcChance, procEffectKind } from './proc-chance.js';
+import { actionMoveId, mechanicsDuringAction, mechanicsForMove } from './bound-mechanics.js';
 import { pickedHits } from './multistrike.js';
 import { activeMechanics, formBeforeAction, formKindOf, megaFormOf } from './forms.js';
 
@@ -811,7 +812,7 @@ export function applyActionWithTeamTriggers(
   const swapTo = formBeforeAction(current, action, union);
   if (swapTo) current = { ...current, pairStates: { ...current.pairStates, [action.actorPairId]: { ...current.pairStates[action.actorPairId]!, form: swapTo } },
     history: [...current.history, `form:${action.actorPairId}:${swapTo}`] };
-  mechanicsByPair = activeMechanics(current, union);
+  mechanicsByPair = mechanicsDuringAction(activeMechanics(current, union), action);
   // Resolved here because the steps below add to and widen the action's effects.
   action = expandAllyTargets(withFormEffects(current, action), mechanicsByPair);
   const rebuffMechanics = (mechanicsByPair.get(action.actorPairId) ?? [])
@@ -873,7 +874,7 @@ export function applyActionWithTeamTriggers(
   if (mega && state.pairStates[action.actorPairId]?.form !== mega) {
     pairState(state, action.actorPairId).form = mega;
     state.history.push(`form:${action.actorPairId}:${mega}`);
-    mechanicsByPair = activeMechanics(state, union);
+    mechanicsByPair = mechanicsDuringAction(activeMechanics(state, union), action);
   }
   if (statusOnOpponent) for (const mechanic of statusEffects) {
     const owner = pairState(state, action.actorPairId);
@@ -1080,7 +1081,7 @@ function withFieldExtension<T extends TimedField>(field: T, mechanicsByPair: Rea
   return { ...field, extensionSeconds: (field.extensionSeconds ?? 0) + seconds };
 }
 
-function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, event: SpecEvent, ownerPairId: string): boolean {
+function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, event: SpecEvent, ownerPairId: string, boundToMove = false): boolean {
   const on = rule.on;
   if (on.kind === 'form-changed' || event.kind === 'form-changed') {
     return on.kind === 'form-changed' && event.kind === 'form-changed' && event.pairId === ownerPairId
@@ -1125,7 +1126,8 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
     if (on.category && on.category !== 'attack') return action.damageCategory === on.category;
     return true;
   }
-  if (action.kind !== 'move') return false;
+  // "When the user's move is successful" on a grid cell of a Trainer move ("Potion: …") is about that Trainer move.
+  if (action.kind !== 'move' && !(boundToMove && action.kind === 'trainer-move')) return false;
   if (on.requiresSuccess && action.successful === false) return false;
   if (on.moveId !== undefined && moveId !== on.moveId) return false;
   if (on.buddyMove && !action.buddyMove) return false;
@@ -1402,7 +1404,10 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
   for (const [ownerPairId, mechanics] of mechanicsByPair) for (const [index, mechanic] of mechanics.entries()) {
     if (mechanic.kind !== 'spec-rule' || mechanic.rule.kind !== 'trigger') continue;
     const rule = mechanic.rule;
-    if (!specEventMatches(state, rule, event, ownerPairId)) continue;
+    // A grid cell's "<move>: <passive>" acts only when its owner uses that move.
+    const onlyMove = mechanic.onlyMove;
+    if (onlyMove !== undefined && !(event.kind === 'action' && event.action.actorPairId === ownerPairId && actionMoveId(event.action) === onlyMove)) continue;
+    if (!specEventMatches(state, rule, event, ownerPairId, onlyMove !== undefined)) continue;
     const reached = specTriggerOpponents(state, rule.when, opponents, ownerPairId, event, mechanicsByPair);
     if (!reached) continue;
     const owner = pairState(state, ownerPairId);
@@ -1416,7 +1421,8 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     const base = `${prefix}@${occurrence}`;
     const offer = (id: string, label: string, group?: string) => choices.offered.push({ id: `${base}:${id}`, label, ...(group ? { group: `${base}:${group}` } : {}) });
     // "Raises the chance of …" passives of the owner; at 100% the proc is certain and not offered.
-    const chance = rule.chance === undefined ? undefined : effectiveProcChance(rule.chance, procEffectKind(rule.effects), mechanics);
+    const chance = rule.chance === undefined ? undefined : effectiveProcChance(rule.chance, procEffectKind(rule.effects),
+      mechanicsForMove(mechanics, event.kind === 'action' && event.action.actorPairId === ownerPairId ? actionMoveId(event.action) : NaN));
     if (chance !== undefined && chance < 100)
       offer('chance', `Proc (${chance === rule.chance ? '' : `${rule.chance}% → `}${Math.round(chance * 100) / 100}%): ${rule.effects.map(describeSpecEffect).join(', ')}`);
     rule.effects.forEach((effect, e) => {

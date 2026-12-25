@@ -12,6 +12,7 @@ import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, apply
   applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
   mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
 import { actionMoveId, mechanicsForMove } from './bound-mechanics.js';
+import { activeMechanics, formBeforeAction } from './forms.js';
 import { withMinimumHits } from './multistrike.js';
 import { effectiveProcChance, moveStatDropMultiplier, upgradesPoison } from './proc-chance.js';
 import { readMoveText, textInForm } from './move-text.js';
@@ -242,6 +243,14 @@ export function moveOutcomes(action: PlannerAction, builds: readonly PairBuildSe
   return outcomes;
 }
 
+/** The user's mechanics for this action as the engine applies them: those of its form at that moment (outcome ids go by position in this list). */
+export function mechanicsNow(s: BattleSession, action: PlannerAction): readonly TypedMechanic[] {
+  const { battle, mechanicsByPair } = s, pairId = action.actorPairId;
+  const form = formBeforeAction(battle, action, mechanicsByPair);
+  const at = form ? { ...battle, pairStates: { ...battle.pairStates, [pairId]: { ...battle.pairStates[pairId]!, form } } } : battle;
+  return mechanicsForMove(activeMechanics(at, mechanicsByPair).get(pairId) ?? [], actionMoveId(action));
+}
+
 /** Damage per enemy hit and the enemies an action reaches, from `battle` (normally the session's current state). */
 export function damagePreview(s: BattleSession, battle: PlannerBattleState, action: PlannerAction) {
   const alive = aliveEnemies(s);
@@ -258,13 +267,14 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
   const dry = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds));
   // Move effects land on each hit enemy separately (each target has its own roll), unless a passive spreads them to
   // every enemy (Ripple Effect: stat drops of any move; Go Viral: status conditions of status moves).
-  const spreads = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action)).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+  const mechanics = mechanicsNow(s, action);
+  const spreads = mechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
     && m.rule.modifier.kind === 'spread-move-effects' ? [m.rule.modifier] : []);
   const spread = (outcome: OutcomeOption) => spreads.some((m) => (m.effects === 'stat-drops' ? outcome.effect === 'stat-drop' : outcome.effect === 'status-condition')
     && (m.moves === 'all' || action.pokemonStatusMove === true));
   const allIds = aliveEnemies(s).map((enemy) => enemy.id);
   const actor = s.battle.pairStates[action.actorPairId];
-  const own = moveOutcomes(action, s.builds, s.mechanicsByPair, actor?.form)
+  const own = moveOutcomes(action, s.builds, new Map([[action.actorPairId, mechanics]]), actor?.form)
     .filter((outcome) => !outcome.firstUseOnly || !actor?.actionUses[action.id.split('@')[0]!]);
   const procs = own.flatMap((outcome): OutcomeOption[] => spread(outcome)
     ? allIds.map((id) => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label} (spread)`, enemyId: id }))
@@ -276,7 +286,6 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
   // Drops multiplied only on some targets ("When a poisoned or badly poisoned opponent's stat is lowered by a status move …").
   const multiplied = placed.map((o): OutcomeOption => {
     if (o.apply?.kind !== 'enemy-stat' || action.kind === 'trainer-move') return o;
-    const mechanics = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action));
     const drop = (conditions: readonly string[]) => moveStatDropMultiplier(actionMoveId(action), mechanics, action.pokemonStatusMove === true, conditions);
     const more = drop(s.enemies.find((enemy) => enemy.id === o.enemyId)?.conditions ?? []) / drop([]);
     return more === 1 ? o : { ...o, label: o.label.replace(/−\d+$/, `−${o.apply.ranks * more}`), apply: { ...o.apply, ranks: o.apply.ranks * more } };

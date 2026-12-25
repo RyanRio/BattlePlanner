@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
+import { commitAction, previewAction, startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { attacksAtOnce, moveActive } from '../src/engine/move-activation.js';
 import { pairMoves } from '../src/engine/pair-moves.js';
@@ -155,4 +155,15 @@ test('Sygna Suit Lusamine\'s Meteor Beam renews the Rock Zone with an MP of Rock
   });
   // Wishing for an Ultra Coexistence: Sync Move Up Next +3 whenever an ally sets the zone.
   assert.deepEqual(seen, [[1, true, 3], [0, true, 3], [0, false, 0]]);
+});
+
+test('an MP refresh works in a pair\'s other form too: Gloria is a Rock type from the start of the battle', () => {
+  const gloria = pairOf('111|0815|2'), refresh = 1024341045;
+  const way = [22, 39, 30, 21, 32, 41, 35, 38, 37, 10, 12, 9, 20, 42].map((cell) => 1024341000 + cell);
+  const builds = [gloria, pairOf(PERRIN), pairOf(BROCK)].map((pair, index) => ({ ...setup().builds[0], pair, luckySkillId: null, selectedGridCellIds: index ? [] : [...way, refresh],
+    superawakeningLevel: 0, exRoleUnlocked: false })) as unknown as Builds;
+  const session = startSession({ ...setup(), builds }), excited = session.actions.find((action) => action.label === 'Get Excited!')!;
+  const again = previewAction(session, excited).outcomes.find((outcome) => outcome.id.includes(':mp-refresh:'))!;
+  const uses = (selected: string[]) => commitAction(session, previewAction(session, excited), { selected }).battle.pairStates[gloria.id]!.remainingUses[excited.id];
+  assert.deepEqual([uses([]), uses([again.id])], [0, 1]);
 });

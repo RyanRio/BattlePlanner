@@ -16,6 +16,8 @@ export interface RotationBuildOptions extends RotationSearchOptions {
   gridTries?: number;
   /** Another number gives another search: the best of several gets further than one long one. */
   seed?: number;
+  /** false: leave the cells in no particular order. Ranking them takes hundreds of replays, more than a quick search itself. */
+  rankCells?: boolean;
 }
 export interface RotationWithBuilds extends RotationResult { builds: Builds }
 
@@ -88,7 +90,7 @@ function byImportance(pair: StructuredPair, selected: readonly number[], moveLev
 }
 
 /** The same actions in a session with other grids, which can change a move's MP, power or gauge cost. */
-function sameActions(session: BattleSession, actions: readonly PlannerAction[]): PlannerAction[] {
+export function sameActions(session: BattleSession, actions: readonly PlannerAction[]): PlannerAction[] {
   return actions.flatMap((wanted) => {
     const action = session.actions.find((a) => a.id === wanted.id && a.actorPairId === wanted.actorPairId);
     return action ? [action.variableGauge ? resolveVariableGaugeAction(action, action.variableGauge.maximum) : action] : [];
@@ -97,7 +99,7 @@ function sameActions(session: BattleSession, actions: readonly PlannerAction[]):
 
 /** searchRotation with the grids of all three pairs left open. It starts from the grids in `setup`, and returns the builds it ends with. */
 export function searchRotationAndGrids(setup: SessionSetup, options: RotationBuildOptions): RotationWithBuilds {
-  const { rounds = 5, gridTries = 300, seed = 1, ...search } = options;
+  const { rounds = 5, gridTries = 300, seed = 1, rankCells = true, ...search } = options;
   const random = randomNumbers(seed);
   const startWith = (builds: Builds) => startSession({ ...setup, builds });
   const withGrid = (builds: Builds, index: number, selectedGridCellIds: number[]) => builds.map((build, i) => (i === index ? { ...build, selectedGridCellIds } : build)) as Builds;
@@ -143,7 +145,7 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     tune(from, found.steps);
   }
   builds = best.builds;
-  builds.forEach((build, index) => {
+  if (rankCells) builds.forEach((build, index) => {
     builds = withGrid(builds, index, byImportance(build.pair, build.selectedGridCellIds, build.moveLevel, (cells) => valueOf(withGrid(builds, index, cells), best.actions)));
   });
   const session = startWith(builds);

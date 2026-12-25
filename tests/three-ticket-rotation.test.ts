@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
+import { previewAction, startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { attacksAtOnce, moveActive } from '../src/engine/move-activation.js';
 import { pairMoves } from '../src/engine/pair-moves.js';
@@ -155,4 +155,18 @@ test('Sygna Suit Lusamine\'s Meteor Beam renews the Rock Zone with an MP of Rock
   });
   // Wishing for an Ultra Coexistence: Sync Move Up Next +3 whenever an ally sets the zone.
   assert.deepEqual(seen, [[1, true, 3], [0, true, 3], [0, false, 0]]);
+});
+
+test('a lucky MP refresh gives the use back in another form too', () => {
+  const brassius = pairOf('243|0185'), potion = 19000;
+  const refresh = [Math.floor(brassius.grid[0]!.cellId / 1000) * 1000 + 50]; // Potion: MP Refresh
+  const builds = [brassius, pairOf(PERRIN), pairOf(PAXTON)].map((pair) => ({ ...setup().builds[0], pair, luckySkillId: null, superawakeningLevel: 0, isEx: false, exRoleUnlocked: false,
+    selectedGridCellIds: pair === brassius ? refresh : [] })) as unknown as Builds;
+  const session = startSession({ ...setup(), builds });
+  const heal = session.actions.find((action) => action.actorPairId === brassius.id && action.label.startsWith('Potion'))!;
+  assert.notEqual(session.battle.pairStates[brassius.id]!.form, undefined);
+  const uses = (state: typeof session) => state.battle.pairStates[brassius.id]!.remainingUses[String(potion)];
+  const chance = previewAction(session, heal).outcomes.find((outcome) => outcome.id.includes(':mp-refresh:'))!;
+  assert.equal(uses(replay(session, [heal])), heal.maximumUses! - 1);
+  assert.equal(uses(replay(session, [{ action: heal, damage: [], gauge: 0, lucky: { id: chance.id, chance: 0.4 } }])), heal.maximumUses);
 });

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a729b04b1a68b115",
+  "passives": [
+    {
+      "id": 18110302,
+      "name": "Max Move: Attack ↑ 2",
+      "text": "Raises the user’s Attack by two stat ranks after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Attack by two stat ranks after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

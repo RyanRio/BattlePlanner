@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9a6e52a3fd568fb0",
+  "passives": [
+    {
+      "id": 15013009,
+      "name": "“Quick Move”: Sync CD ↓2 9",
+      "text": "Reduces the user’s sync move countdown by two when it uses a move that has the quick move effect tag."
+    },
+    {
+      "id": 15013109,
+      "name": "“Quick Move”: Sync CD ↓ 9",
+      "text": "Reduces the user’s sync move countdown by one when it uses a move that has the quick move effect tag."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by two when it uses a move that has the quick move effect tag.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "effectTag": "quick-move",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

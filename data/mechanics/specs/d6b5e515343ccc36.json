@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d6b5e515343ccc36",
+  "passives": [
+    {
+      "id": 16019605,
+      "name": "Ice Zone: S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when the zone is an Ice Zone."
+    },
+    {
+      "id": 16019609,
+      "name": "Ice Zone: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the zone is an Ice Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the zone is an Ice Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Ice"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16019605": 0.5,
+              "16019609": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

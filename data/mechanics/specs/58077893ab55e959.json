@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "58077893ab55e959",
+  "passives": [
+    {
+      "id": 13084401,
+      "name": "Sunny: High Horsepower Power ×2",
+      "text": "The power of the user’s High Horsepower is doubled when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user's High Horsepower is doubled when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "text",
+            "value": 1
+          },
+          "moveIds": [
+            629
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

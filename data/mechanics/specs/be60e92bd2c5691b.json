@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "be60e92bd2c5691b",
+  "passives": [
+    {
+      "id": 17014301,
+      "name": "Team Sleep & Flinch Immunity",
+      "text": "Prevents all allied sync pairs from falling asleep or flinching."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from falling asleep or flinching.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

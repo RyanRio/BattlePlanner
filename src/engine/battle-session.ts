@@ -11,6 +11,7 @@ import { actionTargetIds, actionsForBuilds, enemyImmunities, enemyStatRanks, ene
 import { advanceBattleTime, applyActionWithTeamTriggers, applyFlinchEvent, applyFormChange, applyHpChange, applyInterferenceEvent,
   applyOpponentAction, MOVE_BREAK, applyStatusInfliction, applyTeamEntryMechanics, initialBattleState, moveGaugeRefreshOutcomes,
   mpRefreshOutcomes, recordMoveMaximums } from './battle-state.js';
+import { actionMoveId, mechanicsForMove } from './bound-mechanics.js';
 import { effectiveProcChance, moveStatDropMultiplier } from './proc-chance.js';
 import { readMoveText, textInForm } from './move-text.js';
 import { findPairMove } from './pair-moves.js';
@@ -207,7 +208,7 @@ export function moveOutcomes(action: PlannerAction, builds: readonly PairBuildSe
   const build = builds.find((entry) => entry.pair.id === action.actorPairId);
   const move = build ? moveForAction(action, build) : null;
   const outcomes: OutcomeOption[] = [];
-  const actorMechanics = mechanicsByPair.get(action.actorPairId) ?? [];
+  const actorMechanics = mechanicsForMove(mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action));
   // The Bridge Between Pokémon and Humans (×6) / "Lunge" Stat ↓×3 multiply drops from the user's own move effects.
   const dropMultiplier = move && action.kind !== 'trainer-move' ? moveStatDropMultiplier(move.id, actorMechanics) : 1;
   for (const effect of textInForm(readMoveText(move?.description ?? null), form).enemy) {
@@ -255,7 +256,7 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
   const dry = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds));
   // Move effects land on each hit enemy separately (each target has its own roll), unless a passive spreads them to
   // every enemy (Ripple Effect: stat drops of any move; Go Viral: status conditions of status moves).
-  const spreads = (s.mechanicsByPair.get(action.actorPairId) ?? []).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
+  const spreads = mechanicsForMove(s.mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action)).flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier'
     && m.rule.modifier.kind === 'spread-move-effects' ? [m.rule.modifier] : []);
   const spread = (outcome: OutcomeOption) => spreads.some((m) => (m.effects === 'stat-drops' ? outcome.effect === 'stat-drop' : outcome.effect === 'status-condition')
     && (m.moves === 'all' || action.pokemonStatusMove === true));

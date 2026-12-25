@@ -519,6 +519,11 @@ test('small blocks: damage fields from passives, multi-kind field events, user s
   const buff = run(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'raise-sync-buff', ranks: { source: 'text', value: 1 } }], { limit: { perBattle: 1 } })), sync);
   assert.equal(buff.syncBuffRanks, 2, 'one from the sync, one from the passive');
 
+  // Do Your Thing, Technology!: everyone's own ranks, up to 10.
+  const doubled = run(oneClause('x.', trigger({ kind: 'sync-used', by: 'self' }, [{ kind: 'double-next', next: 'special', target: 'all-allies' }], { limit: { perBattle: 1 } })), sync,
+    (s) => { s.pairStates.owner!.specialMovesUpNext = 7; s.pairStates.ally!.specialMovesUpNext = 3; });
+  assert.deepEqual([doubled.pairStates.owner!.specialMovesUpNext, doubled.pairStates.ally!.specialMovesUpNext], [10, 6]);
+
   // 1st Special Boost ≥ 6: Special Boost 3, once per battle and checked after the action.
   const threshold = oneClause('x.', trigger({ kind: 'next-rank-reached', next: 'special', ranks: 6 }, [grant('special', 3)], { limit: { perBattle: 1 } }));
   const raise: PlannerAction = { id: '11', label: 'r', actorPairId: 'owner', kind: 'move', gaugeCost: 0, pokemonStatusMove: true, effects: [{ kind: 'grant-next' as const, next: 'special' as const, ranks: 6, target: 'self' as const }] };

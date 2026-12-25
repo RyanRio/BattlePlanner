@@ -1,0 +1,72 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "057f28ff3e97adc9",
+  "passives": [
+    {
+      "id": 99019801,
+      "name": "We’ll See Who’s Left Standing",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user is hit by an attack move. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

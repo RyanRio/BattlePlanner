@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b5b590e881d0065e",
+  "passives": [
+    {
+      "id": 13082202,
+      "name": "Opp Asleep: Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs when attacking a target that is asleep."
+    },
+    {
+      "id": 13082204,
+      "name": "Opp Asleep: Team Moves ↑ 4",
+      "text": "Powers up the moves of all allied sync pairs when attacking a target that is asleep."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when attacking a target that is asleep.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "asleep"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13082202": 0.2,
+              "13082204": 0.4
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a6d484cd9a9e98dc",
+  "passives": [
+    {
+      "id": 18046002,
+      "name": "Boiling Point 2",
+      "text": "Raises the user’s Attack by two stat ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 18046006,
+      "name": "Boiling Point 6",
+      "text": "Raises the user’s Attack by six stat ranks the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Attack by two stat ranks the first time it is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

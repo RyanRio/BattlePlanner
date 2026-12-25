@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f09a7761288d9d0a",
+  "passives": [
+    {
+      "id": 17087009,
+      "name": "P-Move: Team Sync Move Boost ↑1 9",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a move."
+    },
+    {
+      "id": 17101209,
+      "name": "P-Move: Team Sync Move Boost ↑2 9",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by two ranks when the user’s Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user's Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

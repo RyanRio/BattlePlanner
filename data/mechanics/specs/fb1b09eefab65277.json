@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fb1b09eefab65277",
+  "passives": [
+    {
+      "id": 13010902,
+      "name": "Weather Surge 2",
+      "text": "Powers up moves when weather conditions are in effect."
+    },
+    {
+      "id": 13010903,
+      "name": "Weather Surge 3",
+      "text": "Powers up moves when weather conditions are in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up moves when weather conditions are in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "any"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13010902": 0.2,
+              "13010903": 0.3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

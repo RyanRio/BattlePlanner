@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5249b2435b0a5fcb",
+  "passives": [
+    {
+      "id": 17014801,
+      "name": "MG → On Field: Team Condition Nullification",
+      "text": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the Move Gauge Acceleration effect applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped when the Move Gauge Acceleration effect applies to the allied field of play.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

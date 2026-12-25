@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5e3e45ccaa63535c",
+  "passives": [
+    {
+      "id": 17095709,
+      "name": "Ally Sets Fairy Zone: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when an ally turns the field of play’s zone into a Fairy Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by two ranks when an ally turns the field of play's zone into a Fairy Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Fairy Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

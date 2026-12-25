@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "740356e613de4a9d",
+  "passives": [
+    {
+      "id": 17012401,
+      "name": "Team Antitoxin",
+      "text": "Prevents all allied sync pairs from getting poisoned or badly poisoned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents all allied sync pairs from getting poisoned or badly poisoned.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

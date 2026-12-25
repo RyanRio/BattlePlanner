@@ -1,0 +1,67 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2f31bdc5ff8d5b88",
+  "passives": [
+    {
+      "id": 99018401,
+      "name": "Your Challenge Ends with Me!",
+      "text": "Lowers the target’s Defense by six stat ranks when the user’s physical attack move against it is successful. Lowers the target’s Sp. Def by six stat ranks when the user’s special attack move against it is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Defense by six stat ranks when the user's physical attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "physical",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target's Sp. Def by six stat ranks when the user's special attack move against it is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "special",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

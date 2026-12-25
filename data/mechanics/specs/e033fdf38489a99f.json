@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e033fdf38489a99f",
+  "passives": [
+    {
+      "id": 17081509,
+      "name": "Take Hit: Team Sync Move Boost ↑1 9",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

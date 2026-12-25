@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f5748857cc42ba7f",
+  "passives": [
+    {
+      "id": 19028401,
+      "name": "1st Use Status P-Move: Steel Zone",
+      "text": "Turns the field of play’s zone into a Steel Zone the first time the user’s Pokémon uses a status move each battle. (A Steel Zone powers up Steel-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Steel Zone the first time the user's Pokémon uses a status move each battle. (A Steel Zone powers up Steel-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Steel Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

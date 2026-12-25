@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3cad7ec3a3bbbda4",
+  "passives": [
+    {
+      "id": 17095103,
+      "name": "1st “Dark Wish” MP 0: Physical Boost 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks the first time the remaining MP for its Dark Wish is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by three ranks the first time the remaining MP for its Dark Wish is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 19660
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

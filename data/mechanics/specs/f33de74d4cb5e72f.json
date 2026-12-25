@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f33de74d4cb5e72f",
+  "passives": [
+    {
+      "id": 99053801,
+      "name": "Face Any Pinch with a Smile!",
+      "text": "Reduces the user’s sync move countdown by three the first time it applies Kalos Circle (Physical) to the allied field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by three the first time it applies Kalos Circle (Physical) to the allied field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Kalos Circle (Physical)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

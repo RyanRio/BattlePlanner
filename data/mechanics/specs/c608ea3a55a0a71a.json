@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c608ea3a55a0a71a",
+  "passives": [
+    {
+      "id": 18122003,
+      "name": "1st Use Status P-Move: Crit Rate ↑ 3",
+      "text": "Raises the user’s critical-hit rate by three stat ranks the first time its Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's critical-hit rate by three stat ranks the first time its Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

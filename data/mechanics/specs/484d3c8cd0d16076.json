@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "484d3c8cd0d16076",
+  "passives": [
+    {
+      "id": 16020909,
+      "name": "S-Move: Restore T-Move MP 9",
+      "text": "Restores one MP for the user’s Trainer after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's Trainer after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "trainer-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

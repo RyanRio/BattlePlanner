@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ce0e4cd88b114d38",
+  "passives": [
+    {
+      "id": 17011601,
+      "name": "Clear as Day",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped when weather conditions are not in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped when weather conditions are not in effect.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

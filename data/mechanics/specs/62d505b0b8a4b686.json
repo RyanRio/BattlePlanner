@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "62d505b0b8a4b686",
+  "passives": [
+    {
+      "id": 17050602,
+      "name": "Paralyzed Opp Fail ↑ 2",
+      "text": "Raises the chance that an opponent’s move will fail due to paralysis."
+    },
+    {
+      "id": 17050605,
+      "name": "Paralyzed Opp Fail ↑ 5",
+      "text": "Raises the chance that an opponent’s move will fail due to paralysis."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance that an opponent's move will fail due to paralysis.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9e0c39372c853895",
+  "passives": [
+    {
+      "id": 16019309,
+      "name": "Ground Zone: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the zone is a Ground Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the zone is a Ground Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Ground"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

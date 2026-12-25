@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "67165d27ceda2913",
+  "passives": [
+    {
+      "id": 18101509,
+      "name": "Critical Odds+ 9",
+      "text": "Raises the user’s critical-hit rate by two stat ranks when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's critical-hit rate by two stat ranks when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

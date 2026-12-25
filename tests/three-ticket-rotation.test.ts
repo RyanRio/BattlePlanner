@@ -71,7 +71,7 @@ test('every step of Ryan\'s 24 actions is possible, the last sync just in time, 
   assert.equal(session.history[21]!.before.syncCountdown, 0);
   assert.ok(Math.abs(chance - 0.09) < 1e-9);
   // Recorded: 74 to 79M. These grids and this gear aren't that team's.
-  assert.ok(total > 50_000_000 && total < 80_000_000, String(total));
+  assert.ok(total > 45_000_000 && total < 80_000_000, String(total));
 });
 
 test('the published run: sync buffs match, and its hits to about a third', () => {

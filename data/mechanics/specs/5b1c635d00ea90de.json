@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5b1c635d00ea90de",
+  "passives": [
+    {
+      "id": 17067009,
+      "name": "Hit Restrained Opp: Supereffective ↑ Next 9",
+      "text": "Applies the Supereffective ↑ Next effect to the user when its attack move is successful against a restrained opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when its attack move is successful against a restrained opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "restrained"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

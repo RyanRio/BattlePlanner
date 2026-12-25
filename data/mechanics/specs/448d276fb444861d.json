@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "448d276fb444861d",
+  "passives": [
+    {
+      "id": 16014105,
+      "name": "Draconic Sync 5",
+      "text": "Powers up the user’s sync move when the zone is a Dragon Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the zone is a Dragon Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Dragon"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

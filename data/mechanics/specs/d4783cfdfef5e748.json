@@ -1,0 +1,65 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d4783cfdfef5e748",
+  "passives": [
+    {
+      "id": 18104609,
+      "name": "Snaring Strike 9",
+      "text": "Lowers the target’s evasiveness by one stat rank when the user’s Pokémon uses a move targeting that opponent. Lowers the target’s evasiveness by one stat rank after using the user’s sync move targeting that opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's evasiveness by one stat rank when the user's Pokémon uses a move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Lowers the target's evasiveness by one stat rank after using the user's sync move targeting that opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

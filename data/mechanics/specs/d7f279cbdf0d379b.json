@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d7f279cbdf0d379b",
+  "passives": [
+    {
+      "id": 19070801,
+      "name": "User Sets Ice Zone: Sinnoh C (Phys) on Field",
+      "text": "Applies Sinnoh Circle (Physical) to the allied field of play when the user turns the field of play’s zone into an Ice Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Sinnoh Circle (Physical) to the allied field of play when the user turns the field of play's zone into an Ice Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "zone",
+          "id": "Ice Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Sinnoh Circle (Physical)"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

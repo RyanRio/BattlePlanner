@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "13189fdfd55f91d9",
+  "passives": [
+    {
+      "id": 16010201,
+      "name": "Solarize",
+      "text": "Makes the weather sunny after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes the weather sunny after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sun"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4d6baab9fbce6696",
+  "passives": [
+    {
+      "id": 99019001,
+      "name": "Golden Authority",
+      "text": "The user’s stats cannot be lowered. Prevents the user from being inflicted with status conditions, flinching, becoming confused, or becoming trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's stats cannot be lowered.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Prevents the user from being inflicted with status conditions, flinching, becoming confused, or becoming trapped.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

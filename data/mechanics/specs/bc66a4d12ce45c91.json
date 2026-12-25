@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bc66a4d12ce45c91",
+  "passives": [
+    {
+      "id": 99034501,
+      "name": "The Perfect Temperature",
+      "text": "Grants all of the following effects the first time the user uses Unova Passion each battle: Raises the user’s Attack by four stat ranks. Raises the user’s critical-hit rate by three stat ranks. Applies the Supereffective ↑ Next effect to the user."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects the first time the user uses Unova Passion each battle: Raises the user's Attack by four stat ranks. Raises the user's critical-hit rate by three stat ranks. Applies the Supereffective ↑ Next effect to the user.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self",
+          "moveId": 8212
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

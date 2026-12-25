@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "742c0fe7ab1629b4",
+  "passives": [
+    {
+      "id": 13050801,
+      "name": "Ground Shift",
+      "text": "Normal-type moves become Ground-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Ground-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Ground"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

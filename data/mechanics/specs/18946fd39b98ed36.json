@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "18946fd39b98ed36",
+  "passives": [
+    {
+      "id": 17076909,
+      "name": "Ally Sets Weather: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when an ally activates a weather condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by two ranks when an ally activates a weather condition.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "weather",
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "76115606b7f2f85d",
+  "passives": [
+    {
+      "id": 17063409,
+      "name": "Unbuffed Foe Freebie 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful while none of the target’s stats are raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while none of the target's stats are raised.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

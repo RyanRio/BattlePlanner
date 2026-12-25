@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c4e837ec72a3a709",
+  "passives": [
+    {
+      "id": 19070901,
+      "name": "1st Use Status P-Move: Poison Zone",
+      "text": "Turns the field of play’s zone into a Poison Zone the first time the user’s Pokémon uses a status move each battle. (A Poison Zone powers up Poison-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Poison Zone the first time the user's Pokémon uses a status move each battle. (A Poison Zone powers up Poison-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Poison Zone"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

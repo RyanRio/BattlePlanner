@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c5740b1d95ddaa54",
+  "passives": [
+    {
+      "id": 15014003,
+      "name": "1st Time User Sets Sinnoh C (Spec): Sync CD ↓ 3",
+      "text": "Reduces the user’s sync move countdown by three the first time it applies Sinnoh Circle (Special) to the allied field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by three the first time it applies Sinnoh Circle (Special) to the allied field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Sinnoh Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

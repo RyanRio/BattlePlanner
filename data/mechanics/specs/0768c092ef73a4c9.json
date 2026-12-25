@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0768c092ef73a4c9",
+  "passives": [
+    {
+      "id": 19060401,
+      "name": "1st Hit: Kanto C (Spec) on Field",
+      "text": "Applies Kanto Circle (Special) to the allied field of play the first time the user’s attack move is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Kanto Circle (Special) to the allied field of play the first time the user's attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Kanto Circle (Special)"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

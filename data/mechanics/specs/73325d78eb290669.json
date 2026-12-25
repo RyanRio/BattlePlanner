@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "73325d78eb290669",
+  "passives": [
+    {
+      "id": 18124601,
+      "name": "Move: Team Attack ↑ & Speed ↑ 1",
+      "text": "Raises the Attack and Speed of all allied sync pairs by one stat rank when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack and Speed of all allied sync pairs by one stat rank when the user's move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

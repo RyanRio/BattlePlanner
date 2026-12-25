@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9321d1ebd729fb95",
+  "passives": [
+    {
+      "id": 13019805,
+      "name": "Hail: P-Moves ↑ & S-Moves ↑ 5",
+      "text": "Powers up the user’s moves and sync move during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves and sync move during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

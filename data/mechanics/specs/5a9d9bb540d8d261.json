@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5a9d9bb540d8d261",
+  "passives": [
+    {
+      "id": 12022909,
+      "name": "Hit Poisoned Opp: MG ↑ 9",
+      "text": "Charges the user’s move gauge by one when its attack move is successful against a poisoned or badly poisoned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by one when its attack move is successful against a poisoned or badly poisoned opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

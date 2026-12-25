@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dc624623d3950369",
+  "passives": [
+    {
+      "id": 16020509,
+      "name": "Single Sync Reload 9",
+      "text": "Restores one MP for the user’s Pokémon after using the user’s sync move. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user's Pokémon after using the user's sync move. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

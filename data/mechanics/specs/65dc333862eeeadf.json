@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "65dc333862eeeadf",
+  "passives": [
+    {
+      "id": 17078301,
+      "name": "Max Move: Team Physical Boost 1",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s max move."
+    },
+    {
+      "id": 17078302,
+      "name": "Max Move: Team Physical Boost 2",
+      "text": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by two ranks after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank after using the user's max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

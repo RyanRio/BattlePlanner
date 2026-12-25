@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3d83485d62103ba5",
+  "passives": [
+    {
+      "id": 99011201,
+      "name": "Refreshing Water Guard",
+      "text": "Reduces damage when the user is attacked by Water-type moves. Restores the user’s HP whenever its Pokémon takes an action while the weather is rainy."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when the user is attacked by Water-type moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Restores the user's HP whenever its Pokémon takes an action while the weather is rainy.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

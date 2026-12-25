@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4e17edee1a54d39a",
+  "passives": [
+    {
+      "id": 18118809,
+      "name": "Take Hit: Team Evasiveness ↑2 9",
+      "text": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

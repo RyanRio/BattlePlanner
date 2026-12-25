@@ -6,6 +6,11 @@
       "id": 13062301,
       "name": "S-Move: Restore B-Move MP 1",
       "text": "Restores one MP of the user’s buddy move after using its sync move."
+    },
+    {
+      "id": 13062509,
+      "name": "S-Move: B-Move MP Recovery (50) 9",
+      "text": "Restores 50 MP of the user’s buddy move after using its sync move."
     }
   ],
   "clauses": [

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "382fa7877a5364e5",
+  "passives": [
+    {
+      "id": 13025203,
+      "name": "Hail: Team P-Move & S-Move DR 3",
+      "text": "Reduces damage when an ally is hit by an attack move or sync move during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when an ally is hit by an attack move or sync move during a hailstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

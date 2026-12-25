@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c32535ad41fbef29",
+  "passives": [
+    {
+      "id": 13082302,
+      "name": "Opp Confused: Team Moves ↑ 2",
+      "text": "Powers up the moves of all allied sync pairs when attacking a target that is confused."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the moves of all allied sync pairs when attacking a target that is confused.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "target-condition-any",
+            "conditions": [
+              "confused"
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

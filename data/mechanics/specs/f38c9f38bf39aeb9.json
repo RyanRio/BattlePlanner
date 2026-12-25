@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f38c9f38bf39aeb9",
+  "passives": [
+    {
+      "id": 19026309,
+      "name": "Move: Crit Defense 9",
+      "text": "Applies the Critical-Hit Defense effect to the allied field of play when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Critical-Hit Defense effect to the allied field of play when the user's move is successful.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

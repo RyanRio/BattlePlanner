@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8d370ed3c66004c6",
+  "passives": [
+    {
+      "id": 19052209,
+      "name": "Take Hit: Sandstorm 9",
+      "text": "Causes a sandstorm when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a sandstorm when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

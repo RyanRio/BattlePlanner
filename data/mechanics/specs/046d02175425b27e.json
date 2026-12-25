@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "046d02175425b27e",
+  "passives": [
+    {
+      "id": 13023402,
+      "name": "Sunny: Team Special DR 2",
+      "text": "Reduces special attack move damage taken by allies when the weather is sunny."
+    },
+    {
+      "id": 13023403,
+      "name": "Sunny: Team Special DR 3",
+      "text": "Reduces special attack move damage taken by allies when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces special attack move damage taken by allies when the weather is sunny.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cf793c060e504f0b",
+  "passives": [
+    {
+      "id": 12021701,
+      "name": "Consolation Prize 1",
+      "text": "Charges the user’s move gauge by one when its attack move misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by one when its attack move misses.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

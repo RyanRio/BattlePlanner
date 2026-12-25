@@ -23,7 +23,13 @@ export type MechanicCondition =
   | { kind: 'team-theme-count'; theme: string; minimum: number }
   | { kind: 'super-effective' };
 
-export type TypedMechanic =
+/**
+ * What a passive does. `onlyMove`: it came from a sync-grid cell that adds the passive to one move ("Rock Slide: Propulsion 1"), so only
+ * that move's use can bring it about (engine/bound-mechanics.ts).
+ */
+export type TypedMechanic = MechanicKind & { onlyMove?: number };
+
+export type MechanicKind =
   | { kind: 'ignored-passive'; category: 'move-gauge' | 'status' | 'incoming-damage'; reason: string }
   | { kind: 'ignored-healing'; reason: string }
   | { kind: 'attack-success-free-move-next'; target: 'self'; condition: { kind: 'target-status'; status: 'paralyzed' }; moveId?: number }

@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "be0934b1fadf76fb",
+  "passives": [
+    {
+      "id": 18115104,
+      "name": "Max Move: Team Attack ↑ & Team Sp. Atk ↑ 4",
+      "text": "Raises the Attack and Sp. Atk of all allied sync pairs by four stat ranks after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack and Sp. Atk of all allied sync pairs by four stat ranks after using the user's max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

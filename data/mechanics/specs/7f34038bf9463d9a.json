@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7f34038bf9463d9a",
+  "passives": [
+    {
+      "id": 13016803,
+      "name": "Umbral Power 3",
+      "text": "Powers up the user’s moves when the zone is a Dark Zone."
+    },
+    {
+      "id": 13016805,
+      "name": "Umbral Power 5",
+      "text": "Powers up the user’s moves when the zone is a Dark Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves when the zone is a Dark Zone.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "zone",
+            "zone": "Dark"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "13016803": 0.3,
+              "13016805": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

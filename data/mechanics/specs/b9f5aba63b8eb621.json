@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b9f5aba63b8eb621",
+  "passives": [
+    {
+      "id": 99014201,
+      "name": "Kanto Journey Legacy",
+      "text": "The user’s moves never miss. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves, sync move, or max moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    },
+    {
+      "quote": "Except in certain circumstances, successful hits with the user's following attacks become critical hits: Pokémon's moves, sync move, or max moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "guaranteed-critical",
+          "scope": "move-and-sync"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

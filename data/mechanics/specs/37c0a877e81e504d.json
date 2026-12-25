@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "37c0a877e81e504d",
+  "passives": [
+    {
+      "id": 17080209,
+      "name": "User Sets Sunny W: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when it turns the weather sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when it turns the weather sunny.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

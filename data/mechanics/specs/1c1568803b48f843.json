@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1c1568803b48f843",
+  "passives": [
+    {
+      "id": 13086801,
+      "name": "Take Hit: Team Reduce Physical P-, S-, Max Moves",
+      "text": "Reduces the damage opponents deal with physical attack moves, physical sync moves, and physical max moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the damage opponents deal with physical attack moves, physical sync moves, and physical max moves.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

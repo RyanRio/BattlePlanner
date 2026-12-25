@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3ac560449095ef8c",
+  "passives": [
+    {
+      "id": 17070609,
+      "name": "Set Allied/Entire Field Effect: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when it activates a field effect on either the entire field of play or the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when it activates a field effect on either the entire field of play or the allied field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

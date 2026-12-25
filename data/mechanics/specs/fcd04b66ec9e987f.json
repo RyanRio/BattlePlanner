@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fcd04b66ec9e987f",
+  "passives": [
+    {
+      "id": 16021309,
+      "name": "Team S-Move: Restore Wide Guard MP 9",
+      "text": "Restores one MP of the user’s Wide Guard after your team’s sync pair uses their sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's Wide Guard after your team's sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 469,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

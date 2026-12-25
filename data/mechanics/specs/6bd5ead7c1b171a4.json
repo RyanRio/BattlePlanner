@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6bd5ead7c1b171a4",
+  "passives": [
+    {
+      "id": 19053301,
+      "name": "1st T-Move: Grassy Terrain",
+      "text": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s Trainer uses a move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Grassy Terrain the first time the user's Trainer uses a move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

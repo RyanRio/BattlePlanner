@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d1c5fa8ab3d407e0",
+  "passives": [
+    {
+      "id": 13015203,
+      "name": "Solar Surge 3",
+      "text": "Quickly charges the move gauge when the weather is sunny. Powers up the user’s moves when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Quickly charges the move gauge when the weather is sunny.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "Powers up the user's moves when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

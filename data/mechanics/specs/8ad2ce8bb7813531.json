@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8ad2ce8bb7813531",
+  "passives": [
+    {
+      "id": 18103609,
+      "name": "Honing Hit 9",
+      "text": "Grants all of the following effects when the user’s move is successful: Raises the user’s Attack by two stat ranks. Raises the user’s critical-hit rate by one stat rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when the user's move is successful: Raises the user's Attack by two stat ranks. Raises the user's critical-hit rate by one stat rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

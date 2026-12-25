@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "35515048623ca257",
+  "passives": [
+    {
+      "id": 17077005,
+      "name": "Max Move: Sync Move Boost 5",
+      "text": "Increases the user’s Sync Move ↑ Next effect by five ranks after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Sync Move ↑ Next effect by five ranks after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

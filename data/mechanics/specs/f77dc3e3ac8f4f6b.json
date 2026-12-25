@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f77dc3e3ac8f4f6b",
+  "passives": [
+    {
+      "id": 17011801,
+      "name": "Weird Immunity",
+      "text": "Status conditions cannot be inflicted on the user when the terrain is Psychic Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user when the terrain is Psychic Terrain.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

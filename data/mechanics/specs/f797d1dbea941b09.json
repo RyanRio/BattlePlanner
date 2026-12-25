@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f797d1dbea941b09",
+  "passives": [
+    {
+      "id": 17072901,
+      "name": "1st S-Move on Opp: Dragon Rebuff ↓ 1",
+      "text": "Lowers the target’s Dragon Type Rebuff by one rank the first time the user’s sync move targeting the opponent is successful each battle. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Dragon Type Rebuff by one rank the first time the user's sync move targeting the opponent is successful each battle. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Dragon",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d048c8fffe561f93",
+  "passives": [
+    {
+      "id": 17011901,
+      "name": "Verdant Immunity",
+      "text": "Status conditions cannot be inflicted on the user when the terrain is Grassy Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on the user when the terrain is Grassy Terrain.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

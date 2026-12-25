@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ffc7727afdcaaaa8",
+  "passives": [
+    {
+      "id": 21010801,
+      "name": "Poison DF on Opp: Team Crit Immunity",
+      "text": "Protects all allied sync pairs against critical hits when Poison Damage Field applies to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects all allied sync pairs against critical hits when Poison Damage Field applies to the opponent's field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

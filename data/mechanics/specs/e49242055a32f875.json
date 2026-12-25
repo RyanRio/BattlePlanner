@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e49242055a32f875",
+  "passives": [
+    {
+      "id": 18125303,
+      "name": "1st Time User Sets Johto C (Spec): Team Crit Rate ↑ 3",
+      "text": "Raises the critical-hit rate of all allied sync pairs by three stat ranks the first time the user applies Johto Circle (Special) to the allied field of play each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the critical-hit rate of all allied sync pairs by three stat ranks the first time the user applies Johto Circle (Special) to the allied field of play each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "circle",
+          "id": "Johto Circle (Special)"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

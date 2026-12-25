@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5285fc83ba68879f",
+  "passives": [
+    {
+      "id": 13085303,
+      "name": "1st Use S-Move: S-Moves ×4",
+      "text": "The power of the user’s sync move is quadrupled the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The power of the user's sync move is quadrupled the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "first-sync-use"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "text",
+            "value": 3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

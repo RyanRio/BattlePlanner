@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "76df334fc8009498",
+  "passives": [
+    {
+      "id": 16014003,
+      "name": "MAX Static Shock 3",
+      "text": "Powers up the user’s max move when the target is paralyzed."
+    },
+    {
+      "id": 16014005,
+      "name": "MAX Static Shock 5",
+      "text": "Powers up the user’s max move when the target is paralyzed."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's max move when the target is paralyzed.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "target-status",
+            "status": "paralyzed"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "max",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
+            "perPassive": {
+              "16014003": 0.3,
+              "16014005": 0.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

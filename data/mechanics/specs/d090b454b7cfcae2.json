@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d090b454b7cfcae2",
+  "passives": [
+    {
+      "id": 18021501,
+      "name": "Comforting Hail",
+      "text": "The user’s stats cannot be lowered during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's stats cannot be lowered during a hailstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

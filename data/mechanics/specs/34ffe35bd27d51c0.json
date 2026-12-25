@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "34ffe35bd27d51c0",
+  "passives": [
+    {
+      "id": 17012901,
+      "name": "Team Whimsical Immunity",
+      "text": "Status conditions cannot be inflicted on any allied sync pairs when the zone is a Fairy Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Status conditions cannot be inflicted on any allied sync pairs when the zone is a Fairy Zone.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

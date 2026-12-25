@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a96da690ebc36b69",
+  "passives": [
+    {
+      "id": 99042201,
+      "name": "Do Your Thing, Technology!",
+      "text": "Doubles the current number of Physical Moves ↑ Next effect and Special Moves ↑ Next effect ranks of all allied sync pairs the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Doubles the current number of Physical Moves ↑ Next effect and Special Moves ↑ Next effect ranks of all allied sync pairs the first time the user’s sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "double-next",
+            "next": "physical",
+            "target": "all-allies"
+          },
+          {
+            "kind": "double-next",
+            "next": "special",
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

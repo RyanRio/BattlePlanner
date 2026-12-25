@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ffec479c882e0d0c",
+  "passives": [
+    {
+      "id": 17062409,
+      "name": "Super Toxic 9",
+      "text": "Applies the Supereffective ↑ Next effect to the user when the user’s attack move is successful against a poisoned or badly poisoned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to the user when the user's attack move is successful against a poisoned or badly poisoned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "poisoned",
+              "badly poisoned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

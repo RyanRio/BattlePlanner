@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a2bb01f091da3fa3",
+  "passives": [
+    {
+      "id": 19072501,
+      "name": "Ally Sets Ice Zone: Hail",
+      "text": "Causes a hailstorm when an ally turns the field of play’s zone into an Ice Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Causes a hailstorm when an ally turns the field of play's zone into an Ice Zone.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "any-ally",
+          "field": "zone",
+          "id": "Ice Zone"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "weather",
+            "id": "hail"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

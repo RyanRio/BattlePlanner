@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d31c5771bad7fe5b",
+  "passives": [
+    {
+      "id": 18107702,
+      "name": "Sync Defense ↓ All 2",
+      "text": "Lowers the Defense of all opposing sync pairs by two stat ranks after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Defense of all opposing sync pairs by two stat ranks after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

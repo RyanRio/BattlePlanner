@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "adafb6e7ae1c7d0d",
+  "passives": [
+    {
+      "id": 18109502,
+      "name": "Max Move: Team Defense ↓ 2",
+      "text": "Lowers the Defense of all opposing sync pairs by two stat ranks after using the user’s max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Defense of all opposing sync pairs by two stat ranks after using the user's max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9b09978b2f97db51",
+  "passives": [
+    {
+      "id": 18022201,
+      "name": "Rock Zone: Team All Stats ↓ Immunity",
+      "text": "Stats cannot be lowered for all allied sync pairs when the zone is a Rock Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Stats cannot be lowered for all allied sync pairs when the zone is a Rock Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

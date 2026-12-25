@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "556bbc717a0a88cf",
+  "passives": [
+    {
+      "id": 13051001,
+      "name": "Bug Shift",
+      "text": "Normal-type moves become Bug-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Bug-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Bug"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

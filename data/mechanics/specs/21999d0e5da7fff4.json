@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "21999d0e5da7fff4",
+  "passives": [
+    {
+      "id": 13024902,
+      "name": "Ghost Zone: Team P-Moves & S-Moves DR 2",
+      "text": "Reduces damage when an ally is hit by an attack move or sync move while the zone is a Ghost Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces damage when an ally is hit by an attack move or sync move while the zone is a Ghost Zone.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fbb2c807405b853b",
+  "passives": [
+    {
+      "id": 18111709,
+      "name": "Hit Trapped Opp: Attack ↓ 9",
+      "text": "Lowers the target’s Attack by one stat rank when the user’s attack move is successful against targets that are trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack by one stat rank when the user's attack move is successful against targets that are trapped.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "trapped"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

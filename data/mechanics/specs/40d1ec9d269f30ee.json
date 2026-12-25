@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "40d1ec9d269f30ee",
+  "passives": [
+    {
+      "id": 17012601,
+      "name": "Umbral Tenacity",
+      "text": "Prevents the user from flinching, becoming confused, or becoming trapped when the zone is a Dark Zone."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Prevents the user from flinching, becoming confused, or becoming trapped when the zone is a Dark Zone.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

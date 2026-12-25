@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1056e97d8c5ea89a",
+  "passives": [
+    {
+      "id": 19054301,
+      "name": "S-Move: Poison DF",
+      "text": "Applies Poison Damage Field to the opponents’ field of play after using the user’s sync move. (Poison Damage Field: The sync pairs will take Poison-type damage whenever they take an action.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Poison Damage Field to the opponents' field of play after using the user's sync move. (Poison Damage Field: The sync pairs will take Poison-type damage whenever they take an action.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "damage-field",
+            "id": "Poison Damage Field"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

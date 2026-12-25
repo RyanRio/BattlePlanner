@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "231fb55144884172",
+  "passives": [
+    {
+      "id": 17066904,
+      "name": "Hit Restrained Opp: Free Move Next 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful against a restrained opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful against a restrained opponent.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

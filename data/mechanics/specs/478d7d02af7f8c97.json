@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "478d7d02af7f8c97",
+  "passives": [
+    {
+      "id": 18129904,
+      "name": "S-Tera: Team Defense ↓ 4",
+      "text": "Lowers the Defense of all opposing sync pairs by four stat ranks when the user Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Defense of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

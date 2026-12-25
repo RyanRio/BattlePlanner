@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "831a03335289863b",
+  "passives": [
+    {
+      "id": 18021101,
+      "name": "Sunny Disposition",
+      "text": "The user’s stats cannot be lowered when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's stats cannot be lowered when the weather is sunny.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

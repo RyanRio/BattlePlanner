@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c0555cdcede2a08f",
+  "passives": [
+    {
+      "id": 12021901,
+      "name": "Recharging Strike 1",
+      "text": "Has a chance (20%) of charging the user’s move gauge by one when its attack move hits. If the move has the Multistrike effect tag, has a chance (20%) of charging the user’s move gauge by one for each hit."
+    },
+    {
+      "id": 12021902,
+      "name": "Recharging Strike 2",
+      "text": "Has a chance (30%) of charging the user’s move gauge by one when its attack move hits. If the move has the Multistrike effect tag, has a chance (30%) of charging the user’s move gauge by one for each hit."
+    },
+    {
+      "id": 12021903,
+      "name": "Recharging Strike 3",
+      "text": "Has a chance (40%) of charging the user’s move gauge by one when its attack move hits. If the move has the Multistrike effect tag, has a chance (40%) of charging the user’s move gauge by one for each hit."
+    },
+    {
+      "id": 12021904,
+      "name": "Recharging Strike 4",
+      "text": "Has a chance (50%) of charging the user’s move gauge by one when its attack move hits. If the move has the Multistrike effect tag, has a chance (50%) of charging the user’s move gauge by one for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of charging the user's move gauge by one when its attack move hits.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "If the move has the Multistrike effect tag, has a chance (20%) of charging the user's move gauge by one for each hit.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

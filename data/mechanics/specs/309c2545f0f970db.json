@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "309c2545f0f970db",
+  "passives": [
+    {
+      "id": 17031009,
+      "name": "Team Sync Cure 9",
+      "text": "Removes all status conditions from all allied sync pairs after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Removes all status conditions from all allied sync pairs after using the user's sync move.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

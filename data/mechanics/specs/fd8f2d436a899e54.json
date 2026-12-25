@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fd8f2d436a899e54",
+  "passives": [
+    {
+      "id": 18104801,
+      "name": "Team Focus Rush 1",
+      "text": "Raises the critical-hit rate of all allied sync pairs by one stat rank after using the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the critical-hit rate of all allied sync pairs by one stat rank after using the user's sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

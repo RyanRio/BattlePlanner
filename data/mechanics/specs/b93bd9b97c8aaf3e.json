@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b93bd9b97c8aaf3e",
+  "passives": [
+    {
+      "id": 99019101,
+      "name": "Royal Fortune",
+      "text": "Grants all of the following effects when Pasio Circle (Defensive) applies to the allied field of play: Powers up the moves and sync moves of all allied sync pairs. Stats cannot be lowered for all allied sync pairs. Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects when Pasio Circle (Defensive) applies to the allied field of play: Powers up the moves and sync moves of all allied sync pairs.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Pasio Circle (Defensive)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move-and-sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "PoMaTools app bundle (2026-12-25), 99019101: PowerBoost 0.4 with Pasio Circle (Defensive), whole team; not checked in game",
+            "value": 0.4
+          }
+        }
+      }
+    },
+    {
+      "quote": "Stats cannot be lowered for all allied sync pairs.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Prevents all allied sync pairs from being inflicted with status conditions, flinching, becoming confused, or becoming trapped.",
+      "ignored": {
+        "category": "status",
+        "reason": "Only protects our side from conditions; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

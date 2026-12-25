@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3a445cbf85824e42",
+  "passives": [
+    {
+      "id": 18090203,
+      "name": "Evasive Rush 3",
+      "text": "Raises the user’s evasiveness by three stat ranks after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's evasiveness by three stat ranks after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

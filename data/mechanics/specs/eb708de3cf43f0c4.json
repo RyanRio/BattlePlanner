@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eb708de3cf43f0c4",
+  "passives": [
+    {
+      "id": 19056401,
+      "name": "Max Move: Dragon Zone",
+      "text": "Turns the field of play’s zone into a Dragon Zone after using the user’s max move. (A Dragon Zone powers up Dragon-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Dragon Zone after using the user's max move. (A Dragon Zone powers up Dragon-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Dragon Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

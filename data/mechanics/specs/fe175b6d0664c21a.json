@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fe175b6d0664c21a",
+  "passives": [
+    {
+      "id": 17074702,
+      "name": "Max Move: Physical Boost 2",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks after using its max move."
+    },
+    {
+      "id": 17074703,
+      "name": "Max Move: Physical Boost 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks after using its max move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by two ranks after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "22e5a40f02e8ec7d",
+  "passives": [
+    {
+      "id": 13051701,
+      "name": "Dragon Shift",
+      "text": "Normal-type moves become Dragon-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Dragon-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Dragon"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

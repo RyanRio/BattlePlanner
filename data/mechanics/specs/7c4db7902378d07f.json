@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7c4db7902378d07f",
+  "passives": [
+    {
+      "id": 17044802,
+      "name": "Combo Freebie 2",
+      "text": "Has a chance (30%) of applying the Free Move Next effect to the user when its attack move is successful."
+    },
+    {
+      "id": 17044803,
+      "name": "Combo Freebie 3",
+      "text": "Has a chance (40%) of applying the Free Move Next effect to the user when its attack move is successful."
+    },
+    {
+      "id": 17044804,
+      "name": "Combo Freebie 4",
+      "text": "Has a chance (50%) of applying the Free Move Next effect to the user when its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of applying the Free Move Next effect to the user when its attack move is successful.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

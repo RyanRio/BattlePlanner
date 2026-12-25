@@ -1,0 +1,49 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "393a3e93c60e655d",
+  "passives": [
+    {
+      "id": 17060403,
+      "name": "Initial Pinch Physical Boost 3",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks the first time it is in a pinch each battle."
+    },
+    {
+      "id": 17060405,
+      "name": "Initial Pinch Physical Boost 5",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by five ranks the first time it is in a pinch each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by three ranks the first time it is in a pinch each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

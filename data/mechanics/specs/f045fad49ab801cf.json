@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f045fad49ab801cf",
+  "passives": [
+    {
+      "id": 12020804,
+      "name": "Spur On 4",
+      "text": "Charges the user’s move gauge by four each time another Pokémon on the field of play faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Charges the user's move gauge by four each time another Pokémon on the field of play faints.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

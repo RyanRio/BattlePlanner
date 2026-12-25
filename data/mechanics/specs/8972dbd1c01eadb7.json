@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8972dbd1c01eadb7",
+  "passives": [
+    {
+      "id": 17067809,
+      "name": "Hit Status Cond Opp: Free Move Next 9",
+      "text": "Applies the Free Move Next effect to the user when its attack move is successful against targets that are affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful against targets that are affected by a status condition.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

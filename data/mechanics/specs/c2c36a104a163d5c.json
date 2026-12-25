@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c2c36a104a163d5c",
+  "passives": [
+    {
+      "id": 17085701,
+      "name": "1st Use Status P-Move: Team Special Boost 1",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank the first time the user’s Pokémon uses a status move each battle."
+    },
+    {
+      "id": 17085702,
+      "name": "1st Use Status P-Move: Team Special Boost 2",
+      "text": "Increases the Special Moves ↑ Next effect of all allied sync pairs by two ranks the first time the user’s Pokémon uses a status move each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank the first time the user's Pokémon uses a status move each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

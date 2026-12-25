@@ -1,0 +1,64 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "29f9037d31271cf3",
+  "passives": [
+    {
+      "id": 18128309,
+      "name": "Hit Status Cond Opp: Attack ↓ & Sp. Atk ↓ 9",
+      "text": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s attack move is successful against targets that are affected by a status condition."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack and Sp. Atk by one stat rank when the user's attack move is successful against targets that are affected by a status condition.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned",
+              "paralyzed",
+              "frozen",
+              "poisoned",
+              "badly poisoned",
+              "asleep"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

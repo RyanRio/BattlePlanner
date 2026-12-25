@@ -102,6 +102,11 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
       return [{ kind: 'per-stat-rank', stat, direction: m[2]!.toLowerCase() as 'raised' | 'lowered', max: count(m[4]!),
         effect: next ? { kind: 'grant-next', next, ranks: 1, target: 'self' } : { kind: 'reduce-sync-countdown', ranks: 1 } }];
     }
+    m = sentence.match(/^If the remaining MP for the user’s (.+?) is one or more when attacking with this move, reduces those MP by one and (turns .+)$/i);
+    if (m) {
+      const then = own(m[2]!.replace(/^t/, 'T'));
+      return then && [{ kind: 'spend-mp', moveName: m[1]!, amount: 1, effects: then }];
+    }
     m = sentence.match(/^Removes all of the user’s (?:(.+?) increases|(.+?) ↑ Next effect ranks)\.$/i);
     if (m) {
       const next = m[2] ? NEXT[m[2].toLowerCase()] : undefined;

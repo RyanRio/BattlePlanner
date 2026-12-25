@@ -167,6 +167,7 @@ test('an order does not count on an MP refresh of Fairy Wish, because Diantha\'s
   const { steps } = searchRotation(session, { ...THREE_TICKETS, maxActions: 9, beamWidth: 0, starts: 0, tries: 0,
     from: [[...Array(6).fill(wish), session.actions.find((action) => action.label === 'Dazzling Gleam')!]] });
   assert.equal(steps.filter((step) => step.action === wish).length, wish.maximumUses);
+});
 
 test('a lucky MP refresh gives the use back in another form too', () => {
   const brassius = pairOf('243|0185'), potion = 19000;

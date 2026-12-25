@@ -32560,9 +32560,25 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "ignored-passive",
-          "category": "status",
-          "reason": "Standalone status infliction (badly poisoned) on entry; ignored by user policy."
+          "kind": "spec-rule",
+          "family": "8198080485805267",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "badly poisoned",
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },

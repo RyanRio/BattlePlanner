@@ -41,10 +41,13 @@ export function setupFirst(setup: SessionSetup, known: readonly PlannerAction[])
   return [[...first, ...sync, ...core], [...first, ...core.slice(0, BEFORE_SYNC), ...sync, ...core.slice(BEFORE_SYNC)]];
 }
 
-/** One team's search in a stage. Never worse than the stage before: that result stays when it did more. */
-export function lookAt(setup: SessionSetup, options: RotationBuildOptions, stage: ScreenStage, known: readonly PlannerAction[] = [], before?: RotationWithBuilds): RotationWithBuilds {
-  const from = [...options.from ?? [], ...(known.length ? setupFirst(setup, known) : [])];
-  const found = searchRotationAndGrids(setup, { ...options, ...stage.effort, from, rankCells: false });
+/**
+ * One team's search in a stage. Never worse than the stage before: that result stays when it did more. `known` holds good orders of the
+ * core; each gets the stage's `tries`, so two orders take up to twice as long.
+ */
+export function lookAt(setup: SessionSetup, options: RotationBuildOptions, stage: ScreenStage, known: ReadonlyArray<readonly PlannerAction[]> = [], before?: RotationWithBuilds): RotationWithBuilds {
+  const from = [...options.from ?? [], ...known.flatMap((order) => setupFirst(setup, order))];
+  const found = searchRotationAndGrids(setup, { ...options, ...stage.effort, tries: (stage.effort.tries ?? options.tries ?? 3_000) * Math.max(1, known.length), from, rankCells: false });
   return before && before.total >= found.total ? before : found;
 }
 
@@ -57,10 +60,10 @@ export interface ScreenedTeam<Id> {
 }
 
 /**
- * All teams, those that got furthest first and then by damage. `known` is a good order of the core (its steps with any third pair,
- * of which only the core's own are used).
+ * All teams, those that got furthest first and then by damage. `known` holds good orders of the core, each with any third pair
+ * (only the core's own steps are used). Give two or three that differ: from one alone, partners with a long setup of their own look weak.
  */
-export function screenTeams<Id>(teams: ReadonlyArray<{ id: Id; setup: SessionSetup }>, options: RotationBuildOptions, known: readonly PlannerAction[], stages = SCREEN_STAGES): ScreenedTeam<Id>[] {
+export function screenTeams<Id>(teams: ReadonlyArray<{ id: Id; setup: SessionSetup }>, options: RotationBuildOptions, known: ReadonlyArray<readonly PlannerAction[]>, stages = SCREEN_STAGES): ScreenedTeam<Id>[] {
   const results = teams.map(({ id, setup }) => ({ id, setup, found: undefined as RotationWithBuilds | undefined, stages: 0 }));
   let left = results;
   for (const stage of stages) {

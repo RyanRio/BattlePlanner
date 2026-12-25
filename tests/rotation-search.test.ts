@@ -112,6 +112,13 @@ test('a move that replaces another is only there after it, and a buddy move only
   assert.equal(moveActive(synced, move('Almighty Syrup Bomb')), true);
 });
 
+test('an order that runs out of gauge before the last action still counts', () => {
+  const s = start([RED, HILBERT, BLUE], ELECTRIC);
+  const attacksOnly = (action: { damageCategory?: string | null; kind: string }) => Boolean(action.damageCategory) && action.kind !== 'sync';
+  const found = searchRotation(s, { maxActions: 12, maxGauge: 4, beamWidth: 4, tries: 0, allow: attacksOnly });
+  assert.ok(found.total > 0 && found.steps.length > 0 && found.gauge <= 4);
+});
+
 test('Love Dazzling Gleam waits for Move Gauge Acceleration', () => {
   const [LACEY, LILLIE, DIANTHA] = ['227|0210', '103|0730', '120|0282|2'];
   const builds = [LACEY, LILLIE, DIANTHA].map((id): PairBuildSelection => ({ pair: pairs.find((p) => p.trackerPairId === id)!, level: 200, potential: 20, moveLevel: 5,

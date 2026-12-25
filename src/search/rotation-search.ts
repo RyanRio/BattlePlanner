@@ -200,6 +200,8 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
       if (!aliveEnemies(reached.s).length) won.push(reached);
       else if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
     }
+    // Nothing is possible any more (gauge or uses ran out): the orders so far end here.
+    if (!next.size) found.push(...frontier);
     const groups = new Map<string, Node[]>();
     for (const node of next.values()) {
       node.promise = node.total + promiseOf(node.s, options.maxActions - depth, allow);

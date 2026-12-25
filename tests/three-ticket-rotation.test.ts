@@ -141,3 +141,18 @@ test('a move that has to get ready first counts only while something skips that'
   assert.equal(attacksAtOnce(session, move('Nihil Meteor Beam')), false);
   assert.equal(attacksAtOnce(replay(session, [move('Alola Analysis')]), move('Nihil Meteor Beam')), true);
 });
+
+test('Sygna Suit Lusamine\'s Meteor Beam renews the Rock Zone with an MP of Rock Wish, and stops when none is left', () => {
+  const builds = ['101|0793', PERRIN, PAXTON].map((id) => ({ ...setup().builds[0], pair: pairOf(id), superawakeningLevel: 0, selectedGridCellIds: [], isEx: false, exRoleUnlocked: false })) as unknown as Builds;
+  let session = startSession({ ...setup(), builds });
+  const lusamine = pairOf('101|0793').id, beam = session.actions.find((action) => action.label === 'Shimmering Moon Meteor Beam')!;
+  const wishes = session.actions.find((action) => action.label === 'Rock Wish')!;
+  const seen = [1, 2, 3].map(() => {
+    const before = session.battle.pairStates[lusamine]!;
+    session = replay({ ...session, battle: { ...session.battle, fields: [] } }, [beam]);
+    const after = session.battle.pairStates[lusamine]!;
+    return [after.remainingUses[wishes.id], session.battle.fields.some((field) => field.id === 'Rock Zone'), after.syncMoveUpNext - before.syncMoveUpNext];
+  });
+  // Wishing for an Ultra Coexistence: Sync Move Up Next +3 whenever an ally sets the zone.
+  assert.deepEqual(seen, [[1, true, 3], [0, true, 3], [0, false, 0]]);
+});

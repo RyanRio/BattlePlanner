@@ -11,6 +11,7 @@ import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { moveActive } from '../src/engine/move-activation.js';
 import { readMoveText } from '../src/engine/move-text.js';
 import { changeGrid, searchRotationAndGrids } from '../src/search/rotation-builds.js';
+import { keepsUp, screenTeams, setupFirst } from '../src/search/screen-teams.js';
 import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation } from '../src/search/rotation-search.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
@@ -226,6 +227,26 @@ test('searching the grids too beats the order search alone, and the order replay
   assert.ok(found.total > alone.total, `${found.total} ${alone.total}`);
   for (const build of found.builds) assert.deepEqual(validateGridSelection(build.pair, build.selectedGridCellIds, build.moveLevel).errors, []);
   assert.ok(Math.abs(orderValue(startSession({ ...setup, builds: found.builds }), found.steps.map((step) => step.action), options) - found.total) < 1);
+});
+
+test('trying third pairs: weak teams are dropped after a short look, and nobody ends below it', () => {
+  assert.deepEqual(keepsUp([100, 49, 60, 20], { share: 0.5, atLeast: 1 }), [true, false, true, false]);
+  assert.deepEqual(keepsUp([100, 49, 30, 20], { share: 0.5, atLeast: 3 }), [true, true, true, false], 'the best three stay whatever their share');
+  assert.deepEqual(keepsUp([], { share: 0.5, atLeast: 3 }), []);
+
+  const options = { maxActions: 6 }, setups = [RED, HILBERT, BLUE].map((id) => ({ id, setup: setupOf([BALL_GUY, KIERAN, id], ELECTRIC) }));
+  const known = searchRotation(startSession(setups[0]!.setup), { ...options, beamWidth: 4, tries: 50 }).steps.map((step) => step.action);
+  const [syncFirst] = setupFirst(setups[1]!.setup, known);
+  assert.equal(syncFirst![0]!.actorPairId, pairId(HILBERT), 'the new pair sets up first');
+  assert.ok(!syncFirst!.some((action) => action.actorPairId === pairId(RED)), 'the known order\'s own third pair is left out');
+  assert.ok(known.some((action) => action.actorPairId === pairId(KIERAN)) && syncFirst!.at(-1)!.actorPairId !== pairId(HILBERT));
+
+  const short = { beamWidth: 1, starts: 1, tries: 10, rounds: 0, gridTries: 5 };
+  const once = screenTeams(setups, options, known, [{ effort: short, share: 1, atLeast: 1 }]);
+  const ranked = screenTeams(setups, options, known, [{ effort: short, share: 1, atLeast: 1 }, { effort: { ...short, tries: 40 }, share: 0, atLeast: 1 }]);
+  assert.deepEqual(ranked.map((team) => team.stages), [2, 1, 1]);
+  assert.equal(ranked[0]!.id, once[0]!.id);
+  assert.ok(ranked[0]!.found.total >= once[0]!.found.total);
 });
 
 test('move text: a sentence about stats that no pattern covers completely is reported, not applied', () => {

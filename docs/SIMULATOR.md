@@ -80,6 +80,23 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
 - One search can get stuck. The best of four with different `seed`s matched or beat the best known result every time; run them side by side.
 - The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.
 
+Ordering the cells takes longer than a short search itself. When only the damage matters, `rankCells: false` skips it.
+
+### Trying every third pair
+
+`screenTeams(teams, options, known)` in `src/search/screen-teams.ts` compares many teams that share a core. Every team gets a short
+search, and only those with at least 55% of the best result, or among the best 50, get a longer one. Several processes can share the
+work with `lookAt` and `keepsUp`, as long as each stage's results are compared together. Measured on 2026-12-25, about 190 third pairs
+each, 2 tickets, against longer searches of every pair:
+
+- **A short look can be too short.** The best partner of Arc Suit Blue and Arc Suit Ethan (Anniversary 2025 Gloria) came 80th of 188 in a
+  look of about 4 seconds, with half the best damage. No cut would have kept it and still saved anything.
+- **Setup first.** Starting from a known order of the core with the new pair's setup moves in front (`setupFirst`), 7 seconds a pair, puts
+  Gloria 5th and all ten best partners in the first 42. That is what the rule is set to.
+- **Checked on another core** (Arc Suit Diantha and Lacey, 172 pairs), which the rule was not chosen on: the ten best partners were all in the
+  first 31, and the best four in the first four. The 11th best came 72nd and would be dropped.
+- One search still varies by 10 to 30%, so the last ones left deserve several `seed`s.
+
 It only uses moves that are possible at that point: activation conditions (`src/engine/move-activation.ts`), remaining uses, sync
 countdown and, if the session enforces it, gauge. A condition the battle state can't answer counts as not met. Damage is the average
 roll with the 9,999,999 cap per hit, optionally limited to each enemy's HP. Chance effects never happen.

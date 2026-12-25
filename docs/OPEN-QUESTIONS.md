@@ -50,7 +50,7 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - "The first time … against that target each battle" (Hilbert & Genesect's rebuff) counts once per battle, not once per target.
 - Hilbert & Genesect's Normal moves are Bug moves, except against Fire, Water, Electric or Ice weakness, where they take that type.
 - "by one to four ranks at random" on two effects at once: each effect has its own pick.
-- "If the remaining MP for the user's Sunny Day is one or more …, reduces those MP by one and …" needs MP left and uses it on every hit of the move.
+- "If the remaining MP for the user's Sunny Day is one or more …, reduces those MP by one and …" needs MP left and uses it on every use of the move.
 - "Raises the chance of …" without an amount (Selene & Nihilego, May & Latias, Brendan & Latios, Emmet & Eelektross) stays unread: by how much is
   not stated.
 - "The smaller the user's HP / the more the target's stats are lowered, the more it reduces the countdown (up to four)": the steps in between are

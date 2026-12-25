@@ -4,7 +4,7 @@
 // zones and damage fields end in long battles. Chance effects are left out, except MP refreshes when the caller allows some (luck).
 import type { PlannerAction } from '../domain/battle-state.js';
 import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
-import { aliveEnemies, commitAction, damagePreview, defaultSelection, mechanicsNow, previewAction, type BattleSession } from '../engine/battle-session.js';
+import { aliveEnemies, commitAction, damagePreview, defaultSelection, mechanicsForAction, previewAction, type BattleSession } from '../engine/battle-session.js';
 import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
 
 /** The game's cap on one hit's damage to one opponent. */
@@ -57,6 +57,8 @@ export interface RotationStep {
   action: PlannerAction; damage: number[]; gauge: number;
   /** Chance outcomes the order counts on (MP refreshes), as commitAction's `selected`, with their chance. */
   lucky?: { id: string; chance: number };
+  /** The MP refresh this action could have brought. */
+  refresh?: { id: string; chance: number };
 }
 export interface RotationResult {
   session: BattleSession;
@@ -91,26 +93,21 @@ function damageOf(s: BattleSession, preview: ReturnType<typeof damagePreview>): 
   });
 }
 
-const gaugeCost = (s: BattleSession, action: PlannerAction) => effectiveAttackGaugeCost(action, mechanicsNow(s, action), s.battle);
+const gaugeCost = (s: BattleSession, action: PlannerAction) => effectiveAttackGaugeCost(action, s.mechanicsByPair.get(action.actorPairId) ?? [], s.battle);
 
 const moveKey = (action: PlannerAction) => action.id.split('@')[0]!;
 const usesLeft = (s: BattleSession, action: PlannerAction) => s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
 
-/** The MP refreshes of a move, with the ids commitAction knows them by. */
-const refreshesOf = (s: BattleSession, action: PlannerAction) => mpRefreshOutcomes(action, mechanicsNow(s, action));
-
 /** The latest use of this move that can have brought its MP back, when the order may still count on luck; -1 if there is none. */
 function refreshedBy(node: Node, action: PlannerAction, luck: number): number {
   if (node.luck >= luck || !action.maximumUses || usesLeft(node.s, action) > 0) return -1;
-  if (!refreshesOf(node.s, action).length) return -1;
-  return node.steps.reduce((last, step, index) => step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
+  return node.steps.reduce((last, step, index) => step.refresh && step.action.actorPairId === action.actorPairId && moveKey(step.action) === moveKey(action) && !step.lucky ? index : last, -1);
 }
 
 /** The node with one MP back for a move without any, from a refresh on an earlier use. */
 function withRefresh(node: Node, action: PlannerAction, at: number): Node {
   const { s } = node, state = s.battle.pairStates[action.actorPairId]!, used = node.steps[at]!;
-  const { id, chance } = refreshesOf(s, used.action)[0]!;
-  return { ...node, luck: node.luck + 1, steps: node.steps.map((step, index) => (index === at ? { ...used, lucky: { id, chance } } : step)),
+  return { ...node, luck: node.luck + 1, steps: node.steps.map((step, index) => (index === at ? { ...used, lucky: used.refresh! } : step)),
     s: { ...s, battle: { ...s.battle, pairStates: { ...s.battle.pairStates, [action.actorPairId]: { ...state, remainingUses: { ...state.remainingUses, [moveKey(action)]: 1 } } } } } };
 }
 
@@ -144,7 +141,9 @@ function step(node: Node, action: PlannerAction, { enemyHp: hp, settle, maxActio
   const perEnemy = node.perEnemy.map((sum, index) => sum + damage[index]!);
   const after: BattleSession = { ...committed, battle: { ...committed.battle, history: [], fieldApplications: [] } };
   const s = settle ? settle(after, perEnemy) : after;
-  const steps = [...node.steps, { action, damage, gauge }], total = credited(perEnemy, hp);
+  // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
+  const refresh = action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
+  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}) }], total = credited(perEnemy, hp);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: node.gauge + gauge, promise: 0, luck: node.luck };
 }

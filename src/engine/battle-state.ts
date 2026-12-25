@@ -391,6 +391,11 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
   if (priorUses === 0) for (const effect of action.firstUseEffects ?? []) applyEffect(state, effect, action.actorPairId);
   actor.actionUses[usageKey] = priorUses + 1;
   actor.actionsTaken++;
+  if (action.buddyMove) {
+    const team = Object.values(state.pairStates), sum = (key: 'syncsUsed' | 'actionsTaken') => team.reduce((total, pair) => total + pair[key], 0);
+    actor.countsAtLastUse = { ...actor.countsAtLastUse, [usageKey]: { syncs: actor.syncsUsed, teamSyncs: sum('syncsUsed'),
+      actions: actor.actionsTaken, teamActions: sum('actionsTaken'), uses: { ...actor.actionUses } } };
+  }
   state.fields = state.fields.flatMap((field) => {
     if ((field.kind === 'weather' || field.kind === 'terrain' || field.kind === 'zone') && field.lastAppliedActionIndex !== state.actionIndex) {
       field = { ...field, actionsSinceApplication: (field.actionsSinceApplication ?? 0) + 1 };

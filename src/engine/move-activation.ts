@@ -79,6 +79,12 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
     const berry = s.actions.find((own) => own.actorPairId === action.actorPairId && own.label.split(' →')[0] === m![1]);
     return berry?.maximumUses ? (user.remainingUses[berry.id.split('@')[0]!] ?? berry.maximumUses) <= RANKS[m[2]!]! : condition;
   }
+  // Move Gauge Acceleration isn't tracked as a field: it counts from the first use of a move that applies it (its end is not modelled).
+  if (/^When the Move Gauge Acceleration effect is applied to the allied field of play\.$/.test(condition))
+    return s.builds.some(({ pair: ally }) => [...ally.moves, ...(ally.syncMove ? [ally.syncMove] : [])].some((move) => (s.battle.pairStates[ally.id]?.actionUses[String(move.id)] ?? 0) > 0
+      && /Applies the Move Gauge Acceleration effect[^.]* to the allied field of play/.test((move.description ?? '').replace(/\s+/g, ' '))));
+  if (/^When (?:any allies use moves a total of three times|an ally’s Pokémon uses any moves three times)\.$/.test(condition))
+    return Object.values(s.battle.pairStates).reduce((sum, state) => sum + state.actionsTaken, 0) - usesSoFar >= 3 * cycles;
   return condition;
 }
 

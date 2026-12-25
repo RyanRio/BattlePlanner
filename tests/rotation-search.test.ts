@@ -112,6 +112,16 @@ test('a move that replaces another is only there after it, and a buddy move only
   assert.equal(moveActive(synced, move('Almighty Syrup Bomb')), true);
 });
 
+test('Love Dazzling Gleam waits for Move Gauge Acceleration', () => {
+  const [LACEY, LILLIE, DIANTHA] = ['227|0210', '103|0730', '120|0282|2'];
+  const builds = [LACEY, LILLIE, DIANTHA].map((id): PairBuildSelection => ({ pair: pairs.find((p) => p.trackerPairId === id)!, level: 200, potential: 20, moveLevel: 5,
+    superawakeningLevel: 0, luckySkillId: null, selectedGridCellIds: [], isEx: true, exRoleUnlocked: true, gear: { attack: 0, specialAttack: 0 } }) as PairBuildSelection) as Builds;
+  const s = startSession({ ...setupOf([RED, HILBERT, BLUE], 18), builds });
+  const love = s.actions.find((a) => a.label === 'Love Dazzling Gleam')!;
+  assert.equal(moveActive(s, love), false);
+  assert.equal(moveActive(play(s, [[LILLIE, 'Let’s Make Music!']]), love), true);
+});
+
 test('Head Start and The Original Thunder bring Red\'s sync up as the second action', () => {
   const s = start([BALL_GUY, KIERAN, RED], GRASS);
   const thunder = s.actions.find((a) => a.label === 'The Original Thunder')!;

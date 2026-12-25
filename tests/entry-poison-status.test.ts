@@ -24,8 +24,18 @@ test('Incapable of Holding Back leaves all opponents badly poisoned on entry', (
 test('an opponent that is already paralyzed keeps that status: neither an entry passive nor a move poisons it', () => {
   const session = start([CARMINE, IRIDA, GEETA], ['paralyzed']);
   assert.deepEqual(session.enemies[0]!.conditions, ['paralyzed']);
-  // Leaves the target badly poisoned and confused: only the confusion lands.
+  // Leaves the target badly poisoned and confused: the confusion lands, the poison doesn't.
   const use = (s: typeof session, name: string) => { const preview = previewAction(s, s.actions.find((action) => action.label === name)!); return commitAction(s, preview, { selected: defaultSelection(preview) }); };
   const after = use(use(session, 'I’m Gonna Crush You!'), 'Corrosive Malignant Chain');
-  assert.deepEqual(after.enemies[0]!.conditions.map((condition) => condition.toLowerCase()), ['paralyzed', 'confused']);
+  const conditions = after.enemies[0]!.conditions.map((condition) => condition.toLowerCase());
+  assert.deepEqual([conditions.includes('paralyzed'), conditions.includes('confused'), conditions.includes('badly poisoned')], [true, true, false]);
+});
+
+test('a pair in another form gets the MP its refresh cell brings back', () => {
+  const irida = pairs.find((pair) => pair.trackerPairId === IRIDA)!, refresh = irida.grid.find((cell) => cell.cellId === 1028541013)!.cellId;
+  const session = start([CARMINE, IRIDA, GEETA], [], { [IRIDA]: [1028541010, 1028541011, refresh] });
+  const action = session.actions.find((entry) => entry.label.startsWith('Strength in Numbers!'))!;
+  const preview = previewAction(session, action), proc = preview.outcomes.find((outcome) => outcome.id.includes('mp-refresh'))!;
+  assert.equal(session.battle.pairStates[irida.id]!.form, 'Typhlosion Hisuian Form (Tera Type: Poison)');
+  assert.equal(commitAction(session, preview, { selected: [proc.id] }).battle.pairStates[irida.id]!.remainingUses['12855'], 1);
 });

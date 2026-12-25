@@ -1,3 +1,5 @@
+import type { PlannerAction } from '../domain/battle-state.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 
 const HIT_WORDS: Record<string, number> = { once: 1, twice: 2, two: 2, three: 3, four: 4, five: 5 };
@@ -21,6 +23,15 @@ export function multistrikeOf(move: Pick<StructuredMove, 'tags' | 'description'>
   const fixed = text.match(/Attacks (?:the target )?(twice|three times|four times|five times) in a row/i);
   if (fixed) { const n = HIT_WORDS[fixed[1]!.split(' ')[0]!.toLowerCase()]!; return { min: n, max: n, ...escalating }; }
   return undefined;
+}
+
+/** The action with its least number of hits raised by the pair's passives (No Quarter: always the most; Guaranteed Triple: three or more). */
+export function withMinimumHits(action: PlannerAction, mechanics: readonly TypedMechanic[]): PlannerAction {
+  if (!action.multistrike) return action;
+  const { min, max } = action.multistrike;
+  const raised = mechanics.reduce((least, m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'multistrike-minimum'
+    ? Math.max(least, m.rule.modifier.hits === 'maximum' ? max : Math.min(max, m.rule.modifier.hits)) : least, min);
+  return raised === min ? action : { ...action, multistrike: { ...action.multistrike, min: raised, raised: true } };
 }
 
 /** Hits of one use: the user's pick (`hits:<actionId>:<n>` outcome) or, unpicked, the certain minimum. */

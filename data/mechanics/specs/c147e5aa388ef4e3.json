@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c147e5aa388ef4e3",
+  "passives": [
+    {
+      "id": 18080209,
+      "name": "Stat Reboot 9",
+      "text": "Returns the user’s lowered stats to normal when it is in a pinch. This effect can activate only once per battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Returns the user's lowered stats to normal when it is in a pinch. This effect can activate only once per battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hp-at-or-below",
+          "percent": 25
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reset-lowered-stats"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

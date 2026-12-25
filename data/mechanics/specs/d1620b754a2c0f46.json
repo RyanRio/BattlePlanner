@@ -1,0 +1,69 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d1620b754a2c0f46",
+  "passives": [
+    {
+      "id": 13014701,
+      "name": "Mode Swing",
+      "text": "When the user is in Full Belly Mode, powers up its Electric-type moves. When the user is in Hangry Mode, powers up its Dark-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user is in Full Belly Mode, powers up its Electric-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-form",
+            "form": "Full Belly Mode"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 1
+          },
+          "moveTypes": [
+            "Electric"
+          ]
+        }
+      }
+    },
+    {
+      "quote": "When the user is in Hangry Mode, powers up its Dark-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-form",
+            "form": "Hangry Mode"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 1
+          },
+          "moveTypes": [
+            "Dark"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

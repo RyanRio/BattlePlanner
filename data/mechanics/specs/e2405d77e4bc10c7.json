@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e2405d77e4bc10c7",
+  "passives": [
+    {
+      "id": 16010701,
+      "name": "Blind Spot",
+      "text": "The more the user’s evasiveness is raised, the more it powers up the user’s sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user's evasiveness is raised, the more it powers up the user's sync move.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "rank-scaled-damage-boost",
+          "scope": "sync",
+          "subject": "attacker",
+          "stat": "evasiveness",
+          "direction": "raised",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app bundle SINGLE_STAT_SYNC_MULTIPLIERS  (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.16666666666666666
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

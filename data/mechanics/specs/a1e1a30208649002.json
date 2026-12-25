@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a1e1a30208649002",
+  "passives": [
+    {
+      "id": 18091909,
+      "name": "Hold Fast 9",
+      "text": "Raises the user’s Sp. Def by one stat rank when it nullifies an opponent’s move while in a defensive posture."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Sp. Def by one stat rank when it nullifies an opponent's move while in a defensive posture.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "nullified"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

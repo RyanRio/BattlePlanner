@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9aedaefdf8bc5eb6",
+  "passives": [
+    {
+      "id": 18047001,
+      "name": "Friendly Shield 1",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, raises the Defense of the allied sync pair affected by the move by one stat rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's move targeting an allied sync pair (excluding field effects) is successful, raises the Defense of the allied sync pair affected by the move by one stat rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "ally",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "targeted-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

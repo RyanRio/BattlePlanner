@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "162be08c0f706a41",
+  "passives": [
+    {
+      "id": 13015701,
+      "name": "Good Form",
+      "text": "The more the user’s stats are raised, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user's stats are raised, the more it powers up the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "total-rank-scaled-damage-boost",
+          "scope": "move",
+          "subject": "attacker",
+          "direction": "raised"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

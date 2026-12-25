@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8894f1f11bb2c4ab",
+  "passives": [
+    {
+      "id": 19024603,
+      "name": "Buff Block Extension 3",
+      "text": "Extends the duration of the No Stat Increases effect when the No Stat Increases effect is applied to the opponent’s field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Extends the duration of the No Stat Increases effect when the No Stat Increases effect is applied to the opponent's field of play.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Opponents' stat raises aren't simulated."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a5c215e8ff443c28",
+  "passives": [
+    {
+      "id": 18103809,
+      "name": "Team Limited Addition (Sp. Def) 9",
+      "text": "Raises the Sp. Def of all allied sync pairs by one stat rank when the user uses a move with a limited number of uses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Sp. Def of all allied sync pairs by one stat rank when the user uses a move with a limited number of uses.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "limitedUses": true,
+          "includeTrainer": true,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

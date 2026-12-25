@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "24d28ecc1cd24ebb",
+  "passives": [
+    {
+      "id": 17083409,
+      "name": "Ally Stat ↑: Sync Move Boost ↑1 9",
+      "text": "Increases an ally’s Sync Move ↑ Next effect by one rank when any of its stats are raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases an ally's Sync Move ↑ Next effect by one rank when any of its stats are raised.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "stats-changed",
+          "by": "any-ally",
+          "direction": "raised"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "acting-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "cae791715eed574e",
+  "passives": [
+    {
+      "id": 13060509,
+      "name": "Critical Refresh 9",
+      "text": "Restores one MP for the user when it lands a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP for the user when it lands a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

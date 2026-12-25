@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c2e59948390ce60f",
+  "passives": [
+    {
+      "id": 18091602,
+      "name": "Critical Ferocity 2",
+      "text": "Has a chance (30%) of raising the user’s Attack by one stat rank when its move is a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of raising the user's Attack by one stat rank when its move is a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "01e6e0f76351564c",
+  "passives": [
+    {
+      "id": 18130909,
+      "name": "User Sets Hail: Team Evasiveness ↑2 9",
+      "text": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user causes a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the evasiveness of all allied sync pairs by two stat ranks when the user causes a hailstorm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": "weather",
+          "id": "hail"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

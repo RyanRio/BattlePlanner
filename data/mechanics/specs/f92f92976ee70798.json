@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f92f92976ee70798",
+  "passives": [
+    {
+      "id": 15010201,
+      "name": "Critical Countdown 1",
+      "text": "Has a chance (20%) of reducing the sync move countdown by one when the user’s move is a critical hit."
+    },
+    {
+      "id": 15010202,
+      "name": "Critical Countdown 2",
+      "text": "Has a chance (30%) of reducing the sync move countdown by one when the user’s move is a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the sync move countdown by one when the user's move is a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

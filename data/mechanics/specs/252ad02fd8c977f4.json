@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "252ad02fd8c977f4",
+  "passives": [
+    {
+      "id": 18010305,
+      "name": "Steady Resolve 5",
+      "text": "When the user’s Sp. Atk is lowered, mitigates the reduction of Sp. Atk."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's Sp. Atk is lowered, mitigates the reduction of Sp. Atk.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

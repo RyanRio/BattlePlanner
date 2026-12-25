@@ -1,0 +1,56 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "26325befa4629374",
+  "passives": [
+    {
+      "id": 18092804,
+      "name": "Critical Speed 4",
+      "text": "Has a chance (50%) of raising the user’s Speed by one stat rank when its move is a critical hit."
+    },
+    {
+      "id": 18092805,
+      "name": "Critical Speed 5",
+      "text": "Has a chance (60%) of raising the user’s Speed by one stat rank when its move is a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the user's Speed by one stat rank when its move is a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

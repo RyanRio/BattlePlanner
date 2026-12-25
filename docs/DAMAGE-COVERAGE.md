@@ -12,6 +12,27 @@ Ranking of boss effects and pair passives by how much they change damage and how
 | Pairs with an unsupported base or grid passive | 643 | 594 |
 | Unsupported passives summed over pairs | 4,110 | 2,410 |
 
+## State on December 25, 2026
+
+| | December 23 | December 25 |
+|---|---|---|
+| Passives in the catalog that are not fully read | 1,708 | 333 |
+| of those, single passives with nothing read (the rest are bundles of others) | – | 80 |
+| Pairs with an unread base passive | 434 of 684 | 81 of 690 |
+| Sentences in move texts that are skipped (the first count is from December 25, before the work) | 174 | 29 |
+
+What is left, by reason:
+
+- **No text in the data**: 13086401, 13086501, 17097701, 19063503, 19071503, 280301xx to 280309xx.
+- **Extra damage outside the damage formula**: Shared Nightmare, Extra Special Ghost Damage, 2 P-Moves: Doom Desire, Last Word.
+- **Amount not stated**: Power Flux (its Pomatools values look implausible for moves), Power Chain, Bulk Buster, "Raises the chance of …" without a rank,
+  "Critical hits land more easily".
+- **Needs a new building block**: Double Drop, Postwick Perseverance, Ripple Effect with a chance, Unfortunate Strike and Strike: Stat ↑ (per-hit
+  random picks), Expand Reach after a sync, S-Move: Team Stat ↑ Flip, Stat ↓ Reflection, Cinderace's swap after a max move, Darmanitan's form
+  changes, Berry use when hit (Greedent, Mabosstiff).
+- **Move texts**: effects scaled by remaining HP, sync buff, enemy stat drops or move level; Shell Side Arm's category change; Meteor Beam's raise
+  while getting ready; anything about the enemy's sync buff.
+
 ## Boss side
 
 | Rank | Effect | Where | Effect on damage | State |
@@ -47,7 +68,7 @@ per extra themed pair, up to 50%.
 Passives that only heal, protect our side or charge the move gauge are recorded as ignored, following the
 standing policy, so they no longer make a result inexact (Vigilance 108 pairs, Healthy Healing 76, Sync Damage Guard 33).
 
-## Next, in order
+## Next, in order (as planned on December 23; 2 to 5 are done)
 
 1. Power Flux and Sync Power Flux (boost depends on the move gauge).
 2. HP Advantage and HP Trade-Off (boost depends on remaining HP).

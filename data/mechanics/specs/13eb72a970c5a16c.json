@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "13eb72a970c5a16c",
+  "passives": [
+    {
+      "id": 18093805,
+      "name": "Dashing Team 5",
+      "text": "Has a chance (60%) of raising the Speed of all allied sync pairs by one stat rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (60%) of raising the Speed of all allied sync pairs by one stat rank when the user's attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "395a273adf475667",
+  "passives": [
+    {
+      "id": 18040401,
+      "name": "Critical Focus 1",
+      "text": "Raises the user’s critical-hit rate by one stat rank when it lands a critical hit."
+    },
+    {
+      "id": 18040402,
+      "name": "Critical Focus 2",
+      "text": "Raises the user’s critical-hit rate by two stat ranks when it lands a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's critical-hit rate by one stat rank when it lands a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

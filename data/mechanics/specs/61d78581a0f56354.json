@@ -1,0 +1,85 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "61d78581a0f56354",
+  "passives": [
+    {
+      "id": 18092605,
+      "name": "Team Supercharger 5",
+      "text": "Has a chance (60%) of raising the Attack or Sp. Atk—or both—of all allied sync pairs by one stat rank when the user’s move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (60%) of raising the Attack or Sp. Atk—or both—of all allied sync pairs by one stat rank when the user's move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "raise-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "all-allies"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 1
+                    },
+                    "target": "all-allies"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

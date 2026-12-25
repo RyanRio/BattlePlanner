@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4ef8d3d6eaf2f84f",
+  "passives": [
+    {
+      "id": 18120101,
+      "name": "Move on Ally: Attack ↑ 1",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, raises the Attack of the allied sync pair affected by the move by one stat rank."
+    },
+    {
+      "id": 18120102,
+      "name": "Move on Ally: Attack ↑ 2",
+      "text": "When the user’s move targeting an allied sync pair (excluding field effects) is successful, raises the Attack of the allied sync pair affected by the move by two stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's move targeting an allied sync pair (excluding field effects) is successful, raises the Attack of the allied sync pair affected by the move by one stat rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "targets": "ally",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "targeted-ally"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

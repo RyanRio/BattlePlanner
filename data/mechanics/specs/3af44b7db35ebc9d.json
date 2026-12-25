@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3af44b7db35ebc9d",
+  "passives": [
+    {
+      "id": 18098209,
+      "name": "Team Viral Haste 9",
+      "text": "Raises the Speed of all allied sync pairs by one stat rank when the user’s Pokémon or Trainer uses a status move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Speed of all allied sync pairs by one stat rank when the user's Pokémon or Trainer uses a status move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "includeTrainer": true,
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

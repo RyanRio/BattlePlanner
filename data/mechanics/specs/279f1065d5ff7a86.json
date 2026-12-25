@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "279f1065d5ff7a86",
+  "passives": [
+    {
+      "id": 17060609,
+      "name": "Peak Readiness 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when the user takes up a counter attacking posture or gets ready to attack."
+    },
+    {
+      "id": 17095209,
+      "name": "Prep/Posture: Physical Boost ↑2 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when the user takes up a counter attacking posture or gets ready to attack."
+    },
+    {
+      "id": 17095309,
+      "name": "Prep/Posture: Physical Boost ↑3 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by three ranks when the user takes up a counter attacking posture or gets ready to attack."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when the user takes up a counter attacking posture or gets ready to attack.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "observed",
+            "what": "takes-posture-or-prepares"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

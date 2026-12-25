@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f7234946731b66ba",
+  "passives": [
+    {
+      "id": 18095809,
+      "name": "Might Afflicter 9",
+      "text": "Lowers the Attack of all opposing sync pairs by one stat rank when a status move used by the user’s Pokémon is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack of all opposing sync pairs by one stat rank when a status move used by the user's Pokémon is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

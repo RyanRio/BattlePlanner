@@ -1,0 +1,67 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7f5b8ac417090a70",
+  "passives": [
+    {
+      "id": 99015501,
+      "name": "Have Seconds!",
+      "text": "Raises the Attack, Sp. Atk, and critical-hit rate of all allied sync pairs by one stat rank when the remaining MP for the user’s moves that have the Berry effect tag is one or higher and its attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack, Sp. Atk, and critical-hit rate of all allied sync pairs by one stat rank when the remaining MP for the user's moves that have the Berry effect tag is one or higher and its attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "moves-mp",
+            "moves": "berry",
+            "state": "left"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1f8a5013b14482bf",
+  "passives": [
+    {
+      "id": 13062401,
+      "name": "Hex: B-Move MP Recovery (32)",
+      "text": "Restores 32 MP of the user’s buddy move when its Hex is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores 32 MP of the user's buddy move when its Hex is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 506,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

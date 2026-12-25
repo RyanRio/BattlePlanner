@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4ea31a3d37170b53",
+  "passives": [
+    {
+      "id": 23011604,
+      "name": "Mind over Matter 4",
+      "text": "The user’s Sp. Atk increases 40% when its HP is reduced."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Sp. Atk increases 40% when its HP is reduced.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-below-full"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "specialAttack"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.4
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

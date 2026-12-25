@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5ebfaf95bba4f935",
+  "passives": [
+    {
+      "id": 19050401,
+      "name": "Max Airstream: Flying Zone",
+      "text": "Turns the field of play’s zone into a Flying Zone after using the user’s Max Airstream. (A Flying Zone powers up Flying-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Flying Zone after using the user's Max Airstream. (A Flying Zone powers up Flying-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self",
+          "moveType": "Flying"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Flying Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

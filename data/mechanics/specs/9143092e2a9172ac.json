@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9143092e2a9172ac",
+  "passives": [
+    {
+      "id": 13030201,
+      "name": "No Quarter",
+      "text": "Maximizes the number of times the user hits with a move that has the multistrike effect tag when that move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Maximizes the number of times the user hits with a move that has the multistrike effect tag when that move is successful.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "multistrike-minimum",
+          "hits": "maximum"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

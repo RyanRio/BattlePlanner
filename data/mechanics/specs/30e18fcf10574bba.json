@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "30e18fcf10574bba",
+  "passives": [
+    {
+      "id": 18030101,
+      "name": "Pass It On",
+      "text": "Transfers half the amount of this sync pair’s raised stats to the sync pair that will switch in when this sync pair faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Transfers half the amount of this sync pair's raised stats to the sync pair that will switch in when this sync pair faints.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Switching sync pairs in and out is not simulated."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

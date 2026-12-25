@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4f65bdc1513c3dc2",
+  "passives": [
+    {
+      "id": 18109809,
+      "name": "“Absorbs” Hit: Sp. Atk ↓ 9",
+      "text": "Lowers the target’s Sp. Atk by one stat rank when the user’s attack move that has the absorbs effect tag is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Sp. Atk by one stat rank when the user's attack move that has the absorbs effect tag is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "effectTag": "absorbs"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

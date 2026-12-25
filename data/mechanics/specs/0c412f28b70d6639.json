@@ -1,0 +1,87 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0c412f28b70d6639",
+  "passives": [
+    {
+      "id": 18103509,
+      "name": "Sundering Burn 9",
+      "text": "Lowers the target’s Defense or Sp. Def—or both—by one stat rank when the user’s move is successful against a burned opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Defense or Sp. Def—or both—by one stat rank when the user's move is successful against a burned opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "burned"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "defense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialDefense",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "attack-targets"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

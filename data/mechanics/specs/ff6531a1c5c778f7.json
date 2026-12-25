@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ff6531a1c5c778f7",
+  "passives": [
+    {
+      "id": 18021201,
+      "name": "Accuracy Ceiling",
+      "text": "The user’s accuracy cannot be raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's accuracy cannot be raised.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

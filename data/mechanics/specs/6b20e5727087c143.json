@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6b20e5727087c143",
+  "passives": [
+    {
+      "id": 17072509,
+      "name": "Prep/Posture: Special Boost ↑2 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by two ranks when the user takes up a counter attacking posture or gets ready to attack."
+    },
+    {
+      "id": 17072709,
+      "name": "Prep/Posture: Special Boost ↑1 9",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank when the user takes up a counter attacking posture or gets ready to attack."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by two ranks when the user takes up a counter attacking posture or gets ready to attack.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "observed",
+            "what": "takes-posture-or-prepares"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

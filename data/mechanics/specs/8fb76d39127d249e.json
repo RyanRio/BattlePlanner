@@ -1,0 +1,48 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8fb76d39127d249e",
+  "passives": [
+    {
+      "id": 16013405,
+      "name": "Clear Sync-Up 5",
+      "text": "Powers up the user’s sync move when weather conditions are not in effect."
+    },
+    {
+      "id": 16013409,
+      "name": "Clear Sync-Up 9",
+      "text": "Powers up the user’s sync move when weather conditions are not in effect."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when weather conditions are not in effect.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "no-weather"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "16013405": 0.5,
+              "16013409": 0.9
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

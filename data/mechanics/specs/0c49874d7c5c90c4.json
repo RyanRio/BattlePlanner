@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0c49874d7c5c90c4",
+  "passives": [
+    {
+      "id": 18042202,
+      "name": "Satisfied Snarl 2",
+      "text": "Has a chance (30%) of lowering the target’s Sp. Atk by one stat rank when a move targeting that opponent is successful."
+    },
+    {
+      "id": 18042204,
+      "name": "Satisfied Snarl 4",
+      "text": "Has a chance (50%) of lowering the target’s Sp. Atk by one stat rank when a move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of lowering the target's Sp. Atk by one stat rank when a move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

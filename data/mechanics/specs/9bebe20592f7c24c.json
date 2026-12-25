@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9bebe20592f7c24c",
+  "passives": [
+    {
+      "id": 17064404,
+      "name": "Weird Might 4",
+      "text": "Has a chance (50%) of increasing the user’s Physical Moves ↑ Next effect by one rank when its attack move is successful while the terrain is Psychic Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of increasing the user's Physical Moves ↑ Next effect by one rank when its attack move is successful while the terrain is Psychic Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "terrain",
+            "id": "Psychic Terrain"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

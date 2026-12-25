@@ -1,0 +1,80 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fe76c118488bd636",
+  "passives": [
+    {
+      "id": 18095709,
+      "name": "Group Gloat 9",
+      "text": "Raises the Attack, Sp. Atk—or both—of all allied sync pairs by one stat rank when an opponent’s attack move targeting the user misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack, Sp. Atk—or both—of all allied sync pairs by one stat rank when an opponent's attack move targeting the user misses.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "missed"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "all-allies"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "raise-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "all-allies"
+                  },
+                  {
+                    "kind": "raise-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "all-allies"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

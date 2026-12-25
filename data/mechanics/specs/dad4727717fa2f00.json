@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dad4727717fa2f00",
+  "passives": [
+    {
+      "id": 13017909,
+      "name": "Reckless Boost 9",
+      "text": "Powers up the user’s moves that have the recoil effect tag."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves that have the recoil effect tag.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "move-tag",
+            "tag": "recoil"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

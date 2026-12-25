@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7b96f892223f52d9",
+  "passives": [
+    {
+      "id": 99018301,
+      "name": "Wandering Stone Enthusiast",
+      "text": "Protects the user against critical hits. Protects the user from damage from a sandstorm. When the user’s stats would be lowered, raises the user’s stats by the same amount instead."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Protects the user against critical hits.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Protects the user from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "When the user's stats would be lowered, raises the user's stats by the same amount instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "stat-drop-flip"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

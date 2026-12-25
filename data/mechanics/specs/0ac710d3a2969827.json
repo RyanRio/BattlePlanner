@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0ac710d3a2969827",
+  "passives": [
+    {
+      "id": 18102309,
+      "name": "Team Verdant Defense Drain 9",
+      "text": "Grants all of the following effects if the user’s attack move against the target is successful when the terrain is Grassy Terrain: Raises the Defense of all allied sync pairs by one stat rank. Lowers the Defense of all opposing sync pairs by one stat rank."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Grants all of the following effects if the user's attack move against the target is successful when the terrain is Grassy Terrain: Raises the Defense of all allied sync pairs by one stat rank. Lowers the Defense of all opposing sync pairs by one stat rank.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

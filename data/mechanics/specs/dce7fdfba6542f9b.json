@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "dce7fdfba6542f9b",
+  "passives": [
+    {
+      "id": 19052501,
+      "name": "Max Rockfall: Rock Zone",
+      "text": "Turns the field of play’s zone into a Rock Zone after using the user’s Max Rockfall. (A Rock Zone powers up Rock-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Rock Zone after using the user's Max Rockfall. (A Rock Zone powers up Rock-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self",
+          "moveType": "Rock"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Rock Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ce989641f776f67a",
+  "passives": [
+    {
+      "id": 18041101,
+      "name": "Backfire 1",
+      "text": "Lowers the Attack and Sp. Atk of all opposing sync pairs by one stat rank just before the user faints."
+    },
+    {
+      "id": 18041102,
+      "name": "Backfire 2",
+      "text": "Lowers the Attack and Sp. Atk of all opposing sync pairs by two stat ranks just before the user faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Attack and Sp. Atk of all opposing sync pairs by one stat rank just before the user faints.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "fainted",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          },
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6162f3016fdd39ef",
+  "passives": [
+    {
+      "id": 13083909,
+      "name": "HP ≧ Half: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when its remaining HP is at half or more."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when its remaining HP is at half or more.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-range",
+            "min": 50
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

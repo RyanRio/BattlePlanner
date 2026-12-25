@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7e2986197fac1ee8",
+  "passives": [
+    {
+      "id": 23010505,
+      "name": "Healthy Strength 5",
+      "text": "The user’s Attack increases 50% when the user’s remaining HP is at half or more."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Attack increases 50% when the user's remaining HP is at half or more.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "user-hp-range",
+            "min": 50
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "attack"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

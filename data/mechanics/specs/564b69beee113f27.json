@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "564b69beee113f27",
+  "passives": [
+    {
+      "id": 17050201,
+      "name": "Pokey Trap 1",
+      "text": "Increases the amount of damage an opponent takes from being trapped."
+    },
+    {
+      "id": 17050202,
+      "name": "Pokey Trap 2",
+      "text": "Increases the amount of damage an opponent takes from being trapped."
+    },
+    {
+      "id": 17050203,
+      "name": "Pokey Trap 3",
+      "text": "Increases the amount of damage an opponent takes from being trapped."
+    },
+    {
+      "id": 17050205,
+      "name": "Pokey Trap 5",
+      "text": "Increases the amount of damage an opponent takes from being trapped."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the amount of damage an opponent takes from being trapped.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Damage over time on opponents isn't simulated."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

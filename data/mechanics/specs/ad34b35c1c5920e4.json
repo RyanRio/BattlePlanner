@@ -1,0 +1,52 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ad34b35c1c5920e4",
+  "passives": [
+    {
+      "id": 18090401,
+      "name": "Hail Rally 1",
+      "text": "Has a chance (20%) of raising the critical-hit rate of all allied sync pairs by one stat rank when the user’s Pokémon uses a move during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the critical-hit rate of all allied sync pairs by one stat rank when the user's Pokémon uses a move during a hailstorm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "hail"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

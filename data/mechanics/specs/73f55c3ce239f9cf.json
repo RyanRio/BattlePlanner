@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "73f55c3ce239f9cf",
+  "passives": [
+    {
+      "id": 17097601,
+      "name": "Own Ally Faints: Sync Move Boost ↑10",
+      "text": "Increases the user’s Sync Move ↑ Next effect by 10 ranks when an ally on your team faints."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Sync Move ↑ Next effect by 10 ranks when an ally on your team faints.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "fainted",
+          "by": "other-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "sync",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -40,10 +40,12 @@ export type BattleEventSpec =
       /** Fires once per hit of a Multistrike move ("for each hit"); once for other moves. */
       perHit?: true;
       /** Only moves with this effect tag ("a move that has the quick move effect tag"). */
-      effectTag?: 'quick-move' | 'shadow-presence';
+      effectTag?: 'quick-move' | 'shadow-presence' | 'berry' | 'heals' | 'absorbs' | 'recoil';
+      /** Only moves with a limited number of uses. Trainer moves count as well when `includeTrainer` is given. */
+      limitedUses?: true; includeTrainer?: true;
       /** Sync moves and max moves count too ("a move, sync move, or max move used by the user's Pokémon"). */
       includeSyncAndMax?: true;
-      /** Only moves of this type ("the user's Rock-type attack move"; the move's own type). */
+      /** Only moves of this type ("the user's Rock-type attack move"; the type it has after type-changing passives). */
       moveType?: string }
   /**
    * The owner has just changed form ("when the user Sync Terastallizes", "after Mega Evolving"); `to` limits the form kind
@@ -54,9 +56,10 @@ export type BattleEventSpec =
    * The owner's move `moveId` (or any of its moves when omitted: "that move") has just used its last MP ("the first time
    * the remaining MP for <move> is zero").
    */
-  | { kind: 'move-mp-depleted'; moveId?: number }
+  | { kind: 'move-mp-depleted'; moveId?: number; moves?: MoveGroup }
   | { kind: 'sync-used'; by: EventActor }
-  | { kind: 'max-used'; by: EventActor }
+  /** moveType: only the max move of this type ("after using its Max Airstream" = Flying). */
+  | { kind: 'max-used'; by: EventActor; moveType?: string }
   /** moveId: one trainer move, e.g. Booster Energy. */
   | { kind: 'trainer-move-used'; by: EventActor; moveId?: number }
   /** A field is applied by the actor: weather caused, zone/terrain set, circle applied, damage field applied. */
@@ -73,12 +76,27 @@ export type BattleEventSpec =
    * An opponent's attack (move, sync or max move with a damage category) hits the actor ("when the user is hit by an
    * attack move"). Opponent effects reach the attacking opponent and must use target attack-targets.
    */
-  | { kind: 'hit-by-opponent-attack'; by: EventActor };
+  | { kind: 'hit-by-opponent-attack'; by: EventActor;
+      /** Only this kind of attack ("is hit by a sync move"; "by an attack move" = move); omitted = any. */
+      attack?: 'move' | 'sync'; category?: 'physical' | 'special' }
+  /** An opponent's attack aimed at the actor misses, or is nullified while the actor is in a defensive posture. */
+  | { kind: 'opponent-attack-avoided'; by: EventActor; how: 'missed' | 'nullified' }
+  /** The actor's HP drops to 0 ("just before the user faints", "when an ally faints"). */
+  | { kind: 'fainted'; by: EventActor }
+  /**
+   * The actor has at least one stat raised (lowered) by an action, HP change or opponent's attack: once per pair and step, however many
+   * stats changed (an assumption, docs/OPEN-QUESTIONS.md).
+   */
+  | { kind: 'stats-changed'; by: EventActor; direction: 'raised' | 'lowered' };
 
+/** The owner's moves by kind: with the Berry tag, status moves of its Pokémon, with the heals tag, its Trainer's, its buddy moves. */
+export type MoveGroup = 'berry' | 'status' | 'heals' | 'trainer' | 'buddy';
+/** What only the person watching the battle knows; the simulator offers it as a choice and nothing happens until it is picked. */
+export type Observation = 'knocks-out-opponent' | 'user-misses' | 'after-posture-or-preparation' | 'takes-posture-or-prepares';
 export type FieldKind = 'weather' | 'terrain' | 'zone' | 'circle';
 /** Conditions a trigger can check against battle state when its event fires. */
 export type TriggerCondition =
-  | { kind: 'field-active'; field: FieldKind; id: string | 'any' }
+  | { kind: 'field-active'; field: FieldKind; id: string | 'any'; /** Only the EX version (move texts). */ variant?: 'ex' }
   /** A damage field of this type is on the opponents' field (type "Fire" for Fire Damage Field). */
   | { kind: 'opponent-damage-field'; type: string }
   /**
@@ -98,18 +116,51 @@ export type TriggerCondition =
   | { kind: 'opponents-on-field'; count: number }
   /** The owner's move still has MP ("Reduces the MP for the user's Potion by one and grants …" needs MP left; user rule). */
   | { kind: 'move-mp-left'; moveId: number }
+  /** The action is a critical hit: certain with the user's critical-hit rate at +3 or a guarantee, otherwise the user's pick. */
+  | { kind: 'critical-hit' }
+  /** The move is super effective. Opponent effects then reach only the targets weak to its type. */
+  | { kind: 'super-effective' }
+  /** The target's weakness is one of these types. Opponent effects then reach only those targets. */
+  | { kind: 'target-weakness'; types: string[] }
+  /** The action hit a target none of whose stats are raised; opponent effects reach only those targets. */
+  | { kind: 'target-no-raised-stats' }
+  /** The owner's moves of this group have no MP left, or at least one left. */
+  | { kind: 'moves-mp'; moves: MoveGroup; state: 'zero' | 'left' }
+  /** The owner is in the in-battle form whose name ends with this. */
+  | { kind: 'user-form'; form: string }
+  /** The owner's recorded HP is within [min, max] percent (unrecorded = full). */
+  | { kind: 'user-hp'; min?: number; max?: number }
+  /** The owner is confused, flinching or trapped. */
+  | { kind: 'user-interference'; conditions: string[] }
+  | { kind: 'observed'; what: Observation }
   /** sync-used only: the sync move hit exactly `count` opponents (1, or every opponent on the field when it hits all). */
-  | { kind: 'opponents-hit'; count: number };
+  | { kind: 'opponents-hit'; count: number }
+  /* The rest is only for conditions in a move's own text (engine/move-text.ts), never in a passive's spec. */
+  /** The move `moveId` of the owner has exactly `count` MP, or none, when the attack is made. */
+  | { kind: 'move-mp-is'; moveId: number; count: number }
+  /** The move being used had this much MP when it was selected. */
+  | { kind: 'used-move-mp'; count: number }
+  /** An effect such as Physical Damage Reduction applies to the allied field of play. */
+  | { kind: 'allied-field-effect'; id: string }
+  /** The owner's Moves ↑ Next effect of this kind is increased. */
+  | { kind: 'user-next-raised'; next: 'physical' | 'special' | 'sync' }
+  /** The owner's Pokémon has (or, with `not`, has not) Mega Evolved. */
+  | { kind: 'user-mega'; not?: true }
+  /** The attack hit at least this many times in a row. */
+  | { kind: 'hits-in-a-row'; min: number };
 
 export type SpecEffect<A = Amount> =
   | { kind: 'raise-stat'; stat: SpecStat; ranks: A; target: SpecTarget }
   | { kind: 'grant-next'; next: 'physical' | 'special' | 'sync'; ranks: A; target: SpecTarget }
   | { kind: 'grant-super-effective-next'; target: SpecTarget }
+  /** Critical Hit Next: the next damaging move, sync move or max move is a critical hit. */
+  | { kind: 'grant-critical-next'; target: SpecTarget }
   | { kind: 'reduce-sync-countdown'; ranks: A }
   | { kind: 'raise-type-rebuff'; type: string; ranks: A; target: SpecTarget }
   /** field damage-field: "<Type> Damage Field" on the opponents' field (50 s, one at a time). */
   | { kind: 'apply-field'; field: FieldKind | 'damage-field'; id: string; variant?: 'ex' }
-  | { kind: 'lower-opponent-rebuff'; type: string | 'target-weakness'; ranks: A; target: OpponentTarget }
+  /** type move-type: the type of the attack that fired the trigger ("the same type as the max move used"). */
+  | { kind: 'lower-opponent-rebuff'; type: string | 'target-weakness' | 'move-type'; ranks: A; target: OpponentTarget }
   | { kind: 'lower-opponent-stat'; stat: OpponentStat; ranks: A; target: OpponentTarget }
   /** Physical/Special Move Break on opponents: their damage taken from that category ×1.5 for their next two moves. */
   | { kind: 'apply-opponent-break'; category: 'physical' | 'special'; target: OpponentTarget }
@@ -125,7 +176,7 @@ export type SpecEffect<A = Amount> =
    * whose use fired the trigger (move-used by self only); `all-moves` = every move of its Pokémon ("restores MP for the
    * user"); `trainer-moves` = every move of its Trainer ("restores MP for the user's Trainer").
    */
-  | { kind: 'restore-mp'; move: 'buddy' | 'used-move' | 'all-moves' | 'trainer-moves' | 'quick-moves' | 'move-id'; moveId?: number; amount: A }
+  | { kind: 'restore-mp'; move: 'buddy' | 'used-move' | 'all-moves' | 'trainer-moves' | 'quick-moves' | 'berry-moves' | 'status-moves' | 'heals-moves' | 'move-id'; moveId?: number; amount: A }
   /**
    * "One of the following … at random": the user picks which option happened (the simulator offers each), `times`
    * times ("grants the following effect three times"). Nothing applies until it is picked. `sameForAllTargets`: the
@@ -146,12 +197,20 @@ export type SpecEffect<A = Amount> =
   | { kind: 'double-next'; next: 'physical' | 'special' | 'sync'; target: SpecTarget }
   /** Uses up MP of one of the owner's moves ("Reduces the MP for the user's Potion by one"); never below 0. */
   | { kind: 'reduce-mp'; moveId: number; amount: A }
+  /** The same for every move of a group ("Reduces MP by one for the user's moves that have the Berry effect tag"). */
+  | { kind: 'reduce-moves-mp'; moves: MoveGroup; amount: A }
   /** "Returns the user's lowered stats to normal": every negative stat rank of the owner back to 0. */
   | { kind: 'reset-lowered-stats' }
   /** "Removes all of the user's Speed increases, and increases its Physical Moves ↑ Next effect by the same amount". */
   | { kind: 'convert-stat-raises-to-next'; stat: SpecStat; next: 'physical' | 'special' | 'sync' }
+  /** Move texts only: "Increases the user's Physical Moves ↑ Next effect by double the number of ranks consumed when using this move." */
+  | { kind: 'regrant-consumed-next'; next: 'physical' | 'special'; multiplier: A }
   /** "Removes all weather conditions and terrains": clears those allied-side fields. */
   | { kind: 'remove-fields'; fields: Array<'weather' | 'terrain' | 'zone'> }
+  /** "If the target's stats are lowered, the amount of decrease is doubled": every lowered stat ×2, down to −6. */
+  | { kind: 'double-lowered-stats'; target: OpponentTarget }
+  /** "Switches between Aria Forme and Pirouette Forme": the owner takes the other of its two forms (name endings). */
+  | { kind: 'toggle-form'; forms: [string, string] }
   /** The owner changes into one of its in-battle forms (request formNames), e.g. "Become Primal Groudon". */
   | { kind: 'change-form'; form: string }
   /**
@@ -173,6 +232,28 @@ export type ModifierCondition = MechanicCondition
   | { kind: 'allied-circle'; circle: string }
   /** A damage field of this type on the opponents' field, e.g. type "Rock" for Rock Damage Field. */
   | { kind: 'opponent-damage-field'; type: string }
+  /** The attacker has any of these status conditions ("when it is affected by a status condition" lists them all). */
+  | { kind: 'user-status-any'; statuses: string[] }
+  /** The attacker is confused, flinching, trapped or restrained. */
+  | { kind: 'user-interference-any'; conditions: string[] }
+  /** The attacker's HP is within [min, max] percent ("at half or more" = min 50). */
+  | { kind: 'user-hp-range'; min?: number; max?: number }
+  /** The attacker is in the in-battle form whose name ends with this. */
+  | { kind: 'user-form'; form: string }
+  /** An effect on the allied field, e.g. "Move Gauge Acceleration"; `any` = any effect that applies only to the allied field, circles included. */
+  | { kind: 'allied-field-effect'; id: string | 'any' }
+  /** The attacker's moves of this group have no MP left, or at least one left. */
+  | { kind: 'moves-mp'; moves: MoveGroup; state: 'zero' | 'left' }
+  /** The attack has this effect tag ("moves that have the recoil effect tag"). */
+  | { kind: 'move-tag'; tag: 'recoil' | 'absorbs' | 'quick-move' }
+  /** No weather is in effect ("when weather conditions are not in effect"). */
+  | { kind: 'no-weather' }
+  /** The attack is not super effective. */
+  | { kind: 'not-super-effective' }
+  /** Every other pair of the team has fainted ("when you only have one Pokémon on your team"). */
+  | { kind: 'last-ally-standing' }
+  /** The attacker is Sync Terastallized. */
+  | { kind: 'sync-terastallized' }
   /** The attacker has not used its sync move yet this battle ("the first time its sync move is used each battle"). */
   | { kind: 'first-sync-use' }
   | { kind: 'any-of'; conditions: ModifierCondition[] };
@@ -183,7 +264,15 @@ export type SpecModifier<A = Amount> =
   | { kind: 'guaranteed-critical'; scope: 'move-and-sync' | 'sync' | 'move' | 'sync-and-max' }
   /** "Normal-type moves become Psychic-type moves": the holder's moves of type `from` count as `to` (weakness, fields,
    * rebuffs, type boosts, Tera); no power change (user rule). holder self, no conditions. */
-  | { kind: 'move-type-change'; from: string; to: string }
+  /** sync: the sync move counts as `to` as well, whatever type the data lists for it (PoMaTools does the same). */
+  | { kind: 'move-type-change'; from: string; to: string; sync?: true }
+  /**
+   * "Changes the type of the user's attack move to that of the target's weakness [when it is one of `types`]": ordinary moves only, or only
+   * `moveIds`. holder self, no conditions.
+   */
+  | { kind: 'move-type-to-weakness'; types?: string[]; moveIds?: number[] }
+  /** "When an ally leaves an opponent poisoned, leaves it badly poisoned instead." holder all-allies, no conditions. */
+  | { kind: 'poison-upgrade' }
   /**
    * Targeting changes ("… that targets an opponent is successful, the target becomes all opposing sync pairs"): `moves`
    * covers the user's Pokémon moves (`attack` = attack moves only), on both sides: opponent-targeted ones hit every
@@ -196,12 +285,13 @@ export type SpecModifier<A = Amount> =
    * additional effects of moves": chances of the user's move, sync move and passive procs of that kind × `multiplier`
    * (1 + rank; several sources add their ranks), capped at 100%; `certain` makes them 100%. holder self, no conditions.
    */
-  | { kind: 'proc-chance-boost'; effects: 'stat-lowering' | 'interference'; multiplier?: A; certain?: true }
+  | { kind: 'proc-chance-boost'; effects: 'stat-lowering' | 'stat-raising' | 'interference' | 'status'; multiplier?: A; certain?: true }
   /**
    * "When an opponent's stat is lowered by the additional effects of the user's moves, it is lowered by six times the
    * stat ranks": stat drops from the user's own move effects × multiplier (only `moveId` when given; holder self).
    */
-  | { kind: 'move-stat-drop-multiplier'; multiplier: A; moveId?: number }
+  /** statusMoves / targetConditions: only drops from status moves / on targets with one of these conditions. */
+  | { kind: 'move-stat-drop-multiplier'; multiplier: A; moveId?: number; statusMoves?: true; targetConditions?: string[] }
   /**
    * What the user's attacks get past ("Ignores the target's passive skills that would reduce the damage of attacks / …
    * protect the target against a critical hit / Ignores the target's Enduring effect", "Moves never miss");
@@ -231,6 +321,33 @@ export type SpecModifier<A = Amount> =
   | { kind: 'attack-gauge-cost'; slots: A; moveIds?: number[] }
   /** The "and powers up moves" of those passives: multiplies move power before the grid's (Pomatools), not an additive boost. holder self, no conditions. */
   | { kind: 'move-power-multiplier'; multiplier: A; moveIds?: number[] }
+  /** "The user's Attack and Sp. Atk increase 30% when …": multiplies the attacking stat by 1 + amount. */
+  | { kind: 'stat-multiplier'; stats: SpecStat[]; amount: A }
+  /**
+   * "The more the user's stats are raised / the target's stats are lowered, the more it powers up …": every stat's ranks in that direction
+   * added up, looked up in PoMaTools' tables (TOTAL_STAT_BOOSTS in engine/scenario.ts).
+   */
+  | { kind: 'total-rank-scaled-damage-boost'; scope: 'move' | 'sync'; subject: 'attacker' | 'target'; direction: 'raised' | 'lowered' }
+  /** "The more the user's Special Moves ↑ Next effect is increased, the more it powers up …": ranks × perRank. */
+  | { kind: 'next-scaled-damage-boost'; scope: 'move' | 'sync'; next: 'physical' | 'special' | 'sync'; perRank: A }
+  /**
+   * "The larger (smaller) the user's percentage of remaining HP, the more it powers up …". `amount` is the most it gives, at 100% HP
+   * (at 33% or less); PoMaTools' steps in between are half (51 to 99%) and a quarter (34 to 50%), or the other way round.
+   */
+  | { kind: 'hp-scaled-damage-boost'; scope: 'move' | 'sync'; direction: 'higher' | 'lower'; amount: A }
+  /** "The fuller the move gauge when the user's sync move is selected, …": PoMaTools' table by slots, +100% when full. holder self. */
+  | { kind: 'gauge-scaled-sync-boost' }
+  /**
+   * "When an ally's stat is raised by a (status) move used by the user's Pokémon, it is raised by double the stat ranks" (`source`
+   * user-status-moves / user-moves), or "When the user's stat is raised, …" from anything (`any`, the owner's own stats). holder self.
+   */
+  | { kind: 'stat-raise-multiplier'; source: 'user-status-moves' | 'user-moves' | 'any'; multiplier: A }
+  /** "When the user's stats would be lowered, raises them by the same amount instead" (all stats, or only `stats`). holder self. */
+  | { kind: 'stat-drop-flip'; stats?: SpecStat[] }
+  /** "When a status move used by the user's Pokémon raises its stats only, raises the same stats … for all allied sync pairs instead". */
+  | { kind: 'share-own-stat-raises' }
+  /** Multistrike moves hit at least this often: `maximum`, or "three or more" = 3. holder self. */
+  | { kind: 'multistrike-minimum'; hits: number | 'maximum' }
   /** Extends a field's duration by `seconds` when it is applied while the holder is on the field. */
   | { kind: 'field-extension'; field: FieldKind | 'damage-field'; id: string; seconds: A };
 
@@ -239,9 +356,10 @@ export type SpecRule<A = Amount> =
   /** chance: "Has a chance (50%) of …" in percent; the effects apply only when the user picks the proc. */
   /**
    * limit.group: clauses with the same group share one count ("Only one of these effects can activate once per battle").
+   * limit.countsActivations: "This effect can activate only once per battle", so a failed chance roll doesn't use it up.
    * limit.perMove: counted per move that fired it ("the first time the remaining MP for that move is zero").
    */
-  | { kind: 'trigger'; on: BattleEventSpec; when: TriggerCondition[]; limit?: { perBattle: number; group?: string; perMove?: true }; chance?: A; effects: SpecEffect<A>[] };
+  | { kind: 'trigger'; on: BattleEventSpec; when: TriggerCondition[]; limit?: { perBattle: number; group?: string; perMove?: true; countsActivations?: true }; chance?: A; effects: SpecEffect<A>[] };
 /** A rule compiled for one passive: every amount is a concrete number. */
 export type ResolvedSpecRule = SpecRule<number>;
 
@@ -273,7 +391,9 @@ const ACTORS = new Set(['self', 'other-ally', 'any-ally']);
 const FIELDS = new Set(['weather', 'terrain', 'zone', 'circle']);
 const DAMAGE_FIELD = 'damage-field';
 /** Attacker stat ranks the damage code reads. */
-const ATTACKER_STATS = new Set(['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'evasiveness']);
+const ATTACKER_STATS = new Set(['attack', 'specialAttack', 'defense', 'specialDefense', 'speed', 'evasiveness', 'accuracy']);
+const MOVE_GROUPS = new Set(['berry', 'status', 'heals', 'trainer', 'buddy']);
+const OBSERVATIONS = new Set(['knocks-out-opponent', 'user-misses', 'after-posture-or-preparation', 'takes-posture-or-prepares']);
 const SCOPES = new Set(['move', 'sync', 'max', 'all', 'move-and-sync']);
 const SOURCES = new Set(['text', 'rank-rule', 'pomatools', 'user-answer']);
 const WEATHERS = new Set(['any', 'sun', 'rain', 'sandstorm', 'hail']);
@@ -315,14 +435,23 @@ class Checker {
     if (typeof n !== 'number' || !Number.isFinite(n) || n < min || n > max || (integer && !Number.isInteger(n)))
       this.fail(path, `value out of range (${min}..${max}${integer ? ', integer' : ''})`);
   }
+  /** A percentage range with at least one end. */
+  percentRange(v: Obj, path: string): void {
+    const bound = (n: unknown) => n === undefined || (typeof n === 'number' && n >= 0 && n <= 100);
+    if (!bound(v.min) || !bound(v.max) || (v.min === undefined && v.max === undefined)) this.fail(path, 'min/max must be percentages (at least one)');
+  }
+  listOf(v: unknown, path: string, allowed: ReadonlySet<string>, what: string): void {
+    if (!Array.isArray(v) || !v.length || v.some((x) => !allowed.has(String(x)))) this.fail(path, `${what} must list ${[...allowed].join('/')}`);
+  }
   type(v: unknown, path: string, extra: string[] = []): void {
     if (!(typeof v === 'string' && (TYPE_NAMES.has(v) || extra.includes(v)))) this.fail(path, `unknown type ${JSON.stringify(v)}`);
   }
 }
 
+const USER_CONDITIONS = new Set(['user-status-any', 'user-interference-any', 'user-hp-range', 'user-form', 'moves-mp', 'sync-terastallized']);
 function mentionsUser(v: unknown): boolean {
   if (!isObj(v)) return false;
-  if (v.kind === 'stat-rank' || v.kind === 'user-hp-below-full' || v.kind === 'user-hp-in-pinch') return true;
+  if (v.kind === 'stat-rank' || v.kind === 'user-hp-below-full' || v.kind === 'user-hp-in-pinch' || USER_CONDITIONS.has(String(v.kind))) return true;
   return v.kind === 'any-of' && Array.isArray(v.conditions) && v.conditions.some(mentionsUser);
 }
 
@@ -344,7 +473,7 @@ function checkCondition(c: Checker, v: unknown, path: string): void {
     case 'target-stat-lowered': c.keys(v, path, ['kind', 'stat']); if (!OPP_STATS.has(String(v.stat))) c.fail(path, 'unknown stat'); return;
     case 'attacker-stat-rank':
       c.keys(v, path, ['kind', 'stat', 'direction']);
-      if (!ATTACKER_STATS.has(String(v.stat))) c.fail(path, 'stat must be attack/specialAttack/defense/specialDefense/speed/evasiveness');
+      if (!ATTACKER_STATS.has(String(v.stat))) c.fail(path, 'stat must be attack/specialAttack/defense/specialDefense/speed/evasiveness/accuracy');
       if (v.direction !== 'raised' && v.direction !== 'lowered') c.fail(path, 'direction must be raised/lowered');
       return;
     case 'allied-circle':
@@ -352,7 +481,18 @@ function checkCondition(c: Checker, v: unknown, path: string): void {
       if (typeof v.circle !== 'string' || !/^[A-Z][a-z]+ Circle \([A-Za-z]+\)$/.test(v.circle)) c.fail(path, 'circle must be a name like "Johto Circle (Defensive)"');
       return;
     case 'opponent-damage-field': c.keys(v, path, ['kind', 'type']); c.type(v.type, path); return;
-    case 'first-sync-use': return c.keys(v, path, ['kind']);
+    case 'first-sync-use': case 'sync-terastallized': case 'no-weather': case 'not-super-effective': case 'last-ally-standing': return c.keys(v, path, ['kind']);
+    case 'user-status-any': c.keys(v, path, ['kind', 'statuses']); return c.listOf(v.statuses, path, STATUSES, 'statuses');
+    case 'user-interference-any': c.keys(v, path, ['kind', 'conditions']); return c.listOf(v.conditions, path, INTERFERENCE, 'conditions');
+    case 'user-hp-range': c.keys(v, path, ['kind', 'min', 'max']); return c.percentRange(v, path);
+    case 'user-form': c.keys(v, path, ['kind', 'form']); if (typeof v.form !== 'string' || !v.form) c.fail(path, 'form name required'); return;
+    case 'allied-field-effect': c.keys(v, path, ['kind', 'id']); if (typeof v.id !== 'string' || !v.id) c.fail(path, 'id required ("any" for any)'); return;
+    case 'moves-mp':
+      c.keys(v, path, ['kind', 'moves', 'state']);
+      if (!MOVE_GROUPS.has(String(v.moves))) c.fail(path, 'unknown move group');
+      if (v.state !== 'zero' && v.state !== 'left') c.fail(path, 'state must be zero/left');
+      return;
+    case 'move-tag': c.keys(v, path, ['kind', 'tag']); if (!['recoil', 'absorbs', 'quick-move'].includes(String(v.tag))) c.fail(path, 'unknown tag'); return;
     case 'any-of':
       c.keys(v, path, ['kind', 'conditions']);
       if (!Array.isArray(v.conditions) || v.conditions.length < 2) return c.fail(path, 'any-of needs at least two conditions');
@@ -376,7 +516,9 @@ function checkEvent(c: Checker, v: unknown, path: string): void {
   if (!isObj(v)) return c.fail(path, 'event must be an object');
   if (v.kind === 'entry') return c.keys(v, path, ['kind']);
   if (v.kind === 'sync-used' || v.kind === 'max-used') {
-    c.keys(v, path, ['kind', 'by']); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally'); return;
+    c.keys(v, path, ['kind', 'by', ...(v.kind === 'max-used' ? ['moveType'] : [])]);
+    if (v.moveType !== undefined) c.type(v.moveType, path);
+    if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally'); return;
   }
   if (v.kind === 'trainer-move-used') {
     c.keys(v, path, ['kind', 'by', 'moveId']); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally');
@@ -384,7 +526,17 @@ function checkEvent(c: Checker, v: unknown, path: string): void {
     return;
   }
   if (v.kind === 'hit-by-opponent-attack') {
-    c.keys(v, path, ['kind', 'by']); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally'); return;
+    c.keys(v, path, ['kind', 'by', 'attack', 'category']); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally');
+    if (v.attack !== undefined && v.attack !== 'move' && v.attack !== 'sync') c.fail(path, 'attack must be move/sync');
+    if (v.category !== undefined && v.category !== 'physical' && v.category !== 'special') c.fail(path, 'category must be physical/special');
+    return;
+  }
+  if (v.kind === 'opponent-attack-avoided' || v.kind === 'fainted' || v.kind === 'stats-changed') {
+    const extra = v.kind === 'fainted' ? [] : [v.kind === 'stats-changed' ? 'direction' : 'how'];
+    c.keys(v, path, ['kind', 'by', ...extra]); if (!ACTORS.has(String(v.by))) c.fail(path, 'by must be self/other-ally/any-ally');
+    if (v.kind === 'stats-changed' && v.direction !== 'raised' && v.direction !== 'lowered') c.fail(path, 'direction must be raised/lowered');
+    if (v.kind === 'opponent-attack-avoided' && v.how !== 'missed' && v.how !== 'nullified') c.fail(path, 'how must be missed/nullified');
+    return;
   }
   if (v.kind === 'form-changed') {
     c.keys(v, path, ['kind', 'to']);
@@ -392,7 +544,8 @@ function checkEvent(c: Checker, v: unknown, path: string): void {
     return;
   }
   if (v.kind === 'move-mp-depleted') {
-    c.keys(v, path, ['kind', 'moveId']);
+    c.keys(v, path, ['kind', 'moveId', 'moves']);
+    if (v.moves !== undefined && (!MOVE_GROUPS.has(String(v.moves)) || v.moveId !== undefined)) c.fail(path, 'moves must be a move group, without moveId');
     if (v.moveId !== undefined && !(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
     return;
   }
@@ -417,12 +570,13 @@ function checkEvent(c: Checker, v: unknown, path: string): void {
     return;
   }
   if (v.kind === 'move-used') {
-    c.keys(v, path, ['kind', 'by', 'category', 'moveId', 'buddyMove', 'excludeBuddyMove', 'targets', 'requiresSuccess', 'perHit', 'effectTag', 'includeSyncAndMax', 'moveType']);
+    c.keys(v, path, ['kind', 'by', 'category', 'moveId', 'buddyMove', 'excludeBuddyMove', 'targets', 'requiresSuccess', 'perHit', 'effectTag', 'includeSyncAndMax', 'moveType', 'limitedUses', 'includeTrainer']);
+    for (const flag of ['limitedUses', 'includeTrainer']) if (v[flag] !== undefined && v[flag] !== true) c.fail(path, `${flag} must be true when present`);
     if (v.moveType !== undefined) c.type(v.moveType, path);
     if (v.includeSyncAndMax !== undefined && v.includeSyncAndMax !== true) c.fail(path, 'includeSyncAndMax must be true when present');
     if (v.includeSyncAndMax && (v.moveId !== undefined || v.buddyMove || v.excludeBuddyMove || v.perHit || v.effectTag))
       c.fail(path, 'includeSyncAndMax combines only with by/category/targets/requiresSuccess');
-    if (v.effectTag !== undefined && v.effectTag !== 'quick-move' && v.effectTag !== 'shadow-presence') c.fail(path, 'effectTag must be quick-move/shadow-presence');
+    if (v.effectTag !== undefined && !['quick-move', 'shadow-presence', 'berry', 'heals', 'absorbs', 'recoil'].includes(String(v.effectTag))) c.fail(path, 'unknown effectTag');
     if (v.perHit !== undefined && v.perHit !== true) c.fail(path, 'perHit must be true when present');
     if (v.buddyMove !== undefined && v.buddyMove !== true) c.fail(path, 'buddyMove must be true when present');
     if (v.excludeBuddyMove !== undefined && v.excludeBuddyMove !== true) c.fail(path, 'excludeBuddyMove must be true when present');
@@ -449,7 +603,7 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
       c.keys(v, path, ['kind', 'next', 'ranks', 'target']); target();
       if (!['physical', 'special', 'sync'].includes(String(v.next))) c.fail(path, 'next must be physical/special/sync');
       c.amount(v.ranks, `${path}.ranks`, { integer: true, min: 1, max: 10 }); break;
-    case 'grant-super-effective-next': c.keys(v, path, ['kind', 'target']); target(); break;
+    case 'grant-critical-next': case 'grant-super-effective-next': c.keys(v, path, ['kind', 'target']); target(); break;
     case 'reduce-sync-countdown': c.keys(v, path, ['kind', 'ranks']); c.amount(v.ranks, `${path}.ranks`, { integer: true, min: 1, max: 10 }); break;
     case 'raise-type-rebuff':
       c.keys(v, path, ['kind', 'type', 'ranks', 'target']); target(); c.type(v.type, path);
@@ -463,11 +617,12 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
     case 'lower-opponent-rebuff': case 'lower-opponent-stat':
       c.keys(v, path, ['kind', v.kind === 'lower-opponent-rebuff' ? 'type' : 'stat', 'ranks', 'target']);
       target(new Set(['attack-targets', 'all-opponents']));
-      if (v.kind === 'lower-opponent-rebuff') c.type(v.type, path, ['target-weakness', 'Stellar']);
+      if (v.type === 'move-type' && !['move-used', 'sync-used', 'max-used'].includes(String(event?.kind))) c.fail(path, 'move-type needs a move event');
+      if (v.kind === 'lower-opponent-rebuff') c.type(v.type, path, ['target-weakness', 'move-type', 'Stellar']);
       else if (!OPP_STATS.has(String(v.stat))) c.fail(path, 'unknown stat');
       c.amount(v.ranks, `${path}.ranks`, { integer: true, min: 1, max: v.kind === 'lower-opponent-rebuff' ? 3 : 6 });
       // On entry nothing has been hit yet: entry effects reach every supplied opponent.
-      if ((event?.kind === 'entry' || event?.kind === 'hp-at-or-below') && v.target !== 'all-opponents') c.fail(path, 'opponent effects on entry or HP events need target all-opponents');
+      if ((event?.kind === 'entry' || event?.kind === 'hp-at-or-below' || event?.kind === 'fainted') && v.target !== 'all-opponents') c.fail(path, 'opponent effects on entry or HP events need target all-opponents');
       break;
     case 'apply-opponent-break':
       c.keys(v, path, ['kind', 'category', 'target']); target(new Set(['attack-targets', 'all-opponents']));
@@ -515,12 +670,20 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
       c.keys(v, path, ['kind', 'fields']);
       if (!Array.isArray(v.fields) || !v.fields.length || v.fields.some((f) => !['weather', 'terrain', 'zone'].includes(String(f)))) c.fail(path, 'fields must list weather/terrain/zone');
       break;
+    case 'double-lowered-stats':
+      c.keys(v, path, ['kind', 'target']); target(new Set(['attack-targets', 'all-opponents'])); break;
+    case 'toggle-form':
+      c.keys(v, path, ['kind', 'forms']);
+      if (!Array.isArray(v.forms) || v.forms.length !== 2 || v.forms.some((f) => typeof f !== 'string' || !f)) c.fail(path, 'forms must be two form names'); break;
     case 'change-form': c.keys(v, path, ['kind', 'form']); if (typeof v.form !== 'string' || !v.form) c.fail(path, 'form name required'); break;
     case 'apply-opponent-field-effect':
       c.keys(v, path, ['kind', 'id']); if (v.id !== 'No Stat Increases') c.fail(path, 'id must be No Stat Increases'); break;
     case 'reduce-mp':
       c.keys(v, path, ['kind', 'moveId', 'amount']);
       if (!(Number.isInteger(v.moveId) && (v.moveId as number) > 0)) c.fail(path, 'moveId must be a positive integer');
+      c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
+    case 'reduce-moves-mp':
+      c.keys(v, path, ['kind', 'moves', 'amount']); if (!MOVE_GROUPS.has(String(v.moves))) c.fail(path, 'unknown move group');
       c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 10 }); break;
     case 'double-next':
       c.keys(v, path, ['kind', 'next', 'target']); target();
@@ -529,7 +692,8 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
     case 'raise-sync-buff': c.keys(v, path, ['kind', 'ranks']); c.amount(v.ranks, `${path}.ranks`, { integer: true, min: 1, max: 5 }); break;
     case 'restore-mp':
       c.keys(v, path, ['kind', 'move', 'moveId', 'amount']);
-      if (!['buddy', 'used-move', 'all-moves', 'trainer-moves', 'quick-moves', 'move-id'].includes(String(v.move))) c.fail(path, 'move must be buddy/used-move/all-moves/trainer-moves/quick-moves/move-id');
+      if (!['buddy', 'used-move', 'all-moves', 'trainer-moves', 'quick-moves', 'berry-moves', 'status-moves', 'heals-moves', 'move-id'].includes(String(v.move)))
+        c.fail(path, 'move must be buddy/used-move/all-moves/trainer-moves/quick-moves/berry-moves/status-moves/heals-moves/move-id');
       if (v.move === 'used-move' && !((event?.kind === 'move-used' && event.by === 'self') || event?.kind === 'move-mp-depleted'))
         c.fail(path, 'used-move needs a move-used event by self or move-mp-depleted');
       if ((v.move === 'move-id') !== (v.moveId !== undefined)) c.fail(path, 'moveId goes with move move-id (and only with it)');
@@ -537,7 +701,7 @@ function checkEffect(c: Checker, v: unknown, path: string, event: Obj | undefine
       c.amount(v.amount, `${path}.amount`, { integer: true, min: 1, max: 99 }); break; // "Restores 50 MP" refills the move
     default: c.fail(path, `unknown effect kind ${JSON.stringify(v.kind)}`);
   }
-  if (isObj(v) && v.target === 'acting-ally' && (event?.kind === 'entry' || event?.kind === 'hit-by-opponent-attack' || event?.kind === 'hp-at-or-below'))
+  if (isObj(v) && v.target === 'acting-ally' && (event?.kind === 'entry' || event?.kind === 'hit-by-opponent-attack' || event?.kind === 'hp-at-or-below' || event?.kind === 'opponent-attack-avoided' || event?.kind === 'fainted'))
     c.fail(path, 'acting-ally needs an ally action event');
   if (isObj(v) && event?.kind === 'hit-by-opponent-attack' && v.target === 'all-opponents')
     c.fail(path, 'on hit-by-opponent-attack, opponent effects reach the attacker: use target attack-targets');
@@ -580,6 +744,34 @@ function checkRule(c: Checker, v: unknown, path: string): void {
       if (typeof m.id !== 'string' || !m.id || m.id === 'any') c.fail(`${path}.modifier`, 'a specific field id is required');
       c.amount(m.seconds, `${path}.modifier.seconds`, { integer: true, min: 1, max: 120 });
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'field-extension takes no conditions');
+    } else if (m.kind === 'stat-multiplier') {
+      c.keys(m, `${path}.modifier`, ['kind', 'stats', 'amount']); c.listOf(m.stats, `${path}.modifier.stats`, STATS, 'stats');
+      c.amount(m.amount, `${path}.modifier.amount`, { min: 0.01, max: 3 });
+    } else if (m.kind === 'total-rank-scaled-damage-boost' || m.kind === 'next-scaled-damage-boost' || m.kind === 'hp-scaled-damage-boost') {
+      const total = m.kind === 'total-rank-scaled-damage-boost', next = m.kind === 'next-scaled-damage-boost';
+      c.keys(m, `${path}.modifier`, ['kind', 'scope', ...(total ? ['subject', 'direction'] : next ? ['next', 'perRank'] : ['direction', 'amount'])]);
+      if (m.scope !== 'move' && m.scope !== 'sync') c.fail(`${path}.modifier`, 'scope must be move/sync');
+      if (total && m.subject !== 'attacker' && m.subject !== 'target') c.fail(`${path}.modifier`, 'subject must be attacker/target');
+      if (total && m.direction !== 'raised' && m.direction !== 'lowered') c.fail(`${path}.modifier`, 'direction must be raised/lowered');
+      if (next && !['physical', 'special', 'sync'].includes(String(m.next))) c.fail(`${path}.modifier`, 'next must be physical/special/sync');
+      if (next) c.amount(m.perRank, `${path}.modifier.perRank`, { min: 0.001, max: 2 });
+      if (!total && !next) {
+        if (m.direction !== 'higher' && m.direction !== 'lower') c.fail(`${path}.modifier`, 'direction must be higher/lower');
+        c.amount(m.amount, `${path}.modifier.amount`, { min: 0.01, max: 3 });
+      }
+      if (v.holder !== 'self') c.fail(path, `${m.kind} holder must be self`);
+    } else if (['gauge-scaled-sync-boost', 'stat-raise-multiplier', 'stat-drop-flip', 'share-own-stat-raises', 'multistrike-minimum'].includes(String(m.kind))) {
+      const p = `${path}.modifier`;
+      c.keys(m, p, ['kind', ...(m.kind === 'stat-raise-multiplier' ? ['source', 'multiplier'] : m.kind === 'stat-drop-flip' ? ['stats']
+        : m.kind === 'multistrike-minimum' ? ['hits'] : [])]);
+      if (m.kind === 'stat-raise-multiplier') {
+        if (!['user-status-moves', 'user-moves', 'any'].includes(String(m.source))) c.fail(p, 'source must be user-status-moves/user-moves/any');
+        c.amount(m.multiplier, `${p}.multiplier`, { integer: true, min: 2, max: 6 });
+      }
+      if (m.stats !== undefined) c.listOf(m.stats, `${p}.stats`, STATS, 'stats');
+      if (m.kind === 'multistrike-minimum' && m.hits !== 'maximum' && !(Number.isInteger(m.hits) && (m.hits as number) >= 2 && (m.hits as number) <= 5)) c.fail(p, 'hits must be 2–5 or maximum');
+      if (v.holder !== 'self') c.fail(path, `${String(m.kind)} holder must be self`);
+      if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, `${String(m.kind)} takes no conditions`);
     } else if (m.kind === 'attack-gauge-cost' || m.kind === 'move-power-multiplier') {
       const amount = m.kind === 'attack-gauge-cost' ? 'slots' : 'multiplier';
       c.keys(m, `${path}.modifier`, ['kind', amount, 'moveIds']);
@@ -589,9 +781,21 @@ function checkRule(c: Checker, v: unknown, path: string): void {
       if (v.holder !== 'self') c.fail(path, `${m.kind} holder must be self`);
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, `${m.kind} takes no conditions`);
     } else if (m.kind === 'move-type-change') {
-      c.keys(m, `${path}.modifier`, ['kind', 'from', 'to']); c.type(m.from, `${path}.modifier`); c.type(m.to, `${path}.modifier`);
+      c.keys(m, `${path}.modifier`, ['kind', 'from', 'to', 'sync']); if (m.sync !== undefined && m.sync !== true) c.fail(path, 'sync must be true when present');
+      c.type(m.from, `${path}.modifier`); c.type(m.to, `${path}.modifier`);
       if (v.holder !== 'self') c.fail(path, 'move-type-change holder must be self');
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'move-type-change takes no conditions');
+    } else if (m.kind === 'move-type-to-weakness') {
+      c.keys(m, `${path}.modifier`, ['kind', 'types', 'moveIds']);
+      if (m.types !== undefined) c.listOf(m.types, `${path}.modifier.types`, TYPE_NAMES, 'types');
+      if (m.moveIds !== undefined && (!Array.isArray(m.moveIds) || !m.moveIds.length || m.moveIds.some((id) => !(Number.isInteger(id) && id > 0))))
+        c.fail(`${path}.modifier`, 'moveIds must be positive integers');
+      if (v.holder !== 'self') c.fail(path, 'move-type-to-weakness holder must be self');
+      if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'move-type-to-weakness takes no conditions');
+    } else if (m.kind === 'poison-upgrade') {
+      c.keys(m, `${path}.modifier`, ['kind']);
+      if (v.holder !== 'all-allies') c.fail(path, 'poison-upgrade holder must be all-allies');
+      if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'poison-upgrade takes no conditions');
     } else if (m.kind === 'target-expansion') {
       c.keys(m, `${path}.modifier`, ['kind', 'moves', 'syncMove', 'maxMove']);
       if (!['none', 'attack', 'all'].includes(String(m.moves))) c.fail(`${path}.modifier`, 'moves must be none/attack/all');
@@ -600,14 +804,16 @@ function checkRule(c: Checker, v: unknown, path: string): void {
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'target-expansion takes no conditions');
     } else if (m.kind === 'proc-chance-boost') {
       c.keys(m, `${path}.modifier`, ['kind', 'effects', 'multiplier', 'certain']);
-      if (m.effects !== 'stat-lowering' && m.effects !== 'interference') c.fail(`${path}.modifier`, 'effects must be stat-lowering/interference');
+      if (!['stat-lowering', 'stat-raising', 'interference', 'status'].includes(String(m.effects))) c.fail(`${path}.modifier`, 'effects must be stat-lowering/stat-raising/interference/status');
       if ((m.multiplier === undefined) === (m.certain === undefined)) c.fail(`${path}.modifier`, 'exactly one of multiplier / certain');
       if (m.certain !== undefined && m.certain !== true) c.fail(`${path}.modifier`, 'certain must be true when present');
       if (m.multiplier !== undefined) c.amount(m.multiplier, `${path}.modifier.multiplier`, { min: 1, max: 20 });
       if (v.holder !== 'self') c.fail(path, 'proc-chance-boost holder must be self');
       if (Array.isArray(v.while) && v.while.length) c.fail(`${path}.while`, 'proc-chance-boost takes no conditions');
     } else if (m.kind === 'move-stat-drop-multiplier') {
-      c.keys(m, `${path}.modifier`, ['kind', 'moveId', 'multiplier']);
+      c.keys(m, `${path}.modifier`, ['kind', 'moveId', 'multiplier', 'statusMoves', 'targetConditions']);
+      if (m.statusMoves !== undefined && m.statusMoves !== true) c.fail(`${path}.modifier`, 'statusMoves must be true when present');
+      if (m.targetConditions !== undefined) c.listOf(m.targetConditions, `${path}.modifier.targetConditions`, new Set([...STATUSES, ...INTERFERENCE]), 'conditions');
       if (m.moveId !== undefined && !(Number.isInteger(m.moveId) && (m.moveId as number) > 0)) c.fail(`${path}.modifier`, 'moveId must be a positive integer');
       c.amount(m.multiplier, `${path}.modifier.multiplier`, { integer: true, min: 2, max: 10 });
       if (v.holder !== 'self') c.fail(path, `${m.kind} holder must be self`);
@@ -638,24 +844,37 @@ function checkRule(c: Checker, v: unknown, path: string): void {
   if (v.kind === 'trigger') {
     c.keys(v, path, ['kind', 'on', 'when', 'limit', 'chance', 'effects']);
     checkEvent(c, v.on, `${path}.on`);
-    if (isObj(v.on) && v.on.perHit && (v.limit !== undefined || v.chance !== undefined
-      || (Array.isArray(v.effects) && v.effects.some((e) => isObj(e) && e.kind === 'choose-one'))))
-      c.fail(path, 'perHit triggers take no per-battle limit, chance or random pick (ask the user how they interact)');
+    if (isObj(v.on) && v.on.perHit && v.limit !== undefined) c.fail(path, 'perHit triggers take no per-battle limit (ask the user how they interact)');
     if (isObj(v.on) && v.on.kind === 'next-rank-reached' && v.limit === undefined)
       c.fail(path, 'next-rank-reached needs a per-battle limit ("the first time … each battle")');
     if (v.chance !== undefined) {
       c.amount(v.chance, `${path}.chance`, { integer: true, min: 1, max: 99 });
-      // Whether a failed roll uses up "the first time" is unconfirmed.
-      if (v.limit !== undefined) c.fail(path, 'chance with a per-battle limit is not supported (ask the user how they interact)');
+      // "This effect can activate only once per battle": a failed roll is no activation. Whether it uses up "the first time" is unconfirmed.
+      if (v.limit !== undefined && !(isObj(v.limit) && v.limit.countsActivations === true)) c.fail(path, 'chance with a per-battle limit needs countsActivations ("can activate only once"); ask the user about "the first time"');
     }
     if (!Array.isArray(v.when)) c.fail(path, 'when must be an array (empty = always)');
     else v.when.forEach((x, i) => {
       const p = `${path}.when[${i}]`;
       if (!isObj(x)) return c.fail(p, 'trigger condition must be an object');
+      if (x.kind === 'critical-hit' || x.kind === 'super-effective') {
+        c.keys(x, p, ['kind']);
+        if (!isObj(v.on) || !['move-used', 'sync-used', 'max-used'].includes(String(v.on.kind))) c.fail(p, `${x.kind} needs a move event`);
+        return;
+      }
+      if (x.kind === 'target-weakness' || x.kind === 'target-no-raised-stats') {
+        c.keys(x, p, ['kind', ...(x.kind === 'target-weakness' ? ['types'] : [])]);
+        if (x.kind === 'target-weakness') c.listOf(x.types, p, TYPE_NAMES, 'types');
+        if (!isObj(v.on) || !['move-used', 'sync-used', 'max-used'].includes(String(v.on.kind))) c.fail(p, `${x.kind} needs a move event`);
+        return;
+      }
+      if (x.kind === 'moves-mp' || x.kind === 'user-form') return checkCondition(c, x, p);
+      if (x.kind === 'user-hp') { c.keys(x, p, ['kind', 'min', 'max']); return c.percentRange(x, p); }
+      if (x.kind === 'user-interference') { c.keys(x, p, ['kind', 'conditions']); return c.listOf(x.conditions, p, new Set(['flinching', 'confused', 'trapped']), 'conditions'); }
+      if (x.kind === 'observed') { c.keys(x, p, ['kind', 'what']); if (!OBSERVATIONS.has(String(x.what))) c.fail(p, `what must be ${[...OBSERVATIONS].join('/')}`); return; }
       if (x.kind === 'opponent-damage-field') { c.keys(x, p, ['kind', 'type']); return c.type(x.type, p); }
       if (x.kind === 'target-condition') {
         c.keys(x, p, ['kind', 'conditions']);
-        if (!isObj(v.on) || v.on.kind !== 'move-used') c.fail(p, 'target-condition needs a move-used event');
+        if (!isObj(v.on) || !['move-used', 'max-used'].includes(String(v.on.kind))) c.fail(p, 'target-condition needs a move-used or max-used event');
         if (!Array.isArray(x.conditions) || !x.conditions.length
           || x.conditions.some((k) => !STATUSES.has(String(k)) && !INTERFERENCE.has(String(k)) && k !== 'no evasion'))
           c.fail(p, 'conditions must be statuses (burned, poisoned, …), flinching/confused/trapped/restrained or "no evasion"');
@@ -703,7 +922,8 @@ function checkRule(c: Checker, v: unknown, path: string): void {
     if (v.limit !== undefined) {
       if (!isObj(v.limit) || !Number.isInteger(v.limit.perBattle) || (v.limit.perBattle as number) < 1) c.fail(`${path}.limit`, 'perBattle must be a positive integer');
       else {
-        c.keys(v.limit, `${path}.limit`, ['perBattle', 'group', 'perMove']);
+        c.keys(v.limit, `${path}.limit`, ['perBattle', 'group', 'perMove', 'countsActivations']);
+        if (v.limit.countsActivations !== undefined && v.limit.countsActivations !== true) c.fail(`${path}.limit`, 'countsActivations must be true when present');
         if (v.limit.perMove !== undefined && v.limit.perMove !== true) c.fail(`${path}.limit`, 'perMove must be true when present');
         if (v.limit.group !== undefined && (typeof v.limit.group !== 'string' || !v.limit.group)) c.fail(`${path}.limit`, 'group must be a non-empty string');
       }
@@ -824,6 +1044,9 @@ function mapAmounts<A, B>(rule: SpecRule<A>, f: (a: A) => B): SpecRule<B> {
     const m = rule.modifier;
     return { ...rule, modifier: m.kind === 'damage-boost' ? { ...m, amount: f(m.amount) }
       : m.kind === 'rank-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
+      : m.kind === 'stat-multiplier' || m.kind === 'hp-scaled-damage-boost' ? { ...m, amount: f(m.amount) }
+      : m.kind === 'next-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
+      : m.kind === 'stat-raise-multiplier' ? { ...m, multiplier: f(m.multiplier) }
       : m.kind === 'field-extension' ? { ...m, seconds: f(m.seconds) }
       : m.kind === 'proc-chance-boost' && m.multiplier !== undefined ? { ...m, multiplier: f(m.multiplier) }
       : m.kind === 'attack-gauge-cost' ? { ...m, slots: f(m.slots) }
@@ -887,11 +1110,12 @@ export function describeSpecEffect(effect: SpecEffect<number>): string {
   const who = (target: string) => target === 'self' ? 'user' : target === 'all-allies' ? 'all allies'
     : target === 'all-opponents' ? 'all opponents' : target === 'attack-targets' ? 'target' : target.replace('-', ' ');
   switch (effect.kind) {
-    case 'raise-stat': return `${who(effect.target)} ${STAT_LABELS[effect.stat]} +${effect.ranks}`;
+    case 'raise-stat': return `${who(effect.target)} ${STAT_LABELS[effect.stat]} ${effect.ranks < 0 ? `−${-effect.ranks}` : `+${effect.ranks}`}`;
     case 'lower-opponent-stat': return `${who(effect.target)} ${STAT_LABELS[effect.stat]} −${effect.ranks}`;
     case 'lower-opponent-rebuff': return `${who(effect.target)} ${effect.type} rebuff −${effect.ranks}`;
     case 'inflict-opponent-condition': return `${who(effect.target)} ${effect.condition}`;
     case 'grant-next': return `${who(effect.target)} ${effect.next} Next +${effect.ranks}`;
+    case 'grant-critical-next': return `${who(effect.target)} Critical Hit Next`;
     case 'grant-super-effective-next': return `${who(effect.target)} Supereffective Next`;
     case 'raise-type-rebuff': return `${who(effect.target)} ${effect.type} rebuff +${effect.ranks}`;
     case 'reduce-sync-countdown': return `sync countdown −${effect.ranks}`;
@@ -904,9 +1128,13 @@ export function describeSpecEffect(effect: SpecEffect<number>): string {
     case 'raise-sync-buff': return `sync buff +${effect.ranks}`;
     case 'sync-terastallize': return `Sync Terastallize (${effect.type})`;
     case 'reduce-mp': return `move ${effect.moveId} MP −${effect.amount}`;
+    case 'reduce-moves-mp': return `${effect.moves} moves MP −${effect.amount}`;
     case 'reset-lowered-stats': return 'lowered stats reset';
     case 'convert-stat-raises-to-next': return `${effect.stat} raises → ${effect.next} Next`;
+    case 'regrant-consumed-next': return `user ${effect.next} Next +${effect.multiplier}× the ranks used`;
     case 'remove-fields': return `removes ${effect.fields.join(', ')}`;
+    case 'double-lowered-stats': return `${who(effect.target)} lowered stats doubled`;
+    case 'toggle-form': return `switches between ${effect.forms.join(' and ')}`;
     case 'change-form': return `becomes ${effect.form}`;
     case 'apply-opponent-field-effect': return `${effect.id} on the opponents' field`;
   }

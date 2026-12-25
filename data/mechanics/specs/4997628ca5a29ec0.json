@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4997628ca5a29ec0",
+  "passives": [
+    {
+      "id": 18120301,
+      "name": "Speed ↓ Flip",
+      "text": "When the user’s Speed would be lowered, raises the user’s Speed by the same amount instead."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's Speed would be lowered, raises the user's Speed by the same amount instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "stat-drop-flip",
+          "stats": [
+            "speed"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

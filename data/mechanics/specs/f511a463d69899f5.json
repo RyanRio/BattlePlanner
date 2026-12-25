@@ -1,0 +1,39 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f511a463d69899f5",
+  "passives": [
+    {
+      "id": 18108102,
+      "name": "Status P-Move on Poisoned Opp: Stat ↓×3",
+      "text": "When a poisoned or badly poisoned opponent’s stat is lowered by a status move used by the user’s Pokémon, it is lowered by three times the stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When a poisoned or badly poisoned opponent's stat is lowered by a status move used by the user's Pokémon, it is lowered by three times the stat ranks.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-stat-drop-multiplier",
+          "multiplier": {
+            "source": "text",
+            "value": 3
+          },
+          "statusMoves": true,
+          "targetConditions": [
+            "poisoned",
+            "badly poisoned"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

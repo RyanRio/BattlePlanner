@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e71c6e33ed6a100e",
+  "passives": [
+    {
+      "id": 99018501,
+      "name": "The Caped Dragon Master",
+      "text": "Normal-type moves become Dragon-type moves. Decreases the amount of move gauge slots the user’s Pokémon needs to use moves by two. The user’s moves never miss."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves become Dragon-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Dragon"
+        }
+      }
+    },
+    {
+      "quote": "Decreases the amount of move gauge slots the user's Pokémon needs to use moves by two.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "The user's moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

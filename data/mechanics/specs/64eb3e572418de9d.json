@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "64eb3e572418de9d",
+  "passives": [
+    {
+      "id": 13030601,
+      "name": "Hyper Beam Sure Hit",
+      "text": "The user’s Hyper Beam never misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Hyper Beam never misses.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

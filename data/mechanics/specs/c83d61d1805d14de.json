@@ -1,0 +1,53 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c83d61d1805d14de",
+  "passives": [
+    {
+      "id": 99012301,
+      "name": "Rose’s Results",
+      "text": "Powers up the user’s Steel-type moves. The user’s moves never miss."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's Steel-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "app bundle special passives (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.2
+          },
+          "moveTypes": [
+            "Steel"
+          ]
+        }
+      }
+    },
+    {
+      "quote": "The user's moves never miss.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "bypass-target-protection",
+          "ignores": [
+            "miss"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

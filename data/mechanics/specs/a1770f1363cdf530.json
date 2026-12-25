@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a1770f1363cdf530",
+  "passives": [
+    {
+      "id": 99049501,
+      "name": "Burning Flames of Conviction",
+      "text": "The more the user’s Sync Move ↑ Next effect is increased, the more it powers up its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user's Sync Move ↑ Next effect is increased, the more it powers up its sync move.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "next-scaled-damage-boost",
+          "scope": "sync",
+          "next": "sync",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app bundle special passives, BoostScaling (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

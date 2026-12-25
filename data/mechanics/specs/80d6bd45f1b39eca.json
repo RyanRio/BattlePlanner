@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "80d6bd45f1b39eca",
+  "passives": [
+    {
+      "id": 18041303,
+      "name": "Posthaste 3",
+      "text": "Has a chance (40%) of raising the user’s Speed by two stat ranks when it is hit by an attack move."
+    },
+    {
+      "id": 18041304,
+      "name": "Posthaste 4",
+      "text": "Has a chance (50%) of raising the user’s Speed by two stat ranks when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (40%) of raising the user's Speed by two stat ranks when it is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

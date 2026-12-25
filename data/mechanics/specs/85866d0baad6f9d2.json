@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "85866d0baad6f9d2",
+  "passives": [
+    {
+      "id": 99011701,
+      "name": "Hilbert’s Aim",
+      "text": "When the target’s weakness type is either Fire, Water, Electric, Ice, or Bug, lowers the target’s Type Rebuff of that type by one rank the first time the user’s attack move against that target is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the target's weakness type is either Fire, Water, Electric, Ice, or Bug, lowers the target's Type Rebuff of that type by one rank the first time the user's attack move against that target is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-weakness",
+            "types": [
+              "Fire",
+              "Water",
+              "Electric",
+              "Ice",
+              "Bug"
+            ]
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "target-weakness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

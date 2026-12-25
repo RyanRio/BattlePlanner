@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b3ca7e1ab60530ff",
+  "passives": [
+    {
+      "id": 17042409,
+      "name": "Criticonfuse 9",
+      "text": "Leaves the target confused when the user’s move is a critical hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target confused when the user's move is a critical hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "critical-hit"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "confused",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

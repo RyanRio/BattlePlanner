@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4a7ea163b7e7427d",
+  "passives": [
+    {
+      "id": 19052301,
+      "name": "G-Max Smite: Fairy Zone",
+      "text": "Turns the field of play’s zone into a Fairy Zone after using the user’s G-Max Smite. (A Fairy Zone powers up Fairy-type attacks.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's zone into a Fairy Zone after using the user's G-Max Smite. (A Fairy Zone powers up Fairy-type attacks.)",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self",
+          "moveType": "Fairy"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "zone",
+            "id": "Fairy Zone"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

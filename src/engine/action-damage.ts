@@ -8,7 +8,7 @@ import { pairInForm } from './forms.js';
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
 import { createSyncAction } from './ex-roles.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
-import type { AttackTargetResolver, ScoreTransition } from './battle-state.js';
+import { moveGroupMp, type AttackTargetResolver, type ScoreTransition } from './battle-state.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 
 const fieldLive = (field: TimedField): boolean => (field.remainingActions === null || field.remainingActions > 0)
@@ -50,6 +50,7 @@ export interface ActionDamageContext {
 
 export function actionsForBuilds(builds: readonly PairBuildSelection[]): PlannerAction[] {
   return builds.flatMap((build) => {
+    const moves = pairMoves(build.pair).map((entry) => entry.move);
     return pairMoves(build.pair).flatMap(({ move, inBattle }) => {
       const without = formsWithout(build.pair, move.id);
       const during = {
@@ -63,11 +64,11 @@ export function actionsForBuilds(builds: readonly PairBuildSelection[]): Planner
       }, move), ...during }];
       if (/\ban ally\b/i.test(move.description ?? '')) {
         return builds.map((target) => ({
-          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id), ...during,
+          ...decodeMoveBattleEffects(move, build.pair.id, target.pair.id, moves), ...during,
           label: `${move.name} → ${target.pair.displayName}`,
         }));
       }
-      return [{ ...decodeMoveBattleEffects(move, build.pair.id), ...during }];
+      return [{ ...decodeMoveBattleEffects(move, build.pair.id, undefined, moves), ...during }];
     });
   });
 }
@@ -187,7 +188,7 @@ export function evaluateActionDamage(
       criticalRateRank: pairState?.criticalRateRank ?? 0,
       moveGaugeUsed: Math.min(6, Math.floor(before.moveGauge)),
       // +3 guarantees ordinary moves, but not syncs. No proc odds are inferred.
-      critical: action.guaranteedCritical === true
+      critical: action.guaranteedCritical === true || pairState?.criticalNext === true
         || (!isSyncMove(focal.pair, move) && (pairState?.criticalRateRank ?? 0) >= 3),
       syncBuffRanks: before.syncBuffRanks,
       weather, ...(weatherField && weather !== 'none' ? { weatherVariant: weatherField.variant ?? 'normal' } : {}),
@@ -210,10 +211,16 @@ export function evaluateActionDamage(
       specialDamageReduction: before.fields.some((field) => field.id === 'Special Damage Reduction'),
       movePowerMultiplier: userRebuffPowerMultiplier,
       ...(pairState?.syncTeraTypeId !== undefined ? { syncTeraTypeId: pairState.syncTeraTypeId } : {}),
+      userInterference: (['confused', 'flinching', 'trapped'] as const).filter((condition) => pairState?.[condition]),
+      ...(pairState?.form ?? focal.pair.baseForm ? { userForm: pairState?.form ?? focal.pair.baseForm } : {}),
+      lastAllyStanding: Object.entries(before.pairStates).every(([id, pair]) => id === focal.pair.id || pair.currentHPPercent === 0),
+      alliedFieldEffects: before.fields.filter((field) => field.kind === 'effect' && field.side === 'allies' && fieldLive(field)).map((field) => field.id),
+      ...(pairState?.moveGroupIds ? { moveGroupsMp: Object.fromEntries((['berry', 'status', 'heals', 'trainer', 'buddy'] as const)
+        .map((group) => [group, moveGroupMp(before, focal.pair.id, group)])) } : {}),
       weaknessTypeId: context.weaknessTypeId,
       syncsUsed: pairState?.syncsUsed ?? 0,
       ...(before.opponentEntryRebuffsApplied ? { entryRebuffsApplied: true } : {}),
-      ...(action.multistrike && action.selectedOutcomeIds?.some((id) => id.startsWith(`hits:${action.id}:`)) ? { hits: pickedHits(action) } : {}),
+      ...(action.multistrike && (action.multistrike.raised || action.selectedOutcomeIds?.some((id) => id.startsWith(`hits:${action.id}:`))) ? { hits: pickedHits(action) } : {}),
     },
   }, context.mechanics);
 }

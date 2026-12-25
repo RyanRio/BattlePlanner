@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "20cb640c78bb60fb",
+  "passives": [
+    {
+      "id": 18119109,
+      "name": "Take Hit: Opp Speed ↓2 9",
+      "text": "Lowers the Speed of an opponent that attacked the user by two stat ranks when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Speed of an opponent that attacked the user by two stat ranks when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

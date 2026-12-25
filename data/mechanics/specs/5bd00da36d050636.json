@@ -1,0 +1,51 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5bd00da36d050636",
+  "passives": [
+    {
+      "id": 18043701,
+      "name": "Force Field 1",
+      "text": "Has a chance (20%) of raising the Sp. Def of all allied sync pairs by one stat rank when the user’s Pokémon uses a move."
+    },
+    {
+      "id": 18043704,
+      "name": "Force Field 4",
+      "text": "Has a chance (50%) of raising the Sp. Def of all allied sync pairs by one stat rank when the user’s Pokémon uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the Sp. Def of all allied sync pairs by one stat rank when the user's Pokémon uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

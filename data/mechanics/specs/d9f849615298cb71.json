@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d9f849615298cb71",
+  "passives": [
+    {
+      "id": 17068309,
+      "name": "Stat ↓: Physical Boost ↑1 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by one rank when any of its stats are lowered."
+    },
+    {
+      "id": 17073409,
+      "name": "Stat ↓: Physical Boost ↑2 9",
+      "text": "Increases the user’s Physical Moves ↑ Next effect by two ranks when any of its stats are lowered."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Physical Moves ↑ Next effect by one rank when any of its stats are lowered.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "stats-changed",
+          "by": "self",
+          "direction": "lowered"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

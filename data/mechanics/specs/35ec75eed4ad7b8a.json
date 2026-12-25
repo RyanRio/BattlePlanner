@@ -1,0 +1,64 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "35ec75eed4ad7b8a",
+  "passives": [
+    {
+      "id": 99012501,
+      "name": "Paulo’s Resolve",
+      "text": "Reduces the user’s sync move countdown by one after using its max move. Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field. Protects all allied sync pairs from damage from a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by one after using its max move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "sandstorm",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-04: field extensions are 30 seconds unless the text says otherwise",
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "quote": "Protects all allied sync pairs from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

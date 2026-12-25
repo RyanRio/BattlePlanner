@@ -1,0 +1,62 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1625d131ce1e7bf3",
+  "passives": [
+    {
+      "id": 22010501,
+      "name": "Swag Bag 1",
+      "text": "Raises the chance of raising stat values with the additional effects of moves."
+    },
+    {
+      "id": 22010502,
+      "name": "Swag Bag 2",
+      "text": "Raises the chance of raising stat values with the additional effects of moves."
+    },
+    {
+      "id": 22010503,
+      "name": "Swag Bag 3",
+      "text": "Raises the chance of raising stat values with the additional effects of moves."
+    },
+    {
+      "id": 22010504,
+      "name": "Swag Bag 4",
+      "text": "Raises the chance of raising stat values with the additional effects of moves."
+    },
+    {
+      "id": 22010505,
+      "name": "Swag Bag 5",
+      "text": "Raises the chance of raising stat values with the additional effects of moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance of raising stat values with the additional effects of moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "proc-chance-boost",
+          "effects": "stat-raising",
+          "multiplier": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts: \"Raises the chance of\" = chance × (1 + rank)",
+            "perPassive": {
+              "22010501": 2,
+              "22010502": 3,
+              "22010503": 4,
+              "22010504": 5,
+              "22010505": 6
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

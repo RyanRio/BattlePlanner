@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "fc9710b7ed104135",
+  "passives": [
+    {
+      "id": 13060804,
+      "name": "Hit Reload 4",
+      "text": "Has a chance (50%) of restoring one MP for the user’s Pokémon when the user’s move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of restoring one MP for the user's Pokémon when the user's move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "all-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

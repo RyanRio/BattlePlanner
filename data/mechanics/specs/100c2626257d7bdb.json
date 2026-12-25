@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "100c2626257d7bdb",
+  "passives": [
+    {
+      "id": 23010101,
+      "name": "Sand Screen",
+      "text": "The user’s Sp. Def increases 50% during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Sp. Def increases 50% during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

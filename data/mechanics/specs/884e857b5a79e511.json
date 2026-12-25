@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "884e857b5a79e511",
+  "passives": [
+    {
+      "id": 18094901,
+      "name": "Gritty Guardian 1",
+      "text": "Has a chance (20%) of raising the user’s Defense and Sp. Def by one stat rank when its Pokémon uses a move during a sandstorm."
+    },
+    {
+      "id": 18094903,
+      "name": "Gritty Guardian 3",
+      "text": "Has a chance (40%) of raising the user’s Defense and Sp. Def by one stat rank when its Pokémon uses a move during a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the user's Defense and Sp. Def by one stat rank when its Pokémon uses a move during a sandstorm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sandstorm"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

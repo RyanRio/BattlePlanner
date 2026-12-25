@@ -1,0 +1,32 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "1453be48f08799c9",
+  "passives": [
+    {
+      "id": 23011809,
+      "name": "Status P-Move on Opp: Team ↓ 9",
+      "text": "When a status move used by the user’s Pokémon lowers an opponent’s stat, lowers the same stat for all opposing sync pairs instead."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When a status move used by the user's Pokémon lowers an opponent's stat, lowers the same stat for all opposing sync pairs instead.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "spread-move-effects",
+          "effects": "stat-drops",
+          "moves": "status"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

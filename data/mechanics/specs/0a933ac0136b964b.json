@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0a933ac0136b964b",
+  "passives": [
+    {
+      "id": 99021701,
+      "name": "Bouquet Gift",
+      "text": "Restores one MP of the user’s moves that have the Berry effect tag when it successfully attacks with Leaf Storm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's moves that have the Berry effect tag when it successfully attacks with Leaf Storm.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "moveId": 437,
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "berry-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

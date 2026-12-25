@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "df588d852739dd9c",
+  "passives": [
+    {
+      "id": 13030401,
+      "name": "Guaranteed Triple",
+      "text": "Increases the number of times the user hits with a move that has the multistrike effect tag to three or more when that move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the number of times the user hits with a move that has the multistrike effect tag to three or more when that move is successful.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "multistrike-minimum",
+          "hits": 3
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "c68d9018e582b99a",
+  "passives": [
+    {
+      "id": 17070301,
+      "name": "Strike: Flinch 1",
+      "text": "Has a chance (20%) of making the target flinch when the user’s attack move hits. If the move has the multistrike effect tag, has a chance (20%) of making the target flinch for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of making the target flinch when the user's attack move hits. If the move has the multistrike effect tag, has a chance (20%) of making the target flinch for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "flinching",
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

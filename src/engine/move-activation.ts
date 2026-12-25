@@ -82,6 +82,24 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
   return condition;
 }
 
+/**
+ * Whether the move attacks at once. The engine doesn't model the action spent on getting ready ("The user gets ready to attack"), so a
+ * search leaves such a move out while nothing skips it.
+ */
+export function attacksAtOnce(s: BattleSession, action: PlannerAction): boolean {
+  const pair = s.builds.find((build) => build.pair.id === action.actorPairId)?.pair;
+  const text = pair && findPairMove(pair, Number(action.id.split('@')[0]))?.description?.replace(/\s+/g, ' ');
+  if (!text?.includes('The user gets ready to attack.')) return true;
+  const skipped = text.match(/The preparation period is skipped when (.+?), and (?:the user|it) will attack right away\./)?.[1];
+  const user = s.battle.pairStates[action.actorPairId]!;
+  return skipped !== undefined && (/weather is sunny/.test(skipped) && s.battle.fields.some((field) => field.id === 'sun')
+    || /has Mega Evolved/.test(skipped) && megaEvolved(s, action.actorPairId)
+    || /a circle applies to the allied field of play/.test(skipped) && s.battle.fields.some((field) => field.kind === 'circle' && field.side === 'allies')
+    // The state doesn't follow Enduring (it only matters when hit). Sygna Suit Lusamine (Alt.), the only one with this, enters with it.
+    || /has the Enduring effect applied/.test(skipped)
+    || /Special Moves ↑ Next effect is increased/.test(skipped) && user.specialMovesUpNext > 0);
+}
+
 const onEnemies = (s: BattleSession, conditions: readonly string[]) => s.enemies.some((enemy) => !enemy.fainted
   && enemy.conditions.some((condition) => conditions.includes(condition.toLowerCase())));
 

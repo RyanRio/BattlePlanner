@@ -5,7 +5,7 @@
 import type { PlannerAction } from '../domain/battle-state.js';
 import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { aliveEnemies, commitAction, damagePreview, defaultSelection, previewAction, type BattleSession } from '../engine/battle-session.js';
-import { moveActive } from '../engine/move-activation.js';
+import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
 
 /** The game's cap on one hit's damage to one opponent. */
 export const DAMAGE_CAP = 9_999_999;
@@ -122,7 +122,7 @@ function ready(node: Node, action: PlannerAction, options: RotationSearchOptions
 function canUse(s: BattleSession, action: PlannerAction): boolean {
   if (action.kind === 'sync' && s.battle.syncCountdown > 0) return false;
   if (s.battle.enforceGauge && gaugeCost(s, action) > s.battle.moveGauge) return false;
-  return usesLeft(s, action) > 0 && moveActive(s, action) === true;
+  return usesLeft(s, action) > 0 && moveActive(s, action) === true && attacksAtOnce(s, action);
 }
 
 /** Actions possible now, with "uses up to N slots" moves at their maximum; none once every opponent has fainted. */

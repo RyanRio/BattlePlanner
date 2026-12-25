@@ -7,7 +7,7 @@ import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { startSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
-import { moveActive } from '../src/engine/move-activation.js';
+import { attacksAtOnce, moveActive } from '../src/engine/move-activation.js';
 import { pairMoves } from '../src/engine/pair-moves.js';
 import { actionsInTime, FIELD_SECONDS_PER_ACTION, gaugeInTime, orderValue, replay, searchRotation, type RotationResult } from '../src/search/rotation-search.js';
 
@@ -132,4 +132,12 @@ test('Almighty Stone Edge takes 1 more off the sync countdown for every two rank
   const countdown = (defenseRank: number) => replay({ ...session, battle: { ...session.battle, syncCountdown: 9,
     pairStates: { ...session.battle.pairStates, [brock]: { ...session.battle.pairStates[brock]!, defenseRank } } } }, [edge]).battle.syncCountdown;
   assert.deepEqual([1, 2, 4, 6].map(countdown), [8, 7, 6, 5]);
+});
+
+test('a move that has to get ready first counts only while something skips that', () => {
+  const builds = ['121|0793', '101|0793', PAXTON].map((id) => ({ ...setup().builds[0], pair: pairOf(id), superawakeningLevel: 0, selectedGridCellIds: [], isEx: false, exRoleUnlocked: false })) as unknown as Builds;
+  const session = startSession({ ...setup(), builds }), move = (name: string) => session.actions.find((action) => action.label === name)!;
+  assert.equal(attacksAtOnce(session, move('Shimmering Moon Meteor Beam')), true);
+  assert.equal(attacksAtOnce(session, move('Nihil Meteor Beam')), false);
+  assert.equal(attacksAtOnce(replay(session, [move('Alola Analysis')]), move('Nihil Meteor Beam')), true);
 });

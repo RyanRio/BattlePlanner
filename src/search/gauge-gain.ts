@@ -17,7 +17,7 @@ export interface GaugeGain {
 }
 export type GaugeGainOf = (before: BattleSession, action: PlannerAction) => GaugeGain;
 
-type Trigger = 'move' | 'attack' | 'status-move' | 'sync' | 'entry';
+type Trigger = 'move' | 'attack' | 'status-move' | 'trainer-move' | 'sync' | 'entry';
 interface Rule {
   on: Trigger;
   /** Average slots; `perAlly`: for each pair of the team. */
@@ -27,6 +27,8 @@ interface Rule {
   /** An opponent that is hit must have one of these (lower case). */
   against?: readonly string[];
   circle?: boolean;
+  /** This field must be up, an EX one counts too (Grassy Terrain). */
+  field?: string;
   /** Only while the zone is of this type. */
   zone?: string;
   /** Once per battle. */
@@ -55,6 +57,7 @@ const RULES: Readonly<Record<number, Rule>> = {
   17060709: { on: 'status-move', free: 'user' }, 17061409: { on: 'attack', free: 'user', against: ['poisoned', 'badly poisoned'] },
   17064009: { on: 'attack', free: 'user', against: ['paralyzed'] }, 17066909: { on: 'attack', free: 'user', against: ['restrained'] },
   17067809: { on: 'attack', free: 'user', against: STATUS }, 17073209: { on: 'attack', free: 'user', circle: true },
+  17068109: { on: 'trainer-move', free: 'team' }, 17046309: { on: 'trainer-move', free: 'user' }, 17078109: { on: 'attack', free: 'user', field: 'Grassy Terrain' },
   17076309: { on: 'attack', free: 'user', zone: 'Steel Zone' }, 17079009: { on: 'attack', free: 'user', zone: 'Ground Zone' },
   17087509: { on: 'attack', free: 'user', zone: 'Fighting Zone' }, 17098109: { on: 'attack', free: 'user', zone: 'Ice Zone' },
   17080909: { on: 'attack', free: 'user', against: ['burned'] }, 17082709: { on: 'move', free: 'team' }, 17086609: { on: 'attack', free: 'user', against: INTERFERED },
@@ -102,11 +105,13 @@ export function gaugeGains(lookup: MechanicsLookup, passives: ReadonlyArray<{ id
     const conditions = before.enemies.flatMap((enemy) => enemy.fainted ? [] : enemy.conditions.map((condition) => condition.toLowerCase()));
     for (const rule of rulesFor(actor)) {
       const happens = rule.on === 'sync' ? action.kind === 'sync'
+        : rule.on === 'trainer-move' ? action.kind === 'trainer-move'
         : action.kind === 'move' && (rule.on === 'move' || (rule.on === 'attack' ? Boolean(action.damageCategory) : rule.on === 'status-move' && !action.damageCategory));
       if (!happens || (rule.first && state.syncsUsed > 0)) continue;
       if (rule.moveId !== undefined && rule.moveId !== Number(action.id.split('@')[0])) continue;
       if (rule.against && !rule.against.some((condition) => conditions.includes(condition))) continue;
       if (rule.circle && !before.battle.fields.some((field) => field.kind === 'circle')) continue;
+      if (rule.field && !before.battle.fields.some((field) => field.id.endsWith(rule.field!))) continue;
       if (rule.zone && !before.battle.fields.some((field) => field.kind === 'zone' && field.id === rule.zone)) continue;
       gain.slots += (rule.slots ?? 0) * (rule.perAlly ? team.length : 1);
       if (rule.free) gain.freeNext.push(...(rule.free === 'team' ? team : [actor.pair.id]));

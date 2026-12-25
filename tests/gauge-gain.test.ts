@@ -51,6 +51,15 @@ test('the search fits more of an attack that gives gauge back, and never spends 
   assert.ok(uses(gaugeGain).gauge <= 12);
 });
 
+test('Gloria\'s Get Excited! gives the whole team a free move with its grid cell, as a Trainer move only', () => {
+  const pair = pairs.find((candidate) => candidate.trackerPairId === '111|0815|2')!, base = session([]);
+  const builds = [{ ...base.builds[0], pair, selectedGridCellIds: [21, 24, 27].map((id) => 1024341000 + id) }, base.builds[1], base.builds[2]] as Builds;
+  const s = { ...base, builds, battle: { ...base.battle, pairStates: { ...base.battle.pairStates, [pair.id]: base.battle.pairStates[base.builds[0].pair.id]! } } };
+  const action = (kind: string) => ({ ...named(base, 'Air Slash'), id: '12436', kind, actorPairId: pair.id }) as (typeof base.actions)[number];
+  assert.equal(gaugeGain(s, action('trainer-move')).freeNext.length, 3);
+  assert.equal(gaugeGain(s, action('move')).freeNext.length, 0);
+});
+
 test('free moves from a move\'s own text and from a zone: Sygna Suit Lear and Poppy', () => {
   const builds = ['136|1000', '204|0990', '084|0025|2'].map((id) => ({ pair: pairs.find((pair) => pair.trackerPairId === id)!, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: 0, luckySkillId: null,
     // Poppy: Steel Zone Hit: Free Move Next 9, with the way to it.

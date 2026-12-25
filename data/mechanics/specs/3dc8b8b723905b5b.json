@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3dc8b8b723905b5b",
+  "passives": [
+    {
+      "id": 13063001,
+      "name": "1st Kanto Analysis MP 0: Restore MP 1",
+      "text": "Restores one MP of the user’s Kanto Analysis the first time the remaining MP for that move is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's Kanto Analysis the first time the remaining MP for that move is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 8201
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 8201,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

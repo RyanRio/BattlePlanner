@@ -1,0 +1,33 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "130d2f83a3fa371e",
+  "passives": [
+    {
+      "id": 23011701,
+      "name": "P-Moves & Max Moves Expansion",
+      "text": "When a move used by the user’s Pokémon that targets itself or an ally is successful, the target becomes all allied sync pairs. When a move used by the user’s Pokémon that targets an opponent is successful, the target becomes all opposing sync pairs. When the user’s max move attacks an opponent, the target becomes all opposing sync pairs. The power and chance of applying additional effects of moves and max moves affected by this passive skill are not lowered even if there are multiple targets."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When a move used by the user's Pokémon that targets itself or an ally is successful, the target becomes all allied sync pairs. When a move used by the user's Pokémon that targets an opponent is successful, the target becomes all opposing sync pairs. When the user's max move attacks an opponent, the target becomes all opposing sync pairs. The power and chance of applying additional effects of moves and max moves affected by this passive skill are not lowered even if there are multiple targets.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "target-expansion",
+          "moves": "all",
+          "syncMove": false,
+          "maxMove": true
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

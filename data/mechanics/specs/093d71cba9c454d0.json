@@ -1,0 +1,60 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "093d71cba9c454d0",
+  "passives": [
+    {
+      "id": 18041201,
+      "name": "Look Alive 1",
+      "text": "Has a chance (20%) of raising the user’s evasiveness by one stat rank when it is hit by an attack move."
+    },
+    {
+      "id": 18041202,
+      "name": "Look Alive 2",
+      "text": "Has a chance (30%) of raising the user’s evasiveness by one stat rank when it is hit by an attack move."
+    },
+    {
+      "id": 18041203,
+      "name": "Look Alive 3",
+      "text": "Has a chance (40%) of raising the user’s evasiveness by one stat rank when it is hit by an attack move."
+    },
+    {
+      "id": 18041204,
+      "name": "Look Alive 4",
+      "text": "Has a chance (50%) of raising the user’s evasiveness by one stat rank when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of raising the user's evasiveness by one stat rank when it is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

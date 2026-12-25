@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9c82b730ac1140c2",
+  "passives": [
+    {
+      "id": 17045401,
+      "name": "Grappling Sync",
+      "text": "Applies the Restrain effect to the target when the user’s sync move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Restrain effect to the target when the user's sync move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "restrained",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

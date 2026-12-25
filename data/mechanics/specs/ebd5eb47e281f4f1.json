@@ -1,0 +1,35 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ebd5eb47e281f4f1",
+  "passives": [
+    {
+      "id": 18105001,
+      "name": "Stat Up ×2",
+      "text": "When the user’s stat is raised, it is raised by double the stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's stat is raised, it is raised by double the stat ranks.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "stat-raise-multiplier",
+          "source": "any",
+          "multiplier": {
+            "source": "text",
+            "value": 2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

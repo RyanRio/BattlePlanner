@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2e421f6228965ace",
+  "passives": [
+    {
+      "id": 23011903,
+      "name": "Sunny: Attack ↑ 3",
+      "text": "The user’s Attack increases 30% when the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Attack increases 30% when the weather is sunny.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sun"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "attack"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

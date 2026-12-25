@@ -1,0 +1,103 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d253f78e9442a47e",
+  "passives": [
+    {
+      "id": 18097709,
+      "name": "Bad Break 9",
+      "text": "Lowers one of the following stats of all opposing sync pairs by one stat rank at random when the user’s Pokémon uses a status move: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers one of the following stats of all opposing sync pairs by one stat rank at random when the user's Pokémon uses a status move: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": false,
+          "category": "status"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": true,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "speed",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "accuracy",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "evasiveness",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 1
+                },
+                "target": "all-opponents"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

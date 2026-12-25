@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ec4635d61e9dce34",
+  "passives": [
+    {
+      "id": 99012001,
+      "name": "Wondrous Water Transformation",
+      "text": "Replaces some of the user’s passive skills and sync move with different passive skills and a sync move just before using its Water-type moves."
+    },
+    {
+      "id": 99012101,
+      "name": "Calm Fighter Water Transformation",
+      "text": "Replaces some of the user’s passive skills and sync move with different passive skills and a sync move just before using its Water-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Replaces some of the user's passive skills and sync move with different passive skills and a sync move just before using its Water-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "swap-form-before-move-type",
+          "type": "Water"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3f0d96c5a2b69f29",
+  "passives": [
+    {
+      "id": 23011001,
+      "name": "Hail and Hearty",
+      "text": "The user’s Defense and Sp. Def increase 30% during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Defense and Sp. Def increase 30% during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "defense",
+            "specialDefense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

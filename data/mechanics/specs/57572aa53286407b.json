@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "57572aa53286407b",
+  "passives": [
+    {
+      "id": 23012003,
+      "name": "Electric Terrain: Sp. Atk ↑ 3",
+      "text": "The user’s Sp. Atk increases 30% when the terrain is Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Sp. Atk increases 30% when the terrain is Electric Terrain.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "terrain",
+            "terrain": "Electric"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "specialAttack"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

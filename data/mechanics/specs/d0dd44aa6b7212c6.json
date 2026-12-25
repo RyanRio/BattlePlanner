@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d0dd44aa6b7212c6",
+  "passives": [
+    {
+      "id": 18106704,
+      "name": "Team Evasive Maneuvers 4",
+      "text": "Has a chance (50%) of raising the evasiveness of all allied sync pairs by one stat rank when the user’s attack move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the evasiveness of all allied sync pairs by one stat rank when the user's attack move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "all-allies"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

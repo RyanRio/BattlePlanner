@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f1bfbabf50e2486f",
+  "passives": [
+    {
+      "id": 18096809,
+      "name": "Slo-mo 9",
+      "text": "Lowers the Speed of all opposing sync pairs by one stat rank when the user’s move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Speed of all opposing sync pairs by one stat rank when the user's move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

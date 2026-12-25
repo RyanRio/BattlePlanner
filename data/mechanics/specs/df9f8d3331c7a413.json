@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "df9f8d3331c7a413",
+  "passives": [
+    {
+      "id": 17048009,
+      "name": "Static Cling 9",
+      "text": "Leaves an opponent that attacked the user paralyzed when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves an opponent that attacked the user paralyzed when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "paralyzed",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5c6f661ef0c995ac",
+  "passives": [
+    {
+      "id": 17087709,
+      "name": "Supereffective: Interference (1 Kind) 9",
+      "text": "Leaves the target either flinching, confused, or trapped when the user’s move against it is super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves the target either flinching, confused, or trapped when the user's move against it is super effective.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "flinching",
+                "target": "attack-targets"
+              },
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "confused",
+                "target": "attack-targets"
+              },
+              {
+                "kind": "inflict-opponent-condition",
+                "condition": "trapped",
+                "target": "attack-targets"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

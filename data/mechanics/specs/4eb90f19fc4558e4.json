@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4eb90f19fc4558e4",
+  "passives": [
+    {
+      "id": 18080102,
+      "name": "Stat’s Quo 2",
+      "text": "Has a chance (30%) of returning the user’s lowered stats to normal when its move is successful."
+    },
+    {
+      "id": 18080103,
+      "name": "Stat’s Quo 3",
+      "text": "Has a chance (40%) of returning the user’s lowered stats to normal when its move is successful."
+    },
+    {
+      "id": 18080104,
+      "name": "Stat’s Quo 4",
+      "text": "Has a chance (50%) of returning the user’s lowered stats to normal when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of returning the user's lowered stats to normal when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "reset-lowered-stats"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

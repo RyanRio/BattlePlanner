@@ -1,0 +1,81 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eff0f5d090a65e04",
+  "passives": [
+    {
+      "id": 18111809,
+      "name": "Move on Opp: Attack ↓ &/ Sp. Atk ↓ 9",
+      "text": "Lowers the target’s Attack or Sp. Atk—or both—by one stat rank when the user’s move targeting that opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Attack or Sp. Atk—or both—by one stat rank when the user's move targeting that opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "choose-one",
+            "sameForAllTargets": false,
+            "options": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialAttack",
+                "ranks": {
+                  "source": "text",
+                  "fromText": 0
+                },
+                "target": "attack-targets"
+              },
+              {
+                "kind": "all-of",
+                "effects": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "attack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialAttack",
+                    "ranks": {
+                      "source": "text",
+                      "fromText": 0
+                    },
+                    "target": "attack-targets"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

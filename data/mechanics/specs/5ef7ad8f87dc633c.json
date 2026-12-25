@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5ef7ad8f87dc633c",
+  "passives": [
+    {
+      "id": 99011901,
+      "name": "Dashing Dark Transformation",
+      "text": "Replaces some of the user’s passive skills and sync move with different passive skills and a sync move just before using its Dark-type moves."
+    },
+    {
+      "id": 99012201,
+      "name": "Stoic Dark Transformation",
+      "text": "Replaces some of the user’s passive skills and sync move with different passive skills and a sync move just before using its Dark-type moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Replaces some of the user's passive skills and sync move with different passive skills and a sync move just before using its Dark-type moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "swap-form-before-move-type",
+          "type": "Dark"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "ad82612d287e3edb",
+  "passives": [
+    {
+      "id": 18048203,
+      "name": "Beef Up 3",
+      "text": "Has a chance (40%) of raising the user’s Attack by one stat rank when it is hit by an attack move."
+    },
+    {
+      "id": 18048204,
+      "name": "Beef Up 4",
+      "text": "Has a chance (50%) of raising the user’s Attack by one stat rank when it is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (40%) of raising the user's Attack by one stat rank when it is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "7d1e0360448a30a5",
+  "passives": [
+    {
+      "id": 99036201,
+      "name": "Arven’s Special Hot Sauce",
+      "text": "Reduces the user’s sync move countdown by two after using its sync move while the remaining MP for its moves that have the Berry effect tag is one or more."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Reduces the user's sync move countdown by two after using its sync move while the remaining MP for its moves that have the Berry effect tag is one or more.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [
+          {
+            "kind": "moves-mp",
+            "moves": "berry",
+            "state": "left"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

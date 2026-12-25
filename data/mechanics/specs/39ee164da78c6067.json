@@ -1,0 +1,66 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "39ee164da78c6067",
+  "passives": [
+    {
+      "id": 99013201,
+      "name": "Giovanni’s Experience",
+      "text": "Powers up the user’s moves during a sandstorm. Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field. Protects all allied sync pairs from damage from a sandstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's moves during a sandstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "sandstorm"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "move",
+          "amount": {
+            "source": "pomatools",
+            "ref": "app bundle special passives (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.5
+          }
+        }
+      }
+    },
+    {
+      "quote": "Extends the duration of a sandstorm when a sandstorm is caused while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "weather",
+          "id": "sandstorm",
+          "seconds": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts 2026-12-04: field extensions are 30 seconds unless the text says otherwise",
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "quote": "Protects all allied sync pairs from damage from a sandstorm.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

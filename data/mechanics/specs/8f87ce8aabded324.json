@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8f87ce8aabded324",
+  "passives": [
+    {
+      "id": 16018709,
+      "name": "“Berry” MP 0: S-Moves ↑ 9",
+      "text": "Powers up the user’s sync move when the remaining MP for its moves that have the Berry effect tag is zero."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the remaining MP for its moves that have the Berry effect tag is zero.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "moves-mp",
+            "moves": "berry",
+            "state": "zero"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-25); not checked in game",
+            "value": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6769fca57a1859da",
+  "passives": [
+    {
+      "id": 22010601,
+      "name": "Super Interference 1",
+      "text": "Raises the chance of inflicting status conditions—as well as inflicting the flinching, confused, or trapped condition—with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010602,
+      "name": "Super Interference 2",
+      "text": "Raises the chance of inflicting status conditions—as well as inflicting the flinching, confused, or trapped condition—with the additional effects of the user’s moves."
+    },
+    {
+      "id": 22010604,
+      "name": "Super Interference 4",
+      "text": "Raises the chance of inflicting status conditions—as well as inflicting the flinching, confused, or trapped condition—with the additional effects of the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance of inflicting status conditions—as well as inflicting the flinching, confused, or trapped condition—with the additional effects of the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "proc-chance-boost",
+          "effects": "status",
+          "multiplier": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts: \"Raises the chance of\" = chance × (1 + rank)",
+            "perPassive": {
+              "22010601": 2,
+              "22010602": 3,
+              "22010604": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "quote": "Raises the chance of inflicting status conditions—as well as inflicting the flinching, confused, or trapped condition—with the additional effects of the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "proc-chance-boost",
+          "effects": "interference",
+          "multiplier": {
+            "source": "user-answer",
+            "ref": "user-mechanic-evidence.ts: \"Raises the chance of\" = chance × (1 + rank)",
+            "perPassive": {
+              "22010601": 2,
+              "22010602": 3,
+              "22010604": 5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

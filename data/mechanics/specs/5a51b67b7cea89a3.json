@@ -1,0 +1,31 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5a51b67b7cea89a3",
+  "passives": [
+    {
+      "id": 18010405,
+      "name": "Trained Mind 5",
+      "text": "When the user’s Sp. Def is lowered, mitigates the reduction of Sp. Def."
+    },
+    {
+      "id": 18010409,
+      "name": "Trained Mind 9",
+      "text": "When the user’s Sp. Def is lowered, mitigates the reduction of Sp. Def."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When the user's Sp. Def is lowered, mitigates the reduction of Sp. Def.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

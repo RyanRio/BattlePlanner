@@ -152,6 +152,16 @@ export interface AttackState {
   syncsUsed?: number;
   /** The enemy's rebuff ranks already include the entry passives' drops; omitted = the attacker's own is added to them. */
   entryRebuffsApplied?: boolean;
+  /** The attacker's own confused / flinching / trapped conditions; omitted = none. */
+  userInterference?: string[];
+  /** The attacker's in-battle form; omitted = its base form. */
+  userForm?: string;
+  /** Every other pair of the team has fainted. */
+  lastAllyStanding?: boolean;
+  /** Effects on the allied field other than circles, e.g. "Move Gauge Acceleration". */
+  alliedFieldEffects?: string[];
+  /** Per group of the attacker's limited moves (berry, status, …): out of MP, some left, or null without such a move. Omitted = none used yet. */
+  moveGroupsMp?: Partial<Record<string, 'zero' | 'left' | null>>;
   /** Hits of a Multistrike move (the user's pick); omitted = its certain minimum. */
   hits?: number;
   /** Opponent weakness; required to recompute super-effectiveness when a passive changes the move's type. */

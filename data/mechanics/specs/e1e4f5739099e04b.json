@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e1e4f5739099e04b",
+  "passives": [
+    {
+      "id": 17049609,
+      "name": "Hot to the Touch 9",
+      "text": "Leaves an opponent that attacked the user burned when the user is hit by an attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Leaves an opponent that attacked the user burned when the user is hit by an attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "burned",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

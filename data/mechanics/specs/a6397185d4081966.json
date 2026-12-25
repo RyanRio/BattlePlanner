@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a6397185d4081966",
+  "passives": [
+    {
+      "id": 17074503,
+      "name": "1st “Berry” MP 0: Special Boost 3",
+      "text": "Increases the user’s Special Moves ↑ Next effect by three ranks the first time the remaining MP for its moves that have the Berry effect tag is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the user's Special Moves ↑ Next effect by three ranks the first time the remaining MP for its moves that have the Berry effect tag is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moves": "berry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

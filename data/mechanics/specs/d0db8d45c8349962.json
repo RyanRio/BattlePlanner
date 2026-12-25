@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d0db8d45c8349962",
+  "passives": [
+    {
+      "id": 18116009,
+      "name": "Set Allied/Entire Field Effect: Team Attack ↑ & Sp. Atk ↑ 9",
+      "text": "Raises the Attack and Sp. Atk of all allied sync pairs by one stat rank when the user activates a field effect on either the entire field of play or the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack and Sp. Atk of all allied sync pairs by one stat rank when the user activates a field effect on either the entire field of play or the allied field of play.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "field-applied",
+          "by": "self",
+          "field": [
+            "weather",
+            "terrain",
+            "zone",
+            "circle"
+          ],
+          "id": "any"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

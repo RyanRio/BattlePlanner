@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8169a0f9548f99d7",
+  "passives": [
+    {
+      "id": 13063301,
+      "name": "1st “Mini Potion All” MP 0: Restore MP 1",
+      "text": "Restores one MP of the user’s Mini Potion All the first time the remaining MP for that move is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's Mini Potion All the first time the remaining MP for that move is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 19001
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 19001,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

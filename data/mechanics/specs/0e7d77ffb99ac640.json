@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0e7d77ffb99ac640",
+  "passives": [
+    {
+      "id": 18100809,
+      "name": "Stacking Strike 9",
+      "text": "Raises the user’s critical-hit rate by one stat rank when its attack move hits. If the move has the Multistrike effect tag, raises the user’s critical-hit rate by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's critical-hit rate by one stat rank when its attack move hits. If the move has the Multistrike effect tag, raises the user's critical-hit rate by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "criticalRate",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

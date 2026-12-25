@@ -1,0 +1,47 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8c7a4809e58390fc",
+  "passives": [
+    {
+      "id": 18103009,
+      "name": "Super Slowering Hit 9",
+      "text": "Lowers the target’s Speed by two stat ranks when the user’s move against the target is super effective."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Speed by two stat ranks when the user's move against the target is super effective.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "super-effective"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

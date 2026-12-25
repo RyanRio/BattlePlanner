@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3e9b150b3238a0d2",
+  "passives": [
+    {
+      "id": 18048003,
+      "name": "Positive Reinforcement 3",
+      "text": "Raises the user’s Attack and Sp. Atk by three stat ranks when it knocks out an opponent with a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the user's Attack and Sp. Atk by three stat ranks when it knocks out an opponent with a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "observed",
+            "what": "knocks-out-opponent"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

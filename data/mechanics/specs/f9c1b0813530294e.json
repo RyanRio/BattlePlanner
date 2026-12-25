@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f9c1b0813530294e",
+  "passives": [
+    {
+      "id": 19029901,
+      "name": "G-Max Drum Solo: Grassy Terrain",
+      "text": "Turns the field of play’s terrain into Grassy Terrain after using the user’s G-Max Drum Solo."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play's terrain into Grassy Terrain after using the user's G-Max Drum Solo.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "max-used",
+          "by": "self",
+          "moveType": "Grass"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "df29f9429daad268",
+  "passives": [
+    {
+      "id": 23010201,
+      "name": "Ice Shell",
+      "text": "The user’s Defense increases 50% during a hailstorm."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The user's Defense increases 50% during a hailstorm.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "weather",
+            "weather": "hail"
+          }
+        ],
+        "modifier": {
+          "kind": "stat-multiplier",
+          "stats": [
+            "defense"
+          ],
+          "amount": {
+            "source": "text",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "d6bf5686991de199",
+  "passives": [
+    {
+      "id": 15011501,
+      "name": "Solar Propulsion 1",
+      "text": "Has a chance (20%) of reducing the user’s sync move countdown by one when its move is successful while the weather is sunny."
+    },
+    {
+      "id": 15011502,
+      "name": "Solar Propulsion 2",
+      "text": "Has a chance (30%) of reducing the user’s sync move countdown by one when its move is successful while the weather is sunny."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (20%) of reducing the user's sync move countdown by one when its move is successful while the weather is sunny.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "sun"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            }
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

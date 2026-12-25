@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "55e7df491b965e75",
+  "passives": [
+    {
+      "id": 19070301,
+      "name": "1st “Kalos Analysis” MP 0: Restore MP 1",
+      "text": "Restores one MP of the user’s Kalos Analysis the first time the remaining MP for that move is zero each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's Kalos Analysis the first time the remaining MP for that move is zero each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-mp-depleted",
+          "moveId": 8216
+        },
+        "when": [],
+        "limit": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "move-id",
+            "moveId": 8216,
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

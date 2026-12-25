@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "a13c3a608910e998",
+  "passives": [
+    {
+      "id": 17041401,
+      "name": "Build Up",
+      "text": "Applies the Critical Hit Next effect to the user after using its sync move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Critical Hit Next effect to the user after using its sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-critical-next",
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

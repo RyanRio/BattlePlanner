@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "eaeb1171492e66c7",
+  "passives": [
+    {
+      "id": 18041509,
+      "name": "Arresting Glare 9",
+      "text": "Lowers the Speed of an opponent that attacked the user by one stat rank when the user is hit by a physical attack move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Speed of an opponent that attacked the user by one stat rank when the user is hit by a physical attack move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "hit-by-opponent-attack",
+          "by": "self",
+          "category": "physical"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "speed",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

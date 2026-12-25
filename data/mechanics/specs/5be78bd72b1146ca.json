@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5be78bd72b1146ca",
+  "passives": [
+    {
+      "id": 17049202,
+      "name": "Power Combo 2",
+      "text": "Has a chance (30%) of increasing the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its move is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of increasing the user's Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when its move is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

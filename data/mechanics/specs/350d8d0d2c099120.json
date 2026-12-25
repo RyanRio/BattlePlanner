@@ -1,0 +1,26 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "350d8d0d2c099120",
+  "passives": [
+    {
+      "id": 17050405,
+      "name": "Stop Hitting Yourself 5",
+      "text": "Raises the chance that an opponent will attack themselves due to being confused."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the chance that an opponent will attack themselves due to being confused.",
+      "ignored": {
+        "category": "status",
+        "reason": "Opponents hurting themselves isn't simulated."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "bd6da84779d7377a",
+  "passives": [
+    {
+      "id": 13061701,
+      "name": "1st S-Move: Restore “Berry” MP 1",
+      "text": "Restores one MP of the user’s moves that have the Berry effect tag the first time its sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user's moves that have the Berry effect tag the first time its sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "berry-moves",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -3,6 +3,11 @@ import { readMoveText } from './move-text.js';
 import type { PlannerAction } from '../domain/battle-state.js';
 import type { StructuredMove } from '../domain/structured-pair.js';
 
+const TAG_BITS = { Heals: 256, Absorbs: 512, Recoil: 2048 } as const;
+/** Whether the move has the effect tag, by name or, for moves with several tags, by bit. */
+export const hasTag = (move: Pick<StructuredMove, 'tags'>, tag: keyof typeof TAG_BITS): boolean =>
+  String(move.tags) === tag || ((Number(move.tags) & TAG_BITS[tag]) !== 0);
+
 export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: string, targetPairId?: string): PlannerAction {
   const description = move.description ?? '';
   const text = readMoveText(move.description, targetPairId ? { pairId: targetPairId } : 'self');
@@ -22,6 +27,8 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
     // Bit 2 is Quick Move: cross-checked against Bulbapedia's move list (Quick Attack, Fly, Phantom Force … tagged; Ice Shard not).
     effectTags: [...(String(move.tags) === 'Berry' || ((Number(move.tags) & 33554432) !== 0) ? ['Berry'] : []),
       ...(String(move.tags) === 'QuickMove' || ((Number(move.tags) & 4) !== 0) ? ['QuickMove'] : []),
+      // Read off moves that combine tags: Sitrus Berry = Berry + 256, Matcha Gotcha = 512 + 32, Flare Blitz = 2048 + 32.
+      ...(['Heals', 'Absorbs', 'Recoil'] as const).filter((tag) => hasTag(move, tag)),
       // Shadow Force: "The user takes on a shadow presence" (Super Shadow reacts to it).
       ...(/takes on a shadow presence/i.test(description) ? ['ShadowPresence'] : [])],
     gaugeCost: move.gauge,

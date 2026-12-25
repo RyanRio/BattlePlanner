@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "26b17c3b6d786079",
+  "passives": [
+    {
+      "id": 99010801,
+      "name": "Grimsley’s Gambit",
+      "text": "Makes opponents target the user for a short time when it uses Metal Burst. Grants all of the following effects when the user’s attack move, which was conducted after leaving the counterattacking posture by being hit by an attack move, is successful: Returns the user’s lowered stats to normal. Raises the user’s evasiveness by six stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Makes opponents target the user for a short time when it uses Metal Burst.",
+      "ignored": {
+        "category": "incoming-damage",
+        "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+      }
+    },
+    {
+      "quote": "Grants all of the following effects when the user's attack move, which was conducted after leaving the counterattacking posture by being hit by an attack move, is successful: Returns the user's lowered stats to normal. Raises the user's evasiveness by six stat ranks.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "observed",
+            "what": "after-posture-or-preparation"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reset-lowered-stats"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "evasiveness",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

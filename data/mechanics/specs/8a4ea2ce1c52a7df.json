@@ -1,0 +1,55 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "8a4ea2ce1c52a7df",
+  "passives": [
+    {
+      "id": 18094102,
+      "name": "Ferocious Affliction 2",
+      "text": "Raises the Attack and Sp. Atk of all allied sync pairs by two stat ranks the first time a status move used by the user’s Pokémon is successful each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Raises the Attack and Sp. Atk of all allied sync pairs by two stat ranks the first time a status move used by the user's Pokémon is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "status",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "attack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "raise-stat",
+            "stat": "specialAttack",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

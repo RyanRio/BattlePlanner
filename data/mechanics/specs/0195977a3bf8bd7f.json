@@ -1,0 +1,45 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "0195977a3bf8bd7f",
+  "passives": [
+    {
+      "id": 18098804,
+      "name": "Moral Support 4",
+      "text": "Has a chance (50%) of raising the user’s Sp. Def by one stat rank when its Trainer uses a move."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (50%) of raising the user's Sp. Def by one stat rank when its Trainer uses a move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "trainer-move-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

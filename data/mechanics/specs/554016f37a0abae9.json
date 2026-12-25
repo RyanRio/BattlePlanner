@@ -1,0 +1,37 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "554016f37a0abae9",
+  "passives": [
+    {
+      "id": 17041701,
+      "name": "Clock Out",
+      "text": "Puts the target to sleep when a sync move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Puts the target to sleep when a sync move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "inflict-opponent-condition",
+            "condition": "asleep",
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5aaa42daf7fa1baf",
+  "passives": [
+    {
+      "id": 99014502,
+      "name": "Fighting Performance",
+      "text": "Normal-type moves and sync moves become Fighting type. Raises the user’s Defense by one stat rank when its move targeting an opponent is successful."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Normal-type moves and sync moves become Fighting type.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-change",
+          "from": "Normal",
+          "to": "Fighting",
+          "sync": true
+        }
+      }
+    },
+    {
+      "quote": "Raises the user's Defense by one stat rank when its move targeting an opponent is successful.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "requiresSuccess": true,
+          "targets": "opponent"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "raise-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "self"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "5a394e3268b4c685",
+  "passives": [
+    {
+      "id": 17069402,
+      "name": "Hit Inter Opp: Supereffective ↑ Next 2",
+      "text": "Has a chance (30%) of applying the Supereffective ↑ Next effect to the user when its attack move is successful against a flinching, confused, or trapped opponent."
+    },
+    {
+      "id": 17069403,
+      "name": "Hit Inter Opp: Supereffective ↑ Next 3",
+      "text": "Has a chance (40%) of applying the Supereffective ↑ Next effect to the user when its attack move is successful against a flinching, confused, or trapped opponent."
+    },
+    {
+      "id": 17069404,
+      "name": "Hit Inter Opp: Supereffective ↑ Next 4",
+      "text": "Has a chance (50%) of applying the Supereffective ↑ Next effect to the user when its attack move is successful against a flinching, confused, or trapped opponent."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of applying the Supereffective ↑ Next effect to the user when its attack move is successful against a flinching, confused, or trapped opponent.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [
+          {
+            "kind": "target-condition",
+            "conditions": [
+              "flinching",
+              "confused",
+              "trapped"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "self"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

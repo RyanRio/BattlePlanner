@@ -1,0 +1,57 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "3523c46459e23854",
+  "passives": [
+    {
+      "id": 13011002,
+      "name": "HP Advantage 2",
+      "text": "The larger the user’s percentage of remaining HP, the more it powers up the user’s moves."
+    },
+    {
+      "id": 13011003,
+      "name": "HP Advantage 3",
+      "text": "The larger the user’s percentage of remaining HP, the more it powers up the user’s moves."
+    },
+    {
+      "id": 13011004,
+      "name": "HP Advantage 4",
+      "text": "The larger the user’s percentage of remaining HP, the more it powers up the user’s moves."
+    },
+    {
+      "id": 13011005,
+      "name": "HP Advantage 5",
+      "text": "The larger the user’s percentage of remaining HP, the more it powers up the user’s moves."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The larger the user's percentage of remaining HP, the more it powers up the user's moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "hp-scaled-damage-boost",
+          "scope": "move",
+          "direction": "higher",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json HPScaling, rank × 5% (PoMaTools, 2026-12-25); not checked in game",
+            "perPassive": {
+              "13011002": 0.1,
+              "13011003": 0.15,
+              "13011004": 0.2,
+              "13011005": 0.25
+            }
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

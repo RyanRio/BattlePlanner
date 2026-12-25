@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "6c2a6219718c003f",
+  "passives": [
+    {
+      "id": 18114809,
+      "name": "Strike: Sp. Def ↓ 9",
+      "text": "Lowers the target’s Sp. Def by one stat rank when the user’s attack move against it hits. If the move has the Multistrike effect tag, lowers the target’s Sp. Def by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the target's Sp. Def by one stat rank when the user's attack move against it hits. If the move has the Multistrike effect tag, lowers the target's Sp. Def by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "attack-targets"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

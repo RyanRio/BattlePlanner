@@ -1,0 +1,35 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "63284ff095a6e83a",
+  "passives": [
+    {
+      "id": 18109101,
+      "name": "P-Move Stat Raises ×2",
+      "text": "When an ally’s stat is raised by a move used by the user’s Pokémon, it is raised by double the stat ranks."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "When an ally's stat is raised by a move used by the user's Pokémon, it is raised by double the stat ranks.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "stat-raise-multiplier",
+          "source": "user-moves",
+          "multiplier": {
+            "source": "text",
+            "value": 2
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

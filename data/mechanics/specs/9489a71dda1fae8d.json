@@ -1,0 +1,54 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "9489a71dda1fae8d",
+  "passives": [
+    {
+      "id": 18105402,
+      "name": "Rainy Mind-Blowing Strike 2",
+      "text": "Has a chance (30%) of lowering the target’s Sp. Def by one stat rank when the user’s attack move against it hits while the weather is rainy. If the move has the multistrike effect tag and the weather is rainy, has a chance (30%) of lowering the target’s Sp. Def by one stat rank for each hit."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Has a chance (30%) of lowering the target's Sp. Def by one stat rank when the user's attack move against it hits while the weather is rainy. If the move has the multistrike effect tag and the weather is rainy, has a chance (30%) of lowering the target's Sp. Def by one stat rank for each hit.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true,
+          "perHit": true
+        },
+        "when": [
+          {
+            "kind": "field-active",
+            "field": "weather",
+            "id": "rain"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "specialDefense",
+            "ranks": {
+              "source": "text",
+              "fromText": 1
+            },
+            "target": "attack-targets"
+          }
+        ],
+        "chance": {
+          "source": "text",
+          "fromText": 0
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "495ed619a2eadc14",
+  "passives": [
+    {
+      "id": 99020801,
+      "name": "Take By Storm and Take a Selfie",
+      "text": "Restores the user’s HP when an opponent’s attack move targeting the user misses. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank when an opponent’s attack move targeting the user misses. Charges the user’s move gauge by one when an opponent’s attack move targeting the user misses."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores the user's HP when an opponent's attack move targeting the user misses.",
+      "ignored": {
+        "category": "healing",
+        "reason": "Pure healing; ignored by simulation policy."
+      }
+    },
+    {
+      "quote": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank when an opponent's attack move targeting the user misses.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "opponent-attack-avoided",
+          "by": "self",
+          "how": "missed"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-next",
+            "next": "physical",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          },
+          {
+            "kind": "grant-next",
+            "next": "special",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-allies"
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Charges the user's move gauge by one when an opponent's attack move targeting the user misses.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

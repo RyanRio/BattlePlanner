@@ -1,0 +1,36 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f1d59b0dada6d470",
+  "passives": [
+    {
+      "id": 99011801,
+      "name": "Hilbert’s Plan",
+      "text": "Changes the type of the user’s attack move to that of the target’s weakness when the target’s weakness type is either Fire, Water, Electric, or Ice and only for that attack."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Changes the type of the user's attack move to that of the target's weakness when the target's weakness type is either Fire, Water, Electric, or Ice and only for that attack.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "move-type-to-weakness",
+          "types": [
+            "Fire",
+            "Water",
+            "Electric",
+            "Ice"
+          ]
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-25"
+  }
+}

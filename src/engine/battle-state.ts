@@ -952,8 +952,9 @@ export function applyActionWithTeamTriggers(
     if (owner.firstStatusOpponentEffectsUsed?.includes(key)) continue;
     owner.firstStatusOpponentEffectsUsed = [...(owner.firstStatusOpponentEffectsUsed ?? []), key];
     state.opponentBreaks = { ...state.opponentBreaks };
-    // Use, not success: both clauses apply even when the status move misses.
-    for (const target of targets) state.opponentBreaks[target.targetId] = {
+    // Use, not success: both clauses apply even when the status move misses. The Break is for the move's target only; a session lists the
+    // other opponents on the field too, marked as not hit.
+    for (const target of targets.length > 1 ? hitTargets : targets) state.opponentBreaks[target.targetId] = {
       ...state.opponentBreaks[target.targetId],
       [mechanic.break.category]: { multiplier: mechanic.break.multiplier, remainingMoves: mechanic.break.opponentMoves },
     };

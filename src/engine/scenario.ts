@@ -118,7 +118,8 @@ export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLoo
       .flatMap((cell) => {
         const effect = mechanics.gridAbilities.get(cell.abilityId);
         return effect?.kind === 'passive-reference'
-          || (effect?.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : [];
+          // A teammate's move-specific cell is about the teammate's move, even when both pairs know the move.
+          || (build === scenario.focal && effect?.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : [];
       });
     return [...build.pair.passiveSkillIds, ...gridPassiveIds, ...superawakeningBonuses(build).passiveSkillIds]
       .flatMap((id) => mechanics.passives.get(id) ?? []);

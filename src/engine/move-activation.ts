@@ -25,14 +25,15 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
   if (!text) return true;
   const condition = text[1]!, user = s.battle.pairStates[action.actorPairId]!;
   const usesSoFar = user.actionUses[key] ?? 0;
-  // "Cannot be deactivated": once used it has been active. "When this move is used": the condition must hold anew for each use.
+  // "Cannot be deactivated": once used it has been active. "When this move is used": the count starts again after each use, and what
+  // happens while the move is already active is not saved up for the next time (docs/USER_CONFIRMED_RANK_RULES.md).
   if (usesSoFar && /Cannot be deactivated/.test(text[2]!)) return true;
-  const cycles = /When this move is used/.test(text[2]!) ? usesSoFar + 1 : 1;
+  const since = usesSoFar && /When this move is used/.test(text[2]!) ? user.countsAtLastUse?.[key] : undefined;
   let m: RegExpMatchArray | null;
-  if ((m = condition.match(/^When the user uses any moves? (once|one time|twice|three times)\.$/))) return user.actionsTaken - usesSoFar >= TIMES[m[1]!]! * cycles;
-  if ((m = condition.match(/^When the user uses a sync move (once|one time)\.$/))) return user.syncsUsed >= cycles;
+  if ((m = condition.match(/^When the user uses any moves? (once|one time|twice|three times)\.$/))) return user.actionsTaken - (since?.actions ?? 0) >= TIMES[m[1]!]!;
+  if ((m = condition.match(/^When the user uses a sync move (once|one time)\.$/))) return user.syncsUsed > (since?.syncs ?? 0);
   if ((m = condition.match(/^When your team’s sync pair uses a sync move (once|one time)\.$/)))
-    return Object.values(s.battle.pairStates).reduce((sum, state) => sum + state.syncsUsed, 0) >= cycles;
+    return Object.values(s.battle.pairStates).reduce((sum, state) => sum + state.syncsUsed, 0) > (since?.teamSyncs ?? 0);
   if ((m = condition.match(/^When the user’s (Attack|Sp\. Atk|Defense|Sp\. Def|Speed|evasiveness) is raised\.$/))) return (user[STAT_RANKS[m[1]!]!] ?? 0) > 0;
   if (/^When a circle is applied to the allied field of play\.$/.test(condition)) return s.battle.fields.some((field) => field.kind === 'circle' && field.side === 'allies');
   if ((m = condition.match(/^When an? (\w+) Circle is applied to the allied field of play\.$/)))
@@ -72,9 +73,9 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
   if (/^When the user’s HP is full\.$/.test(condition)) return (user.currentHPPercent ?? 100) >= 100;
   if ((m = condition.match(/^When the user’s HP is less than (\d+)%\.$/))) return (user.currentHPPercent ?? 100) < Number(m[1]);
   if ((m = condition.match(/^When the user’s (Trainer|Pokémon) uses (?:any moves|a move) (once|one time)\.$/)))
-    return usesOf(s, action.actorPairId, (own) => (own.kind === 'trainer-move') === (m![1] === 'Trainer') && own.kind !== 'sync' && own.id.split('@')[0] !== key) >= cycles;
-  if ((m = condition.match(/^When the user uses any moves, sync move, or max move (a total of five times)\.$/))) return user.actionsTaken - usesSoFar >= TIMES[m[1]!]! * cycles;
-  if ((m = condition.match(/^When the user uses ([A-Z][\w’ ]+)\.$/))) return usesOf(s, action.actorPairId, (own) => own.label.split(' →')[0] === m![1]) >= cycles;
+    return usesOf(s, action.actorPairId, (own) => (own.kind === 'trainer-move') === (m![1] === 'Trainer') && own.kind !== 'sync' && own.id.split('@')[0] !== key, since?.uses) > 0;
+  if ((m = condition.match(/^When the user uses any moves, sync move, or max move (a total of five times)\.$/))) return user.actionsTaken - (since?.actions ?? 0) >= TIMES[m[1]!]!;
+  if ((m = condition.match(/^When the user uses ([A-Z][\w’ ]+)\.$/))) return usesOf(s, action.actorPairId, (own) => own.label.split(' →')[0] === m![1], since?.uses) > 0;
   if ((m = condition.match(/^When the remaining MP for the user’s ([A-Z][\w’ ]+) is (one|two|three) or lower\.$/))) {
     const berry = s.actions.find((own) => own.actorPairId === action.actorPairId && own.label.split(' →')[0] === m![1]);
     return berry?.maximumUses ? (user.remainingUses[berry.id.split('@')[0]!] ?? berry.maximumUses) <= RANKS[m[2]!]! : condition;
@@ -84,7 +85,7 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
     return s.builds.some(({ pair: ally }) => [...ally.moves, ...(ally.syncMove ? [ally.syncMove] : [])].some((move) => (s.battle.pairStates[ally.id]?.actionUses[String(move.id)] ?? 0) > 0
       && /Applies the Move Gauge Acceleration effect[^.]* to the allied field of play/.test((move.description ?? '').replace(/\s+/g, ' '))));
   if (/^When (?:any allies use moves a total of three times|an ally’s Pokémon uses any moves three times)\.$/.test(condition))
-    return Object.values(s.battle.pairStates).reduce((sum, state) => sum + state.actionsTaken, 0) - usesSoFar >= 3 * cycles;
+    return Object.values(s.battle.pairStates).reduce((sum, state) => sum + state.actionsTaken, 0) - (since?.teamActions ?? 0) >= 3;
   return condition;
 }
 
@@ -115,6 +116,6 @@ const megaEvolved = (s: BattleSession, pairId: string) => {
 };
 
 /** How often the pair has used the actions that `which` picks (a move with several targets counts once). */
-const usesOf = (s: BattleSession, pairId: string, which: (action: PlannerAction) => boolean) =>
+const usesOf = (s: BattleSession, pairId: string, which: (action: PlannerAction) => boolean, before: Record<string, number> = {}) =>
   [...new Set(s.actions.filter((action) => action.actorPairId === pairId && which(action)).map((action) => action.id.split('@')[0]!))]
-    .reduce((sum, id) => sum + (s.battle.pairStates[pairId]!.actionUses[id] ?? 0), 0);
+    .reduce((sum, id) => sum + (s.battle.pairStates[pairId]!.actionUses[id] ?? 0) - (before[id] ?? 0), 0);

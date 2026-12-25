@@ -35,3 +35,11 @@ attach this evidence to the saved attempt.
 - A circle that a sync move puts up (Arc Suit Kieran's Paldea Circle) counts only after that sync's damage (confirmed December 24, 2026).
 - 6★ EX already includes 20/20 potential: together they add 40 to each stat (HP 100) once, not twice (confirmed December 24, 2026; Red (1996)
   at level 200 with EX and EX role has 484 Sp. Atk).
+
+## Buddy moves that end when used (2026-12-25)
+
+"Activation Condition: When your team's sync pair uses a sync move once. Deactivation Condition: When this move is used." (Sygna Suit Kieran's
+Courage to Continue Ice Beam, Sygna Suit Lear's Precious Make It Rain and others): two syncs in a row don't allow two uses. It goes sync, use, sync,
+use. What happens while the move is already active is not saved up.
+
+An attack that a battle's rule cuts to zero damage still lowers the sync countdown and triggers its effects.

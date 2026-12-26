@@ -56,3 +56,9 @@ An attack that a battle's rule cuts to zero damage still lowers the sync countdo
 
 Confirmed by the user 2026-12-26: such a pair has four moves, the one it starts with and three of the eight its own free grid teaches
 (`src/engine/learned-moves.ts`). The rest of that grid can be fully opened, so every other reachable cell counts as on.
+
+## Mega Evolution counts as entering the battle again
+
+Confirmed by the user 2026-12-26: when a pair Mega Evolves, its passives that say "when the user enters a battle" trigger again; those that say "the
+first time ... each battle" don't. Seen in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9 and her
+Supereffective Up Next is back; after her second sync neither happens.

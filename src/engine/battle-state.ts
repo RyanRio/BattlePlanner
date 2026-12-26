@@ -1768,7 +1768,7 @@ export function runFormChangedTriggers(state: PlannerBattleState, formsBefore: R
       // is never in it at the start (Terapagos Stellar Form, some Megas).
       const had = new Set((previous.get(pairId) ?? []).flatMap((m) => m.kind === 'spec-rule' ? [m.family] : []));
       // Mega Evolution also counts as entering the battle again for passives that say "when it enters a battle" without "the first time":
-      // Arc Suit Diantha's countdown drops from 9 to 6 and her Supreme Entry comes back (seen twice in youtu.be/g_ydCBXa6zU).
+      // Arc Suit Diantha's countdown drops from 9 to 6 and her Supreme Entry comes back (confirmed by Ryan 2026-12-26, seen in youtu.be/g_ydCBXa6zU).
       const kind = tera.has(pairId) ? 'tera' : formKindOf(union, pairId, state.pairStates[pairId]!.form ?? '');
       const again = kind === 'mega';
       if (again) for (const mechanic of now) if (mechanic.kind === 'entry-super-effective-next')

@@ -64,11 +64,8 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
 
-## Entering the battle again on Mega Evolution, seen in one video, not confirmed by Ryan
+## Move Gauge Acceleration
 
-- When a pair Mega Evolves, its passives that say "when the user enters a battle" trigger again; those that say "the first time ... each battle"
-  don't. Seen twice in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9 and her Supereffective Up Next
-  is back; after her second sync neither happens.
 - Quick Tempo and Catalyst: Move Gauge Acceleration never runs out here. It only decides whether Love Dazzling Gleam can be used, not how fast the gauge fills.
 
 ## Data/provider questions

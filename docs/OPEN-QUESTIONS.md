@@ -64,12 +64,6 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
 
-## Academy pairs (Victor & Urshifu and eight others)
-
-- They start with one move and no passives; cells of their free grid teach up to three of eight moves (Serebii: "You can only unlock 3 moves per
-  Sync Pair"). The engine knows those moves (`src/engine/learned-moves.ts`) and takes every other cell that can be reached as open.
-- Not known: how much of that grid a player can really open. If it isn't everything, these pairs come out too high.
-
 ## Data/provider questions
 
 - Can Brybry provide a stable structured export and permission for automated use?

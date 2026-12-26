@@ -22,7 +22,7 @@ import { applyOpponentAction, resolveVariableGaugeAction } from '../engine/battl
 import { resolvePassiveMechanics } from '../engine/resolve-passives.js';
 import { effectiveAttackGaugeCost } from '../engine/battle-state.js';
 import { validateGridSelection } from '../engine/grid.js';
-import { activeGridCells, connectedGridCells } from '../engine/grid.js';
+import { activeGridCells, connectedGridCells, isFreeCell } from '../engine/grid.js';
 import { superawakeningBonuses } from '../engine/superawakening.js';
 import { applyMechanicOverrides, emptyMechanicOverrides, parseMechanicList, parseMechanicOverrides,
   type MechanicOverrideDocument } from '../engine/mechanic-overrides.js';
@@ -161,7 +161,7 @@ function gridMapContents(slot: SlotInput, pair: StructuredPair): string {
   const maxLeft = Math.max(...points.map((point) => point.left)); const maxTop = Math.max(...points.map((point) => point.top));
   const connected = connectedGridCells(pair, selected, slot.moveLevel);
   const nodes = points.map(({ cell, left, top }) => {
-    const automatic = cell.energyCost === 0 && connected.has(cell.cellId);
+    const automatic = isFreeCell(cell) && connected.has(cell.cellId);
     const active = automatic || selected.has(cell.cellId); const label = gridMechanicLabel(pair, cell.abilityId);
     return `<div class="grid-node ${active ? 'active' : ''} ${automatic ? 'automatic' : ''}" style="left:${left - minLeft + 8}px;top:${top - minTop + 8}px" title="${escape(label)} · ${cell.energyCost} energy · move level ${cell.requiredMoveLevel}"><span>${escape(label)}</span><b>${cell.energyCost}</b></div>`;
   }).join('');
@@ -282,7 +282,7 @@ function activeDirectGridTiles(): Array<{ pair: string; cellId: number; energy: 
       const mechanic = mechanics.gridAbilities.get(cell.abilityId);
       if (!mechanic || mechanic.kind === 'passive-reference' || mechanic.kind === 'additional-move-effect') continue;
       result.push({ pair: build.pair.displayName, cellId: cell.cellId, energy: cell.energyCost,
-        automatic: cell.energyCost === 0, mechanic });
+        automatic: isFreeCell(cell), mechanic });
     }
   }
   return result;

@@ -10,6 +10,12 @@ export function gridEnergyLimit(moveLevel: 1 | 2 | 3 | 4 | 5): number {
   return 60 + 2 * Math.min(5, moveLevel);
 }
 
+/** Moves an Academy pair can learn besides the one it starts with (serebii.net, Academy Events: "You can only unlock 3 moves per Sync Pair"). */
+export const LEARNED_MOVES = 3;
+
+/** Cells that turn on by themselves once they are connected. A cell that teaches a move costs nothing either, but only three can be chosen. */
+export const isFreeCell = (cell: StructuredPair['grid'][number]): boolean => cell.energyCost === 0 && cell.learnsMoveId === undefined;
+
 const adjacent = (a: StructuredPair['grid'][number], b: StructuredPair['grid'][number]): boolean =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z)) === 1;
 
@@ -34,7 +40,7 @@ const KEPT_SELECTIONS = 200;
 const connections = new WeakMap<StructuredPair, Map<string, readonly number[]>>();
 
 function walkConnections(pair: StructuredPair, selected: ReadonlySet<number>, moveLevel: number): number[] {
-  const waiting = new Set(pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && (cell.energyCost === 0 || selected.has(cell.cellId))));
+  const waiting = new Set(pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && (isFreeCell(cell) || selected.has(cell.cellId))));
   const on = [...waiting].filter(touchesCenter);
   for (const cell of on) waiting.delete(cell);
   // `on` grows while it is walked.
@@ -62,6 +68,9 @@ export function validateGridSelection(
   }
   const energy = selected.reduce((sum, cell) => sum + cell.energyCost, 0);
   if (energy > energyLimit) errors.push(`Grid uses ${energy} energy; limit is ${energyLimit}.`);
+
+  const learned = selected.filter((cell) => cell.learnsMoveId !== undefined).length;
+  if (learned > LEARNED_MOVES) errors.push(`Grid teaches ${learned} moves; limit is ${LEARNED_MOVES}.`);
 
   const reachable = connectedGridCells(pair, unique, moveLevel);
   for (const cell of selected) if (cell.requiredMoveLevel <= moveLevel && !reachable.has(cell.cellId)) errors.push(`Grid cell ${cell.cellId} is disconnected from the center.`);

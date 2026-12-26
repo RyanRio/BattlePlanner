@@ -11,7 +11,7 @@ import { connectedGridCells, validateGridSelection } from '../src/engine/grid.js
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { moveActive } from '../src/engine/move-activation.js';
 import { readMoveText } from '../src/engine/move-text.js';
-import { changeGrid, countdownCells, freeCellsOff, sameActions, searchRotationAndGrids } from '../src/search/rotation-builds.js';
+import { changeGrid, countdownCells, fillGrid, freeCellsOff, searchRotationAndGrids } from '../src/search/rotation-builds.js';
 import { keepsUp, lookAt, screenTeams, setupFirst } from '../src/search/screen-teams.js';
 import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation, type RotationStep } from '../src/search/rotation-search.js';
 import { enemyTurnLimits } from '../src/search/turn-order.js';
@@ -248,20 +248,21 @@ test('grid cells that bring the sync move sooner are tried with an order of thei
   assert.ok(found.total > 2 * alone.total, `${found.total} ${alone.total}`);
 });
 
-test('a free cell that needs a neighbour can be turned on, and cells that add nothing are dropped', () => {
+test('a free cell that needs a neighbour can be turned on, and energy the order has no use for goes back to the old grid', () => {
   const red = pairs.find((p) => p.trackerPairId === RED)!, circles = Math.floor(red.grid[0]!.cellId / 1000) * 1000 + 84;
   assert.ok(freeCellsOff(red, [], 5, lookup).includes(circles), 'circles on his first sync move');
   const cells = changeGrid(red, [], 5, randomNumbers(1), circles)!;
   assert.ok(connectedGridCells(red, cells, 5).has(circles) && !cells.includes(circles), 'only what leads there is paid for');
   assert.ok(!freeCellsOff(red, cells, 5, lookup).includes(circles));
 
-  const setup = setupOf([RED, HILBERT, BLUE], ELECTRIC), options = { maxActions: 3, beamWidth: 4, starts: 1, tries: 40, rounds: 0, gridTries: 10, rankCells: false };
-  const found = searchRotationAndGrids(setup, options), actions = found.steps.map((step) => step.action);
-  const total = (builds: Builds) => { const session = startSession({ ...setup, builds }); return searchRotation(session, { maxActions: 3, beamWidth: 0, starts: 0, tries: 0, from: [sameActions(session, actions)] }).total; };
-  found.builds.forEach((build, index) => build.selectedGridCellIds.forEach((id) => {
-    const ids = build.selectedGridCellIds.filter((other) => other !== id), on = connectedGridCells(build.pair, ids, build.moveLevel);
-    if (ids.every((other) => on.has(other))) assert.ok(total(found.builds.map((b, i) => (i === index ? { ...b, selectedGridCellIds: ids } : b)) as unknown as Builds) < found.total, `${id} adds nothing`);
-  }));
+  const setup = setupOf([RED, HILBERT, BLUE], ELECTRIC);
+  // Three actions without a sync: what Red doesn't need goes to the grid he came with.
+  const found = searchRotationAndGrids(setup, { maxActions: 3, beamWidth: 4, starts: 1, tries: 40, rounds: 0, gridTries: 10, rankCells: false, allow: (action) => action.kind !== 'sync' });
+  found.builds.forEach((build, index) => {
+    assert.ok(validateGridSelection(build.pair, build.selectedGridCellIds, 5).valid);
+    assert.deepEqual(fillGrid(build.pair, build.selectedGridCellIds, setup.builds[index]!.selectedGridCellIds, 5), build.selectedGridCellIds, 'no energy is left that the old grid could use');
+  });
+  assert.ok(fillGrid(red, [], setup.builds[0].selectedGridCellIds, 5).length > 10);
 });
 
 test('lucky skills are tried on the pairs that don\'t deal the damage, and only when the search may', () => {

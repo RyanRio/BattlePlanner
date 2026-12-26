@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { battleStart, enemyTurnLimits, extraTime, nextInOrder, type TurnStep } from '../src/search/turn-order.js';
 
-/** "sF L C": Florian's sync, then Leaf and Carmine. "J!" = all enemies flinch from the move, "J?" = from a passive. */
-const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^s|[!?]$/g, ''), sync: word.startsWith('s'),
+/** "sF L C": Florian's sync, then Leaf and Carmine; "aK" = the first sync of an Arc Suit pair. "J!" = all enemies flinch from the move, "J?" = from a passive. */
+const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^[sa]|[!?]$/g, ''), sync: /^[sa]/.test(word), busy: word.startsWith('a'),
   flinch: word.endsWith('!') ? 'move' : word.endsWith('?') ? 'passive' : null }));
 /** The same order with | where the enemies act and ~ where they lose their turn. */
 function rows(text: string) {
@@ -41,6 +41,12 @@ test('no pair moves twice in a row without an enemy turn, unless its own passive
   assert.deepEqual(rows('A B C! C'), { text: 'A B C! | C', turns: 1 });
   assert.deepEqual(rows('A B C? C'), { text: 'A B C? ~ C', turns: 0 });
   assert.deepEqual(rows('A B C! A B C'), { text: 'A B C! ~ A B | C', turns: 1 });
+});
+
+test('after its first sync an Arc Suit pair waits for the enemies, the other two don\'t (Ryan, 2026-12-26)', () => {
+  assert.deepEqual(rows('sK R B K'), { text: 'sK R B K', turns: 0 }, 'sync, two moves and the quad queue');
+  assert.deepEqual(rows('aK R B K'), { text: 'aK R B | K', turns: 1 });
+  assert.deepEqual(rows('aK R B K sK K'), { text: 'aK R B | K | sK K', turns: 2 }, 'only the first sync');
 });
 
 test('enemy turns beyond one per three actions take half an action each', () => {

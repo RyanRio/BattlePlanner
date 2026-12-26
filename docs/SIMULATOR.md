@@ -81,6 +81,13 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
   syncs already fit the countdown, so changing one cell at a time never kept them. `countdownCells` finds them, and the search gives each
   pair's, and then all together, a few turns of their own in which they stay on. Measured on 2026-12-26 on eight saved rotations: 0 to 15%
   more, 5% on average, where running the old search once more gave 1%. The search takes about 1.6 times as long.
+- Free cells that only need a neighbour (Red (1996)'s "1st S-Move: Kanto Circle", which also extends circles by 30 s) get such turns too.
+- `luckySkills` lets the search change the pairs' lucky skills. Those that bring sync moves sooner (Head Start 1, Adrenaline 1) get turns of
+  their own on the two pairs that deal less damage. Without the option every pair keeps the one it has.
+- At the end, cells that add nothing to the order are taken out and the energy goes to cells that do. Before, a grid could keep cells such as
+  the enemies' Sp. Atk drop, which only cost energy.
+- Measured on 2026-12-26 with Red (1996), Alt Bea and Arc Suit Korrina, from the version that was live and without Ryan's order: 81M with two tickets
+  and 127 to 132M with three (62M and 103M before, once circles run out), with Red's circle cell. Starting from Ryan's opening and grids: 126M.
 - One search can get stuck. The best of four with different `seed`s matched or beat the best known result every time; run them side by side.
 - The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.
 
@@ -129,11 +136,14 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   action). Without it an order can use several 4-gauge attacks in a row that the gauge would not allow yet. The start gauge and the 8 s are
   estimates.
 - `enemyTurns: enemyTurnLimits(tickets)` makes the enemies act too (`src/search/turn-order.ts`; Ryan, 2026-12-25). Between two enemy turns each
-  pair makes at most one move, three in all, and a sync move can go in front. When all enemies flinch, their turn is lost and the pairs go
+  pair makes at most one move, three in all, and a sync move can go in front, whose user may move as well (the quad queue). Only after the
+  first sync move of an Arc Suit pair that pair has to wait for the enemies. When all enemies flinch, their turn is lost and the pairs go
   on, except the pair whose move made them flinch: the enemies still have trainer moves. A flinch from a passive (Staggering) lets that pair
   go on too. One enemy turn per three actions is included in `maxActions`; each further one takes half an action, and there are at most four
   per ticket. Ryan's Rock order needs 7 enemy turns, his Bug order 10, the published Rock runs 10 and 12. Without this option a pair can use its strongest
   attack ten times in a row, which is what most rotations found before 2026-12-25 17:00 UTC do. Use it in every search.
+- Also with `enemyTurns`: a move that only heals, used before the enemies first act, fails because everyone is at full HP. It takes no action
+  from `maxActions` and no field time, but still counts for the sync countdown (Red (1996)'s "... ... ...!"; Ryan, 2026-12-26).
 - `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how
   likely they are together, and `RotationStep.lucky` which outcome to tick when the step is replayed.
 - Without a gauge limit the search only repeats the strongest all-target attack.

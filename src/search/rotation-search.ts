@@ -106,7 +106,7 @@ export interface RotationResult {
   enemyTurns: number;
 }
 
-interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number; luck: number; time: number; stored: number; order: TurnOrder }
+interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; total: number; value: number; gauge: number; promise: number; luck: number; time: number; stored: number; order: TurnOrder; /** Actions that took no time. */ quick: number }
 
 /** Once every opponent is down, each action left over is worth this share of the damage: of two orders that win, the shorter one is better. */
 const SPARE_ACTION = 0.01;
@@ -181,8 +181,9 @@ const allActions = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).lengt
 function step(node: Node, action: PlannerAction, options: RotationSearchOptions): Node {
   const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain, clock, enemyTurns } = options;
   const cost = gaugeCost(node.s, action);
-  const spent = clock ? waitFor(node, cost, clock) + clock.secondsPerAction : 0;
-  const fieldSeconds = clock ? spent * clock.fieldRate : secondsPerAction ?? 0;
+  const quick = !!enemyTurns && node.order.enemyTurns === 0 && onlyHeals(node.s, action);
+  const spent = quick ? 0 : clock ? waitFor(node, cost, clock) + clock.secondsPerAction : 0;
+  const fieldSeconds = quick ? 0 : clock ? spent * clock.fieldRate : secondsPerAction ?? 0;
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: fieldSeconds, record: false });
   const turn = enemyTurns ? nextInOrder(node.order, turnStep(node.s, preview, committed)) : undefined;
@@ -195,16 +196,25 @@ function step(node: Node, action: PlannerAction, options: RotationSearchOptions)
   const s = settle ? settle(after, perEnemy) : after;
   // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
   const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
-  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(turn?.before ? { before: turn.before } : {}), ...(clock ? { fieldSeconds } : {}) }];
+  const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(turn?.before ? { before: turn.before } : {}), ...(clock || quick ? { fieldSeconds } : {}) }];
   const total = credited(perEnemy, hp);
-  const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length);
+  const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length + node.quick + (quick ? 1 : 0));
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck,
-    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0, order: turn?.order ?? node.order };
+    time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0, order: turn?.order ?? node.order, quick: node.quick + (quick ? 1 : 0) };
+}
+
+const HEALING = /^(?:Fully restores|Restores) [^.]*HP[^.]*\.$|^Removes all status conditions[^.]*\.$/;
+/** Whether all the move does is heal. While everyone is at full HP it fails, which takes almost no time, but the sync countdown still goes down (Ryan, 2026-12-26). */
+function onlyHeals(s: BattleSession, action: PlannerAction): boolean {
+  if (action.kind === 'sync' || action.damageCategory) return false;
+  const move = s.context.builds.find(({ pair }) => pair.id === action.actorPairId)?.pair.moves.find((each) => String(each.id) === moveKey(action));
+  const sentences = move?.description?.match(/[^.]+\./g)?.map((sentence) => sentence.trim());
+  return !!sentences?.length && sentences.every((sentence) => HEALING.test(sentence));
 }
 
 /** Whether the order so far keeps to the gauge and to the time, enemy turns included. */
 const fits = (node: Node, { maxActions, enemyTurns }: RotationSearchOptions, maxGauge: number) => node.gauge <= maxGauge
-  && (!enemyTurns || (node.order.enemyTurns <= enemyTurns.most && node.steps.length + extraTime(node.order.enemyTurns, enemyTurns) <= maxActions));
+  && (!enemyTurns || (node.order.enemyTurns <= enemyTurns.most && node.steps.length - node.quick + extraTime(node.order.enemyTurns, enemyTurns) <= maxActions));
 
 /** Seconds until the gauge is enough for a move. */
 const waitFor = (node: Node, cost: number, clock: BattleClock) => Math.max(0, (cost - node.stored) / clock.gaugePerSecond);
@@ -244,7 +254,7 @@ export function randomNumbers(seed: number): () => number {
   };
 }
 
-const emptyNode = (start: BattleSession, clock?: BattleClock): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0, time: 0, stored: clock?.startGauge ?? 0, order: battleStart });
+const emptyNode = (start: BattleSession, clock?: BattleClock): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0, time: 0, stored: clock?.startGauge ?? 0, order: battleStart, quick: 0 });
 
 export function searchRotation(start: BattleSession, options: RotationSearchOptions): RotationResult {
   const allow = options.allow ?? (() => true);
@@ -383,8 +393,8 @@ function pathOf(empty: Node, actions: readonly PlannerAction[], unchanged: numbe
   const path = known.slice(0, Math.min(unchanged, known.length - 1) + 1);
   if (!path.length) path.push(empty);
   for (const action of actions.slice(path.length - 1)) {
-    if (path.length > options.maxActions) break;
     const node = path.at(-1)!;
+    if (node.steps.length - node.quick >= options.maxActions) break;
     if (!aliveEnemies(node.s).length) break;
     const from = ready(node, action, options);
     if (!from) continue;

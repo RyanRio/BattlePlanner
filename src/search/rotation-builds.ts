@@ -7,6 +7,7 @@ import type { StructuredPair } from '../domain/structured-pair.js';
 import { resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { startSession, type BattleSession, type Builds, type SessionSetup } from '../engine/battle-session.js';
 import { connectedGridCells, gridEnergyLimit, isFreeCell, LEARNED_MOVES } from '../engine/grid.js';
+import type { TypedMechanic } from '../domain/mechanics.js';
 import type { MechanicsLookup } from '../engine/scenario.js';
 import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions, type RotationStep } from './rotation-search.js';
 
@@ -19,6 +20,8 @@ export interface RotationBuildOptions extends RotationSearchOptions {
   seed?: number;
   /** false: leave the cells in no particular order. Ranking them takes hundreds of replays, more than a quick search itself. */
   rankCells?: boolean;
+  /** Lucky skills the search may give a pair instead of its own. Left out: every pair keeps its own. */
+  luckySkills?: readonly number[];
 }
 export interface RotationWithBuilds extends RotationResult { builds: Builds }
 
@@ -28,13 +31,17 @@ const neighbours = (pair: StructuredPair, cell: Cell) =>
   pair.grid.filter((other) => Math.max(Math.abs(cell.x - other.x), Math.abs(cell.y - other.y), Math.abs(cell.z - other.z)) === 1);
 /** Cells changed at random before an order is searched afresh. */
 const SHAKE = 4;
-/** Most turns of order and grid with the countdown cells held on. */
+/** Most turns of order and grid for an idea that is held on, and how many ideas get more than the first two turns. */
 const TRIAL_ROUNDS = 4;
-/** Ways to make room for a countdown cell that are compared. */
+const FINALISTS = 3;
+/** How often `tune` changes a lucky skill instead of a grid, when it may. */
+const LUCKY_SHARE = 0.05;
+/** Ways to make room for a cell that are compared. */
 const WAYS_IN = 12;
 /** How often `tune` repeats an order's strongest attack after it. */
 const REPEATS = 6;
 const sum = (list: readonly number[]) => list.reduce((total, value) => total + value, 0);
+const shuffled = <T>(list: readonly T[], random: () => number): T[] => list.map((value) => ({ value, at: random() })).sort((a, b) => a.at - b.at).map(({ value }) => value);
 const isCentral = (cell: Cell) => Math.max(Math.abs(cell.x), Math.abs(cell.y), Math.abs(cell.z)) <= 1;
 
 /**
@@ -44,10 +51,17 @@ const isCentral = (cell: Cell) => Math.max(Math.abs(cell.x), Math.abs(cell.y), M
 export function countdownCells(pair: StructuredPair, moveLevel: MoveLevel, lookup: MechanicsLookup): number[] {
   return pair.grid.filter((cell) => {
     const grid = !isFreeCell(cell) && cell.requiredMoveLevel <= moveLevel ? lookup.gridAbilities.get(cell.abilityId) : undefined;
-    return (grid?.kind === 'passive-reference' || grid?.kind === 'additional-move-effect') && (lookup.passives.get(grid.passiveSkillId) ?? []).some((mechanic) =>
-      mechanic.kind === 'countdown-reduction' || mechanic.kind === 'team-scaled-countdown-reduction' || mechanic.kind === 'first-status-move-countdown'
-      || (mechanic.kind === 'spec-rule' && JSON.stringify(mechanic.rule).includes('"reduce-sync-countdown"')));
+    return (grid?.kind === 'passive-reference' || grid?.kind === 'additional-move-effect') && (lookup.passives.get(grid.passiveSkillId) ?? []).some(countsDown);
   }).map((cell) => cell.cellId);
+}
+const countsDown = (mechanic: TypedMechanic): boolean => mechanic.kind === 'countdown-reduction' || mechanic.kind === 'team-scaled-countdown-reduction'
+  || mechanic.kind === 'first-status-move-countdown' || (mechanic.kind === 'spec-rule' && JSON.stringify(mechanic.rule).includes('"reduce-sync-countdown"'));
+
+/** Free cells with a passive that are off with this selection because no neighbour is on (Red (1996)'s circles on his first sync move). */
+export function freeCellsOff(pair: StructuredPair, selected: readonly number[], moveLevel: MoveLevel, lookup: MechanicsLookup): number[] {
+  const on = connectedGridCells(pair, selected, moveLevel);
+  return pair.grid.filter((cell) => isFreeCell(cell) && cell.requiredMoveLevel <= moveLevel && !on.has(cell.cellId)
+    && ['passive-reference', 'additional-move-effect'].includes(lookup.gridAbilities.get(cell.abilityId)?.kind ?? '')).map((cell) => cell.cellId);
 }
 
 /** The selected cells that are a choice; free ones turn on by themselves. */
@@ -63,21 +77,22 @@ const paidCells = (pair: StructuredPair, cellIds: readonly number[]) => {
 export function changeGrid(pair: StructuredPair, selected: readonly number[], moveLevel: MoveLevel, random: () => number, wanted?: number): number[] | null {
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)]!;
   const usable = pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel);
-  const paid = usable.filter((cell) => !isFreeCell(cell));
-  if (!paid.length) return null;
+  const on = connectedGridCells(pair, selected, moveLevel);
+  // A free cell is a target too while it is off: it only needs a neighbour.
+  const targets = usable.filter((cell) => !isFreeCell(cell) || !on.has(cell.cellId));
+  if (!targets.length) return null;
   const byId = new Map(pair.grid.map((cell) => [cell.cellId, cell]));
-  const connected = (ids: readonly number[]) => { const on = connectedGridCells(pair, ids, moveLevel); return ids.filter((id) => on.has(id)); };
-  const target = paid.find((cell) => cell.cellId === wanted) ?? pick(paid);
+  const connected = (ids: readonly number[]) => { const left = connectedGridCells(pair, ids, moveLevel); return ids.filter((id) => left.has(id)); };
+  const target = targets.find((cell) => cell.cellId === wanted) ?? pick(targets);
   if (selected.includes(target.cellId)) return connected(selected.filter((id) => id !== target.cellId));
 
-  const on = connectedGridCells(pair, selected, moveLevel);
   // From the target towards the first cell that is on or in the first ring.
   const cameFrom = new Map<Cell, Cell | null>([[target, null]]);
   let end: Cell | null = null;
   for (const cell of cameFrom.keys()) {
     const around = neighbours(pair, cell);
     if (isCentral(cell) || around.some((next) => on.has(next.cellId))) { end = cell; break; }
-    for (const next of around) if (next.requiredMoveLevel <= moveLevel && !cameFrom.has(next)) cameFrom.set(next, cell);
+    for (const next of shuffled(around, random)) if (next.requiredMoveLevel <= moveLevel && !cameFrom.has(next)) cameFrom.set(next, cell);
   }
   if (!end) return null;
   const way: number[] = [];
@@ -86,7 +101,7 @@ export function changeGrid(pair: StructuredPair, selected: readonly number[], mo
   const energy = (ids: readonly number[]) => ids.reduce((sum, id) => sum + byId.get(id)!.energyCost, 0);
   const learned = (ids: readonly number[]) => ids.filter((id) => byId.get(id)!.learnsMoveId !== undefined).length;
   while (energy(next) > gridEnergyLimit(moveLevel) || learned(next) > LEARNED_MOVES) {
-    const without = next.filter((id) => !way.includes(id)).map((id) => connected(next.filter((other) => other !== id))).filter((ids) => way.every((id) => ids.includes(id)));
+    const without = next.filter((id) => !way.includes(id)).map((id) => connected(next.filter((other) => other !== id))).filter((ids) => way.every((id) => ids.includes(id)) && connectedGridCells(pair, ids, moveLevel).has(target.cellId));
     if (!without.length) return null;
     next = pick(without);
   }
@@ -116,15 +131,21 @@ export function sameActions(session: BattleSession, actions: readonly PlannerAct
   });
 }
 
+/** What a trial keeps: cells that stay on, and pairs that keep their lucky skill. */
+interface Held { cells: Set<number>; lucky: ReadonlySet<number> }
+/** Cells to turn on and lucky skills to give, by the pair's place in the team. */
+interface Idea { cells: Record<number, number[]>; lucky: Record<number, number> }
+
 /** searchRotation with the grids of all three pairs left open. It starts from the grids in `setup`, and returns the builds it ends with. */
 export function searchRotationAndGrids(setup: SessionSetup, options: RotationBuildOptions): RotationWithBuilds {
-  const { rounds = 5, gridTries = 300, seed = 1, rankCells = true, ...search } = options;
+  const { rounds = 5, gridTries = 300, seed = 1, rankCells = true, luckySkills = [], ...search } = options;
   const random = randomNumbers(seed);
   const startWith = (builds: Builds) => startSession({ ...setup, builds });
+  const withLucky = (builds: Builds, index: number, luckySkillId: number) => builds.map((build, i) => (i === index ? { ...build, luckySkillId } : build)) as Builds;
   const withGrid = (builds: Builds, index: number, selectedGridCellIds: number[]) => builds.map((build, i) => (i === index ? { ...build, selectedGridCellIds } : build)) as Builds;
   /** What the order is worth with these grids: its damage, and more when it is over sooner. */
   const valueOf = (builds: Builds, actions: readonly PlannerAction[]) => { const session = startWith(builds); return orderValue(session, sameActions(session, actions), search); };
-  const shake = (from: Builds, held?: ReadonlySet<number>): Builds => {
+  const shake = (from: Builds, held?: Held): Builds => {
     let shaken = from;
     for (let change = 0; change < SHAKE; change++) {
       const index = Math.floor(random() * 3), build = shaken[index]!, cells = changeGrid(build.pair, build.selectedGridCellIds, build.moveLevel, random);
@@ -133,60 +154,114 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     return shaken;
   };
   /**
-   * The order searched again with the countdown cells of one pair turned on, and with those of all pairs. They stay on until the other cells
-   * and the order have had time to adapt: right after the change most orders do less damage than before.
+   * Things that add nothing to a finished order, so changing one at a time never keeps them: cells that bring the sync move sooner, lucky
+   * skills that do, and free cells that only need a neighbour. Each is held on for a few turns, so the other cells and the order can adapt.
    */
-  const tryCountdownCells = () => {
-    const known = best, cells = known.builds.map((build) => countdownCells(build.pair, build.moveLevel, setup.lookup).filter((id) => !build.selectedGridCellIds.includes(id)));
-    const pairs = cells.flatMap((ids, index) => (ids.length ? [index] : []));
-    for (const group of [...pairs.map((index) => [index]), ...(pairs.length > 1 ? [pairs] : [])]) {
+  const ideas = (from: Builds, steps: readonly RotationStep[]): Idea[] => {
+    const missing = from.map(({ pair, moveLevel, selectedGridCellIds: ids }) => ({
+      countdown: countdownCells(pair, moveLevel, setup.lookup).filter((id) => !ids.includes(id)), free: freeCellsOff(pair, ids, moveLevel, setup.lookup) }));
+    const list: Idea[] = missing.flatMap(({ countdown, free }, index) => [countdown, free].filter((ids) => ids.length).map((ids) => ({ cells: { [index]: ids }, lucky: {} })));
+    // The pair that deals the most damage has better use for its lucky skill.
+    const dealt = from.map(({ pair }) => sum(steps.filter((step) => step.action.actorPairId === pair.id).map((step) => sum(step.damage))));
+    const helpers = from.flatMap((_build, index) => (dealt[index] === Math.max(...dealt) ? [] : [index]));
+    const quicker = luckySkills.filter((id) => setup.lookup.passives.get(id)?.some(countsDown));
+    for (const id of quicker) for (const index of helpers) if (from[index]!.luckySkillId !== id) list.push({ cells: {}, lucky: { [index]: id } });
+    // Together: every countdown cell, with each of those lucky skills on both helpers.
+    const cells = Object.fromEntries(missing.flatMap(({ countdown }, index) => (countdown.length ? [[index, countdown]] : [])));
+    if (Object.keys(cells).length > 1) list.push({ cells, lucky: {} });
+    for (const id of quicker) list.push({ cells, lucky: Object.fromEntries(helpers.map((index) => [index, id])) });
+    return list;
+  };
+  const tryIdeas = (steps: readonly RotationStep[]) => {
+    const known = best;
+    const trials = ideas(known.builds, steps).map(({ cells, lucky }) => {
       let trial = { builds: known.builds, actions: known.actions, value: -1 };
-      const held = new Set<number>();
-      for (const index of group) {
-        const { pair, moveLevel, selectedGridCellIds } = trial.builds[index]!;
-        const ways = Array.from({ length: WAYS_IN }, () => cells[index]!.reduce((ids, id) => (ids.includes(id) ? ids : changeGrid(pair, ids, moveLevel, random, id) ?? ids), [...selectedGridCellIds]))
-          .map((ids) => ({ on: cells[index]!.filter((id) => ids.includes(id)), builds: withGrid(trial.builds, index, ids) }));
-        const way = ways.map((each) => ({ ...each, value: valueOf(each.builds, known.actions) })).reduce((a, b) => (b.on.length > a.on.length || (b.on.length === a.on.length && b.value > a.value) ? b : a));
+      const held: Held = { cells: new Set<number>(), lucky: new Set(Object.keys(lucky).map(Number)) };
+      for (const [index, id] of Object.entries(lucky)) trial = { ...trial, builds: withLucky(trial.builds, Number(index), id) };
+      for (const [key, wanted] of Object.entries(cells)) {
+        const index = Number(key), { pair, moveLevel, selectedGridCellIds } = trial.builds[index]!;
+        const ways = Array.from({ length: WAYS_IN }, () => wanted.reduce((ids, id) => (connectedGridCells(pair, ids, moveLevel).has(id) ? ids : changeGrid(pair, ids, moveLevel, random, id) ?? ids), [...selectedGridCellIds]))
+          .map((ids) => { const on = connectedGridCells(pair, ids, moveLevel), builds = withGrid(trial.builds, index, ids); return { on: wanted.filter((id) => on.has(id)), builds, value: valueOf(builds, known.actions) }; });
+        const way = ways.reduce((a, b) => (b.on.length > a.on.length || (b.on.length === a.on.length && b.value > a.value) ? b : a));
         trial = { ...trial, builds: way.builds };
-        way.on.forEach((id) => held.add(id));
+        way.on.forEach((id) => held.cells.add(id));
       }
-      for (let round = 0; round < Math.min(rounds, TRIAL_ROUNDS); round++) {
-        const afresh = round % 2 === 1, from = afresh ? shake(trial.builds, held) : trial.builds, session = startWith(from);
-        const tuned = tune(from, searchRotation(session, { ...quick, ...(afresh ? {} : { from: [sameActions(session, trial.actions)] }) }).steps, held);
-        if (tuned.value > trial.value) trial = tuned;
+      return { ...trial, held };
+    });
+    const turns = (trial: (typeof trials)[number], from: number, to: number) => {
+      for (let round = from; round < Math.min(rounds, to); round++) {
+        const afresh = round % 2 === 1, start = afresh ? shake(trial.builds, trial.held) : trial.builds, session = startWith(start);
+        const tuned = tune(start, searchRotation(session, { ...quick, ...(afresh ? {} : { from: [sameActions(session, trial.actions)] }) }).steps, trial.held);
+        if (tuned.value > trial.value) Object.assign(trial, tuned);
       }
-    }
+    };
+    trials.forEach((trial) => turns(trial, 0, 2));
+    trials.sort((a, b) => b.value - a.value).slice(0, FINALISTS).forEach((trial) => turns(trial, 2, TRIAL_ROUNDS));
   };
   const given = setup.builds.map((build) => new Set(build.selectedGridCellIds));
   const kept = (build: PairBuildSelection, index: number) => build.selectedGridCellIds.filter((id) => given[index]!.has(id)).length;
 
-  const drops = (build: PairBuildSelection, cells: readonly number[], held?: ReadonlySet<number>) => build.selectedGridCellIds.some((id) => held?.has(id) && !cells.includes(id));
+  /** Whether a change of cells would turn off one that is held on. */
+  const drops = ({ pair, moveLevel, selectedGridCellIds }: PairBuildSelection, cells: readonly number[], held?: Held) => {
+    if (!held?.cells.size) return false;
+    const before = connectedGridCells(pair, selectedGridCellIds, moveLevel), after = connectedGridCells(pair, cells, moveLevel);
+    return [...held.cells].some((id) => before.has(id) && !after.has(id));
+  };
 
   let builds = setup.builds.map((build) => ({ ...build, selectedGridCellIds: paidCells(build.pair, build.selectedGridCellIds) })) as Builds;
   let best = { builds, actions: [] as PlannerAction[], value: -1 };
-  /** Changes cells of `from` for the order; among grids that do equally well it stays near the grids it was given. Cells in `held` stay on. */
-  const tune = (from: Builds, found: readonly RotationStep[], held?: ReadonlySet<number>) => {
-    builds = from;
+  /** Changes cells of `from` for the order; among grids that do equally well it stays near the grids it was given. What is `held` stays. */
+  const tune = (from: Builds, found: readonly RotationStep[], held?: Held) => {
     // A cell that gives move gauge back is worth nothing to an order that already fits the gauge, only to a longer one. So the order's
     // strongest attack that can be repeated follows a few more times, where time and gauge allow it; what doesn't fit is left out.
     const repeated = search.gaugeGain ? found.filter((step) => step.action.kind === 'move' && !step.action.maximumUses)
       .sort((a, b) => sum(b.damage) - sum(a.damage))[0]?.action : undefined;
     const actions = [...found.map((step) => step.action), ...(repeated ? Array<PlannerAction>(REPEATS).fill(repeated) : [])];
+    return tuneOrder(from, actions, held);
+  };
+  const tuneOrder = (from: Builds, actions: readonly PlannerAction[], held?: Held) => {
+    builds = from;
     let value = valueOf(builds, actions);
     for (let attempt = 0; attempt < gridTries; attempt++) {
       const index = Math.floor(random() * 3), build = builds[index]!;
+      if (luckySkills.length && random() < LUCKY_SHARE) {
+        const id = luckySkills[Math.floor(random() * luckySkills.length)]!;
+        if (held?.lucky.has(index) || id === build.luckySkillId) continue;
+        const changed = withLucky(builds, index, id), reached = valueOf(changed, actions);
+        if (reached > value) { builds = changed; value = reached; }
+        continue;
+      }
       const cells = changeGrid(build.pair, build.selectedGridCellIds, build.moveLevel, random);
       if (!cells || drops(build, cells, held)) continue;
       const changed = withGrid(builds, index, cells), reached = valueOf(changed, actions);
       if (reached > value || (reached === value && kept(changed[index]!, index) >= kept(build, index))) { builds = changed; value = reached; }
     }
     if (value > best.value) best = { builds, actions: [...actions], value };
-    return { builds, actions, value };
+    return { builds, actions: [...actions], value };
+  };
+  /** The builds without the cells that add nothing to the order, and the energy that frees spent on cells that do. */
+  const tidy = (from: typeof best): typeof best => {
+    const strip = (start: Builds) => start.reduce<Builds>((all, { pair, moveLevel }, index) => {
+      let value = valueOf(all, from.actions);
+      for (let again = true; again;) {
+        again = false;
+        for (const id of all[index]!.selectedGridCellIds) {
+          const ids = all[index]!.selectedGridCellIds.filter((other) => other !== id), on = connectedGridCells(pair, ids, moveLevel);
+          if (!ids.every((other) => on.has(other))) continue;
+          const changed = withGrid(all, index, ids), reached = valueOf(changed, from.actions);
+          if (reached >= value) { all = changed; value = reached; again = true; }
+        }
+      }
+      return all;
+    }, start);
+    const tuned = tuneOrder(strip(from.builds), from.actions);
+    return { ...tuned, builds: strip(tuned.builds) };
   };
   // A full search on the given grids comes first, so the result is never worse than keeping them.
-  tune(builds, searchRotation(startWith(builds), search).steps);
+  const first = searchRotation(startWith(builds), search).steps;
+  tune(builds, first);
   const quick = { ...search, beamWidth: Math.ceil((search.beamWidth ?? 40) / 3), tries: Math.ceil((search.tries ?? 3_000) / 6) };
-  tryCountdownCells();
+  tryIdeas(first);
   for (let round = 0; round <= rounds; round++) {
     const last = round === rounds;
     // Every other turn a few cells change at random and the order starts afresh: a cell can be worthless in every order found so far.
@@ -196,6 +271,7 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     const found = searchRotation(session, { ...(last ? search : quick), ...(best.actions.length && !afresh ? { from: [sameActions(session, best.actions)] } : {}) });
     tune(from, found.steps);
   }
+  best = tidy(best);
   builds = best.builds;
   if (rankCells) builds.forEach((build, index) => {
     builds = withGrid(builds, index, byImportance(build.pair, build.selectedGridCellIds, build.moveLevel, (cells) => valueOf(withGrid(builds, index, cells), best.actions)));

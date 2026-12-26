@@ -6,7 +6,7 @@ import type { PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { startSession, type BattleSession, type Builds, type SessionSetup } from '../engine/battle-session.js';
-import { connectedGridCells, gridEnergyLimit, isFreeCell, LEARNED_MOVES } from '../engine/grid.js';
+import { connectedGridCells, gridEnergyLimit, isFreeCell, LEARNED_MOVES, validateGridSelection } from '../engine/grid.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 import type { MechanicsLookup } from '../engine/scenario.js';
 import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions, type RotationStep } from './rotation-search.js';
@@ -106,6 +106,16 @@ export function changeGrid(pair: StructuredPair, selected: readonly number[], mo
     next = pick(without);
   }
   return next;
+}
+
+/** The selection with as many cells of `other` as the energy allows, first come first served. */
+export function fillGrid(pair: StructuredPair, selected: readonly number[], other: readonly number[], moveLevel: MoveLevel): number[] {
+  const cells = [...selected];
+  for (let added = true; added;) {
+    added = false;
+    for (const id of paidCells(pair, other)) if (!cells.includes(id) && validateGridSelection(pair, [...cells, id], moveLevel).valid) { cells.push(id); added = true; }
+  }
+  return cells;
 }
 
 /** Cells from most to least important for `score`: a pair with a lower move level keeps the front of the list. */
@@ -255,7 +265,10 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
       return all;
     }, start);
     const tuned = tuneOrder(strip(from.builds), from.actions);
-    return { ...tuned, builds: strip(tuned.builds) };
+    // A supporter can end with an almost empty grid. What is left over goes to the grid it came with, which can't hurt.
+    const full = strip(tuned.builds).map((build, index) => ({ ...build, selectedGridCellIds: fillGrid(build.pair, build.selectedGridCellIds, setup.builds[index]!.selectedGridCellIds, build.moveLevel) })) as Builds;
+    const value = valueOf(full, from.actions);
+    return value >= tuned.value ? { ...tuned, builds: full, value } : tuned;
   };
   // A full search on the given grids comes first, so the result is never worse than keeping them.
   const first = searchRotation(startWith(builds), search).steps;

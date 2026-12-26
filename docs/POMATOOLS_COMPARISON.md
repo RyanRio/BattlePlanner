@@ -68,7 +68,7 @@ None of these has been checked in game.
 ## Every hit of the saved rotations (2026-12-26)
 
 All 148 rotations saved on the site were replayed and each hit calculated again with PoMaTools' own page code, with the same grid, ranks, fields,
-rebuffs, breaks and buffs. Of 2,027 different hits, 1,777 are identical now (1,641 before) and all but about 40 of the rest are within 0.3%.
+rebuffs, breaks and buffs. Of 2,027 different hits, 1,803 are identical now (1,641 before) and all but about 15 of the rest are within 0.3%.
 
 Fixed on the way, none checked in game:
 
@@ -85,5 +85,4 @@ Fixed on the way, none checked in game:
 Left different on purpose:
 
 - Terapagos (Stellar) follows the user-confirmed rules: Rainbow Jewel is 0.84 times PoMaTools, Kaleidoscopic 1.5 times, Tera Starstorm 2.4 times.
-- Two pairs with the same Myth passive: see docs/OPEN-QUESTIONS.md.
 - PoMaTools rounds after the Tera ×1.5 and the Mega form at another point (at most 0.3%), and shows one hit of Surging Strikes where we count three.

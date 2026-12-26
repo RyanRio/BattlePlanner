@@ -58,8 +58,6 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - "The smaller the user's HP / the more the target's stats are lowered, the more it reduces the countdown (up to four)": the steps in between are
   not stated, so these stay unread.
 
-- Two pairs with the same Myth passive (Arc Suit Blue and Arc Suit Ethan: Sky Myth) add up here. PoMaTools counts passives of the same name once
-  for the Myth, Teamwork and Master ones, which gives 4 to 11% less. Not found in any text.
 - "Increases the amount of damage an opponent takes from special attack moves …": ×1.2, PoMaTools' value.
 - Cuprite Tera Blast's "used two times or less" is counted before the use, so the first three are ×10 (PoMaTools).
 

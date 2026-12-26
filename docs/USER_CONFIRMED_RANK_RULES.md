@@ -33,6 +33,9 @@ attach this evidence to the saved attempt.
 - An Arc Suit pair's entry passive (Meadow Judgment and the other Judgments) lowers the enemies' rebuff as soon as the battle starts, for
   every pair's attacks (Arc Suit Kieran, confirmed December 24, 2026).
 - A circle that a sync move puts up (Arc Suit Kieran's Paldea Circle) counts only after that sync's damage (confirmed December 24, 2026).
+- Team passives that grow with a theme (Flag Bearer, Pride, Spirit, Teamwork, Myth, the EX Master Fair ones): when two pairs have the same one, only
+  one counts (confirmed December 26, 2026). "The same one" means the same name: Sky Myth twice counts once, but Another Kanto Origin and Kanto's Wings
+  of Mercy both count. The part about names is from t-pokeiku.com and note.com/gayagayagaya, and PoMaTools does the same; not from the user.
 - 6★ EX already includes 20/20 potential: together they add 40 to each stat (HP 100) once, not twice (confirmed December 24, 2026; Red (1996)
   at level 200 with EX and EX role has 484 Sp. Atk).
 

@@ -285,6 +285,27 @@ test('a healing move at full HP takes no time before the enemies act, but takes 
   assert.equal(play([dots, strike], enemyTurnLimits(1)).session.battle.syncCountdown, session.battle.syncCountdown - 2);
 });
 
+test('two early sync moves are found although they pay off late (Ryan, 2026-12-26)', () => {
+  // Two tickets on enemies a setup run weakened; Head Start on Red and Korrina, and grids that suit Ryan's opening.
+  const team: Array<[string, number, number[]]> = [
+    [RED, HEAD_START_1, [65, 68, 73, 72, 75, 81, 80, 38, 46, 49, 40, 57, 63, 53, 50, 48, 11, 16, 21, 20, 66]],
+    ['049|0448|2', HEAD_START_1, [48, 30, 20, 42, 22, 23, 24, 28, 40, 32, 38, 37, 26, 35]],
+    ['126|0068', SUPER_POWERED_3, [30, 34, 23, 25, 28, 36, 39, 41, 32, 24, 35, 53, 31, 45, 46, 49, 42]]];
+  const builds = team.map(([id, luckySkillId, cells]) => {
+    const pair = pairs.find((p) => p.trackerPairId === id)!, base = Math.floor(pair.grid[0]!.cellId / 1000) * 1000;
+    return { pair, level: 200, potential: 20, moveLevel: 5, superawakeningLevel: pair.superawakening ? 5 : 0, luckySkillId, selectedGridCellIds: cells.map((cell) => base + cell), isEx: true, exRoleUnlocked: pair.exRoleId != null,
+      gear: { attack: 100, specialAttack: 100, moveDamagePercent: 20, syncDamagePercent: 4 } };
+  }) as unknown as Builds;
+  const session = startSession({ builds, lookup, opponentCount: 3, weaknessTypeId: 7, syncCountdown: 9, syncBuffRanks: 2, enforceGauge: false,
+    enemy: { defense: 83, specialDefense: 83, defenseRank: -6, specialDefenseRank: -6, typeRebuffRanks: { 7: -2 }, conditions: ['Paralyzed'], statReductionMitigations: { defense: 0.5, specialDefense: 0.5 },
+      damageRules: [{ kind: 'cheer', additive: 0.5 }, { kind: 'super-effective-only' }] } } as unknown as SessionSetup);
+  const options = { maxActions: 18, maxGauge: 25, secondsPerAction: 6.5, luck: 1, enemyTurns: enemyTurnLimits(2), beamWidth: 4, starts: 2, tries: 100 };
+  const without = searchRotation(session, { ...options, openings: false }), found = searchRotation(session, options);
+  const second = found.steps.flatMap((step, index) => (step.action.kind === 'sync' ? [index] : []))[1]!;
+  assert.ok(second <= 6, `the second sync is action ${second + 1}`);
+  assert.ok(found.total > 1.03 * without.total, `${found.total} ${without.total}`);
+});
+
 test('trying third pairs: weak teams are dropped after a short look, and nobody ends below it', () => {
   assert.deepEqual(keepsUp([100, 49, 60, 20], { share: 0.5, atLeast: 1 }), [true, false, true, false]);
   assert.deepEqual(keepsUp([100, 49, 30, 20], { share: 0.5, atLeast: 3 }), [true, true, true, false], 'the best three stay whatever their share');

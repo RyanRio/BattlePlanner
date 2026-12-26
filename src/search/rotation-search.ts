@@ -74,6 +74,8 @@ export interface RotationSearchOptions {
   /** HP per opponent, in the session's order: damage beyond it does not count. */
   enemyHp?: readonly number[];
   allow?: (action: PlannerAction) => boolean;
+  /** Also try the quickest ways to two early sync moves (fastOpenings). Left out: with `enemyTurns` only. It about doubles the time of the first stage. */
+  openings?: boolean;
   /** Orders already known to be good, which the second stage works on too. */
   from?: ReadonlyArray<readonly PlannerAction[]>;
   /**
@@ -117,7 +119,7 @@ const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined
 /** What the next actions depend on; the order that led here does not matter. */
 function stateKey(node: Node): string {
   const { history: _history, fieldApplications: _applications, specChoices: _choices, elapsedSeconds: _elapsed, actionIndex: _index, fields, ...battle } = node.s.battle;
-  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck, Math.round(node.time), Math.round(node.stored * 2), node.order]);
+  return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck, Math.round(node.time), Math.round(node.stored * 2), { ...node.order, moved: [...node.order.moved].sort() }]);
 }
 
 /** Average capped damage of an action to each opponent, in the session's enemy order. */
@@ -261,46 +263,98 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
   const beamWidth = options.beamWidth ?? 40;
   const maxGauge = options.maxGauge ?? Infinity;
   const empty = emptyNode(start, options.clock);
-  let frontier = [empty];
-  const found: Node[] = [empty];
-  /** Orders after which nobody is left standing. The first ones are the shortest, so the beam stops there. */
-  const won: Node[] = [];
-  /** The best order of any length: one that used up its enemy turns ends before the others. */
-  let longest = empty;
-  for (let depth = 1; depth <= options.maxActions && frontier.length && !won.length; depth++) {
-    const next = new Map<string, Node>();
-    for (const node of frontier) for (const action of allActions(node.s)) {
-      const from = allow(action) ? ready(node, action, options) : null;
-      if (!from) continue;
-      const reached = step(from, action, options);
-      if (!fits(reached, options, maxGauge)) continue;
-      if (reached.total > longest.total) longest = reached;
-      const key = stateKey(reached);
-      if (!aliveEnemies(reached.s).length) won.push(reached);
-      else if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
+  const beam = (from: Node, width: number): { won: Node[]; found: Node[]; longest: Node } => {
+    let frontier = [from];
+    const found: Node[] = [from];
+    /** Orders after which nobody is left standing. The first ones are the shortest, so the beam stops there. */
+    const won: Node[] = [];
+    /** The best order of any length: one that used up its enemy turns ends before the others. */
+    let longest = from;
+    for (let depth = from.steps.length + 1; depth <= options.maxActions + from.quick && frontier.length && !won.length; depth++) {
+      const next = new Map<string, Node>();
+      for (const node of frontier) for (const action of allActions(node.s)) {
+        const from = allow(action) ? ready(node, action, options) : null;
+        if (!from) continue;
+        const reached = step(from, action, options);
+        if (!fits(reached, options, maxGauge)) continue;
+        if (reached.total > longest.total) longest = reached;
+        const key = stateKey(reached);
+        if (!aliveEnemies(reached.s).length) won.push(reached);
+        else if ((next.get(key)?.total ?? -1) < reached.total) next.set(key, reached);
+      }
+      // Nothing is possible any more (gauge or uses ran out): the orders so far end here.
+      if (!next.size) found.push(...frontier);
+      const groups = new Map<string, Node[]>();
+      for (const node of next.values()) {
+        node.promise = node.total + promiseOf(node.s, options.maxActions - depth, allow);
+        const plan = syncPlan(node);
+        groups.set(plan, [...groups.get(plan) ?? [], node]);
+      }
+      // Take turns between the sync plans, best first, so a slow start is not dropped too early.
+      const ranked = [...groups.values()].map((group) => group.sort((a, b) => b.promise - a.promise)).sort((a, b) => b[0]!.promise - a[0]!.promise);
+      frontier = [];
+      for (let rank = 0; frontier.length < width && ranked.some((group) => group[rank]); rank++)
+        frontier.push(...ranked.flatMap((group) => group[rank] ?? []).slice(0, width - frontier.length));
+      // The best of each plan is a starting point for the second stage.
+      if (depth === options.maxActions + from.quick || !frontier.length) found.push(...ranked.map((group) => group.reduce((a, b) => b.total > a.total ? b : a)));
     }
-    // Nothing is possible any more (gauge or uses ran out): the orders so far end here.
-    if (!next.size) found.push(...frontier);
-    const groups = new Map<string, Node[]>();
-    for (const node of next.values()) {
-      node.promise = node.total + promiseOf(node.s, options.maxActions - depth, allow);
-      const plan = syncPlan(node);
-      groups.set(plan, [...groups.get(plan) ?? [], node]);
-    }
-    // Take turns between the sync plans, best first, so a slow start is not dropped too early.
-    const ranked = [...groups.values()].map((group) => group.sort((a, b) => b.promise - a.promise)).sort((a, b) => b[0]!.promise - a[0]!.promise);
-    frontier = [];
-    for (let rank = 0; frontier.length < beamWidth && ranked.some((group) => group[rank]); rank++)
-      frontier.push(...ranked.flatMap((group) => group[rank] ?? []).slice(0, beamWidth - frontier.length));
-    // The best of each plan is a starting point for the second stage.
-    if (depth === options.maxActions || !frontier.length) found.push(...ranked.map((group) => group.reduce((a, b) => b.total > a.total ? b : a)));
+    return { won, found, longest };
+  };
+  const wide = beam(empty, beamWidth), won = [...wide.won], found = [...wide.found];
+  if (options.enemyTurns) found.push(wide.longest);
+  if (options.openings ?? options.enemyTurns !== undefined) {
+    // A short look at what each opening leads to, and a longer one at the best.
+    const looked = fastOpenings(empty, options, allow, maxGauge).map((opening) => ({ opening, reached: beam(opening, OPENING_LOOK) })).sort((a, b) => b.reached.longest.value - a.reached.longest.value);
+    looked.push(...looked.slice(0, OPENINGS_KEPT).map(({ opening }) => ({ opening, reached: beam(opening, Math.max(OPENING_LOOK, Math.ceil(beamWidth / 3))) })));
+    for (const { reached } of looked) { won.push(...reached.won); found.push(reached.longest); }
   }
-  if (options.enemyTurns) found.push(longest);
   const orders = (options.from ?? []).flatMap((actions) => (options.enemyTurns ? [actions, takingTurns(actions)] : [actions]));
   const known = orders.map((actions) => pathOf(empty, actions, 0, [empty], options, maxGauge).at(-1)!);
   const best = improve(empty, [...known, ...[...won, ...found].sort((a, b) => b.value - a.value).slice(0, options.starts ?? 4)], options, allow, maxGauge);
   return { session: replay(start, best.steps, options.settle, options.secondsPerAction), steps: best.steps, perEnemy: best.perEnemy, total: best.total, gauge: best.gauge,
     chance: best.steps.reduce((chance, entry) => chance * (entry.lucky?.chance ?? 1), 1), enemyTurns: best.order.enemyTurns };
+}
+
+/** Actions within which the second sync move has to come, and states kept after each action for every order of syncs. */
+const OPENING_ACTIONS = 9;
+const OPENING_WIDTH = 6;
+/** Beam widths and numbers for what follows an opening. */
+const OPENING_LOOK = 2;
+const OPENINGS_KEPT = 3;
+
+/**
+ * The quickest way to the first two sync moves, for each first and second user. These openings deal little damage at first, so the beam drops
+ * them, but two early syncs can be worth it (Ryan's opening with Red (1996), then Arc Suit Korrina, 2026-12-26).
+ */
+function fastOpenings(empty: Node, options: RotationSearchOptions, allow: (action: PlannerAction) => boolean, maxGauge: number): Node[] {
+  const time = (node: Node) => node.steps.length - node.quick + node.order.enemyTurns;
+  const users = (node: Node) => node.steps.flatMap(({ action }) => (action.kind === 'sync' ? [action.actorPairId] : [])).join(' ');
+  const promise = (node: Node) => { node.promise = node.total + promiseOf(node.s, options.maxActions, allow); return node; };
+  const quickest = new Map<string, Node>();
+  let frontier = [empty];
+  for (let depth = 0; depth < OPENING_ACTIONS && frontier.length; depth++) {
+    const next = new Map<string, Node>();
+    for (const node of frontier) for (const action of allActions(node.s)) {
+      const from = allow(action) ? ready(node, action, options) : null;
+      if (!from) continue;
+      const reached = step(from, action, options);
+      if (!fits(reached, options, maxGauge) || !aliveEnemies(reached.s).length) continue;
+      if (action.kind === 'sync' && node.steps.some((entry) => entry.action.kind === 'sync')) {
+        promise(reached);
+        const known = quickest.get(users(reached));
+        if (!known || time(reached) < time(known) || (time(reached) === time(known) && reached.promise > known.promise)) quickest.set(users(reached), reached);
+      } else next.set(stateKey(reached), reached);
+    }
+    const groups = new Map<string, Node[]>();
+    for (const node of next.values()) groups.set(users(node), [...groups.get(users(node)) ?? [], node]);
+    const far = (node: Node) => time(node) + node.s.battle.syncCountdown;
+    frontier = [...groups.values()].flatMap((group) => {
+      // The promise takes long to work out, so only for those it can decide on.
+      const limit = far(group.sort((a, b) => far(a) - far(b))[Math.min(OPENING_WIDTH, group.length) - 1]!);
+      return group.filter((node) => far(node) <= limit).map(promise).sort((a, b) => far(a) - far(b) || b.promise - a.promise).slice(0, OPENING_WIDTH);
+    });
+  }
+  return [...quickest.values()];
 }
 
 /**

@@ -152,7 +152,7 @@ test('an active entry-field grid passive applies its circle before the first act
     kind: 'entry-field', field: { kind: 'circle', id: 'Galar Circle (Defensive)' }, extensionSeconds: 50,
   }] }]);
   assert.deepEqual(state.fields, [{ kind: 'circle', id: 'Galar Circle (Defensive)', side: 'allies', remainingActions: null,
-    extensionSeconds: 50 }]);
+    extensionSeconds: 50, baseDurationSeconds: 50, totalDurationSeconds: 100, remainingDurationSeconds: 100, appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0 }]);
   assert.ok(state.history.includes('entry:field:Galar Circle (Defensive)'));
 });
 

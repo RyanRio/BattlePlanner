@@ -64,6 +64,11 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
 
+## Circles, duration not confirmed
+
+- A circle lasts 50 seconds plus its extensions, like weather, terrain, zones and damage fields (`CIRCLE_SECONDS` in `src/engine/battle-state.ts`).
+  No published number was found; until 2026-12-26 circles never ran out here, which made orders built on them up to a quarter too high.
+
 ## Data/provider questions
 
 - Can Brybry provide a stable structured export and permission for automated use?

@@ -36,6 +36,13 @@ attach this evidence to the saved attempt.
 - 6★ EX already includes 20/20 potential: together they add 40 to each stat (HP 100) once, not twice (confirmed December 24, 2026; Red (1996)
   at level 200 with EX and EX role has 484 Sp. Atk).
 
+## Openings (2026-12-26)
+
+- After a sync move the same pair can move too before the enemies act (sync, two moves, quad queue), but not after the first sync move of an
+  Arc Suit pair: its passives prevent that.
+- A move that fails, such as Red (1996)'s "... ... ...!" at full HP, takes almost no time and still brings the sync countdown down.
+- Lucky skills on supporting pairs: Head Start 1 brings the first sync sooner; Adrenaline 1 saves an enemy turn when the next sync is one short.
+
 ## Buddy moves that end when used (2026-12-25)
 
 "Activation Condition: When your team's sync pair uses a sync move once. Deactivation Condition: When this move is used." (Sygna Suit Kieran's

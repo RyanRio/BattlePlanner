@@ -22,11 +22,13 @@ export interface TurnOrder {
 }
 export const battleStart: TurnOrder = { moved: [], moves: 0, synced: false, free: false, flinch: null, enemyTurns: 0 };
 
-export interface TurnStep { actorPairId: string; sync: boolean; /** Whether all enemies flinch from this action, by its own text or by a passive of the user. */ flinch?: 'move' | 'passive' | null }
+export interface TurnStep { actorPairId: string; sync: boolean; /** Whether all enemies flinch from this action, by its own text or by a passive of the user. */ flinch?: 'move' | 'passive' | null;
+  /** The first sync move of an Arc Suit pair: its passives keep the pair from queueing a move right after it (Ryan, 2026-12-26). */
+  busy?: boolean }
 
 /** The state after an action, and whether the enemies act or lose their turn right before it. */
 export function nextInOrder(order: TurnOrder, step: TurnStep): { order: TurnOrder; before: 'enemy-turn' | 'lost-turn' | null } {
-  const { actorPairId: actor, sync } = step;
+  const { actorPairId: actor, sync, busy } = step;
   const full = sync ? order.synced || (order.moves > 0 && !order.free) : order.moves === MOVES_PER_TURN || order.moved.includes(actor);
   let now = order, before: 'enemy-turn' | 'lost-turn' | null = null;
   if (full) {
@@ -37,15 +39,19 @@ export function nextInOrder(order: TurnOrder, step: TurnStep): { order: TurnOrde
         : { flinch: order.flinch && { held: null } }) };
   }
   const flinch = step.flinch ? { held: step.flinch === 'move' ? actor : null } : now.flinch;
-  return { before, order: sync ? { ...now, synced: true, flinch } : { ...now, moved: [...now.moved, actor], moves: now.moves + 1, flinch } };
+  return { before, order: sync ? { ...now, moved: busy ? [...now.moved, actor] : now.moved, synced: true, flinch } : { ...now, moved: [...now.moved, actor], moves: now.moves + 1, flinch } };
 }
 
 const flinching = (s: BattleSession) => { const alive = aliveEnemies(s); return alive.length > 0 && alive.every((enemy) => enemy.conditions.some((c) => c.toLowerCase() === 'flinching')); };
 
+/** Whether this is the first sync move of an Arc Suit pair. */
+export const busyAfterSync = (s: BattleSession, action: PlannerAction): boolean => action.kind === 'sync' && s.battle.pairStates[action.actorPairId]!.syncsUsed === 0
+  && s.context.builds.some(({ pair }) => pair.id === action.actorPairId && pair.displayName.startsWith('Arc Suit'));
+
 /** The action as the turn order sees it. The session keeps the flinching condition for good, so only a battle's first flinch of all enemies counts. */
 export function turnStep(before: BattleSession, { action, outcomes }: Pick<ActionPreview, 'action' | 'outcomes'>, after: BattleSession): TurnStep {
   const own = outcomes.some((o) => !o.optional && o.apply?.kind === 'enemy-condition' && o.apply.condition === 'Flinching');
-  return { actorPairId: action.actorPairId, sync: action.kind === 'sync', flinch: flinching(after) && !flinching(before) ? (own ? 'move' : 'passive') : null };
+  return { actorPairId: action.actorPairId, sync: action.kind === 'sync', busy: busyAfterSync(before, action), flinch: flinching(after) && !flinching(before) ? (own ? 'move' : 'passive') : null };
 }
 
 /** How the enemies' turns count in a search. */

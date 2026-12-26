@@ -268,11 +268,10 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       state.history.push('circle-applied:' + actorPairId);
       state.history.push('circle-source:' + JSON.stringify({ pairId: actorPairId, fieldId: incoming.id }));
     }
-    // Explicit timed circles reuse the clock; untimed circles retain caller control.
-    if (incoming.kind === 'circle' && incoming.baseDurationSeconds !== undefined) {
-      const duration = incoming.baseDurationSeconds + (incoming.extensionSeconds ?? 0);
+    if (incoming.kind === 'circle') {
+      const duration = (incoming.baseDurationSeconds ?? CIRCLE_SECONDS) + (incoming.extensionSeconds ?? 0);
       state.fields = state.fields.filter(field => field.kind !== 'circle' || field.side !== incoming.side || field.id !== incoming.id);
-      state.fields.push({ ...incoming, totalDurationSeconds: duration, remainingDurationSeconds: duration,
+      state.fields.push({ ...incoming, baseDurationSeconds: incoming.baseDurationSeconds ?? CIRCLE_SECONDS, totalDurationSeconds: duration, remainingDurationSeconds: duration,
         appliedAtElapsedSeconds: state.elapsedSeconds, appliedAtActionIndex: state.actionIndex });
       return;
     }
@@ -291,7 +290,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       if ((incoming.variant ?? 'normal') === 'normal') return;
     }
     // One damage field at a time (user-confirmed): a new one replaces the old, like weather/terrain/zone.
-    const exclusive = incoming.kind !== 'effect' && incoming.kind !== 'circle';
+    const exclusive = incoming.kind !== 'effect';
     state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
       && (exclusive || field.id === incoming.id)));
     if (isWtz) {
@@ -308,6 +307,9 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     } else state.fields.push({ ...incoming });
   }
 }
+
+/** How long a circle lasts, before extensions. */
+const CIRCLE_SECONDS = 50;
 
 /** The action with the effects its text gives in the user's current form ("If the user is in Stellar Form, also …"). */
 function withFormEffects(state: PlannerBattleState, action: PlannerAction): PlannerAction {

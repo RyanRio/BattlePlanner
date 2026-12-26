@@ -116,6 +116,7 @@ test('the search finds a better order than Ryan\'s by itself', () => {
   const session = startSession(setup());
   const options = { ...THREE_TICKETS, maxActions: 27, maxGauge: 40, luck: 2 };
   const ryan = orderValue(session, play(RYAN).steps.map((step) => step.action), options);
+  // A healing move at full HP before the enemies act fails, which takes no time.
   const found = searchRotation(session, { ...options, beamWidth: 4, starts: 1, tries: 600 });
   assert.ok(found.gauge <= 40 && found.total > ryan, `${found.total} ${ryan}`);
 });
@@ -128,7 +129,7 @@ test('with enemy turns, Ryan\'s order still fits and the search finds none that 
   assert.equal(ryan.enemyTurns, 7);
   assert.deepEqual(ryan.steps.flatMap((step, index) => (step.before === 'lost-turn' ? [index] : [])), [8]);
   const found = searchRotation(session, { ...options, beamWidth: 4, starts: 1, tries: 300 });
-  assert.ok(found.enemyTurns <= limits.most && found.steps.length + extraTime(found.enemyTurns, limits) <= 27);
+  assert.ok(found.enemyTurns <= limits.most && found.steps.filter((step) => step.fieldSeconds !== 0).length + extraTime(found.enemyTurns, limits) <= 27);
   // One pair again and again: each use needs an enemy turn, so it ends when those are used up.
   const slide = session.actions.find((action) => action.label === SLIDE)!;
   const alone = (enemyTurns?: typeof limits) => searchRotation(session, { maxActions: 27, beamWidth: 0, starts: 0, tries: 0, from: [Array<typeof slide>(27).fill(slide)], ...(enemyTurns ? { enemyTurns } : {}) }).steps.length;

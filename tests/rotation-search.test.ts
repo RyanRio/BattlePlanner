@@ -7,13 +7,14 @@ import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { startSession, type BattleSession, type Builds, type SessionSetup } from '../src/engine/battle-session.js';
 import { hasMove, resolveVariableGaugeAction } from '../src/engine/battle-state.js';
-import { validateGridSelection } from '../src/engine/grid.js';
+import { connectedGridCells, validateGridSelection } from '../src/engine/grid.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { moveActive } from '../src/engine/move-activation.js';
 import { readMoveText } from '../src/engine/move-text.js';
-import { changeGrid, countdownCells, searchRotationAndGrids } from '../src/search/rotation-builds.js';
+import { changeGrid, countdownCells, freeCellsOff, sameActions, searchRotationAndGrids } from '../src/search/rotation-builds.js';
 import { keepsUp, lookAt, screenTeams, setupFirst } from '../src/search/screen-teams.js';
 import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation, type RotationStep } from '../src/search/rotation-search.js';
+import { enemyTurnLimits } from '../src/search/turn-order.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
@@ -245,6 +246,43 @@ test('grid cells that bring the sync move sooner are tried with an order of thei
   assert.deepEqual([firstSync(alone.steps), firstSync(found.steps)], [-1, 2]);
   assert.deepEqual(found.builds[0].selectedGridCellIds.filter((id) => headStart.includes(id)).sort(), headStart);
   assert.ok(found.total > 2 * alone.total, `${found.total} ${alone.total}`);
+});
+
+test('a free cell that needs a neighbour can be turned on, and cells that add nothing are dropped', () => {
+  const red = pairs.find((p) => p.trackerPairId === RED)!, circles = Math.floor(red.grid[0]!.cellId / 1000) * 1000 + 84;
+  assert.ok(freeCellsOff(red, [], 5, lookup).includes(circles), 'circles on his first sync move');
+  const cells = changeGrid(red, [], 5, randomNumbers(1), circles)!;
+  assert.ok(connectedGridCells(red, cells, 5).has(circles) && !cells.includes(circles), 'only what leads there is paid for');
+  assert.ok(!freeCellsOff(red, cells, 5, lookup).includes(circles));
+
+  const setup = setupOf([RED, HILBERT, BLUE], ELECTRIC), options = { maxActions: 3, beamWidth: 4, starts: 1, tries: 40, rounds: 0, gridTries: 10, rankCells: false };
+  const found = searchRotationAndGrids(setup, options), actions = found.steps.map((step) => step.action);
+  const total = (builds: Builds) => { const session = startSession({ ...setup, builds }); return searchRotation(session, { maxActions: 3, beamWidth: 0, starts: 0, tries: 0, from: [sameActions(session, actions)] }).total; };
+  found.builds.forEach((build, index) => build.selectedGridCellIds.forEach((id) => {
+    const ids = build.selectedGridCellIds.filter((other) => other !== id), on = connectedGridCells(build.pair, ids, build.moveLevel);
+    if (ids.every((other) => on.has(other))) assert.ok(total(found.builds.map((b, i) => (i === index ? { ...b, selectedGridCellIds: ids } : b)) as unknown as Builds) < found.total, `${id} adds nothing`);
+  }));
+});
+
+test('lucky skills are tried on the pairs that don\'t deal the damage, and only when the search may', () => {
+  const HEAD_START = 15010101, full = setupOf([RED, HILBERT, BLUE], ELECTRIC);
+  const setup = { ...full, builds: full.builds.map((build) => ({ ...build, luckySkillId: null })) as unknown as Builds };
+  const options = { maxActions: 4, beamWidth: 6, starts: 1, tries: 100, rounds: 2, gridTries: 30, rankCells: false };
+  const own = searchRotationAndGrids(setup, options), found = searchRotationAndGrids(setup, { ...options, luckySkills: [HEAD_START] });
+  assert.deepEqual(own.builds.map((build) => build.luckySkillId), [null, null, null]);
+  assert.ok(found.builds.some((build) => build.luckySkillId === HEAD_START));
+  assert.ok(found.total > own.total, `${found.total} ${own.total}`);
+});
+
+test('a healing move at full HP takes no time before the enemies act, but takes the sync countdown down', () => {
+  const session = startSession(setupOf([RED, HILBERT, BLUE], ELECTRIC)), dots = session.actions.find((action) => action.label === '... ... ...!')!;
+  const strike = session.actions.find((action) => action.actorPairId === pairId(BLUE) && action.kind === 'move' && action.damageCategory)!;
+  const play = (actions: PlannerAction[], enemyTurns?: ReturnType<typeof enemyTurnLimits>) => searchRotation(session, { maxActions: 1, beamWidth: 0, starts: 0, tries: 0, secondsPerAction: 6.5, from: [actions], ...(enemyTurns ? { enemyTurns } : {}) });
+  assert.equal(play([dots, strike], enemyTurnLimits(1)).steps.length, 2);
+  assert.equal(play([dots, strike], enemyTurnLimits(1)).steps[0]!.fieldSeconds, 0);
+  assert.equal(play([strike, strike], enemyTurnLimits(1)).steps.length, 1);
+  assert.equal(play([dots, strike]).total, 0, 'without enemy turns every action counts');
+  assert.equal(play([dots, strike], enemyTurnLimits(1)).session.battle.syncCountdown, session.battle.syncCountdown - 2);
 });
 
 test('trying third pairs: weak teams are dropped after a short look, and nobody ends below it', () => {

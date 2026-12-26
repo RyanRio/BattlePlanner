@@ -8,7 +8,7 @@ The five target records cover Dauntless on Dawn (Champion) & Palkia and Drayton 
 - Shared unnamed component (28030401): inferred from both full named Sinnoh parents, subtracting only their explicitly described distinct circle-boost and duration-extension siblings. All allies receive ordinary/sync move power bonuses of 20%, 35%, 50%, and incoming attack-move/sync reductions of 25%, 28%, 31%, for one/two/three Sinnoh pairs. Max moves are excluded. No child name or description is invented.
 - Debut: Dragon S-Tera (33011501): user-confirmed independent x1.5 multiplier for Dragon ordinary moves, excluding sync/max; lasts the battle and changes neither weakness nor other behavior. Scenario calculations assume battle entry, as for existing entry effects; entry replay records the activated type multiplier.
 - Defensive variants (18126704, 18126702): both allied defensive stats receive four or two ranks at first entry, with independent state and a six-rank cap. Incoming events still accept explicit base damage rather than inventing enemy attacks or recomputing that input from defensive ranks.
-- Extension 5 adds 50 seconds, from the user-confirmed rank x10-second rule. Explicitly timed circle applications use the simulator clock. Untimed circle inputs retain extension parameters and remain caller-managed; no base circle duration is invented. The 60-second base in a regression is explicit input, not a game coefficient.
+- Extension 5 adds 50 seconds, from the user-confirmed rank x10-second rule. Explicitly timed circle applications use the simulator clock. Untimed circle inputs last 50 seconds plus their extension since 2026-12-26, an assumption (docs/OPEN-QUESTIONS.md). The 60-second base in a regression is explicit input, not a game coefficient.
 
 ## Full parent audit
 
@@ -17,7 +17,7 @@ The catalog resolver executes supported parent mechanics instead of adding their
 | Parent | Clauses accounted for |
 | --- | --- |
 | Sinnoh's Shining Pearl | Team outgoing/incoming scaling; self Special Moves Next +2 for each actual allied circle application, including entry and first-use fields. |
-| Sinnoh's Unbreakable Brilliance | Team outgoing/incoming scaling; matching circle extension +50 seconds. Automatic expiry requires an explicitly timed input; untimed inputs have no inferred base duration. |
+| Sinnoh's Unbreakable Brilliance | Team outgoing/incoming scaling; matching circle extension +50 seconds. Untimed inputs last 50 seconds before extensions, an assumption (docs/OPEN-QUESTIONS.md). |
 | Total Control of Time | First-entry EX Dragon Zone, Sinnoh Circle (Defensive), and both allied defensive stats +4. Existing field semantics are preserved. |
 | Our World's Flowing Time | First-entry countdown -3 and both allied defensive stats +2. |
 

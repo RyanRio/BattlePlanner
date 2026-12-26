@@ -3,8 +3,8 @@
   "family": "c26ea00b24662571",
   "passives": [
     {
-      "id": 16011009,
-      "name": "Static Shock 9",
+      "id": 16011002,
+      "name": "Static Shock 2",
       "text": "Powers up the user’s sync move when the target is paralyzed."
     },
     {
@@ -13,8 +13,8 @@
       "text": "Powers up the user’s sync move when the target is paralyzed."
     },
     {
-      "id": 16011002,
-      "name": "Static Shock 2",
+      "id": 16011004,
+      "name": "Static Shock 4",
       "text": "Powers up the user’s sync move when the target is paralyzed."
     },
     {
@@ -25,6 +25,11 @@
     {
       "id": 16011008,
       "name": "Static Shock 8",
+      "text": "Powers up the user’s sync move when the target is paralyzed."
+    },
+    {
+      "id": 16011009,
+      "name": "Static Shock 9",
       "text": "Powers up the user’s sync move when the target is paralyzed."
     }
   ],
@@ -51,7 +56,8 @@
               "16011003": 0.3,
               "16011005": 0.5,
               "16011008": 0.8,
-              "16011009": 0.9
+              "16011009": 0.9,
+              "16011004": 0.4
             }
           }
         }

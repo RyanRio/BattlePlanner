@@ -3,6 +3,11 @@
   "family": "afb5d3bd048a7aca",
   "passives": [
     {
+      "id": 18097902,
+      "name": "Witty Hit 2",
+      "text": "Has a chance (30%) of raising the user’s Sp. Atk by one stat rank when its attack move is successful."
+    },
+    {
       "id": 18097904,
       "name": "Witty Hit 4",
       "text": "Has a chance (50%) of raising the user’s Sp. Atk by one stat rank when its attack move is successful."

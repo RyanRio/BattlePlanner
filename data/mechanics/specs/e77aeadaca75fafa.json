@@ -1,0 +1,41 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "e77aeadaca75fafa",
+  "passives": [
+    {
+      "id": 13086001,
+      "name": "Moves ↑ as Sync Buff ↑",
+      "text": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.)"
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.)",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "sync-buff-scaled-damage-boost",
+          "scope": "move",
+          "perRank": {
+            "source": "pomatools",
+            "ref": "app.js 13086001: min(syncBuff, 5) * 0.1 (PoMaTools, 2026-12-26); not checked in game",
+            "value": 0.1
+          },
+          "maximum": {
+            "source": "text",
+            "ref": "50% in the text, as a fraction",
+            "value": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

@@ -330,6 +330,8 @@ export type SpecModifier<A = Amount> =
   | { kind: 'total-rank-scaled-damage-boost'; scope: 'move' | 'sync'; subject: 'attacker' | 'target'; direction: 'raised' | 'lowered' }
   /** "The more the user's Special Moves ↑ Next effect is increased, the more it powers up …": ranks × perRank. */
   | { kind: 'next-scaled-damage-boost'; scope: 'move' | 'sync'; next: 'physical' | 'special' | 'sync'; perRank: A }
+  /** "The more the user's sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.)": ranks × perRank, up to `maximum`. holder self. */
+  | { kind: 'sync-buff-scaled-damage-boost'; scope: 'move' | 'sync'; perRank: A; maximum: A }
   /**
    * "The larger (smaller) the user's percentage of remaining HP, the more it powers up …". `amount` is the most it gives, at 100% HP
    * (at 33% or less); PoMaTools' steps in between are half (51 to 99%) and a quarter (34 to 50%), or the other way round.
@@ -760,6 +762,12 @@ function checkRule(c: Checker, v: unknown, path: string): void {
         c.amount(m.amount, `${path}.modifier.amount`, { min: 0.01, max: 3 });
       }
       if (v.holder !== 'self') c.fail(path, `${m.kind} holder must be self`);
+    } else if (m.kind === 'sync-buff-scaled-damage-boost') {
+      c.keys(m, `${path}.modifier`, ['kind', 'scope', 'perRank', 'maximum']);
+      if (m.scope !== 'move' && m.scope !== 'sync') c.fail(`${path}.modifier`, 'scope must be move/sync');
+      c.amount(m.perRank, `${path}.modifier.perRank`, { min: 0.001, max: 2 });
+      c.amount(m.maximum, `${path}.modifier.maximum`, { min: 0.01, max: 3 });
+      if (v.holder !== 'self') c.fail(path, `${m.kind} holder must be self`);
     } else if (['gauge-scaled-sync-boost', 'stat-raise-multiplier', 'stat-drop-flip', 'share-own-stat-raises', 'multistrike-minimum'].includes(String(m.kind))) {
       const p = `${path}.modifier`;
       c.keys(m, p, ['kind', ...(m.kind === 'stat-raise-multiplier' ? ['source', 'multiplier'] : m.kind === 'stat-drop-flip' ? ['stats']
@@ -1046,6 +1054,7 @@ function mapAmounts<A, B>(rule: SpecRule<A>, f: (a: A) => B): SpecRule<B> {
       : m.kind === 'rank-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
       : m.kind === 'stat-multiplier' || m.kind === 'hp-scaled-damage-boost' ? { ...m, amount: f(m.amount) }
       : m.kind === 'next-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
+      : m.kind === 'sync-buff-scaled-damage-boost' ? { ...m, perRank: f(m.perRank), maximum: f(m.maximum) }
       : m.kind === 'stat-raise-multiplier' ? { ...m, multiplier: f(m.multiplier) }
       : m.kind === 'field-extension' ? { ...m, seconds: f(m.seconds) }
       : m.kind === 'proc-chance-boost' && m.multiplier !== undefined ? { ...m, multiplier: f(m.multiplier) }

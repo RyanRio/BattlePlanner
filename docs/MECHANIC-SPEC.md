@@ -132,7 +132,7 @@ interpreter together.
 - **Effects**: `grant-critical-next`, `double-lowered-stats`, `toggle-form`, `reduce-moves-mp`, `convert-stat-raises-to-next`; `lower-opponent-rebuff`
   type `move-type`.
 - **Modifiers**: `move-type-to-weakness`, `poison-upgrade`, `stat-raise-multiplier`, `stat-drop-flip`, `share-own-stat-raises`, `multistrike-minimum`,
-  `stat-multiplier`, and the scaled boosts (`total-rank-`, `next-`, `hp-`, `gauge-scaled-…`).
+  `stat-multiplier`, and the scaled boosts (`total-rank-`, `next-`, `sync-buff-`, `hp-`, `gauge-scaled-…`).
 
 #### Move texts
 

@@ -20,8 +20,8 @@ export interface RotationBuildOptions extends RotationSearchOptions {
   seed?: number;
   /** false: leave the cells in no particular order. Ranking them takes hundreds of replays, more than a quick search itself. */
   rankCells?: boolean;
-  /** Lucky skills the search may give a pair instead of its own. Left out: every pair keeps its own. */
-  luckySkills?: readonly number[];
+  /** Lucky skills the search may give a pair instead of the one it has: the same for every pair, or by pair. Left out: every pair keeps what it has. */
+  luckySkills?: readonly number[] | ((pair: StructuredPair) => readonly number[]);
 }
 export interface RotationWithBuilds extends RotationResult { builds: Builds }
 
@@ -149,6 +149,7 @@ interface Idea { cells: Record<number, number[]>; lucky: Record<number, number> 
 /** searchRotation with the grids of all three pairs left open. It starts from the grids in `setup`, and returns the builds it ends with. */
 export function searchRotationAndGrids(setup: SessionSetup, options: RotationBuildOptions): RotationWithBuilds {
   const { rounds = 5, gridTries = 300, seed = 1, rankCells = true, luckySkills = [], ...search } = options;
+  const luckyFor = setup.builds.map(({ pair }) => (typeof luckySkills === 'function' ? luckySkills(pair) : luckySkills));
   const random = randomNumbers(seed);
   const startWith = (builds: Builds) => startSession({ ...setup, builds });
   const withLucky = (builds: Builds, index: number, luckySkillId: number) => builds.map((build, i) => (i === index ? { ...build, luckySkillId } : build)) as Builds;
@@ -163,6 +164,11 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     }
     return shaken;
   };
+  /** The lucky skills that bring the sync move sooner, without those another one includes (Head Start 1 in "Debut or 1st S-Move: Sync CD ↓ 1"). */
+  const quickest = (ids: readonly number[]): number[] => {
+    const own = ids.map((id) => ({ id, countdown: (setup.lookup.passives.get(id) ?? []).filter(countsDown).map((mechanic) => JSON.stringify(mechanic)) })).filter(({ countdown }) => countdown.length);
+    return own.filter((a, i) => !own.some((b, j) => i !== j && a.countdown.every((mechanic) => b.countdown.includes(mechanic)) && (b.countdown.length > a.countdown.length || j < i))).map(({ id }) => id);
+  };
   /**
    * Things that add nothing to a finished order, so changing one at a time never keeps them: cells that bring the sync move sooner, lucky
    * skills that do, and free cells that only need a neighbour. Each is held on for a few turns, so the other cells and the order can adapt.
@@ -174,12 +180,13 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     // The pair that deals the most damage has better use for its lucky skill.
     const dealt = from.map(({ pair }) => sum(steps.filter((step) => step.action.actorPairId === pair.id).map((step) => sum(step.damage))));
     const helpers = from.flatMap((_build, index) => (dealt[index] === Math.max(...dealt) ? [] : [index]));
-    const quicker = luckySkills.filter((id) => setup.lookup.passives.get(id)?.some(countsDown));
-    for (const id of quicker) for (const index of helpers) if (from[index]!.luckySkillId !== id) list.push({ cells: {}, lucky: { [index]: id } });
+    const quicker = luckyFor.map(quickest);
+    for (const index of helpers) for (const id of quicker[index]!) if (from[index]!.luckySkillId !== id) list.push({ cells: {}, lucky: { [index]: id } });
     // Together: every countdown cell, with each of those lucky skills on both helpers.
     const cells = Object.fromEntries(missing.flatMap(({ countdown }, index) => (countdown.length ? [[index, countdown]] : [])));
     if (Object.keys(cells).length > 1) list.push({ cells, lucky: {} });
-    for (const id of quicker) list.push({ cells, lucky: Object.fromEntries(helpers.map((index) => [index, id])) });
+    for (const id of new Set(helpers.flatMap((index) => quicker[index]!)))
+      list.push({ cells, lucky: Object.fromEntries(helpers.flatMap((index) => { const own = quicker[index]!; return own.length ? [[index, own.includes(id) ? id : own[0]!]] : []; })) });
     return list;
   };
   const tryIdeas = (steps: readonly RotationStep[]) => {
@@ -234,8 +241,9 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     let value = valueOf(builds, actions);
     for (let attempt = 0; attempt < gridTries; attempt++) {
       const index = Math.floor(random() * 3), build = builds[index]!;
-      if (luckySkills.length && random() < LUCKY_SHARE) {
-        const id = luckySkills[Math.floor(random() * luckySkills.length)]!;
+      const choices = luckyFor[index]!;
+      if (choices.length && random() < LUCKY_SHARE) {
+        const id = choices[Math.floor(random() * choices.length)]!;
         if (held?.lucky.has(index) || id === build.luckySkillId) continue;
         const changed = withLucky(builds, index, id), reached = valueOf(changed, actions);
         if (reached > value) { builds = changed; value = reached; }
@@ -286,6 +294,11 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     const found = searchRotation(session, { ...(last ? search : { ...quick, openings: openings && afresh }), ...(best.actions.length && !afresh ? { from: [sameActions(session, best.actions)] } : {}) });
     tune(from, found.steps);
   }
+  // Too many lucky skills to count on chance: each is tried once on the best order before the grids are tidied.
+  luckyFor.forEach((ids, index) => ids.forEach((id) => {
+    const changed = withLucky(best.builds, index, id), value = valueOf(changed, best.actions);
+    if (value > best.value) best = { ...best, builds: changed, value };
+  }));
   best = tidy(best);
   builds = best.builds;
   if (rankCells) builds.forEach((build, index) => {

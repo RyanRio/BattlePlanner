@@ -1,0 +1,38 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "36053a679f1ecb34",
+  "passives": [
+    {
+      "id": 17086901,
+      "name": "Debut: Team Supereffective ↑ Next",
+      "text": "Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user enters a battle each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "grant-super-effective-next",
+            "target": "all-allies"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

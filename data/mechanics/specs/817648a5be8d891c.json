@@ -8,6 +8,11 @@
       "text": "Powers up the user’s sync move during a hailstorm."
     },
     {
+      "id": 16010904,
+      "name": "Heavy Hail 4",
+      "text": "Powers up the user’s sync move during a hailstorm."
+    },
+    {
       "id": 16010905,
       "name": "Heavy Hail 5",
       "text": "Powers up the user’s sync move during a hailstorm."
@@ -33,7 +38,8 @@
             "ref": "passive-models.json#16010902; passive-models.json#16010905",
             "perPassive": {
               "16010902": 0.2,
-              "16010905": 0.5
+              "16010905": 0.5,
+              "16010904": 0.4
             }
           }
         }

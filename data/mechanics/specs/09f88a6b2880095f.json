@@ -1,0 +1,40 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "09f88a6b2880095f",
+  "passives": [
+    {
+      "id": 16030504,
+      "name": "Circle: S-Moves ↑ 4",
+      "text": "Powers up the user’s sync move when a circle applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when a circle applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "allied-circle-active"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-26); not checked in game",
+            "value": 0.4
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

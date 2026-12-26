@@ -3,6 +3,11 @@
   "family": "e56be3587316a1cd",
   "passives": [
     {
+      "id": 18046402,
+      "name": "Mind Games 2",
+      "text": "Has a chance (30%) of lowering the target’s Sp. Def by one stat rank when the user’s attack move against it is successful."
+    },
+    {
       "id": 18046404,
       "name": "Mind Games 4",
       "text": "Has a chance (50%) of lowering the target’s Sp. Def by one stat rank when the user’s attack move against it is successful."

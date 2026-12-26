@@ -889,6 +889,18 @@
       ]
     },
     {
+      "id": 11013904,
+      "name": "Hit: HP Recovery 4",
+      "description": "Has a chance (50%) of restoring the user’s HP when its attack move is successful.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "ignored-healing",
+          "reason": "Pure healing intentionally ignored by user policy; no simulated effect."
+        }
+      ]
+    },
+    {
       "id": 11013909,
       "name": "Hit: HP Recovery 9",
       "description": "Restores the user’s HP when its attack move is successful.",
@@ -1877,6 +1889,19 @@
       "id": 12012402,
       "name": "Circle: MG → 2",
       "description": "Quickly charges the move gauge when a circle applies to the allied field of play.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Standalone non-damage effect intentionally ignored by user policy; no simulated effect."
+        }
+      ]
+    },
+    {
+      "id": 12012502,
+      "name": "WTZ Change: MG → 2",
+      "description": "Quickly charges the move gauge when weather conditions, a terrain, or a zone are in effect.",
       "childIds": [],
       "mechanics": [
         {
@@ -10989,6 +11014,33 @@
       ]
     },
     {
+      "id": 13084002,
+      "name": "Fighting Zone: Team Moves ↑ 2",
+      "description": "Powers up the moves of all allied sync pairs when the zone is a Fighting Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "ffeb05bcc3dbdf5c",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "zone",
+                "zone": "Fighting"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "move",
+              "amount": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 13084105,
       "name": "Close Combat Power ↑ 5",
       "description": "Powers up the user’s Close Combat.",
@@ -11405,6 +11457,29 @@
       ]
     },
     {
+      "id": 13086001,
+      "name": "Moves ↑ as Sync Buff ↑",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.)",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "e77aeadaca75fafa",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "sync-buff-scaled-damage-boost",
+              "scope": "move",
+              "perRank": 0.1,
+              "maximum": 0.5
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 13086202,
       "name": "Rainy: Team Moves ↑ 2",
       "description": "Powers up the moves of all allied sync pairs when the weather is rainy.",
@@ -11530,6 +11605,33 @@
           "kind": "ignored-passive",
           "category": "incoming-damage",
           "reason": "Only protects our side or draws attacks; ignored by user policy (2026-12-04)."
+        }
+      ]
+    },
+    {
+      "id": 13087002,
+      "name": "Dark Zone: Team Moves ↑ 2",
+      "description": "Powers up the moves of all allied sync pairs when the zone is a Dark Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "ff1bd7f3f163c2ae",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "zone",
+                "zone": "Dark"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "move",
+              "amount": 0.2
+            }
+          }
         }
       ]
     },
@@ -13509,6 +13611,23 @@
       ]
     },
     {
+      "id": 15014501,
+      "name": "Debut or 1st S-Move: Sync CD ↓ 1",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Reduces the user’s sync move countdown by one the first time its sync move is used each battle.",
+      "childIds": [
+        15010101,
+        15010301
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Debut or 1st S-Move: Sync CD ↓ 1"
+        }
+      ]
+    },
+    {
       "id": 15014502,
       "name": "Debut or 1st S-Move: Sync CD ↓ 2",
       "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. Reduces the user’s sync move countdown by two the first time its sync move is used each battle.",
@@ -14214,6 +14333,32 @@
       ]
     },
     {
+      "id": 16010304,
+      "name": "Double Down 4",
+      "description": "Powers up the user’s sync moves that are super effective.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "5cb31666aaec729b",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "super-effective"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16010305,
       "name": "Double Down 5",
       "description": "Powers up the user’s sync moves that are super effective.",
@@ -14314,6 +14459,33 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16010404,
+      "name": "Solar Flare 4",
+      "description": "Powers up the user’s sync move when the weather is sunny.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "4a70f0f2056d9dbd",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "weather",
+                "weather": "sun"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -14526,6 +14698,33 @@
       ]
     },
     {
+      "id": 16010904,
+      "name": "Heavy Hail 4",
+      "description": "Powers up the user’s sync move during a hailstorm.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "817648a5be8d891c",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "weather",
+                "weather": "hail"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16010905,
       "name": "Heavy Hail 5",
       "description": "Powers up the user’s sync move during a hailstorm.",
@@ -14601,6 +14800,33 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16011004,
+      "name": "Static Shock 4",
+      "description": "Powers up the user’s sync move when the target is paralyzed.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "c26ea00b24662571",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-status",
+                "status": "paralyzed"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -14831,6 +15057,33 @@
       ]
     },
     {
+      "id": 16011204,
+      "name": "Shower Power 4",
+      "description": "Powers up the user’s sync move when the weather is rainy.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "99a5a2c34752013b",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "weather",
+                "weather": "rain"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16011205,
       "name": "Shower Power 5",
       "description": "Powers up the user’s sync move when the weather is rainy.",
@@ -15037,6 +15290,33 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16011804,
+      "name": "Sand Blaster 4",
+      "description": "Powers up the user’s sync move during a sandstorm.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "efcd4f046c471279",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "weather",
+                "weather": "sandstorm"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -15705,6 +15985,35 @@
       ]
     },
     {
+      "id": 16013304,
+      "name": "Brain Sync 4",
+      "description": "Powers up the user’s sync move when its Sp. Atk is raised.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "698d92acb6b9de30",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "stat-rank",
+                "subject": "user",
+                "stat": "specialAttack",
+                "direction": "raised"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16013305,
       "name": "Brain Sync 5",
       "description": "Powers up the user’s sync move when its Sp. Atk is raised.",
@@ -15792,6 +16101,32 @@
       ]
     },
     {
+      "id": 16013404,
+      "name": "Clear Sync-Up 4",
+      "description": "Powers up the user’s sync move when weather conditions are not in effect.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "8fb76d39127d249e",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "no-weather"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16013405,
       "name": "Clear Sync-Up 5",
       "description": "Powers up the user’s sync move when weather conditions are not in effect.",
@@ -15873,6 +16208,42 @@
           "condition": {
             "kind": "target-status",
             "status": "poisoned"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16013504,
+      "name": "Virulent Toxin 4",
+      "description": "Powers up the user’s sync move when the target is poisoned or badly poisoned.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "920166453987c6b8",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "any-of",
+                "conditions": [
+                  {
+                    "kind": "target-status",
+                    "status": "poisoned"
+                  },
+                  {
+                    "kind": "target-status",
+                    "status": "badly poisoned"
+                  }
+                ]
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
           }
         }
       ]
@@ -16411,6 +16782,35 @@
       ]
     },
     {
+      "id": 16014804,
+      "name": "Brawn Sync 4",
+      "description": "Powers up the user’s sync move when its Attack is raised.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "6755eb5ae026852a",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "stat-rank",
+                "subject": "user",
+                "stat": "attack",
+                "direction": "raised"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16014805,
       "name": "Brawn Sync 5",
       "description": "Powers up the user’s sync move when its Attack is raised.",
@@ -16483,6 +16883,35 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16015004,
+      "name": "Trap and Sync 4",
+      "description": "Powers up the user’s sync move against targets that are trapped.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "566c23f23946c053",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-condition-any",
+                "conditions": [
+                  "trapped"
+                ]
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -16653,6 +17082,33 @@
       ]
     },
     {
+      "id": 16015504,
+      "name": "Demoralizing Sync 4",
+      "description": "Powers up the user’s sync move when the target’s Sp. Atk is lowered.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "34de284442394869",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-stat-lowered",
+                "stat": "specialAttack"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16015506,
       "name": "Demoralizing Sync 6",
       "description": "Powers up the user’s sync move when the target’s Sp. Atk is lowered.",
@@ -16783,6 +17239,35 @@
       ]
     },
     {
+      "id": 16015804,
+      "name": "Speedster’s Sync 4",
+      "description": "Powers up the user’s sync move when its Speed is raised.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "1b246e0d26ef453f",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "stat-rank",
+                "subject": "user",
+                "stat": "speed",
+                "direction": "raised"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16015805,
       "name": "Speedster’s Sync 5",
       "description": "Powers up the user’s sync move when its Speed is raised.",
@@ -16832,6 +17317,35 @@
             0.9,
             0.9
           ]
+        }
+      ]
+    },
+    {
+      "id": 16015904,
+      "name": "Scholar’s Sync (Sp. Def) 4",
+      "description": "Powers up the user’s sync move when its Sp. Def is raised.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "fbfb05668fb1e7ea",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "stat-rank",
+                "subject": "user",
+                "stat": "specialDefense",
+                "direction": "raised"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
         }
       ]
     },
@@ -17020,6 +17534,33 @@
       ]
     },
     {
+      "id": 16016204,
+      "name": "Slo-pponent Sync 4",
+      "description": "Powers up the user’s sync move when the target’s Speed is lowered.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "1d013340afaa4e73",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-stat-lowered",
+                "stat": "speed"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16016205,
       "name": "Slo-pponent Sync 5",
       "description": "Powers up the user’s sync move when the target’s Speed is lowered.",
@@ -17120,6 +17661,33 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16016404,
+      "name": "Whimsical Sync 4",
+      "description": "Powers up the user’s sync move when the zone is a Fairy Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "ea6f63f29dde6761",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "zone",
+                "zone": "Fairy"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -17255,6 +17823,33 @@
       ]
     },
     {
+      "id": 16016904,
+      "name": "Grassy Terrain: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when the terrain is Grassy Terrain.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "e5c727f9d9bbb33f",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "terrain",
+                "terrain": "Grass"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16016905,
       "name": "Grassy Terrain: S-Moves ↑ 5",
       "description": "Powers up the user’s sync move when the terrain is Grassy Terrain.",
@@ -17309,6 +17904,33 @@
       ]
     },
     {
+      "id": 16017004,
+      "name": "Poison Zone: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when the zone is a Poison Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "3c5568a3f99024d5",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "zone",
+                "zone": "Poison"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16017009,
       "name": "Poison Zone: S-Moves ↑ 9",
       "description": "Powers up the user’s sync move when the zone is a Poison Zone.",
@@ -17357,6 +17979,40 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16017204,
+      "name": "Status Cond: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when it is affected by a status condition.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "976dd317722f6d84",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "user-status-any",
+                "statuses": [
+                  "burned",
+                  "paralyzed",
+                  "frozen",
+                  "poisoned",
+                  "badly poisoned",
+                  "asleep"
+                ]
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -17458,6 +18114,33 @@
       ]
     },
     {
+      "id": 16017504,
+      "name": "Rock Zone: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when the zone is a Rock Zone.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "739793304c748ae4",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "zone",
+                "zone": "Rock"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16017505,
       "name": "Rock Zone: S-Moves ↑ 5",
       "description": "Powers up the user’s sync move when the zone is a Rock Zone.",
@@ -17506,6 +18189,33 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16017604,
+      "name": "Unova C (Defensive): S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when Unova Circle (Defensive) applies to the allied field of play.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "cba7ecf44df14630",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "allied-circle",
+                "circle": "Unova Circle (Defensive)"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -17684,6 +18394,33 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16018104,
+      "name": "Opp Sp. Def ↓: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when the target’s Sp. Def is lowered.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "a73bc5a80052d42b",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-stat-lowered",
+                "stat": "specialDefense"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -18017,6 +18754,33 @@
       ]
     },
     {
+      "id": 16018904,
+      "name": "Psychic Terrain: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when the terrain is Psychic Terrain.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "cc7c9a7f708250d7",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "terrain",
+                "terrain": "Psychic"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16018905,
       "name": "Psychic Terrain: S-Moves ↑ 5",
       "description": "Powers up the user’s sync move when the terrain is Psychic Terrain.",
@@ -18038,6 +18802,35 @@
               "kind": "damage-boost",
               "scope": "sync",
               "amount": 0.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16019003,
+      "name": "Sp. Atk ↑: Max Moves ↑ 3",
+      "description": "Powers up the user’s max move when its Sp. Atk is raised.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "4664a543318bd2b2",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "stat-rank",
+                "subject": "user",
+                "stat": "specialAttack",
+                "direction": "raised"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "max",
+              "amount": 0.3
             }
           }
         }
@@ -18984,6 +19777,32 @@
       ]
     },
     {
+      "id": 16030504,
+      "name": "Circle: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when a circle applies to the allied field of play.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "09f88a6b2880095f",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "allied-circle-active"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 16030505,
       "name": "Circle: S-Moves ↑ 5",
       "description": "Powers up the user’s sync move when a circle applies to the allied field of play.",
@@ -19013,6 +19832,74 @@
           "target": "self",
           "condition": {
             "kind": "allied-circle-active"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16030603,
+      "name": "Ally Speed ↑: S-Moves ↑ 3",
+      "description": "Powers up an ally’s sync move when its Speed is raised.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "f8e731f0160433bb",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "attacker-stat-rank",
+                "stat": "speed",
+                "direction": "raised"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16030702,
+      "name": "WTZ Change: Team S-Moves ↑ 2",
+      "description": "Powers up the sync moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "0d1903cfc3c6a7f0",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "any-of",
+                "conditions": [
+                  {
+                    "kind": "weather",
+                    "weather": "any"
+                  },
+                  {
+                    "kind": "terrain",
+                    "terrain": "any"
+                  },
+                  {
+                    "kind": "zone",
+                    "zone": "any"
+                  }
+                ]
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.2
+            }
           }
         }
       ]
@@ -19367,6 +20254,33 @@
               "kind": "damage-boost",
               "scope": "move",
               "amount": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16031904,
+      "name": "Opp Defense ↓: S-Moves ↑ 4",
+      "description": "Powers up the user’s sync move when the target’s Defense is lowered.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "29b47eff791001a0",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [
+              {
+                "kind": "target-stat-lowered",
+                "stat": "defense"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "sync",
+              "amount": 0.4
             }
           }
         }
@@ -24468,6 +25382,43 @@
       ]
     },
     {
+      "id": 17062109,
+      "name": "Burn Boost (Special) 9",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while the target is burned.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "bd4733ff20b832f7",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "target-condition",
+                "conditions": [
+                  "burned"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 17062209,
       "name": "Gloating Boost 9",
       "description": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by one rank when an opponent’s attack move targeting the user misses.",
@@ -27199,6 +28150,34 @@
       ]
     },
     {
+      "id": 17070701,
+      "name": "Max Move: Special Boost 1",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank after using its max move.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "88e28fb1cede735d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 17070702,
       "name": "Max Move: Special Boost 2",
       "description": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its max move.",
@@ -29103,6 +30082,34 @@
       ]
     },
     {
+      "id": 17075902,
+      "name": "Max Move: Team Sync Move Boost 2",
+      "description": "Increases the Sync Move ↑ Next effect of all allied sync pairs by two ranks after using the user’s max move.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "7bab1d6ad9f053e8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "sync",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 17076009,
       "name": "Move: Damage Guard Next 9",
       "description": "Applies the Damage Guard Next effect to the user when its move is successful.",
@@ -30351,6 +31358,42 @@
               }
             ],
             "chance": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": 17080309,
+      "name": "Electric Terrain Hit: Special Boost ↑1 9",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while the terrain is Electric Terrain.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "9787d2a95a840c7e",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "field-active",
+                "field": "terrain",
+                "id": "Electric Terrain"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "self"
+              }
+            ]
           }
         }
       ]
@@ -32253,6 +33296,34 @@
       ]
     },
     {
+      "id": 17086901,
+      "name": "Debut: Team Supereffective ↑ Next",
+      "description": "Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "36053a679f1ecb34",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-super-effective-next",
+                "target": "all-allies"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 17087009,
       "name": "P-Move: Team Sync Move Boost ↑1 9",
       "description": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a move.",
@@ -32274,6 +33345,106 @@
                 "kind": "grant-next",
                 "next": "sync",
                 "ranks": 1,
+                "target": "all-allies"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 17087103,
+      "name": "Max Move: Physical & Special Boost 3",
+      "description": "Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by three ranks after using its max move.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "ca29b0a0896f4b86",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "max-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 3,
+                "target": "self"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 3,
+                "target": "self"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 17087201,
+      "name": "Debut: Team Physical & Special Boost 1",
+      "description": "Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "bf86f9e6da4a20df",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17087303,
+      "name": "Debut: Team Sync Move Boost 3",
+      "description": "Increases the Sync Move ↑ Next effect of all allied sync pairs by three ranks the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "009b51bb0e74447f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "sync",
+                "ranks": 3,
                 "target": "all-allies"
               }
             ]
@@ -33097,6 +34268,130 @@
       ]
     },
     {
+      "id": 17090301,
+      "name": "1st S-Move: Team Normal Rebuff ↓ 1",
+      "description": "Lowers the Normal Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "b12969075552f170",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Normal",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17090401,
+      "name": "1st S-Move: Team Fire Rebuff ↓ 1",
+      "description": "Lowers the Fire Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "c33d8de8224b43d7",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Fire",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17090501,
+      "name": "1st S-Move: Team Water Rebuff ↓ 1",
+      "description": "Lowers the Water Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "bd86f4f928c493aa",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Water",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17090601,
+      "name": "1st S-Move: Team Electric Rebuff ↓ 1",
+      "description": "Lowers the Electric Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "4e7886850e8b9eb5",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Electric",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 17090701,
       "name": "1st S-Move: Team Grass Rebuff ↓ 1",
       "description": "Lowers the Grass Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
@@ -33128,6 +34423,68 @@
       ]
     },
     {
+      "id": 17090801,
+      "name": "1st S-Move: Team Ice Rebuff ↓ 1",
+      "description": "Lowers the Ice Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "2408ee7a1d4f384f",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Ice",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17090901,
+      "name": "1st S-Move: Team Psychic Rebuff ↓ 1",
+      "description": "Lowers the Psychic Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "4ead9d214db377a2",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Psychic",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 17091001,
       "name": "1st S-Move: Team Dark Rebuff ↓ 1",
       "description": "Lowers the Dark Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
@@ -33147,6 +34504,37 @@
               {
                 "kind": "lower-opponent-rebuff",
                 "type": "Dark",
+                "ranks": 1,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17091101,
+      "name": "1st S-Move: Team Fairy Rebuff ↓ 1",
+      "description": "Lowers the Fairy Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "b8c6270ecdd81ff5",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-rebuff",
+                "type": "Fairy",
                 "ranks": 1,
                 "target": "all-opponents"
               }
@@ -41331,6 +42719,37 @@
       ]
     },
     {
+      "id": 18046402,
+      "name": "Mind Games 2",
+      "description": "Has a chance (30%) of lowering the target’s Sp. Def by one stat rank when the user’s attack move against it is successful.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "e56be3587316a1cd",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "attack-targets"
+              }
+            ],
+            "chance": 30
+          }
+        }
+      ]
+    },
+    {
       "id": 18046404,
       "name": "Mind Games 4",
       "description": "Has a chance (50%) of lowering the target’s Sp. Def by one stat rank when the user’s attack move against it is successful.",
@@ -43388,6 +44807,19 @@
         {
           "kind": "guaranteed-critical",
           "scope": "move-and-sync"
+        }
+      ]
+    },
+    {
+      "id": 18051601,
+      "name": "Sandstorm: P-Moves & S-Moves EZ Crit 1",
+      "description": "Critical hits land more easily when the user’s attack move or sync move is used during a sandstorm.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "18051601",
+          "reason": "Passive semantics not decoded: Sandstorm: P-Moves & S-Moves EZ Crit 1"
         }
       ]
     },
@@ -47892,6 +49324,37 @@
               }
             ],
             "chance": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": 18097902,
+      "name": "Witty Hit 2",
+      "description": "Has a chance (30%) of raising the user’s Sp. Atk by one stat rank when its attack move is successful.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "afb5d3bd048a7aca",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 1,
+                "target": "self"
+              }
+            ],
+            "chance": 30
           }
         }
       ]
@@ -54489,6 +55952,84 @@
       ]
     },
     {
+      "id": 18114009,
+      "name": "Poison Zone Hit: Stat ↓ 9",
+      "description": "Lowers one of the target’s following stats by one stat rank at random when the user’s attack move is successful while the zone is a Poison Zone: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "bdb5551d1652aebb",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [
+              {
+                "kind": "field-active",
+                "field": "zone",
+                "id": "Poison Zone"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "choose-one",
+                "sameForAllTargets": false,
+                "options": [
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "attack",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "defense",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialAttack",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "specialDefense",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "speed",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "accuracy",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  },
+                  {
+                    "kind": "lower-opponent-stat",
+                    "stat": "evasiveness",
+                    "ranks": 1,
+                    "target": "attack-targets"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 18114109,
       "name": "Strike: Stat ↑2 9",
       "description": "Raises one of the user’s following stats by two stat ranks at random when its attack move hits: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness. If the move has the multistrike effect tag, raises one of the user’s following stats by two stat ranks at random for each hit: Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, or evasiveness.",
@@ -55540,6 +57081,36 @@
                 "target": "attack-targets"
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 18116902,
+      "name": "Debut: Team Attack ↓ 2",
+      "description": "Lowers the Attack of all opposing sync pairs by two stat ranks the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "a4cd66f51d490cd6",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "all-opponents"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
           }
         }
       ]
@@ -58692,6 +60263,72 @@
       ]
     },
     {
+      "id": 18123602,
+      "name": "Debut: Team 7 Stats ↑ 2",
+      "description": "Raises the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all allied sync pairs by two stat ranks the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "3b9eb3a637956f64",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "accuracy",
+                "ranks": 2,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "evasiveness",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 18123701,
       "name": "Close Combat: Attack ↓ & Sp. Atk ↓ 1",
       "description": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s Close Combat is successful.",
@@ -59896,6 +61533,42 @@
                     "target": "attack-targets"
                   }
                 ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 18126701,
+      "name": "Debut: Team Defense ↑ & Sp. Def ↑ 1",
+      "description": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank the first time the user enters a battle each battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "48eb8bd7084c2ab4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "limit": {
+              "perBattle": 1
+            },
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "defense",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "raise-stat",
+                "stat": "specialDefense",
+                "ranks": 1,
+                "target": "all-allies"
               }
             ]
           }
@@ -63688,6 +65361,19 @@
       ]
     },
     {
+      "id": 19029102,
+      "name": "Ghost Zone Extension 2",
+      "description": "Extends the duration of the Ghost Zone when the zone turns into a Ghost Zone while the user is on the field.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "field-duration-extension",
+          "field": "Ghost Zone",
+          "seconds": 20
+        }
+      ]
+    },
+    {
       "id": 19029103,
       "name": "Ghost Zone Extension 3",
       "description": "Extends the duration of the Ghost Zone when the zone turns into a Ghost Zone while the user is on the field.",
@@ -63710,6 +65396,19 @@
           "kind": "field-duration-extension",
           "field": "Dark Zone",
           "seconds": 30
+        }
+      ]
+    },
+    {
+      "id": 19029205,
+      "name": "Dark Zone Extension 5",
+      "description": "Extends the duration of the Dark Zone when the zone turns into a Dark Zone while the user is on the field.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "field-duration-extension",
+          "field": "Dark Zone",
+          "seconds": 50
         }
       ]
     },
@@ -67898,6 +69597,32 @@
       ]
     },
     {
+      "id": 19068401,
+      "name": "Entry: Psychic Terrain",
+      "description": "Turns the field of play’s terrain into Psychic Terrain when the user enters a battle.",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "d96260c6334218ec",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Psychic Terrain"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 19068501,
       "name": "1st Hit: Grassy Terrain",
       "description": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s attack move is successful each battle.",
@@ -67960,6 +69685,38 @@
           "kind": "field-duration-extension",
           "field": "Dragon Zone",
           "seconds": 30
+        }
+      ]
+    },
+    {
+      "id": 19068801,
+      "name": "1st Hit: Fighting Zone",
+      "description": "Turns the field of play’s zone into a Fighting Zone the first time the user’s attack move is successful each battle. (A Fighting Zone powers up Fighting-type attacks.)",
+      "childIds": [],
+      "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "5355df472cd06501",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Fighting Zone"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -81836,6 +83593,298 @@
       ]
     },
     {
+      "id": 99031501,
+      "name": "Sygna Suit Red’s Serious Effort",
+      "description": "Makes the weather sunny the first time the user enters a battle each battle. Extends the duration of sunny weather when the weather turns sunny while the user is on the field.",
+      "childIds": [
+        19020601,
+        19020805
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99031501",
+          "reason": "Passive semantics not decoded: Sygna Suit Red’s Serious Effort"
+        }
+      ]
+    },
+    {
+      "id": 99031601,
+      "name": "Leaf’s Full-On Effort",
+      "description": "Raises the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all allied sync pairs by two stat ranks the first time the user enters a battle each battle. Applies the Gradual Healing effect to all allied sync pairs when the user enters a battle.",
+      "childIds": [
+        18123602,
+        17063001
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99031601",
+          "reason": "Passive semantics not decoded: Leaf’s Full-On Effort"
+        }
+      ]
+    },
+    {
+      "id": 99031701,
+      "name": "Sygna Suit Silver’s Focused Effort",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. The user’s moves never miss. Applies the Damage Guard Next effect to the user the first time it enters a battle each battle.",
+      "childIds": [
+        15010101,
+        13030101,
+        17077101
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 1,
+          "sourceName": "Sygna Suit Silver’s Focused Effort"
+        }
+      ]
+    },
+    {
+      "id": 99031801,
+      "name": "Sygna Suit Lyra’s Serious Effort",
+      "description": "Turns the field of play’s terrain into Grassy Terrain the first time the user enters a battle each battle. Extends the duration of Grassy Terrain when the terrain turns into Grassy Terrain while the user is on the field.",
+      "childIds": [
+        19029801,
+        19027403
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99031801",
+          "reason": "Passive semantics not decoded: Sygna Suit Lyra’s Serious Effort"
+        }
+      ]
+    },
+    {
+      "id": 99031901,
+      "name": "May’s Full-On Effort",
+      "description": "Makes the weather rainy the first time the user enters a battle each battle. Extends the duration of rainy weather when the weather turns rainy while the user is on the field.",
+      "childIds": [
+        19020701,
+        19020903
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99031901",
+          "reason": "Passive semantics not decoded: May’s Full-On Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032001,
+      "name": "Steven (Special Costume)’s Focused Effort",
+      "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. Applies the Supereffective ↑ Next effect to all allied sync pairs the first time the user enters a battle each battle.",
+      "childIds": [
+        15010102,
+        17086901
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 2,
+          "sourceName": "Steven (Special Costume)’s Focused Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032101,
+      "name": "Sygna Suit Cynthia (Aura)’s Serious Effort",
+      "description": "Powers up the moves of all allied sync pairs when the zone is a Fighting Zone. Extends the duration of the Fighting Zone when the zone turns into a Fighting Zone while the user is on the field.",
+      "childIds": [
+        13084002,
+        19056503
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032101",
+          "reason": "Passive semantics not decoded: Sygna Suit Cynthia (Aura)’s Serious Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032201,
+      "name": "Sygna Suit Cyrus’s Full-On Effort",
+      "description": "Turns the field of play’s zone into a Dark Zone the first time the user enters a battle each battle. (A Dark Zone powers up Dark-type attacks.) Increases the user’s Special Moves ↑ Next effect by one rank when its Pokémon uses a status move.",
+      "childIds": [
+        19028701,
+        17071709
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032201",
+          "reason": "Passive semantics not decoded: Sygna Suit Cyrus’s Full-On Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032301,
+      "name": "Rosa’s Focused Effort",
+      "description": "Applies the Free Move Next effect to the user when its Pokémon uses a move. Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Trainer uses a move.",
+      "childIds": [
+        17044109,
+        17046209
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032301",
+          "reason": "Passive semantics not decoded: Rosa’s Focused Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032401,
+      "name": "N (Summer 2022)’s Serious Effort",
+      "description": "Reduces the user’s sync move countdown by one the first time it enters a battle each battle. Powers up the user’s moves and sync moves that are super effective.",
+      "childIds": [
+        15010101,
+        13016405
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 1,
+          "sourceName": "N (Summer 2022)’s Serious Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032501,
+      "name": "Diantha’s Full-On Effort",
+      "description": "Turns the field of play’s zone into a Fairy Zone the first time the user’s sync move is used each battle. (A Fairy Zone powers up Fairy-type attacks.) Extends the duration of the Fairy Zone when the zone turns into a Fairy Zone while the user is on the field.",
+      "childIds": [
+        19058901,
+        19023105
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032501",
+          "reason": "Passive semantics not fully decoded: Diantha’s Full-On Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032601,
+      "name": "Calem’s Focused Effort",
+      "description": "Reduces the user’s sync move countdown by two the first time its Pokémon uses a status move each battle. Applies the Free Move Next effect to the user when its Pokémon uses a status move.",
+      "childIds": [
+        15012002,
+        17060709
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032601",
+          "reason": "Attack/status-use/exhaustion description not fully matched"
+        }
+      ]
+    },
+    {
+      "id": 99032701,
+      "name": "Lillie (Holiday 2024)’s Serious Effort",
+      "description": "Powers up an ally’s sync move when its Speed is raised. Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a move.",
+      "childIds": [
+        16030603,
+        17087009
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032701",
+          "reason": "Passive semantics not decoded: Lillie (Holiday 2024)’s Serious Effort"
+        }
+      ]
+    },
+    {
+      "id": 99032801,
+      "name": "Barry (Special Costume)’s Full-On Effort",
+      "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. Increases the user’s Sync Move ↑ Next effect by one rank when its attack move hits. If the move has the Multistrike effect tag, increases the user’s Sync Move ↑ Next effect by one rank for each hit.",
+      "childIds": [
+        15010102,
+        17076609
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032801",
+          "reason": "Compound entry countdown and Sync Move Next description needs a complete decode."
+        }
+      ]
+    },
+    {
+      "id": 99032901,
+      "name": "Gloria (Dojo Uniform)’s Focused Effort",
+      "description": "Has a chance (50%) of increasing the user’s Physical Moves ↑ Next effect by one rank when its attack move hits. If the move has the Multistrike effect tag, has a chance (50%) of increasing the user’s Physical Moves ↑ Next effect by one rank for each hit. Increases the user’s Sync Move ↑ Next effect by one rank when its attack move hits. If the move has the Multistrike effect tag, increases the user’s Sync Move ↑ Next effect by one rank for each hit.",
+      "childIds": [
+        17069604,
+        17076609
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99032901",
+          "reason": "Passive semantics not decoded: Gloria (Dojo Uniform)’s Focused Effort"
+        }
+      ]
+    },
+    {
+      "id": 99033001,
+      "name": "Leon’s Serious Effort",
+      "description": "Reduces the user’s sync move countdown by three after using its max move. Increases the user’s Physical Moves ↑ Next effect and Special Moves ↑ Next effect by three ranks after using its max move.",
+      "childIds": [
+        15011703,
+        17087103
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99033001",
+          "reason": "Passive semantics not decoded: Leon’s Serious Effort"
+        }
+      ]
+    },
+    {
+      "id": 99033101,
+      "name": "Iono’s Full-On Effort",
+      "description": "Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a move. Increases the Sync Move ↑ Next effect of all allied sync pairs by one rank when the user is hit by an attack move.",
+      "childIds": [
+        17087009,
+        17081509
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99033101",
+          "reason": "Passive semantics not decoded: Iono’s Full-On Effort"
+        }
+      ]
+    },
+    {
+      "id": 99033201,
+      "name": "Arven’s Focused Effort",
+      "description": "Turns the field of play’s zone into a Dark Zone the first time the user enters a battle each battle. (A Dark Zone powers up Dark-type attacks.) Extends the duration of the Dark Zone when the zone turns into a Dark Zone while the user is on the field.",
+      "childIds": [
+        19028701,
+        19029205
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99033201",
+          "reason": "Passive semantics not decoded: Arven’s Focused Effort"
+        }
+      ]
+    },
+    {
       "id": 99033301,
       "name": "Who’s Got Time to Count?!",
       "description": "Reduces the user’s sync move countdown by one when it uses Fighting Wish. Increases the user’s Physical Moves ↑ Next effect by two ranks when it uses Fighting Wish.",
@@ -83790,6 +85839,177 @@
       ]
     },
     {
+      "id": 99043001,
+      "name": "Erika’s Perfect Day for a Nap",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Extends the duration of sunny weather when the weather turns sunny while the user is on the field.",
+      "childIds": [
+        13086001,
+        13010602,
+        19020803
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043001",
+          "reason": "Passive semantics not decoded: Erika’s Perfect Day for a Nap"
+        }
+      ]
+    },
+    {
+      "id": 99043101,
+      "name": "Chase’s Speedy Sprint",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Applies the Gradual Healing effect to the user if its HP is full when it enters a battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        17041601
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043101",
+          "reason": "Passive semantics not decoded: Chase’s Speedy Sprint"
+        }
+      ]
+    },
+    {
+      "id": 99043201,
+      "name": "Blue’s Sense of Seniority",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Increases the user’s Special Moves ↑ Next effect by one rank when it enters a battle.",
+      "childIds": [
+        13086001,
+        13010602,
+        17074001
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043201",
+          "reason": "Passive semantics not decoded: Blue’s Sense of Seniority"
+        }
+      ]
+    },
+    {
+      "id": 99043301,
+      "name": "Red’s Quiet Fighting Spirit",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Reduces the user’s sync move countdown by one the first time it enters a battle each battle.",
+      "childIds": [
+        13086001,
+        13010602,
+        15010101
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 1,
+          "sourceName": "Red’s Quiet Fighting Spirit"
+        }
+      ]
+    },
+    {
+      "id": 99043401,
+      "name": "Giovanni’s Growing Ambitions",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Turns the field of play’s terrain into Psychic Terrain when the user enters a battle.",
+      "childIds": [
+        13086001,
+        13010602,
+        19068401
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043401",
+          "reason": "Passive semantics not decoded: Giovanni’s Growing Ambitions"
+        }
+      ]
+    },
+    {
+      "id": 99043501,
+      "name": "Bea’s Nourished Spirit",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Turns the field of play’s zone into a Fighting Zone the first time the user’s attack move is successful each battle. (A Fighting Zone powers up Fighting-type attacks.)",
+      "childIds": [
+        13086001,
+        13010602,
+        19068801
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043501",
+          "reason": "Passive semantics not decoded: Bea’s Nourished Spirit"
+        }
+      ]
+    },
+    {
+      "id": 99043601,
+      "name": "Hop’s True Power",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Applies the Enduring effect to the user if its HP is full when it enters a battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        17040201
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043601",
+          "reason": "Passive semantics not decoded: Hop’s True Power"
+        }
+      ]
+    },
+    {
+      "id": 99043701,
+      "name": "Gloria’s Serious Battle",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Powers up the user’s sync move when its Attack is raised.",
+      "childIds": [
+        13086001,
+        13010602,
+        16014805
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043701",
+          "reason": "Passive semantics not decoded: Gloria’s Serious Battle"
+        }
+      ]
+    },
+    {
+      "id": 99043801,
+      "name": "Marnie’s Flaming Aura",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Increases the user’s Special Moves ↑ Next effect by two ranks after using its sync move.",
+      "childIds": [
+        13086001,
+        13010602,
+        17072009
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043801",
+          "reason": "Passive semantics not decoded: Marnie’s Flaming Aura"
+        }
+      ]
+    },
+    {
+      "id": 99043901,
+      "name": "Bede’s Prevailing Prowess",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank the first time the user enters a battle each battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        17087201
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99043901",
+          "reason": "Passive semantics not decoded: Bede’s Prevailing Prowess"
+        }
+      ]
+    },
+    {
       "id": 99044001,
       "name": "Opening Night on a Noble Silver Screen",
       "description": "Reduces the user’s sync move countdown by three when it enters a battle. Raises the user’s Sp. Atk by six stat ranks when it enters a battle. Except in certain circumstances, successful hits with the user’s following attacks become critical hits: Pokémon’s moves or sync move.",
@@ -84279,6 +86499,92 @@
       ]
     },
     {
+      "id": 99046001,
+      "name": "Gutsy Sky-Soaring Wings",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Applies the Enduring effect to the user if its HP is full when it enters a battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        17040201
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99046001",
+          "reason": "Passive semantics not decoded: Gutsy Sky-Soaring Wings"
+        }
+      ]
+    },
+    {
+      "id": 99046101,
+      "name": "Legend Flying the World’s Skies",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Reduces the user’s sync move countdown by one the first time its sync move is used each battle.",
+      "childIds": [
+        13086001,
+        13010602,
+        15010301
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 1,
+          "sourceName": "Legend Flying the World’s Skies"
+        }
+      ]
+    },
+    {
+      "id": 99046201,
+      "name": "Until I Discover a New Future",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank the first time the user enters a battle each battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        17087201
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99046201",
+          "reason": "Passive semantics not decoded: Until I Discover a New Future"
+        }
+      ]
+    },
+    {
+      "id": 99046301,
+      "name": "Pure Compassion",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Raises the Sp. Def of all allied sync pairs by two stat ranks when the user enters a battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        18101302
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99046301",
+          "reason": "Passive semantics not decoded: Pure Compassion"
+        }
+      ]
+    },
+    {
+      "id": 99046401,
+      "name": "Guardian of Stormy Seas",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Applies the Free Move Next effect to the user when it enters a battle.",
+      "childIds": [
+        13086001,
+        13010602,
+        17043101
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99046401",
+          "reason": "Passive semantics not decoded: Guardian of Stormy Seas"
+        }
+      ]
+    },
+    {
       "id": 99046501,
       "name": "Total Control of Space",
       "description": "Grants all of the following effects the first time the user enters a battle each battle: Turns the field of play’s zone into a Dragon Zone. (A Dragon Zone powers up Dragon-type attacks.) Applies Sinnoh Circle (Special) to the allied field of play. Raises the user’s Sp. Atk by six stat ranks.",
@@ -84442,6 +86748,297 @@
           "kind": "entry-team-stat",
           "stat": "specialDefense",
           "ranks": 4
+        }
+      ]
+    },
+    {
+      "id": 99047301,
+      "name": "Top-Tier Water Jets",
+      "description": "Reduces the user’s sync move countdown by two the first time its sync move is used each battle. Restores the HP of all allied sync pairs by approximately 20% of their maximum HP after using the user’s sync move.",
+      "childIds": [
+        11010701,
+        15010302
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "first-sync",
+          "ranks": 2,
+          "sourceName": "Top-Tier Water Jets"
+        }
+      ]
+    },
+    {
+      "id": 99047401,
+      "name": "All-Out Water Offensive’s Will",
+      "description": "Reduces the user’s sync move countdown by two the first time its Pokémon uses a status move each battle. Increases the Physical Moves ↑ Next effect and Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a status move.",
+      "childIds": [
+        17047509,
+        15012002
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99047401",
+          "reason": "Attack/status-use/exhaustion description not fully matched"
+        }
+      ]
+    },
+    {
+      "id": 99047501,
+      "name": "Evil King’s Aesthetics",
+      "description": "Powers up the moves of all allied sync pairs when the zone is a Dark Zone. Extends the duration of the Dark Zone when the zone turns into a Dark Zone while the user is on the field.",
+      "childIds": [
+        19029203,
+        13087002
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99047501",
+          "reason": "Passive semantics not decoded: Evil King’s Aesthetics"
+        }
+      ]
+    },
+    {
+      "id": 99047601,
+      "name": "Studied Melodic Patterns",
+      "description": "Extends the duration of Johto Circle (Defensive) when Johto Circle (Defensive) is applied to the allied field of play. Quickly charges the move gauge when a circle applies to the allied field of play.",
+      "childIds": [
+        19055605,
+        12012402
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99047601",
+          "reason": "Passive semantics not decoded: Studied Melodic Patterns"
+        }
+      ]
+    },
+    {
+      "id": 99047701,
+      "name": "Overflowing Courageous Energy",
+      "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. The user’s stats cannot be lowered.",
+      "childIds": [
+        18020901,
+        15010102
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 2,
+          "sourceName": "Overflowing Courageous Energy"
+        }
+      ]
+    },
+    {
+      "id": 99047801,
+      "name": "Raging Seas Incarnate",
+      "description": "Increases the user’s Special Moves ↑ Next effect by two ranks the first time it enters a battle each battle. Increases the Special Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Trainer uses a move.",
+      "childIds": [
+        17071902,
+        17046209
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99047801",
+          "reason": "Passive semantics not decoded: Raging Seas Incarnate"
+        }
+      ]
+    },
+    {
+      "id": 99047901,
+      "name": "The Flow of Time",
+      "description": "Turns the field of play’s zone into a Dragon Zone the first time the user enters a battle each battle. Turns the field of play’s zone into a Dragon Zone the first time the user’s sync move is used each battle. (A Dragon Zone powers up Dragon-type attacks.)",
+      "childIds": [
+        19023301,
+        19050701
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99047901",
+          "reason": "Passive semantics not fully decoded: The Flow of Time"
+        }
+      ]
+    },
+    {
+      "id": 99048001,
+      "name": "Marvelous Rainbow Scales",
+      "description": "The user’s stats cannot be lowered. Restores the HP of all allied sync pairs when the user’s attack move is successful.",
+      "childIds": [
+        11011009,
+        18020901
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048001",
+          "reason": "Passive semantics not decoded: Marvelous Rainbow Scales"
+        }
+      ]
+    },
+    {
+      "id": 99048101,
+      "name": "Honed Fighting Spirit",
+      "description": "Reduces the user’s sync move countdown by two the first time it enters a battle each battle. Applies the Enduring effect to the user if its HP is full when it enters a battle.",
+      "childIds": [
+        17040201,
+        15010102
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 2,
+          "sourceName": "Honed Fighting Spirit"
+        }
+      ]
+    },
+    {
+      "id": 99048201,
+      "name": "Elegant Dance at Dawn",
+      "description": "Lowers the target’s Attack and Sp. Atk by one stat rank when the user’s attack move is successful.",
+      "childIds": [
+        18048309,
+        18105909
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048201",
+          "reason": "Passive semantics not decoded: Elegant Dance at Dawn"
+        }
+      ]
+    },
+    {
+      "id": 99048301,
+      "name": "Legend of Nation Building",
+      "description": "Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while the target is burned. Increases the user’s Special Moves ↑ Next effect by two ranks after using its sync move.",
+      "childIds": [
+        17062109,
+        17072009
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048301",
+          "reason": "Passive semantics not decoded: Legend of Nation Building"
+        }
+      ]
+    },
+    {
+      "id": 99048401,
+      "name": "Spiked Shield of Ally Protection",
+      "description": "Turns the field of play’s terrain into Grassy Terrain the first time the user enters a battle each battle. Raises the Defense and Sp. Def of all allied sync pairs by two stat ranks the first time the user enters a battle each battle.",
+      "childIds": [
+        18126702,
+        19029801
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048401",
+          "reason": "Passive semantics not decoded: Spiked Shield of Ally Protection"
+        }
+      ]
+    },
+    {
+      "id": 99048501,
+      "name": "Critical RKS System",
+      "description": "Powers up the user’s moves that are super effective. Powers up the user’s sync move that is super effective. Critical hits land more easily when the user attacks with a sync move.",
+      "childIds": [
+        13016405,
+        18050901
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048501",
+          "reason": "Passive semantics not decoded: Critical RKS System"
+        }
+      ]
+    },
+    {
+      "id": 99048601,
+      "name": "Shower of Light in the Dark of Night",
+      "description": "Turns the field of play’s zone into a Ghost Zone the first time the user enters a battle each battle. (A Ghost Zone powers up Ghost-type attacks.) Extends the duration of the Ghost Zone when the zone turns into a Ghost Zone while the user is on the field.",
+      "childIds": [
+        19025501,
+        19029102
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048601",
+          "reason": "Passive semantics not decoded: Shower of Light in the Dark of Night"
+        }
+      ]
+    },
+    {
+      "id": 99048701,
+      "name": "Best Drumming Techniques",
+      "description": "Reduces the user’s sync move countdown by two after using its max move. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank after using the user’s sync move or max move.",
+      "childIds": [
+        15011702,
+        17062509
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048701",
+          "reason": "Passive semantics not decoded: Best Drumming Techniques"
+        }
+      ]
+    },
+    {
+      "id": 99048801,
+      "name": "Eager to Express This Feeling",
+      "description": "Reduces the user’s sync move countdown by one when it enters a battle. Increases the Physical Moves ↑ Next effect of all allied sync pairs by one rank when the user’s Pokémon uses a status move.",
+      "childIds": [
+        17065409,
+        15015201
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048801",
+          "reason": "Attack/status-use/exhaustion description not fully matched"
+        }
+      ]
+    },
+    {
+      "id": 99048901,
+      "name": "Hadron Power",
+      "description": "Powers up the moves of all allied sync pairs when the terrain is Electric Terrain. Increases the user’s Special Moves ↑ Next effect by one rank when its attack move is successful while the terrain is Electric Terrain.",
+      "childIds": [
+        17080309,
+        13018902
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99048901",
+          "reason": "Passive semantics not decoded: Hadron Power"
+        }
+      ]
+    },
+    {
+      "id": 99049001,
+      "name": "Even More Veevee!",
+      "description": "Turns the field of play’s zone into a Fairy Zone the first time the user enters a battle each battle. (A Fairy Zone powers up Fairy-type attacks.) Extends the duration of the Fairy Zone when the zone turns into a Fairy Zone while the user is on the field.",
+      "childIds": [
+        19023201,
+        19023103
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99049001",
+          "reason": "Passive semantics not fully decoded: Even More Veevee!"
         }
       ]
     },
@@ -85432,6 +88029,91 @@
       ]
     },
     {
+      "id": 99054301,
+      "name": "Ace of Sparks",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Extends the duration of Electric Terrain when the terrain turns into Electric Terrain while the user is on the field.",
+      "childIds": [
+        13086001,
+        13010602,
+        19026603
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054301",
+          "reason": "Passive semantics not decoded: Ace of Sparks"
+        }
+      ]
+    },
+    {
+      "id": 99054401,
+      "name": "Power of Space to Change the World",
+      "description": "Powers up the user’s moves that are super effective. The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits.",
+      "childIds": [
+        13086001,
+        13010602,
+        13010405
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054401",
+          "reason": "Passive semantics not decoded: Power of Space to Change the World"
+        }
+      ]
+    },
+    {
+      "id": 99054501,
+      "name": "Infinite Bond of Resonant Spirits",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Increases the user’s Physical Moves ↑ Next effect by three ranks after using its max move.",
+      "childIds": [
+        13086001,
+        13010602,
+        17074703
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054501",
+          "reason": "Passive semantics not decoded: Infinite Bond of Resonant Spirits"
+        }
+      ]
+    },
+    {
+      "id": 99054601,
+      "name": "Soul-Purifying Flames",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Increases the user’s Special Moves ↑ Next effect by one rank after using its sync move.",
+      "childIds": [
+        13086001,
+        13010602,
+        17048609
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054601",
+          "reason": "Passive semantics not decoded: Soul-Purifying Flames"
+        }
+      ]
+    },
+    {
+      "id": 99054701,
+      "name": "Sandstorm-Slicing Sickles",
+      "description": "Powers up the user’s sync move during a sandstorm. The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits.",
+      "childIds": [
+        13086001,
+        13010602,
+        16011805
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99054701",
+          "reason": "Passive semantics not decoded: Sandstorm-Slicing Sickles"
+        }
+      ]
+    },
+    {
       "id": 99054801,
       "name": "Wishing for an Ultra Coexistence",
       "description": "Increases the user’s Special Moves ↑ Next effect by one rank when an ally turns the field of play’s zone into a Rock Zone. Increases the user’s Sync Move ↑ Next effect by three ranks when an ally turns the field of play’s zone into a Rock Zone.",
@@ -85444,6 +88126,92 @@
           "kind": "unsupported",
           "sourceId": "99054801",
           "reason": "Passive semantics not decoded: Wishing for an Ultra Coexistence"
+        }
+      ]
+    },
+    {
+      "id": 99055901,
+      "name": "Blood-Boilingly Wild",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Powers up the user’s sync move when its Attack is raised.",
+      "childIds": [
+        13086001,
+        13010602,
+        16014805
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99055901",
+          "reason": "Passive semantics not decoded: Blood-Boilingly Wild"
+        }
+      ]
+    },
+    {
+      "id": 99056001,
+      "name": "Cleave and Destroy",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Increases the user’s Sync Move ↑ Next effect by one rank when its attack move hits. If the move has the Multistrike effect tag, increases the user’s Sync Move ↑ Next effect by one rank for each hit.",
+      "childIds": [
+        13086001,
+        13010602,
+        17076609
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99056001",
+          "reason": "Passive semantics not decoded: Cleave and Destroy"
+        }
+      ]
+    },
+    {
+      "id": 99056101,
+      "name": "Lazy Guardian Deity",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Protects the user against critical hits. Raises the Defense and Sp. Def of all allied sync pairs by two stat ranks the first time the user enters a battle each battle.",
+      "childIds": [
+        13086001,
+        21010101,
+        18126702
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99056101",
+          "reason": "Passive semantics not decoded: Lazy Guardian Deity"
+        }
+      ]
+    },
+    {
+      "id": 99056201,
+      "name": "Ever-Refining Soul-Heart",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Increases the user’s Special Moves ↑ Next effect by two ranks after using its sync move.",
+      "childIds": [
+        13086001,
+        13010602,
+        17072009
+      ],
+      "mechanics": [
+        {
+          "kind": "unsupported",
+          "sourceId": "99056201",
+          "reason": "Passive semantics not decoded: Ever-Refining Soul-Heart"
+        }
+      ]
+    },
+    {
+      "id": 99056301,
+      "name": "Light-Seeking Fangs",
+      "description": "The more the user’s sync buff is raised, the more it powers up its moves. (The maximum power-up is 50%.) Powers up the user’s attacks when they become critical hits. Reduces the user’s sync move countdown by one the first time it enters a battle each battle.",
+      "childIds": [
+        13086001,
+        13010602,
+        15010101
+      ],
+      "mechanics": [
+        {
+          "kind": "countdown-reduction",
+          "trigger": "entry",
+          "ranks": 1,
+          "sourceName": "Light-Seeking Fangs"
         }
       ]
     }

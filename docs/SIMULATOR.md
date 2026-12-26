@@ -86,7 +86,9 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
   more, 5% on average, where running the old search once more gave 1%. The search takes about 1.6 times as long.
 - Free cells that only need a neighbour (Red (1996)'s "1st S-Move: Kanto Circle", which also extends circles by 30 s) get such turns too.
 - `luckySkills` lets the search change the pairs' lucky skills. Those that bring sync moves sooner (Head Start 1, Adrenaline 1) get turns of
-  their own on the two pairs that deal less damage. Without the option every pair keeps the one it has.
+  their own on the two pairs that deal less damage; every other one is tried once at the end. It takes a list, or a function that gives each pair's
+  list (`luckySkillsFor` in `src/domain/lucky-skills.ts`: its own Gym Battle, named and Tower cookies, then the ones for every pair). Without the
+  option every pair keeps the one it has.
 - At the end, cells that add nothing to the order are taken out and the energy goes to cells that do. Before, a grid could keep cells such as
   the enemies' Sp. Atk drop, which only cost energy.
 - Measured on 2026-12-26 with Red (1996), Alt Bea and Arc Suit Korrina, from the version that was live and without Ryan's order: 93M with two tickets

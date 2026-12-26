@@ -64,6 +64,8 @@ export interface StructuredPair {
   syncMove: StructuredMove | null;
   inBattleMoves?: InBattleMove[];
   passiveSkillIds: number[];
+  /** Lucky skills only this pair can get (Tower, Gym Battle and its own cookies). Omitted = it has none. */
+  luckyCookies?: import('./lucky-skills.js').LuckyCookieSkill[];
   /** In-battle forms (Mega, Primal, Tera, sync-move variants) and the starting one; see data/normalized/pair-forms.json. */
   forms?: import('../importers/pair-forms.js').PairForm[];
   baseForm?: string;

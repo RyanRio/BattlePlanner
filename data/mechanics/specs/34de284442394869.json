@@ -3,6 +3,11 @@
   "family": "34de284442394869",
   "passives": [
     {
+      "id": 16015504,
+      "name": "Demoralizing Sync 4",
+      "text": "Powers up the user’s sync move when the target’s Sp. Atk is lowered."
+    },
+    {
       "id": 16015506,
       "name": "Demoralizing Sync 6",
       "text": "Powers up the user’s sync move when the target’s Sp. Atk is lowered."
@@ -26,7 +31,10 @@
           "amount": {
             "source": "pomatools",
             "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
-            "value": 0.6
+            "perPassive": {
+              "16015506": 0.6,
+              "16015504": 0.4
+            }
           }
         }
       }

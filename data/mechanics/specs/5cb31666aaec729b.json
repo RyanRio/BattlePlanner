@@ -13,6 +13,11 @@
       "text": "Powers up the user’s sync moves that are super effective."
     },
     {
+      "id": 16010304,
+      "name": "Double Down 4",
+      "text": "Powers up the user’s sync moves that are super effective."
+    },
+    {
       "id": 16010305,
       "name": "Double Down 5",
       "text": "Powers up the user’s sync moves that are super effective."
@@ -44,7 +49,8 @@
               "16010302": 0.2,
               "16010303": 0.3,
               "16010305": 0.5,
-              "16010309": 0.9
+              "16010309": 0.9,
+              "16010304": 0.4
             }
           }
         }

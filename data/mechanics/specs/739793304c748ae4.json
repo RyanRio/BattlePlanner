@@ -3,6 +3,11 @@
   "family": "739793304c748ae4",
   "passives": [
     {
+      "id": 16017504,
+      "name": "Rock Zone: S-Moves ↑ 4",
+      "text": "Powers up the user’s sync move when the zone is a Rock Zone."
+    },
+    {
       "id": 16017505,
       "name": "Rock Zone: S-Moves ↑ 5",
       "text": "Powers up the user’s sync move when the zone is a Rock Zone."
@@ -33,7 +38,8 @@
             "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
             "perPassive": {
               "16017505": 0.5,
-              "16017509": 0.9
+              "16017509": 0.9,
+              "16017504": 0.4
             }
           }
         }

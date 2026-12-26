@@ -3,6 +3,11 @@
   "family": "ea6f63f29dde6761",
   "passives": [
     {
+      "id": 16016404,
+      "name": "Whimsical Sync 4",
+      "text": "Powers up the user’s sync move when the zone is a Fairy Zone."
+    },
+    {
       "id": 16016405,
       "name": "Whimsical Sync 5",
       "text": "Powers up the user’s sync move when the zone is a Fairy Zone."
@@ -26,7 +31,10 @@
           "amount": {
             "source": "pomatools",
             "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
-            "value": 0.5
+            "perPassive": {
+              "16016405": 0.5,
+              "16016404": 0.4
+            }
           }
         }
       }

@@ -3,6 +3,11 @@
   "family": "009b51bb0e74447f",
   "passives": [
     {
+      "id": 17087303,
+      "name": "Debut: Team Sync Move Boost 3",
+      "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by three ranks the first time the user enters a battle each battle."
+    },
+    {
       "id": 17087305,
       "name": "Debut: Team Sync Move Boost 5",
       "text": "Increases the Sync Move ↑ Next effect of all allied sync pairs by five ranks the first time the user enters a battle each battle."

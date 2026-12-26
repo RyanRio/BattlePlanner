@@ -14,7 +14,7 @@ import type { EnemyState, PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID, pokemonTypeName } from '../domain/pokemon-types.js';
 import { targetProtectionBypasses, type TargetProtection } from '../engine/proc-chance.js';
-import { LUCKY_SKILLS } from '../domain/lucky-skills.js';
+import { luckySkillName, luckySkillsFor } from '../domain/lucky-skills.js';
 import { createLibraryId, emptyTeamLibrary, parseTeamLibrary, upsertTeam, upsertBuild, resolveTeamBuilds, deleteBuild, mergeTeamLibraries,
   type SavedPairLoadout, type SavedTeam, type TeamLibrary } from '../domain/team-library.js';
 import { type ActionDamageContext } from '../engine/action-damage.js';
@@ -183,7 +183,7 @@ function renderGridButton(slot: SlotInput, pair: StructuredPair, index: number):
 }
 const typeOptions = (selected: number): string => POKEMON_TYPES.map(([id, name]) =>
   `<option value="${id}" ${id === selected ? 'selected' : ''}>${name}</option>`).join('');
-const luckySkillOptions = (selected: number | null): string => `<option value="">None</option>${LUCKY_SKILLS.map((skill) =>
+const luckySkillOptions = (pair: StructuredPair | undefined, selected: number | null): string => `<option value="">None</option>${luckySkillsFor(pair ?? {}).map((skill) =>
   `<option value="${skill.id}" ${skill.id === selected ? 'selected' : ''}>${skill.name}</option>`).join('')}`;
 const ticketOptions = (buffs: number): string => `${[0, 2, 5].includes(buffs) ? '' : `<option value="${buffs}" selected>Custom · ${buffs} starting sync buffs</option>`}${[0, 2, 5].map((value, index) =>
   `<option value="${value}" ${buffs === value ? 'selected' : ''}>${index + 1} ticket${index ? 's' : ''} · ${value} starting sync buffs</option>`).join('')}`;
@@ -543,7 +543,7 @@ function renderTeambuilder(): void {
   const options = (selected: string) => `<option value="">Choose a saved build</option>${teamLibrary.builds.map(b => `<option value="${escape(b.id)}" ${b.id === selected ? 'selected' : ''}>${escape(pairName(b.pairId))} / ${escape(b.name)}</option>`).join('')}`;
   const usage = (id: string) => teamLibrary.teams.filter(t => t.slots.some(s => s.activeLoadoutId === id));
   const buildCards = filtered.map(b => `<article class="panel library-card"><div class="eyebrow">${escape(pairName(b.pairId))}</div><h2>${escape(b.name)}</h2>
-    <p>${b.moveLevel}/5 moves · ${escape(LUCKY_SKILLS.find(s => s.id === b.luckySkillId)?.name ?? 'No lucky skill')} · ${b.gridUrl ? 'Custom grid' : 'Default grid'}</p>
+    <p>${b.moveLevel}/5 moves · ${escape(b.luckySkillId ? luckySkillName(b.luckySkillId, catalog.find((p) => p.id === b.pairId)) : 'No lucky skill')} · ${b.gridUrl ? 'Custom grid' : 'Default grid'}</p>
     <p class="muted">${usage(b.id).length} team${usage(b.id).length === 1 ? '' : 's'}${usage(b.id).length ? `: ${escape(usage(b.id).map(t => t.name).join(', '))}` : ''}</p>
     <div class="inline"><button data-edit-build="${escape(b.id)}">Edit</button><button data-copy-build="${escape(b.id)}">Duplicate</button>
     <select aria-label="Simulator slot" data-use-slot="${escape(b.id)}"><option value="0">Slot 1</option><option value="1">Slot 2</option><option value="2">Slot 3</option></select><button data-use-build="${escape(b.id)}">Use in simulator</button>
@@ -659,7 +659,7 @@ function renderPairEditor(slot: SlotInput, index: number, standalone = false): s
       ${input('Potential', slot.potential, `slots.${index}.potential`, 0, 20)}
       ${input('Move level', slot.moveLevel, `slots.${index}.moveLevel`, 1, 5)}
       ${input(pair?.superawakening ? 'Superawakening (0-5)' : 'Superawakening (unavailable)', slot.superawakeningLevel, `slots.${index}.superawakeningLevel`, 0, pair?.superawakening ? 5 : 0)}
-      <label><span>Lucky Skill</span><select data-lucky-skill="${index}">${luckySkillOptions(slot.luckySkillId)}</select></label>
+      <label><span>Lucky Skill</span><select data-lucky-skill="${index}">${luckySkillOptions(pair, slot.luckySkillId)}</select></label>
       ${input('Attack gear', slot.gear.attack, `slots.${index}.gear.attack`, 0)}
       ${input('Sp. Atk gear', slot.gear.specialAttack, `slots.${index}.gear.specialAttack`, 0)}
       ${input('Move boost %', slot.gear.moveDamagePercent, `slots.${index}.gear.moveDamagePercent`, 0)}

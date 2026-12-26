@@ -1,0 +1,59 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2d2c1a9a978e026d",
+  "passives": [
+    {
+      "id": 19068603,
+      "name": "1st Hit: Grassy Terrain & Extension 3",
+      "text": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s attack move is successful each battle. Extends the duration of Grassy Terrain when the terrain turns into Grassy Terrain while the user is on the field."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Turns the field of play’s terrain into Grassy Terrain the first time the user’s attack move is successful each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "move-used",
+          "by": "self",
+          "category": "attack",
+          "requiresSuccess": true
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Grassy Terrain"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "Extends the duration of Grassy Terrain when the terrain turns into Grassy Terrain while the user is on the field.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [],
+        "modifier": {
+          "kind": "field-extension",
+          "field": "terrain",
+          "id": "Grassy Terrain",
+          "seconds": {
+            "source": "rank-rule",
+            "perRank": 10
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-26"
+  }
+}

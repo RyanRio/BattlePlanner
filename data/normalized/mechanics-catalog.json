@@ -13030,10 +13030,46 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "countdown-reduction",
-          "trigger": "entry",
-          "ranks": 1,
-          "sourceName": "Lightning Legs"
+          "kind": "spec-rule",
+          "family": "9979f535bdce8f10",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "9979f535bdce8f10",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -13044,10 +13080,46 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "countdown-reduction",
-          "trigger": "entry",
-          "ranks": 1,
-          "sourceName": "Conniving Wings"
+          "kind": "spec-rule",
+          "family": "ac68150e946ed120",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "ac68150e946ed120",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "speed",
+                "ranks": 2,
+                "target": "all-allies"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -13865,10 +13937,46 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "countdown-reduction",
-          "trigger": "entry",
-          "ranks": 1,
-          "sourceName": "Debut: Sync CD ↓ & Sp. Atk ↑6"
+          "kind": "spec-rule",
+          "family": "af547d2269fbbe0a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "af547d2269fbbe0a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -14157,10 +14265,46 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "countdown-reduction",
-          "trigger": "entry",
-          "ranks": 3,
-          "sourceName": "Debut: Sync CD ↓3 & Sp. Atk ↑4"
+          "kind": "spec-rule",
+          "family": "af547d2269fbbe0a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 3
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "af547d2269fbbe0a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "specialAttack",
+                "ranks": 4,
+                "target": "self"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -63689,8 +63833,16 @@
         {
           "kind": "entry-field",
           "field": {
-            "kind": "weather",
-            "id": "the Physical Damage Reduction effect and the Special Damage Reduction effect"
+            "kind": "effect",
+            "id": "Physical Damage Reduction"
+          },
+          "extensionSeconds": 0
+        },
+        {
+          "kind": "entry-field",
+          "field": {
+            "kind": "effect",
+            "id": "Special Damage Reduction"
           },
           "extensionSeconds": 0
         }
@@ -64249,8 +64401,8 @@
         {
           "kind": "entry-field",
           "field": {
-            "kind": "weather",
-            "id": "the Physical Damage Reduction effect"
+            "kind": "effect",
+            "id": "Physical Damage Reduction"
           },
           "extensionSeconds": 0
         }
@@ -64650,8 +64802,8 @@
         {
           "kind": "entry-field",
           "field": {
-            "kind": "weather",
-            "id": "the Special Damage Reduction effect"
+            "kind": "effect",
+            "id": "Special Damage Reduction"
           },
           "extensionSeconds": 0
         }
@@ -67335,8 +67487,8 @@
         {
           "kind": "entry-field",
           "field": {
-            "kind": "weather",
-            "id": "the Special Damage Reduction effect"
+            "kind": "effect",
+            "id": "Special Damage Reduction"
           },
           "extensionSeconds": 50
         }
@@ -67380,6 +67532,30 @@
       "description": "Turns the field of play’s zone into a Ghost Zone the first time the user’s attack move is successful each battle. (A Ghost Zone powers up Ghost-type attacks.) Extends the duration of the Ghost Zone when the zone turns into a Ghost Zone while the user is on the field.",
       "childIds": [],
       "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "69f9f848eafb14a4",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Ghost Zone"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
         {
           "kind": "field-duration-extension",
           "field": "Ghost Zone",
@@ -68174,6 +68350,30 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "b3a1d64efa5c82c2",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Psychic Terrain"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
           "kind": "field-duration-extension",
           "field": "Psychic Terrain",
           "seconds": 50
@@ -68719,6 +68919,28 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "5f153bc20a7281a8",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Poison Zone"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
           "kind": "field-duration-extension",
           "field": "Poison Zone",
           "seconds": 30
@@ -68932,8 +69154,30 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "bfd24a0f948d0d17",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "weather",
+                "id": "rain"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
           "kind": "field-duration-extension",
-          "field": "rainy weather",
+          "field": "rain",
           "seconds": 30
         }
       ]
@@ -68957,6 +69201,30 @@
       "description": "Turns the field of play’s zone into a Rock Zone the first time the user’s attack move is successful each battle. (A Rock Zone powers up Rock-type attacks.) Extends the duration of the Rock Zone when the zone turns into a Rock Zone while the user is on the field.",
       "childIds": [],
       "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "d4aa6f9813ab2f03",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Rock Zone"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
         {
           "kind": "field-duration-extension",
           "field": "Rock Zone",
@@ -69329,6 +69597,30 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "0cb1360df1d0b791",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "zone",
+                "id": "Dark Zone"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
           "kind": "field-duration-extension",
           "field": "Dark Zone",
           "seconds": 30
@@ -69358,12 +69650,57 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "entry-field",
-          "field": {
-            "kind": "circle",
-            "id": "Johto Circle (Physical) and Johto Circle (Special)"
-          },
-          "extensionSeconds": 0
+          "kind": "spec-rule",
+          "family": "f5f60953a8ef333b",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Johto Circle (Physical)"
+              },
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Johto Circle (Special)"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "f5f60953a8ef333b",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Johto Circle (Physical)"
+              },
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Johto Circle (Special)"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -69661,6 +69998,30 @@
       "childIds": [],
       "mechanics": [
         {
+          "kind": "spec-rule",
+          "family": "2d2c1a9a978e026d",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "move-used",
+              "by": "self",
+              "category": "attack",
+              "requiresSuccess": true
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Grassy Terrain"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
           "kind": "field-duration-extension",
           "field": "Grassy Terrain",
           "seconds": 30
@@ -69862,6 +70223,11 @@
         {
           "kind": "field-duration-extension",
           "field": "Ice Zone",
+          "seconds": 30
+        },
+        {
+          "kind": "field-duration-extension",
+          "field": "Paldea Circle (Special)",
           "seconds": 30
         }
       ]
@@ -70100,6 +70466,28 @@
       "description": "Turns the field of play’s terrain into Psychic Terrain the first time the user’s sync move is used each battle. Extends the duration of Psychic Terrain when the terrain turns into Psychic Terrain while the user is on the field.",
       "childIds": [],
       "mechanics": [
+        {
+          "kind": "spec-rule",
+          "family": "9740abf65feb6a8c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Psychic Terrain"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
         {
           "kind": "field-duration-extension",
           "field": "Psychic Terrain",
@@ -79908,12 +80296,49 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "entry-field",
-          "field": {
-            "kind": "circle",
-            "id": "Unova Circle (Defensive)"
-          },
-          "extensionSeconds": 0
+          "kind": "spec-rule",
+          "family": "263710875d941abc",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "apply-field",
+                "field": "circle",
+                "id": "Unova Circle (Defensive)"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "263710875d941abc",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [
+              {
+                "kind": "allied-circle",
+                "circle": "Unova Circle (Defensive)"
+              }
+            ],
+            "modifier": {
+              "kind": "damage-boost",
+              "scope": "all",
+              "amount": 0.2
+            }
+          }
+        },
+        {
+          "kind": "ignored-passive",
+          "category": "move-gauge",
+          "reason": "Only affects the move gauge; ignored by simulation policy."
         }
       ]
     },
@@ -80686,10 +81111,52 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "countdown-reduction",
-          "trigger": "entry",
-          "ranks": 1,
-          "sourceName": "The Power Behind the Future King"
+          "kind": "spec-rule",
+          "family": "ba969d71a33db36a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 1
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "ba969d71a33db36a",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "grant-next",
+                "next": "physical",
+                "ranks": 1,
+                "target": "all-allies"
+              },
+              {
+                "kind": "grant-next",
+                "next": "special",
+                "ranks": 1,
+                "target": "all-allies"
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -82448,8 +82915,65 @@
       ],
       "mechanics": [
         {
-          "kind": "guaranteed-critical",
-          "scope": "move-and-sync"
+          "kind": "attack-move-gauge-cost-add",
+          "amount": 1
+        },
+        {
+          "kind": "move-power-multiplier",
+          "multiplier": 1.5
+        },
+        {
+          "kind": "spec-rule",
+          "family": "941754c5426d423c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "entry"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-stat",
+                "stat": "attack",
+                "ranks": 6,
+                "target": "self"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "941754c5426d423c",
+          "rule": {
+            "kind": "modifier",
+            "holder": "self",
+            "while": [],
+            "modifier": {
+              "kind": "guaranteed-critical",
+              "scope": "move-and-sync"
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "941754c5426d423c",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "self"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "raise-sync-buff",
+                "ranks": 1
+              }
+            ],
+            "limit": {
+              "perBattle": 1
+            }
+          }
         }
       ]
     },
@@ -87052,9 +87576,38 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99049101",
-          "reason": "Passive semantics not decoded: Sword Clad in Hatred and Snow"
+          "kind": "spec-rule",
+          "family": "2d30d945425e6007",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [],
+            "modifier": {
+              "kind": "opponent-damage-taken",
+              "category": "physical",
+              "amount": 0.2
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "2d30d945425e6007",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "form-changed",
+              "to": "tera"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "defense",
+                "ranks": 4,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },
@@ -87112,9 +87665,38 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99049301",
-          "reason": "Passive semantics not decoded: Curved Beads of Fiery Envy"
+          "kind": "spec-rule",
+          "family": "17e6e6d61c707ab9",
+          "rule": {
+            "kind": "modifier",
+            "holder": "all-allies",
+            "while": [],
+            "modifier": {
+              "kind": "opponent-damage-taken",
+              "category": "special",
+              "amount": 0.2
+            }
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "17e6e6d61c707ab9",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "form-changed",
+              "to": "tera"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "lower-opponent-stat",
+                "stat": "specialDefense",
+                "ranks": 4,
+                "target": "all-opponents"
+              }
+            ]
+          }
         }
       ]
     },

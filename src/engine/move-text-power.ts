@@ -29,7 +29,7 @@ export interface MoveTextPowerInput {
   escalatingMultistrike: boolean;
 }
 
-const CHANGES_POWER = /the (?:greater|lower) the power of this attack|this (?:attack|move)'s power (?:increases|is doubled|becomes double)|(?:doubles|increases) this attack's power|double the power of this attack/i;
+const CHANGES_POWER = /the (?:greater|lower) the power of this attack|this (?:attack|move)'s power (?:increases|is doubled|becomes double|is multiplied)|(?:doubles|increases) this attack's power|double the power of this attack/i;
 
 type Stat = 'attack' | 'defense' | 'specialAttack' | 'specialDefense' | 'speed' | 'accuracy' | 'evasiveness' | 'criticalRate';
 const STATS: Record<string, Stat> = { Attack: 'attack', Defense: 'defense', 'Sp Atk': 'specialAttack', 'Sp Def': 'specialDefense',
@@ -223,6 +223,12 @@ export function resolveMoveTextPower(input: MoveTextPowerInput): MoveTextPower {
       if (typeof holds === 'string') unsupported.push(holds);
       else if (size === undefined) unsupported.push(`"${sentence}" has no known size`);
       else if (holds) add(size, match[3]!);
+      continue;
+    }
+    // Cuprite Tera Blast.
+    if ((match = sentence.match(/^This attack's power is multiplied by (\d+) if the user's team does not have a sync buff and if this attack has been used two times or less\.$/))) {
+      if (state.moveUses === undefined) unsupported.push(`how often ${move.name} was used is not recorded`);
+      else if (state.syncBuffRanks <= 0 && state.moveUses <= 2) add((Number(match[1]) - 1) * 100, 'No sync buff');
       continue;
     }
     // "… the following when it is in Stellar Form. … This attack's power becomes double that of when the user is in Normal Form …"

@@ -323,6 +323,8 @@ export type SpecModifier<A = Amount> =
   | { kind: 'move-power-multiplier'; multiplier: A; moveIds?: number[] }
   /** "The user's Attack and Sp. Atk increase 30% when …": multiplies the attacking stat by 1 + amount. */
   | { kind: 'stat-multiplier'; stats: SpecStat[]; amount: A }
+  /** "Increases the amount of damage an opponent takes from special attack moves, special sync moves, and special max moves": damage × (1 + amount). */
+  | { kind: 'opponent-damage-taken'; category: 'physical' | 'special'; amount: A }
   /**
    * "The more the user's stats are raised / the target's stats are lowered, the more it powers up …": every stat's ranks in that direction
    * added up, looked up in PoMaTools' tables (TOTAL_STAT_BOOSTS in engine/scenario.ts).
@@ -749,6 +751,11 @@ function checkRule(c: Checker, v: unknown, path: string): void {
     } else if (m.kind === 'stat-multiplier') {
       c.keys(m, `${path}.modifier`, ['kind', 'stats', 'amount']); c.listOf(m.stats, `${path}.modifier.stats`, STATS, 'stats');
       c.amount(m.amount, `${path}.modifier.amount`, { min: 0.01, max: 3 });
+    } else if (m.kind === 'opponent-damage-taken') {
+      c.keys(m, `${path}.modifier`, ['kind', 'category', 'amount']);
+      if (m.category !== 'physical' && m.category !== 'special') c.fail(`${path}.modifier`, 'category must be physical/special');
+      c.amount(m.amount, `${path}.modifier.amount`, { min: 0.01, max: 3 });
+      if (v.holder !== 'all-allies') c.fail(path, 'opponent-damage-taken holder must be all-allies');
     } else if (m.kind === 'total-rank-scaled-damage-boost' || m.kind === 'next-scaled-damage-boost' || m.kind === 'hp-scaled-damage-boost') {
       const total = m.kind === 'total-rank-scaled-damage-boost', next = m.kind === 'next-scaled-damage-boost';
       c.keys(m, `${path}.modifier`, ['kind', 'scope', ...(total ? ['subject', 'direction'] : next ? ['next', 'perRank'] : ['direction', 'amount'])]);
@@ -1052,7 +1059,7 @@ function mapAmounts<A, B>(rule: SpecRule<A>, f: (a: A) => B): SpecRule<B> {
     const m = rule.modifier;
     return { ...rule, modifier: m.kind === 'damage-boost' ? { ...m, amount: f(m.amount) }
       : m.kind === 'rank-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
-      : m.kind === 'stat-multiplier' || m.kind === 'hp-scaled-damage-boost' ? { ...m, amount: f(m.amount) }
+      : m.kind === 'stat-multiplier' || m.kind === 'hp-scaled-damage-boost' || m.kind === 'opponent-damage-taken' ? { ...m, amount: f(m.amount) }
       : m.kind === 'next-scaled-damage-boost' ? { ...m, perRank: f(m.perRank) }
       : m.kind === 'sync-buff-scaled-damage-boost' ? { ...m, perRank: f(m.perRank), maximum: f(m.maximum) }
       : m.kind === 'stat-raise-multiplier' ? { ...m, multiplier: f(m.multiplier) }

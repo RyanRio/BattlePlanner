@@ -770,14 +770,26 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
       { kind: 'entry-team-stat', stat: 'specialAttack', ranks },
     ];
   }
+  // From here to the countdowns, a passive that says anything more than what is read stays unsupported until a spec covers it. Compounds: their children do.
+  const partly = (...read: RegExp[]): TypedMechanic[] | null => !passive.childIds.length && /[a-z]/i.test(read.reduce((rest, sentence) => rest.replace(sentence, ''),
+    passive.description.replace(/\(A \w+ Zone powers up [\w-]+ attacks\.\)/g, '')))
+    ? [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }] : null;
   const teamSpeedyEntry = passive.description.match(/Raises the Speed of all allied sync pairs by (\w+) stat ranks? when the user enters a battle/i);
   if (teamSpeedyEntry) {
+    const rest = partly(/Raises the Speed of all allied sync pairs by \w+ stat ranks? when the user enters a battle\./i);
+    if (rest) return rest;
     const values: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
     return [{ kind: 'entry-team-stat', stat: 'speed', ranks: Number(teamSpeedyEntry[1]) || values[teamSpeedyEntry[1]!.toLowerCase()] || 0 }];
   }
   const entryField = passive.description.match(/Applies (.+?) to the allied field of play the first time the user enters a battle/i);
   if (entryField) {
     const field = entryField[1]!.trim();
+    const rest = partly(/Applies [^.]+? to the allied field of play the first time the user enters a battle each battle\./i, /Extends the duration of [^.]+\./i);
+    // "the Physical Damage Reduction effect [and the Special Damage Reduction effect]": some moves' power depends on them.
+    const reductions = [...field.matchAll(/the ((?:Physical|Special) Damage Reduction) effect/gi)].map((match) => match[1] as 'Physical Damage Reduction' | 'Special Damage Reduction');
+    if (!rest && reductions.length && !/[a-z]/i.test(field.replace(/the (?:Physical|Special) Damage Reduction effect| and /gi, ''))) return reductions.map((id) => (
+      { kind: 'entry-field', field: { kind: 'effect', id }, extensionSeconds: Number(passive.name.match(/Extension (\d+)/i)?.[1] ?? 0) * 10 }));
+    if (rest || / and |effect$/i.test(field)) return rest ?? [{ kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}` }];
     const extensionRank = Number(passive.name.match(/Extension (\d+)/i)?.[1] ?? 0);
     const kind = /Circle \(/i.test(field) ? 'circle' as const
       : /Terrain$/i.test(field) ? 'terrain' as const
@@ -788,6 +800,8 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
   const extendedFields = [...passive.description.matchAll(/Extends the duration of (?:the )?(.+?) when (?:the )?(?:terrain|zone|weather)/gi)]
     .map((match) => match[1]!.trim());
   if (extensionRank && extendedFields.length) {
+    const rest = partly(/Extends the duration of (?:the )?[^.]+? when (?:the )?(?:terrain|zone|weather)[^.]*\./gi);
+    if (rest) return rest;
     return extendedFields.map((field) => ({ kind: 'field-duration-extension' as const, field, seconds: extensionRank * 10 }));
   }
   const teamScalingAll = passive.description.match(
@@ -823,10 +837,10 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
   const countdownNumber = (value: string): number => Number(value)
     || ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, nine: 9 }[value.toLowerCase()] ?? 0);
   const firstSyncCountdown = passive.description.match(/Reduces the sync move countdown by (\w+) the first time the user.s sync move is used/i);
-  if (firstSyncCountdown) return [{ kind: 'countdown-reduction', trigger: 'first-sync',
+  if (firstSyncCountdown) return partly(/Reduces the sync move countdown by \w+ the first time the user.s sync move is used each battle\./i) ?? [{ kind: 'countdown-reduction', trigger: 'first-sync',
     ranks: countdownNumber(firstSyncCountdown[1]!), sourceName: passive.name }];
   const entryCountdown = passive.description.match(/Reduces the user.s sync move countdown by (\w+) the first time it enters a battle/i);
-  if (entryCountdown) return [{ kind: 'countdown-reduction', trigger: 'entry',
+  if (entryCountdown) return partly(/Reduces the user.s sync move countdown by \w+ the first time it enters a battle each battle\./i) ?? [{ kind: 'countdown-reduction', trigger: 'entry',
     ranks: countdownNumber(entryCountdown[1]!), sourceName: passive.name }];
 
   const fieldNext = passive.description.match(/Increases the (Physical|Special|Sync) Moves?\s*↑ Next effect of all allied sync pairs by (\w+) rank when the user applies (.+?) to the allied field/i);

@@ -64,3 +64,26 @@ similar) below full HP, and anything that needs the target's sync buffs or remai
 - PoMaTools has no model for the grid skill "Grassy Terrain: P-Moves & S-Moves ↑3" (13087203). We use the usual 10% per rank, so 30%. Until 2026-12-23 the engine ignored it (and 12 other passives for one terrain), because specs name a terrain by its type ("Grass").
 
 None of these has been checked in game.
+
+## Every hit of the saved rotations (2026-12-26)
+
+All 148 rotations saved on the site were replayed and each hit calculated again with PoMaTools' own page code, with the same grid, ranks, fields,
+rebuffs, breaks and buffs. Of 2,027 different hits, 1,777 are identical now (1,641 before) and all but about 40 of the rest are within 0.3%.
+
+Fixed on the way, none checked in game:
+
+- Sync Move ↑ Next stops at ten ranks. It had no limit here, so a pair that saved up ranks got a sync move, or an Almighty Moonblast, that was too
+  strong (up to 32 ranks in the saved orders). Bulbapedia's page on status conditions gives ten ranks as the maximum, and PoMaTools does the same.
+- A type's Team Skill counts for every attack of that type, also from a pair of another type (Victor (Academy)'s Close Combat).
+- "Increases the amount of damage an opponent takes from special (physical) attack moves …" (SSA Lysandre & Chi-Yu, SS Ghetsis & Chien-Pao) is its own
+  ×1.2 for the whole team. The size is PoMaTools'.
+- Champion Elio & Necrozma: one more gauge slot per attack and ×1.5 move power were not read.
+- Passives of which only one half was read: field and extension in one ("1st Hit: Rock Zone & Extension 3"), countdown and stats in one (Juliana
+  (Anniversary 2026)'s Sp. Atk +6), The Will to Protect. The decoder now refuses a partial reading.
+- "Based on the target's Defense rather than Sp. Def", the ×10 of Cuprite Tera Blast, and moves that need fewer gauge slots in a form or on a field.
+
+Left different on purpose:
+
+- Terapagos (Stellar) follows the user-confirmed rules: Rainbow Jewel is 0.84 times PoMaTools, Kaleidoscopic 1.5 times, Tera Starstorm 2.4 times.
+- Two pairs with the same Myth passive: see docs/OPEN-QUESTIONS.md.
+- PoMaTools rounds after the Tera ×1.5 and the Mega form at another point (at most 0.3%), and shows one hit of Surging Strikes where we count three.

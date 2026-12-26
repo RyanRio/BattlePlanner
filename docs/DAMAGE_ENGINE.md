@@ -38,7 +38,7 @@ The verified Arc Suit Cynthia fixture uses 510 Attack, +40 gear, +6 Attack, 114 
 
 - Additive passive power boosts, with special multiplicative exceptions such as gauge-cost scaling.
 - Physical Moves ↑ Next / Special Moves ↑ Next: 40% per rank.
-- Sync Move ↑ Next: 10% per rank.
+- Sync Move ↑ Next: 10% per rank, at most ten ranks.
 - Weather, terrain, and zone: normally ×1.5.
 - Critical hit: ×1.5.
 - Super-effective: ×2, with Super Effective ↑ Next multiplying that by ×1.5.

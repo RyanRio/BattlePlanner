@@ -156,9 +156,8 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
   const stellar = !isSync && !/max/i.test(move.group) && scenario.state.syncTeraTypeId === STELLAR_TYPE_ID;
   const syncTeraMultiplier = !isSync && !/max/i.test(move.group) && (scenario.state.syncTeraTypeId === move.typeId || stellar)
     && !passiveMechanics.some((m) => m.kind === 'entry-type-move-multiplier' && m.typeId === move.typeId) ? 1.5 : 1;
-  // Team Skill type names are localized names while moves use numeric IDs; use the focal pair's type theme as the bridge.
-  const focalTypeTheme = scenario.focal.pair.teamSkills.find((skill) => skill.group === 'type' && scenario.focal.pair.typeId === move.typeId)?.theme;
-  const resolvedTeamSkills = resolveTeamSkills(team, focalTypeTheme ?? '');
+  // A type's Team Skill helps every attack of that type, also from a pair of another type (Victor (Academy)'s Close Combat).
+  const resolvedTeamSkills = resolveTeamSkills(team, POKEMON_TYPES.find(([id]) => id === move.typeId)?.[1] ?? '');
 
   const teamThemeCounts = new Map<string, number>();
   for (const pair of team) for (const skill of pair.teamSkills) teamThemeCounts.set(skill.theme, (teamThemeCounts.get(skill.theme) ?? 0) + 1);
@@ -353,10 +352,12 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
     : offensiveStat === 'attack' ? scenario.focal.gear.attack : scenario.focal.gear.specialAttack;
   const formStat = formStatBonus(scenario.focal.pair, offensiveStat, baseStat + gearStat);
   const teamStat = resolvedTeamSkills.bonus[offensiveStat];
-  const enemyStat = move.category === 'Physical' ? scenario.enemy.defense : scenario.enemy.specialDefense;
-  const defenseMitigation = scenario.enemy.statReductionMitigations?.[move.category === 'Physical' ? 'defense' : 'specialDefense']
+  // "Deals damage based on the target's Defense rather than Sp. Def" (Secret Sword, Psystrike).
+  const hitsDefense = move.category === 'Physical' || /based on the target[’']s Defense rather than Sp\.\sDef/i.test(rawMove.description ?? '');
+  const enemyStat = hitsDefense ? scenario.enemy.defense : scenario.enemy.specialDefense;
+  const defenseMitigation = scenario.enemy.statReductionMitigations?.[hitsDefense ? 'defense' : 'specialDefense']
     ?? scenario.enemy.statReductionMitigation;
-  const enemyRank = move.category === 'Physical' ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
+  const enemyRank = hitsDefense ? scenario.enemy.defenseRank : scenario.enemy.specialDefenseRank;
   const totalRebuff = effectiveRebuffs[move.typeId] ?? 0;
   const environment = fieldMultiplier(move, scenario);
   if (!isSync && (move.category === 'Physical' || move.category === 'Special') && !/max/i.test(move.group)) {
@@ -372,6 +373,9 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
   const stellarRebuff = stellar ? effectiveRebuffs[STELLAR_TYPE_ID] ?? 0 : 0;
   if (stellarRebuff < 0) environment.push({ label: 'Stellar rebuff', value: rebuffMultiplier(stellarRebuff) });
   if (scenario.state.syncBuffRanks) environment.push({ label: 'Sync buff', value: 1 + scenario.state.syncBuffRanks * 0.5 });
+  // "Increases the amount of damage an opponent takes from special attack moves, …": not added to the power boosts.
+  for (const { family, modifier } of specModifiers) if (modifier.kind === 'opponent-damage-taken' && modifier.category === move.category.toLowerCase())
+    environment.push({ label: `Opponents take more ${modifier.category} damage (spec ${family})`, value: 1 + modifier.amount });
   // Enemy damage reductions multiply. Piercing Blows-style attackers ignore the ones from passives, Unhindered the ones
   // from the opponents' field of play.
   if (scenario.enemy.damageReductions?.length) {

@@ -239,8 +239,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     const key = NEXT_KEYS[effect.next];
     for (const id of targets(state, actorPairId, effect.target)) {
       const pair = pairState(state, id);
-      const ranks = pair[key] + effect.ranks;
-      pair[key] = effect.next === 'sync' ? ranks : Math.max(0, Math.min(10, ranks));
+      // Ten ranks at most, the Sync Move ↑ Next effect included (Bulbapedia and PoMaTools, 2026-12-26).
+      pair[key] = Math.max(0, Math.min(10, pair[key] + effect.ranks));
     }
   }
   if (effect.kind === 'per-stat-rank') {
@@ -622,7 +622,12 @@ export function effectiveAttackGaugeCost(
   actorMechanics: readonly TypedMechanic[],
   current?: PlannerBattleState,
 ): number {
-  let gaugeCost = action.gaugeCost;
+  const cut = action.gaugeCut;
+  const cutApplies = cut !== undefined && current !== undefined && (cut.while === 'mega'
+    ? current.pairStates[action.actorPairId]?.form?.startsWith('Mega ') === true
+    : current.fields.some((field) => field.id === cut.while
+      && (field.remainingActions === null || field.remainingActions > 0) && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0)));
+  let gaugeCost = Math.max(0, action.gaugeCost - (cutApplies ? cut.slots : 0));
   const costModifiers = actorMechanics.filter((mechanic): mechanic is Extract<TypedMechanic, { kind: 'attack-move-gauge-cost-add' }> => mechanic.kind === 'attack-move-gauge-cost-add'
     && (!mechanic.moveIds || mechanic.moveIds.includes(Number(action.id.split('@')[0]))));
   for (const mechanic of costModifiers) {
@@ -654,7 +659,7 @@ export function applyActionWithTriggers(
     }
   }
   const actorMap = new Map([[action.actorPairId, actorMechanics]]);
-  const state = applyAction(withStatProtections(current, actorMap), { ...action, gaugeCost, effects: [...action.effects, ...triggered] });
+  const state = applyAction(withStatProtections(current, actorMap), { ...action, gaugeCost, gaugeCut: undefined, effects: [...action.effects, ...triggered] });
   const actor = pairState(state, action.actorPairId);
   const moveKey = action.id.split('@')[0]!;
   const bound = (m: { moveId?: number }) => m.moveId === undefined || m.moveId === Number(moveKey);

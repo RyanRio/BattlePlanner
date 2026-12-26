@@ -191,7 +191,7 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     const turns = (trial: (typeof trials)[number], from: number, to: number) => {
       for (let round = from; round < Math.min(rounds, to); round++) {
         const afresh = round % 2 === 1, start = afresh ? shake(trial.builds, trial.held) : trial.builds, session = startWith(start);
-        const tuned = tune(start, searchRotation(session, { ...quick, ...(afresh ? {} : { from: [sameActions(session, trial.actions)] }) }).steps, trial.held);
+        const tuned = tune(start, searchRotation(session, { ...quick, openings: openings && !round, ...(afresh ? {} : { from: [sameActions(session, trial.actions)] }) }).steps, trial.held);
         if (tuned.value > trial.value) Object.assign(trial, tuned);
       }
     };
@@ -260,7 +260,9 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
   // A full search on the given grids comes first, so the result is never worse than keeping them.
   const first = searchRotation(startWith(builds), search).steps;
   tune(builds, first);
-  const quick = { ...search, beamWidth: Math.ceil((search.beamWidth ?? 40) / 3), tries: Math.ceil((search.tries ?? 3_000) / 6) };
+  // They take as long as a quick search itself, so not every one tries them.
+  const openings = search.openings ?? search.enemyTurns !== undefined;
+  const quick = { ...search, beamWidth: Math.ceil((search.beamWidth ?? 40) / 3), tries: Math.ceil((search.tries ?? 3_000) / 6), openings: false };
   tryIdeas(first);
   for (let round = 0; round <= rounds; round++) {
     const last = round === rounds;
@@ -268,7 +270,7 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     const afresh = !last && round % 2 === (seed % 2);
     const from = afresh ? shake(best.builds) : best.builds;
     const session = startWith(from);
-    const found = searchRotation(session, { ...(last ? search : quick), ...(best.actions.length && !afresh ? { from: [sameActions(session, best.actions)] } : {}) });
+    const found = searchRotation(session, { ...(last ? search : { ...quick, openings: openings && afresh }), ...(best.actions.length && !afresh ? { from: [sameActions(session, best.actions)] } : {}) });
     tune(from, found.steps);
   }
   best = tidy(best);

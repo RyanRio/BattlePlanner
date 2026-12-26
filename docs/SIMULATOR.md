@@ -67,6 +67,9 @@ same battle session as the simulator, so passives, move effects per enemy, in-ba
 
 1. A beam search adds one action at a time. It keeps states with different sync orders side by side, because a rotation that syncs
    another pair first often looks worse until the end. It stops once an order brings every opponent down: that order is the shortest.
+   With `enemyTurns` the quickest ways to the first two sync moves are tried as well, one for each first and second user (`fastOpenings`).
+   They deal little damage at first, so the beam drops them, but they can pay off: Ryan's opening with Red (1996) and Arc Suit Korrina reached 87M
+   with two tickets where the search had stopped at 81M. With this step it finds 93M by itself. A search with grids takes about twice as long.
 2. The best few are then improved by many small changes (replace, insert, remove or move an action), together with orders the
    caller already knows (`from`). Of two orders that bring everyone down, the shorter one is better.
 
@@ -86,7 +89,7 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
   their own on the two pairs that deal less damage. Without the option every pair keeps the one it has.
 - At the end, cells that add nothing to the order are taken out and the energy goes to cells that do. Before, a grid could keep cells such as
   the enemies' Sp. Atk drop, which only cost energy.
-- Measured on 2026-12-26 with Red (1996), Alt Bea and Arc Suit Korrina, from the version that was live and without Ryan's order: 81M with two tickets
+- Measured on 2026-12-26 with Red (1996), Alt Bea and Arc Suit Korrina, from the version that was live and without Ryan's order: 93M with two tickets
   and 127 to 132M with three (62M and 103M before, once circles run out), with Red's circle cell. Starting from Ryan's opening and grids: 126M.
 - One search can get stuck. The best of four with different `seed`s matched or beat the best known result every time; run them side by side.
 - The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.

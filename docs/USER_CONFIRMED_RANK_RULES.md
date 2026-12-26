@@ -41,6 +41,7 @@ attach this evidence to the saved attempt.
 - After a sync move the same pair can move too before the enemies act (sync, two moves, quad queue), but not after the first sync move of an
   Arc Suit pair: its passives prevent that.
 - A move that fails, such as Red (1996)'s "... ... ...!" at full HP, takes almost no time and still brings the sync countdown down.
+- A circle lasts 50 seconds plus its extensions.
 - Lucky skills on supporting pairs: Head Start 1 brings the first sync sooner; Adrenaline 1 saves an enemy turn when the next sync is one short.
 
 ## Buddy moves that end when used (2026-12-25)

@@ -43,3 +43,8 @@ Courage to Continue Ice Beam, Sygna Suit Lear's Precious Make It Rain and others
 use. What happens while the move is already active is not saved up.
 
 An attack that a battle's rule cuts to zero damage still lowers the sync countdown and triggers its effects.
+
+## Academy pairs (Victor & Urshifu and eight others)
+
+Confirmed by the user 2026-12-26: such a pair has four moves, the one it starts with and three of the eight its own free grid teaches
+(`src/engine/learned-moves.ts`). The rest of that grid can be fully opened, so every other reachable cell counts as on.

@@ -16,6 +16,7 @@ import { activeMechanics, formBeforeAction } from './forms.js';
 import { withMinimumHits } from './multistrike.js';
 import { effectiveProcChance, moveStatDropMultiplier, upgradesPoison } from './proc-chance.js';
 import { readMoveText, textInForm } from './move-text.js';
+import { withLearnedMoves } from './learned-moves.js';
 import { findPairMove } from './pair-moves.js';
 import { mechanicsByTeam } from './pair-mechanics.js';
 import { recalculateStartingSyncBuffs } from './recalculate-sync-buffs.js';
@@ -164,7 +165,7 @@ function writeEnemies(s: BattleSession): void {
 /* ---------- start ---------- */
 
 export function startSession(setup: SessionSetup): BattleSession {
-  const { builds } = setup;
+  const builds = setup.builds.map(withLearnedMoves) as Builds;
   if (new Set(builds.map((build) => build.pair.id)).size !== 3) throw new Error('Choose three different sync pairs.');
   const mechanicsByPair = mechanicsByTeam(builds, setup.lookup);
   let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
@@ -462,7 +463,7 @@ export function fromReference(raw: BattleReference | BattleReferenceV1, catalog:
       superawakeningLevel: (saved.superawakeningLevel ?? 0) as 0 | 1 | 2 | 3 | 4 | 5, selectedGridCellIds: saved.selectedGridCellIds,
       luckySkillId: saved.luckySkillId ?? null, gear: saved.gear, ...(saved.resolvedGear ? { resolvedGear: saved.resolvedGear } : {}),
       isEx: saved.isEx, exRoleUnlocked: saved.exRoleUnlocked };
-  }) as Builds;
+  }).map(withLearnedMoves) as Builds;
   const mechanicsByPair = mechanicsByTeam(builds, lookup);
   const actions = actionsForBuilds(builds);
   const last = reference.turns.at(-1)?.after;

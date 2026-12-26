@@ -59,6 +59,8 @@ export interface StructuredPair {
     formScale?: Stats;
   };
   moves: StructuredMove[];
+  /** Moves an Academy pair can learn in its grid, three at most; see engine/learned-moves.ts. */
+  learnableMoves?: StructuredMove[];
   syncMove: StructuredMove | null;
   inBattleMoves?: InBattleMove[];
   passiveSkillIds: number[];
@@ -84,6 +86,8 @@ export interface StructuredPair {
     x: number;
     y: number;
     z: number;
+    /** The move this cell teaches. It costs no energy, but is a choice and never on by itself. */
+    learnsMoveId?: number;
   }>;
   source: {
     provider: 'brybry-structured';

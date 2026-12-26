@@ -9,6 +9,7 @@ import { resolveMovePowerMultipliers } from './move-power-multiplier.js';
 import { shiftedTypeId, targetProtectionBypasses } from './proc-chance.js';
 import { multistrikeOf } from './multistrike.js';
 import { decodeMoveBattleEffects, hasTag } from './decode-move-effects.js';
+import { withLearnedMoves } from './learned-moves.js';
 import { findPairMove, isSyncMove } from './pair-moves.js';
 import { resolveMoveTextPower } from './move-text-power.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
@@ -78,7 +79,8 @@ const TOTAL_STAT_BOOSTS = {
 /** PoMaTools: Sync Power Flux by move gauge slots. */
 const GAUGE_SYNC_BOOSTS = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1] as const;
 
-export function evaluateAttack(scenario: AttackScenario, mechanics: MechanicsLookup): AttackEvaluation {
+export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLookup): AttackEvaluation {
+  const scenario = { ...attack, focal: withLearnedMoves(attack.focal) };
   const currentHPPercent = scenario.state.currentHPPercent ?? 100;
   if (!Number.isFinite(currentHPPercent) || currentHPPercent < 0 || currentHPPercent > 100) {
     throw new Error('User HP percentage must be finite and between 0 and 100.');

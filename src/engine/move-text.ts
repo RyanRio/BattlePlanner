@@ -350,7 +350,8 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
   const ruleOf = (sentence: string): MoveTextRule | null => conditionalRule(sentence, own, enemy, result.effects);
   // "… grants all of the following effects:" stands apart from the first effect of its list.
   const sentences = text.split(/(?<=[.)])\s+(?=[A-Z(])/).flatMap((part) => part.trim().split(/(?<=\bgrants (?:all of the following|the following \w+|one of the following additional) effects\b[^:]*:)\s+/i));
-  for (const original of sentences.filter(Boolean)) {
+  for (const [index, original] of sentences.entries()) {
+    if (!original) continue;
     const header = groupHeader(original);
     if (header !== undefined) {
       group = header;
@@ -370,6 +371,13 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
     }
     const once = original.match(/^(.+?) the first time (?:this attack move is successful|this move is (?:used|successful)|the user’s sync move is used) each battle\.$/i);
     const sentence = once ? `${once[1]}.` : original;
+    // Its maximum stands in a sentence of its own: "(The maximum reduction is nine.)".
+    if (/^The more the user’s sync buff is raised, the more its sync move countdown is reduced\.$/i.test(sentence)) {
+      const maximum = sentences[index + 1]?.match(new RegExp(`^\\(The maximum reduction is ${NUMBER}\\.\\)$`, 'i'));
+      if (maximum) (once ? result.firstUseEffects : result.effects).push({ kind: 'reduce-sync-countdown-per-sync-buff', max: count(maximum[1]!) });
+      else result.unread.push(original);
+      continue;
+    }
     const mine = own(sentence);
     if (mine) { (once ? result.firstUseEffects : result.effects).push(...mine); continue; }
     const theirs = enemy(sentence);

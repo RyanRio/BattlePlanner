@@ -21,13 +21,19 @@ export function moveTextRules(move: Pick<StructuredMove, 'id' | 'group' | 'categ
     : move.category === 'Status' && move.typeId === 0 ? { kind: 'trainer-move-used', by: 'self', moveId: move.id }
     : { kind: 'move-used', by: 'self', moveId: move.id, requiresSuccess: true };
   const plainName = (name: string) => name.replace(/['’]/g, '’').trim().toLowerCase();
+  const named = (name: string) => pairMoves.find((candidate) => plainName(candidate.name) === plainName(name));
   for (const [index, rule] of text.rules.entries()) {
     const when: TriggerCondition[] = [...rule.when], effects: SpecEffect<number>[] = [...rule.effects];
     if (rule.mp) {
-      const spent = pairMoves.find((candidate) => plainName(candidate.name) === plainName(rule.mp!.move));
+      const spent = named(rule.mp.move);
       if (!spent) { unread.push(rule.sentence); continue; }
       when.push(rule.mp.count === 'left' ? { kind: 'move-mp-left', moveId: spent.id } : { kind: 'move-mp-is', moveId: spent.id, count: rule.mp.count });
       if (rule.mp.spend) effects.unshift({ kind: 'reduce-mp', moveId: spent.id, amount: rule.mp.spend });
+    }
+    if (rule.restore) {
+      const restored = named(rule.restore.move);
+      if (!restored) { unread.push(rule.sentence); continue; }
+      effects.push({ kind: 'restore-mp', move: 'move-id', moveId: restored.id, amount: rule.restore.amount });
     }
     rules.push({ kind: 'spec-rule', family: `move ${move.id}`, moveText: true, rule: { kind: 'trigger',
       on: rule.perHit && on.kind === 'move-used' ? { ...on, perHit: true } : on, when,

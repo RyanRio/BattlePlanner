@@ -17,6 +17,8 @@ export interface MoveTextRule {
   when: TriggerCondition[];
   /** "If the remaining MP for the user's Sunny Day is one or more …, reduces those MP by one and …" */
   mp?: { move: string; count: number | 'left'; spend: number };
+  /** "restores one MP of its Almighty Air Slash": one of the user's moves by name. Groups of moves are ordinary effects. */
+  restore?: { move: string; amount: number };
   chance?: number;
   firstUseOnly?: true;
   /** Once for each hit of a multistrike move. */
@@ -75,7 +77,7 @@ function possessive(sentence: string, verb: string, ending: string): { target: s
   return after ? { target: after[2]!, what: after[1]!, rest: after.slice(3) } : null;
 }
 
-const RELEVANT = /stat rank|Next effect|sync move countdown|Circle|Terrain|Zone|weather|sandstorm|hailstorm|Damage Field|Type Rebuff|Move Break/i;
+const RELEVANT = /restores? \w+ MP|stat rank|Next effect|sync move countdown|Circle|Terrain|Zone|weather|sandstorm|hailstorm|Damage Field|Type Rebuff|Move Break/i;
 /** Accuracy, the move's own power (move-text-power.ts), and effects the simulation ignores: gauge, healing, guard and free-move effects. */
 const ELSEWHERE = /^Never misses|this attack’s power|power of this attack|move gauge|preparation period|HP is restored|(?:Damage Guard|Free Move|Critical Hit|Sure Hit) Next|Gradual Healing/i;
 
@@ -111,11 +113,23 @@ function enemySpecEffect(effect: WithoutTiming<MoveEnemyEffect>): SpecEffect<num
   if (effect.kind === 'break') return { kind: 'apply-opponent-break', category: effect.category, target };
   return { kind: 'inflict-opponent-condition', condition: effect.condition.toLowerCase() as Extract<SpecEffect, { kind: 'inflict-opponent-condition' }>['condition'], target };
 }
+/** "Restores one MP of the user’s buddy move / of the user’s moves that have the quick move effect tag / of its Almighty Air Slash." */
+function mpRestored(sentence: string): { effect: SpecEffect<number> } | { named: NonNullable<MoveTextRule['restore']> } | null {
+  const m = sentence.match(new RegExp(`^Restores ${NUMBER} MP of (?:the user’s|its) (.+)\\.$`, 'i'));
+  const amount = m ? count(m[1]!) : 0;
+  if (!amount) return null;
+  if (/^buddy move$/i.test(m![2]!)) return { effect: { kind: 'restore-mp', move: 'buddy', amount } };
+  if (/^moves that have the quick move effect tag$/i.test(m![2]!)) return { effect: { kind: 'restore-mp', move: 'quick-moves', amount } };
+  // Anything longer than a name ("… when the target does not have a sync buff") has a condition of its own.
+  return /^moves? |\b(?:when|if|the first time)\b/i.test(m![2]!) ? null : { named: { move: m![2]!, amount } };
+}
 /** Effects without a chance, condition or random pick of their own. */
 function specEffects(sentence: string, own: Own, enemy: Enemy): SpecEffect<number>[] | null {
   const consumed = sentence.match(/^Increases the user’s (Physical|Special) Moves ↑ Next effect by double the number of ranks consumed when using this move\.$/i);
   if (consumed) return [{ kind: 'regrant-consumed-next', next: consumed[1]!.toLowerCase() as 'physical' | 'special', multiplier: 2 }];
   if (/^Clears the entire terrain and zone effects\.$/i.test(sentence)) return [{ kind: 'remove-fields', fields: ['terrain', 'zone'] }];
+  const restored = mpRestored(sentence);
+  if (restored) return 'effect' in restored ? [restored.effect] : null;
   const mine = own(sentence);
   const theirs = mine ? null : enemy(sentence);
   if (theirs?.some((effect) => effect.chance !== 100)) return null;
@@ -254,6 +268,8 @@ function conditionalRule(original: string, own: Own, enemy: Enemy, before: reado
     });
     return more?.length && more.every((effect) => effect !== null) ? rule(more as SpecEffect<number>[], known) : null;
   }
+  const restored = mpRestored(sentence);
+  if (restored && 'named' in restored) return rule([], { ...known, restore: restored.named });
   return rule(randomPick(sentence, own) ?? specEffects(sentence, own, enemy), known);
 }
 
@@ -404,7 +420,7 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
     if (/^\(|grants all of the following effects|^(?:Powers up|Reduces) .*(?:allied sync pairs|by \d+%)|^The more .* theme/i.test(sentence)) continue;
     if (RELEVANT.test(sentence) && !ELSEWHERE.test(sentence) && !OWN_SIDE_ONLY.test(sentence)) result.unread.push(original);
   }
-  result.rules = result.rules.filter((rule) => rule.effects.length > 0);
+  result.rules = result.rules.filter((rule) => rule.effects.length > 0 || rule.restore);
   return result;
 }
 

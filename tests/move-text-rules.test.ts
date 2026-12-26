@@ -87,3 +87,42 @@ test('what the text leaves open stays unread', () => {
   assert.equal(readMoveText('Reduces the user’s sync move countdown by two when the target has a sync buff.').unread.length, 1);
   assert.deepEqual(readMoveText('If the moon is full, grants all of the following effects: Raises the user’s Attack by one stat rank.').effects, []);
 });
+
+test('I’ll Tell You! restores Almighty Air Slash once Pidgeot has Mega Evolved, never above its one use', () => {
+  const blue = find(/^Arc Suit Blue & Pidgeot/);
+  let s = battle(blue);
+  const slash = String(blue.inBattleMoves![0]!.move.id), left = () => own(s).remainingUses[slash];
+  own(s).specialAttackRank = 1; // Almighty Air Slash needs a raised Sp. Atk.
+  s.battle.syncCountdown = 0;
+  s = use(s, /^Blue Beyond/);
+  s = use(s, /^Almighty Air Slash/);
+  assert.equal(left(), 0);
+  s = use(s, /^I’ll Tell You!/);
+  assert.equal(left(), 1);
+  s = use(s, /^Almighty Air Slash/);
+  assert.equal(left(), 0, 'a second use, then no more');
+  // Before Mega Evolution, or with the use still there, nothing is gained.
+  s = use(battle(blue), /^I’ll Tell You!/);
+  s.battle.syncCountdown = 0;
+  own(s).specialAttackRank = 1;
+  s = use(s, /^Blue Beyond/);
+  s = use(s, /^Almighty Air Slash/);
+  assert.equal(left(), 0);
+  // The rule itself needs the Mega form.
+  const early = battle(blue);
+  own(early).remainingUses[slash] = 0;
+  assert.equal(own(use(early, /^I’ll Tell You!/)).remainingUses[slash], 0);
+});
+
+test('moves restore the buddy move or the quick moves; a restore with an unknown condition is reported', () => {
+  const restores = (description: string) => {
+    const text = readMoveText(description);
+    return { effects: text.rules.flatMap((rule) => rule.effects), unread: text.unread.length };
+  };
+  assert.deepEqual(restores('If the user’s Scizor has Mega Evolved, also restores one MP of its buddy move.'),
+    { effects: [{ kind: 'restore-mp', move: 'buddy', amount: 1 }], unread: 0 });
+  assert.deepEqual(restores('Restores three MP of the user’s moves that have the quick move effect tag.'),
+    { effects: [{ kind: 'restore-mp', move: 'quick-moves', amount: 3 }], unread: 0 });
+  assert.deepEqual(restores('Restores one MP of the user’s buddy move when the target does not have a sync buff.'), { effects: [], unread: 1 });
+  assert.deepEqual(restores('Restores one MP for this move when you have two or more Pokémon on your team.'), { effects: [], unread: 1 });
+});

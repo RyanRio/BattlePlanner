@@ -8,6 +8,11 @@
       "text": "Powers up the user’s sync move when the weather is rainy."
     },
     {
+      "id": 16011204,
+      "name": "Shower Power 4",
+      "text": "Powers up the user’s sync move when the weather is rainy."
+    },
+    {
       "id": 16011205,
       "name": "Shower Power 5",
       "text": "Powers up the user’s sync move when the weather is rainy."
@@ -39,7 +44,8 @@
             "perPassive": {
               "16011203": 0.3,
               "16011205": 0.5,
-              "16011209": 0.9
+              "16011209": 0.9,
+              "16011204": 0.4
             }
           }
         }

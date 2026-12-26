@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "b12969075552f170",
+  "passives": [
+    {
+      "id": 17090301,
+      "name": "1st S-Move: Team Normal Rebuff ↓ 1",
+      "text": "Lowers the Normal Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Normal Type Rebuff of all opposing sync pairs by one rank the first time the user's sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Normal",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

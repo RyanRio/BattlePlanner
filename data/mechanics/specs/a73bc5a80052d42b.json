@@ -3,13 +3,18 @@
   "family": "a73bc5a80052d42b",
   "passives": [
     {
-      "id": 16018109,
-      "name": "Opp Sp. Def ↓: S-Moves ↑ 9",
+      "id": 16018104,
+      "name": "Opp Sp. Def ↓: S-Moves ↑ 4",
       "text": "Powers up the user’s sync move when the target’s Sp. Def is lowered."
     },
     {
       "id": 16018105,
       "name": "Opp Sp. Def ↓: S-Moves ↑ 5",
+      "text": "Powers up the user’s sync move when the target’s Sp. Def is lowered."
+    },
+    {
+      "id": 16018109,
+      "name": "Opp Sp. Def ↓: S-Moves ↑ 9",
       "text": "Powers up the user’s sync move when the target’s Sp. Def is lowered."
     }
   ],
@@ -33,7 +38,8 @@
             "ref": "passive-models.json#16018109 boost Sync 0.9; passive-models.json#16018105",
             "perPassive": {
               "16018105": 0.5,
-              "16018109": 0.9
+              "16018109": 0.9,
+              "16018104": 0.4
             }
           }
         }

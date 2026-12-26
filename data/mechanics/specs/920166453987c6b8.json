@@ -1,0 +1,50 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "920166453987c6b8",
+  "passives": [
+    {
+      "id": 16013504,
+      "name": "Virulent Toxin 4",
+      "text": "Powers up the user’s sync move when the target is poisoned or badly poisoned."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up the user's sync move when the target is poisoned or badly poisoned.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "self",
+        "while": [
+          {
+            "kind": "any-of",
+            "conditions": [
+              {
+                "kind": "target-status",
+                "status": "poisoned"
+              },
+              {
+                "kind": "target-status",
+                "status": "badly poisoned"
+              }
+            ]
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json, boost by passive id (PoMaTools, 2026-12-26); not checked in game",
+            "value": 0.4
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

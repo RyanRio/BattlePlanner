@@ -1,0 +1,44 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "4e7886850e8b9eb5",
+  "passives": [
+    {
+      "id": 17090601,
+      "name": "1st S-Move: Team Electric Rebuff ↓ 1",
+      "text": "Lowers the Electric Type Rebuff of all opposing sync pairs by one rank the first time the user’s sync move is used each battle."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Lowers the Electric Type Rebuff of all opposing sync pairs by one rank the first time the user's sync move is used each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "self"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-rebuff",
+            "type": "Electric",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

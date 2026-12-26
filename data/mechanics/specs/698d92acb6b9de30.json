@@ -3,11 +3,6 @@
   "family": "698d92acb6b9de30",
   "passives": [
     {
-      "id": 16013305,
-      "name": "Brain Sync 5",
-      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
-    },
-    {
       "id": 16013302,
       "name": "Brain Sync 2",
       "text": "Powers up the user’s sync move when its Sp. Atk is raised."
@@ -15,6 +10,16 @@
     {
       "id": 16013303,
       "name": "Brain Sync 3",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    },
+    {
+      "id": 16013304,
+      "name": "Brain Sync 4",
+      "text": "Powers up the user’s sync move when its Sp. Atk is raised."
+    },
+    {
+      "id": 16013305,
+      "name": "Brain Sync 5",
       "text": "Powers up the user’s sync move when its Sp. Atk is raised."
     },
     {
@@ -53,7 +58,8 @@
               "16013303": 0.3,
               "16013305": 0.5,
               "16013308": 0.8,
-              "16013309": 0.9
+              "16013309": 0.9,
+              "16013304": 0.4
             }
           }
         }

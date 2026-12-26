@@ -3,6 +3,11 @@
   "family": "48eb8bd7084c2ab4",
   "passives": [
     {
+      "id": 18126701,
+      "name": "Debut: Team Defense ↑ & Sp. Def ↑ 1",
+      "text": "Raises the Defense and Sp. Def of all allied sync pairs by one stat rank the first time the user enters a battle each battle."
+    },
+    {
       "id": 18126703,
       "name": "Debut: Team Defense ↑ & Sp. Def ↑ 3",
       "text": "Raises the Defense and Sp. Def of all allied sync pairs by three stat ranks the first time the user enters a battle each battle."

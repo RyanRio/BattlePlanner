@@ -3,6 +3,11 @@
   "family": "cc7c9a7f708250d7",
   "passives": [
     {
+      "id": 16018904,
+      "name": "Psychic Terrain: S-Moves ↑ 4",
+      "text": "Powers up the user’s sync move when the terrain is Psychic Terrain."
+    },
+    {
       "id": 16018905,
       "name": "Psychic Terrain: S-Moves ↑ 5",
       "text": "Powers up the user’s sync move when the terrain is Psychic Terrain."
@@ -26,7 +31,10 @@
           "amount": {
             "source": "pomatools",
             "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
-            "value": 0.5
+            "perPassive": {
+              "16018905": 0.5,
+              "16018904": 0.4
+            }
           }
         }
       }

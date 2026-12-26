@@ -249,9 +249,10 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
     const rank = scenario.enemy[`${condition.stat}Rank`] ?? 0;
     return Number.isFinite(rank) && rank < 0;
   };
-  /** The boosts that grow with every raised or lowered stat, a Next effect, HP or the move gauge. */
+  /** The boosts that grow with every raised or lowered stat, a Next effect, the sync buff, HP or the move gauge. */
   const scaledSpecBoost = (m: SpecModifier<number>): number => {
     if (m.kind === 'gauge-scaled-sync-boost') return isSync ? GAUGE_SYNC_BOOSTS[Math.max(0, Math.min(6, Math.floor(scenario.state.moveGaugeUsed ?? 6)))]! : 0;
+    if (m.kind === 'sync-buff-scaled-damage-boost') return scopeApplies(m.scope) ? Math.min(m.maximum, Math.max(0, scenario.state.syncBuffRanks) * m.perRank) : 0;
     if (m.kind !== 'total-rank-scaled-damage-boost' && m.kind !== 'next-scaled-damage-boost' && m.kind !== 'hp-scaled-damage-boost' || !scopeApplies(m.scope)) return 0;
     if (m.kind === 'next-scaled-damage-boost') return m.perRank
       * scenario.state[({ physical: 'physicalMovesUpNext', special: 'specialMovesUpNext', sync: 'syncMoveUpNext' } as const)[m.next]];

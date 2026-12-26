@@ -3,6 +3,11 @@
   "family": "4664a543318bd2b2",
   "passives": [
     {
+      "id": 16019003,
+      "name": "Sp. Atk ↑: Max Moves ↑ 3",
+      "text": "Powers up the user’s max move when its Sp. Atk is raised."
+    },
+    {
       "id": 16019005,
       "name": "Sp. Atk ↑: Max Moves ↑ 5",
       "text": "Powers up the user’s max move when its Sp. Atk is raised."
@@ -28,7 +33,10 @@
           "amount": {
             "source": "pomatools",
             "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
-            "value": 0.5
+            "perPassive": {
+              "16019005": 0.5,
+              "16019003": 0.3
+            }
           }
         }
       }

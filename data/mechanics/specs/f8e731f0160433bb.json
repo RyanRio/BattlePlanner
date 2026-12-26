@@ -1,0 +1,42 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "f8e731f0160433bb",
+  "passives": [
+    {
+      "id": 16030603,
+      "name": "Ally Speed ↑: S-Moves ↑ 3",
+      "text": "Powers up an ally’s sync move when its Speed is raised."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Powers up an ally’s sync move when its Speed is raised.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "attacker-stat-rank",
+            "stat": "speed",
+            "direction": "raised"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "sync",
+          "amount": {
+            "source": "pomatools",
+            "ref": "passive-models.json#16030603 boost Sync 0.3 (PoMaTools, 2026-12-26); not checked in game",
+            "value": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-26"
+  }
+}

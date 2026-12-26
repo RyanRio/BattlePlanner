@@ -3,13 +3,18 @@
   "family": "efcd4f046c471279",
   "passives": [
     {
-      "id": 16011809,
-      "name": "Sand Blaster 9",
+      "id": 16011804,
+      "name": "Sand Blaster 4",
       "text": "Powers up the user’s sync move during a sandstorm."
     },
     {
       "id": 16011805,
       "name": "Sand Blaster 5",
+      "text": "Powers up the user’s sync move during a sandstorm."
+    },
+    {
+      "id": 16011809,
+      "name": "Sand Blaster 9",
       "text": "Powers up the user’s sync move during a sandstorm."
     }
   ],
@@ -33,7 +38,8 @@
             "ref": "passive-models.json#16011809 boost Sync 0.9; passive-models.json#16011805",
             "perPassive": {
               "16011805": 0.5,
-              "16011809": 0.9
+              "16011809": 0.9,
+              "16011804": 0.4
             }
           }
         }

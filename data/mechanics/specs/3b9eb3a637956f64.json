@@ -6,6 +6,11 @@
       "id": 18123601,
       "name": "Debut: Team 7 Stats ↑ 1",
       "text": "Raises the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all allied sync pairs by one stat rank the first time the user enters a battle each battle."
+    },
+    {
+      "id": 18123602,
+      "name": "Debut: Team 7 Stats ↑ 2",
+      "text": "Raises the Attack, Defense, Sp. Atk, Sp. Def, Speed, accuracy, and evasiveness of all allied sync pairs by two stat ranks the first time the user enters a battle each battle."
     }
   ],
   "clauses": [

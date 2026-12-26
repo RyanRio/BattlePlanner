@@ -3,6 +3,11 @@
   "family": "88e28fb1cede735d",
   "passives": [
     {
+      "id": 17070701,
+      "name": "Max Move: Special Boost 1",
+      "text": "Increases the user’s Special Moves ↑ Next effect by one rank after using its max move."
+    },
+    {
       "id": 17070702,
       "name": "Max Move: Special Boost 2",
       "text": "Increases the user’s Special Moves ↑ Next effect by two ranks after using its max move."

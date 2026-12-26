@@ -3,6 +3,11 @@
   "family": "0d1903cfc3c6a7f0",
   "passives": [
     {
+      "id": 16030702,
+      "name": "WTZ Change: Team S-Moves ↑ 2",
+      "text": "Powers up the sync moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect."
+    },
+    {
       "id": 16030703,
       "name": "WTZ Change: Team S-Moves ↑ 3",
       "text": "Powers up the sync moves of all allied sync pairs when weather conditions, a terrain, or a zone are in effect."
@@ -40,7 +45,8 @@
             "source": "pomatools",
             "ref": "passive-models.json#16030703 boost Sync 0.3",
             "perPassive": {
-              "16030703": 0.3
+              "16030703": 0.3,
+              "16030702": 0.2
             }
           }
         }

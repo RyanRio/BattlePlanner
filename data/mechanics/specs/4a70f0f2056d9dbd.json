@@ -3,11 +3,6 @@
   "family": "4a70f0f2056d9dbd",
   "passives": [
     {
-      "id": 16010409,
-      "name": "Solar Flare 9",
-      "text": "Powers up the user’s sync move when the weather is sunny."
-    },
-    {
       "id": 16010402,
       "name": "Solar Flare 2",
       "text": "Powers up the user’s sync move when the weather is sunny."
@@ -18,8 +13,18 @@
       "text": "Powers up the user’s sync move when the weather is sunny."
     },
     {
+      "id": 16010404,
+      "name": "Solar Flare 4",
+      "text": "Powers up the user’s sync move when the weather is sunny."
+    },
+    {
       "id": 16010405,
       "name": "Solar Flare 5",
+      "text": "Powers up the user’s sync move when the weather is sunny."
+    },
+    {
+      "id": 16010409,
+      "name": "Solar Flare 9",
       "text": "Powers up the user’s sync move when the weather is sunny."
     }
   ],
@@ -45,7 +50,8 @@
               "16010402": 0.2,
               "16010403": 0.3,
               "16010405": 0.5,
-              "16010409": 0.9
+              "16010409": 0.9,
+              "16010404": 0.4
             }
           }
         }

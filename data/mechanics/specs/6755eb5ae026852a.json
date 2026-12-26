@@ -8,6 +8,11 @@
       "text": "Powers up the user’s sync move when its Attack is raised."
     },
     {
+      "id": 16014804,
+      "name": "Brawn Sync 4",
+      "text": "Powers up the user’s sync move when its Attack is raised."
+    },
+    {
       "id": 16014809,
       "name": "Brawn Sync 9",
       "text": "Powers up the user’s sync move when its Attack is raised."
@@ -35,7 +40,8 @@
             "ref": "PoMaTools passive-models.json (2026-12-25), boost by passive id; not checked in game",
             "perPassive": {
               "16014802": 0.2,
-              "16014809": 0.9
+              "16014809": 0.9,
+              "16014804": 0.4
             }
           }
         }

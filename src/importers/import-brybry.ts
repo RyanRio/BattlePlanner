@@ -8,7 +8,9 @@ import type { StructuredPair } from '../domain/structured-pair.js';
 import { BRYBRY_FILES, localStructuredFilename } from './brybry-sources.js';
 import { buildGameForms } from './game-forms.js';
 import { assertStableIds, assignTrackerIds, buildPairCatalog, type CatalogTables, type TrackerPair } from './pair-catalog.js';
+import { pairLuckyCookies } from './lucky-cookies.js';
 import { withInBattleMoves, withPairForms } from './pair-forms.js';
+import { resolvePassiveName, type TextResources } from './resolve-text.js';
 import { mapMove, normalizeStructuredPairs, type Dataset } from './structured-brybry.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -46,7 +48,14 @@ assertStableIds(previous, ids);
 const named = found.map((pair) => ({ ...pair, trackerPairId: ids.get(pair.id) ?? pair.trackerPairId }))
   .sort((a, b) => a.displayName.localeCompare(b.displayName));
 const forms = buildGameForms(named, { ...tables, variations: rows('MonsterVariation'), enhancements: rows('MonsterEnhancement'), formNames: names('monster_form') });
-const pairs = withInBattleMoves(withPairForms(named, forms), forms, (id) => mapMove(id, dataset));
+const texts: TextResources = {
+  digits: rows('MoveAndPassiveSkillDigit'), numberNames: names('passive_skill_and_move_number'), tagNames: names('tag_name_with_prepositions'), moveNames: names('move_name'),
+  passiveNames: names('passive_skill_name'), passiveNameParts: names('passive_skill_name_parts'),
+  passiveDescriptions: names('passive_skill_description'), passiveDescriptionParts: names('passive_skill_description_parts'),
+};
+const cookies = pairLuckyCookies(rows('PotentialItem'), rows('PotentialLot'), (id) => resolvePassiveName(id, texts), names('potential_item_name'));
+const pairs = withInBattleMoves(withPairForms(named, forms), forms, (id) => mapMove(id, dataset))
+  .map((pair) => { const luckyCookies = cookies.get(pair.trainerId); return luckyCookies ? { ...pair, luckyCookies } : pair; });
 const catalog = buildPairCatalog(pairs, tables);
 
 const imported = new Set(pairs.map((pair) => pair.trainerId));
@@ -55,6 +64,7 @@ const report = {
   moveCount: pairs.reduce((sum, pair) => sum + pair.moves.length, 0),
   syncMoveCount: pairs.filter((pair) => pair.syncMove).length,
   superawakeningCount: pairs.filter((pair) => pair.superawakening).length,
+  luckyCookiePairCount: pairs.filter((pair) => pair.luckyCookies).length,
   formPairCount: Object.keys(forms.pairs).length,
   missingMoveNames: pairs.flatMap((pair) => pair.moves).filter((move) => move.name === `Move ${move.id}`).length,
   missingPokemonNames: pairs.filter((pair) => pair.pokemonName.startsWith('Monster ')).length,

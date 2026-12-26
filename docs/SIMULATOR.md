@@ -77,6 +77,10 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
   more orders hardly helps. So orders and grids are improved in turns.
 - A cell can be worthless in every order found so far (Drayton & Archaludon's Supereffective Up Next for an ally), so every other
   turn changes a few cells at random and searches a new order from nothing.
+- Cells that make sync moves come sooner (Head Start, Adrenaline, "1st T-Move: Sync CD ↓") add nothing to a finished order, because its
+  syncs already fit the countdown, so changing one cell at a time never kept them. `countdownCells` finds them, and the search gives each
+  pair's, and then all together, a few turns of their own in which they stay on. Measured on 2026-12-26 on eight saved rotations: 0 to 15%
+  more, 5% on average, where running the old search once more gave 1%. The search takes about 1.6 times as long.
 - One search can get stuck. The best of four with different `seed`s matched or beat the best known result every time; run them side by side.
 - The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.
 

@@ -11,9 +11,9 @@ import { validateGridSelection } from '../src/engine/grid.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { moveActive } from '../src/engine/move-activation.js';
 import { readMoveText } from '../src/engine/move-text.js';
-import { changeGrid, searchRotationAndGrids } from '../src/search/rotation-builds.js';
+import { changeGrid, countdownCells, searchRotationAndGrids } from '../src/search/rotation-builds.js';
 import { keepsUp, lookAt, screenTeams, setupFirst } from '../src/search/screen-teams.js';
-import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation } from '../src/search/rotation-search.js';
+import { DAMAGE_CAP, orderValue, randomNumbers, replay, rotationMoves, searchRotation, type RotationStep } from '../src/search/rotation-search.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
@@ -228,6 +228,23 @@ test('searching the grids too beats the order search alone, and the order replay
   assert.ok(found.total > alone.total, `${found.total} ${alone.total}`);
   for (const build of found.builds) assert.deepEqual(validateGridSelection(build.pair, build.selectedGridCellIds, build.moveLevel).errors, []);
   assert.ok(Math.abs(orderValue(startSession({ ...setup, builds: found.builds }), found.steps.map((step) => step.action), options) - found.total) < 1);
+});
+
+test('grid cells that bring the sync move sooner are tried with an order of their own', () => {
+  const red = pairs.find((p) => p.trackerPairId === RED)!, juliana = pairs.find((p) => p.trackerPairId === JULIANA)!;
+  const base = Math.floor(red.grid[0]!.cellId / 1000) * 1000, headStart = [base + 80, base + 81];
+  assert.deepEqual(countdownCells(red, 5, lookup), headStart, 'Head Start 1 and 2');
+  assert.deepEqual(countdownCells(red, 1, lookup), [], 'they need move level 3');
+  assert.deepEqual(countdownCells(juliana, 5, lookup), [], 'Endurance mentions no countdown the engine counts');
+
+  // Without them nobody can sync within five actions, and turning them on adds nothing to an order without a sync.
+  const full = setupOf([RED, HILBERT, BLUE], ELECTRIC);
+  const setup = { ...full, builds: full.builds.map((build) => ({ ...build, luckySkillId: null, selectedGridCellIds: build.selectedGridCellIds.filter((id) => !headStart.includes(id)) })) as unknown as Builds };
+  const options = { maxActions: 5, beamWidth: 9, starts: 2, tries: 200 }, firstSync = (steps: readonly RotationStep[]) => steps.findIndex((step) => step.action.kind === 'sync');
+  const alone = searchRotation(startSession(setup), options), found = searchRotationAndGrids(setup, { ...options, rounds: 2, gridTries: 40, rankCells: false });
+  assert.deepEqual([firstSync(alone.steps), firstSync(found.steps)], [-1, 2]);
+  assert.deepEqual(found.builds[0].selectedGridCellIds.filter((id) => headStart.includes(id)).sort(), headStart);
+  assert.ok(found.total > 2 * alone.total, `${found.total} ${alone.total}`);
 });
 
 test('trying third pairs: weak teams are dropped after a short look, and nobody ends below it', () => {

@@ -98,3 +98,10 @@ test('a passive that says more than what is read stays unsupported', () => {
   assert.deepEqual(read('Rock Zone Extension 3', EXTENSION), ['field-duration-extension']);
   assert.deepEqual(read('1st Hit: Rock Zone & Extension 3', `Turns the field of play’s zone into a Rock Zone the first time the user’s attack move is successful each battle. ${EXTENSION}`), ['unsupported']);
 });
+
+test('the same team passive on two pairs counts once, different ones for the same theme add up', () => {
+  const ARC_BLUE = '10021910000', ARC_ETHAN = '10112900000', ANNI_BLUE = '10021400000', RED = pairs.find((pair) => pair.trackerPairId === '084|0025|2')!.id;
+  const boosts = (ids: string[], theme: string) => damageOf(start(ids, { weakness: 10 }), 'Almighty Air Slash').text.match(new RegExp(`${theme} team scaling \\+\\d+%`, 'g'));
+  assert.deepEqual(boosts([ARC_BLUE, ARC_ETHAN, LACEY], 'Flying'), ['Flying team scaling +20%'], 'Sky Myth');
+  assert.equal(boosts([ARC_BLUE, ANNI_BLUE, RED], 'Kanto')!.length, 2, "Kanto's Wings of Mercy and Another Kanto Origin");
+});

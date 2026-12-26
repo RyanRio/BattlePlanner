@@ -125,6 +125,8 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
   const personalMechanics = decodePassiveIds(passiveIds).filter((effect) => effect.kind !== 'team-scaled-damage-boost'
     && !(effect.kind === 'damage-boost' && effect.target === 'all-allies') && !isTeamSpecModifier(effect));
   const teamBuilds = [scenario.focal, ...scenario.partners];
+  // Two pairs with the same Flag Bearer, Pride, Spirit, Teamwork or Myth: it counts once (user-confirmed). Other names add up.
+  const teamPassivesSeen = new Set<number>();
   const teamWideMechanics = teamBuilds.flatMap((build) => {
     const gridPassiveIds = activeGridCells(build.pair, build.selectedGridCellIds, build.moveLevel)
       .flatMap((cell) => {
@@ -134,7 +136,11 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
           || (build === scenario.focal && effect?.kind === 'additional-move-effect' && effect.moveId === rawMove.id) ? [effect.passiveSkillId] : [];
       });
     return [...build.pair.passiveSkillIds, ...gridPassiveIds, ...superawakeningBonuses(build).passiveSkillIds]
-      .flatMap((id) => mechanics.passives.get(id) ?? []);
+      .flatMap((id) => {
+        const again = teamPassivesSeen.has(id);
+        teamPassivesSeen.add(id);
+        return (mechanics.passives.get(id) ?? []).filter((effect) => !again || effect.kind !== 'team-scaled-damage-boost');
+      });
   }).filter(effect => effect.kind === 'team-scaled-damage-boost'
     || (effect.kind === 'damage-boost' && effect.target === 'all-allies') || isTeamSpecModifier(effect));
   const passiveMechanics: TypedMechanic[] = [...personalMechanics, ...teamWideMechanics];

@@ -6,7 +6,7 @@ import type { PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { startSession, type BattleSession, type Builds, type SessionSetup } from '../engine/battle-session.js';
-import { connectedGridCells, gridEnergyLimit } from '../engine/grid.js';
+import { connectedGridCells, gridEnergyLimit, isFreeCell, LEARNED_MOVES } from '../engine/grid.js';
 import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions, type RotationStep } from './rotation-search.js';
 
 export interface RotationBuildOptions extends RotationSearchOptions {
@@ -32,20 +32,20 @@ const REPEATS = 6;
 const sum = (list: readonly number[]) => list.reduce((total, value) => total + value, 0);
 const isCentral = (cell: Cell) => Math.max(Math.abs(cell.x), Math.abs(cell.y), Math.abs(cell.z)) <= 1;
 
-/** Selected cells that cost energy; free ones turn on by themselves. */
+/** The selected cells that are a choice; free ones turn on by themselves. */
 const paidCells = (pair: StructuredPair, cellIds: readonly number[]) => {
-  const free = new Set(pair.grid.filter((cell) => cell.energyCost === 0).map((cell) => cell.cellId));
+  const free = new Set(pair.grid.filter(isFreeCell).map((cell) => cell.cellId));
   return cellIds.filter((id) => !free.has(id));
 };
 
 /**
- * The selection with one cell turned off, or on with the shortest way to it. Whatever then no longer fits the energy or lost its
- * connection goes too, picked at random. Null when nothing changes.
+ * The selection with one cell turned off, or on with the shortest way to it. Whatever then is over the energy or over the learned moves,
+ * or lost its connection, goes too, picked at random. Null when nothing changes.
  */
 export function changeGrid(pair: StructuredPair, selected: readonly number[], moveLevel: MoveLevel, random: () => number): number[] | null {
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)]!;
   const usable = pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel);
-  const paid = usable.filter((cell) => cell.energyCost > 0);
+  const paid = usable.filter((cell) => !isFreeCell(cell));
   if (!paid.length) return null;
   const byId = new Map(pair.grid.map((cell) => [cell.cellId, cell]));
   const connected = (ids: readonly number[]) => { const on = connectedGridCells(pair, ids, moveLevel); return ids.filter((id) => on.has(id)); };
@@ -63,10 +63,11 @@ export function changeGrid(pair: StructuredPair, selected: readonly number[], mo
   }
   if (!end) return null;
   const way: number[] = [];
-  for (let cell: Cell | null = end; cell; cell = cameFrom.get(cell) ?? null) if (cell.energyCost > 0 && !selected.includes(cell.cellId)) way.push(cell.cellId);
+  for (let cell: Cell | null = end; cell; cell = cameFrom.get(cell) ?? null) if (!isFreeCell(cell) && !selected.includes(cell.cellId)) way.push(cell.cellId);
   let next = [...selected, ...way];
   const energy = (ids: readonly number[]) => ids.reduce((sum, id) => sum + byId.get(id)!.energyCost, 0);
-  while (energy(next) > gridEnergyLimit(moveLevel)) {
+  const learned = (ids: readonly number[]) => ids.filter((id) => byId.get(id)!.learnsMoveId !== undefined).length;
+  while (energy(next) > gridEnergyLimit(moveLevel) || learned(next) > LEARNED_MOVES) {
     const without = next.filter((id) => !way.includes(id)).map((id) => connected(next.filter((other) => other !== id))).filter((ids) => way.every((id) => ids.includes(id)));
     if (!without.length) return null;
     next = pick(without);

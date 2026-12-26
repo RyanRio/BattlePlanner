@@ -1,7 +1,7 @@
 import type { AttackEvaluation, AttackScenario, PairBuildSelection } from '../domain/scenario.js';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
-import { connectedGridCells, gridEnergyLimit } from './grid.js';
+import { connectedGridCells, gridEnergyLimit, isFreeCell } from './grid.js';
 
 export interface GridOptimizationOptions {
   energyLimit?: number;
@@ -96,8 +96,8 @@ const MAX_TARGET_CELLS = 9;
  */
 export function optimizeGridForScore(pair: StructuredPair, moveLevel: PairBuildSelection['moveLevel'], score: (selection: number[]) => number,
   energyLimit = gridEnergyLimit(moveLevel)): { selection: number[]; energy: number; score: number } {
-  const cells = pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel);
-  const free = cells.map((cell) => cell.energyCost === 0);
+  const cells = pair.grid.filter((cell) => cell.requiredMoveLevel <= moveLevel && cell.learnsMoveId === undefined);
+  const free = cells.map(isFreeCell);
   // Free cells away from the center (Red (1996), Arc Suits, …) only turn on once a path of other cells reaches them.
   const always = connectedGridCells(pair, [], moveLevel);
   const start = cells.map((cell) => always.has(cell.cellId));

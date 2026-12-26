@@ -99,6 +99,8 @@ export function normalizeStructuredPairs(
   const teamSkillRows = asRecords(dataset, 'TeamSkill');
   const teamSkillTags = asNames(dataset, 'team_skill_tag');
   const monsterNames = asNames(dataset, 'monster_name');
+  // Ability type 11 teaches a move.
+  const taughtMoves = new Map(asRecords(dataset, 'Ability').filter((row) => Number(row.type) === 11).map((row) => [String(row.abilityId), Number(row.moveId)]));
   const superawakenings = new Map(asRecords(dataset, 'TrainerSpecialAwaking').map((row) => [String(row.trainerId), Number(row.passiveSkillId)]));
   const childPassives = new Map(asRecords(dataset, 'PassiveSkillChild').map((row) => [Number(row.passiveSkillId), numericArray(row.passiveSkillChildIds)]));
 
@@ -137,8 +139,11 @@ export function normalizeStructuredPairs(
         cellId: savedCellId(panel.cellId), abilityId: String(panel.abilityId),
         energyCost: Number(panel.energyCost), orbCost: Number(panel.orbCost), requiredMoveLevel: Math.max(1, ...levels),
         x: Number(panel.x), y: Number(panel.y), z: Number(panel.z),
+        ...(taughtMoves.has(String(panel.abilityId)) ? { learnsMoveId: taughtMoves.get(String(panel.abilityId))! } : {}),
       };
     });
+    const learnableMoves = [...new Set(grid.flatMap((cell) => cell.learnsMoveId ?? []))].map((id) => mapMove(id, dataset))
+      .filter((move): move is StructuredMove => move !== null);
     return [{
       schemaVersion: 2,
       id: trainerId,
@@ -166,6 +171,7 @@ export function normalizeStructuredPairs(
         rawProgression: progression,
       },
       moves: moveIds.map((id) => mapMove(id, dataset)).filter((move): move is StructuredMove => move !== null),
+      ...(learnableMoves.length ? { learnableMoves } : {}),
       syncMove: mapMove(Number(monster.syncMoveId), dataset),
       passiveSkillIds: [1, 2, 3, 4, 5].map((index) => Number(trainer[`passive${index}Id`] ?? 0)).filter(Boolean),
       teamSkillIds,

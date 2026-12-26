@@ -1767,10 +1767,15 @@ export function runFormChangedTriggers(state: PlannerBattleState, formsBefore: R
       // "The first time the user enters a battle" on a passive only the new form has means entering as that form: the pair
       // is never in it at the start (Terapagos Stellar Form, some Megas).
       const had = new Set((previous.get(pairId) ?? []).flatMap((m) => m.kind === 'spec-rule' ? [m.family] : []));
+      // Mega Evolution also counts as entering the battle again for passives that say "when it enters a battle" without "the first time":
+      // Arc Suit Diantha's countdown drops from 9 to 6 and her Supreme Entry comes back (seen twice in youtu.be/g_ydCBXa6zU).
+      const kind = tera.has(pairId) ? 'tera' : formKindOf(union, pairId, state.pairStates[pairId]!.form ?? '');
+      const again = kind === 'mega';
+      if (again) for (const mechanic of now) if (mechanic.kind === 'entry-super-effective-next')
+        applyEffect(state, { kind: 'grant-super-effective-up-next', target: { pairId } }, pairId);
       runSpecTriggers(state, { kind: 'entry' }, new Map([[pairId, now.filter((m) => m.kind === 'spec-rule' && m.rule.kind === 'trigger'
-        && m.rule.on.kind === 'entry' && !had.has(m.family))]]), opponents, extendField, choices);
-      runSpecTriggers(state, { kind: 'form-changed', pairId,
-        formKind: tera.has(pairId) ? 'tera' : formKindOf(union, pairId, state.pairStates[pairId]!.form ?? '') },
+        && m.rule.on.kind === 'entry' && (!had.has(m.family) || again && !m.rule.limit))]]), opponents, extendField, choices);
+      runSpecTriggers(state, { kind: 'form-changed', pairId, formKind: kind },
         new Map([...active].map(([id, list]) => [id, id === pairId ? [...list, ...carried] : list])), opponents, extendField, choices);
     }
   }

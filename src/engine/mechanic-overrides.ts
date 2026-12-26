@@ -7,6 +7,9 @@ export interface MechanicOverrideDocument {
   passives: Record<string, TypedMechanic[]>;
 }
 
+/** The one effect on the allied field that a passive can put up. */
+const isGaugeAcceleration = (field: Record<string, unknown>) => field.kind === 'effect' && field.id === 'Move Gauge Acceleration';
+
 const KINDS = new Set<TypedMechanic['kind']>([
   'ignored-healing',
   'ignored-passive',
@@ -200,7 +203,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'entry-field') {
       const m = mechanic as Record<string, unknown>;
       const field = m.field as Record<string, unknown> | undefined;
-      if (!field || !['weather', 'terrain', 'zone', 'circle'].includes(String(field.kind))
+      if (!field || !(['weather', 'terrain', 'zone', 'circle'].includes(String(field.kind)) || isGaugeAcceleration(field))
         || typeof field.id !== 'string' || !field.id.trim()
         || typeof m.extensionSeconds !== 'number' || !Number.isFinite(m.extensionSeconds) || m.extensionSeconds < 0
         || Object.keys(m).some(key => !['kind', 'field', 'extensionSeconds'].includes(key))
@@ -223,7 +226,7 @@ export function parseMechanicList(value: string): TypedMechanic[] {
     if (mechanic.kind === 'first-sync-field') {
       const m = mechanic as Record<string, unknown>;
       const field = m.field as Record<string, unknown> | undefined;
-      if (m.usesPerBattle !== 1 || !field || field.kind !== 'zone' || (field.id !== 'Rock Zone' && field.id !== 'Poison Zone' && field.id !== 'Dragon Zone')
+      if (m.usesPerBattle !== 1 || !field || !(isGaugeAcceleration(field) || field.kind === 'zone' && (field.id === 'Rock Zone' || field.id === 'Poison Zone' || field.id === 'Dragon Zone'))
         || Object.keys(m).some(key => !['kind', 'field', 'usesPerBattle'].includes(key))
         || Object.keys(field).some(key => !['kind', 'id'].includes(key))) {
         throw new Error(`Mechanic ${index + 1} has invalid first sync field parameters.`);

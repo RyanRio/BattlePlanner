@@ -1,0 +1,68 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "263710875d941abc",
+  "passives": [
+    {
+      "id": 99017001,
+      "name": "The Will to Protect",
+      "text": "Applies Unova Circle (Defensive) to the allied field of play the first time the user enters a battle each battle. Powers up the moves and sync moves of all allied sync pairs when Unova Circle (Defensive) applies to the allied field of play. Applies the Free Move Next effect to the user when its attack move is successful while Unova Circle (Defensive) applies to the allied field of play."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Applies Unova Circle (Defensive) to the allied field of play the first time the user enters a battle each battle.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "entry"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "apply-field",
+            "field": "circle",
+            "id": "Unova Circle (Defensive)"
+          }
+        ],
+        "limit": {
+          "perBattle": 1
+        }
+      }
+    },
+    {
+      "quote": "Powers up the moves and sync moves of all allied sync pairs when Unova Circle (Defensive) applies to the allied field of play.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [
+          {
+            "kind": "allied-circle",
+            "circle": "Unova Circle (Defensive)"
+          }
+        ],
+        "modifier": {
+          "kind": "damage-boost",
+          "scope": "all",
+          "amount": {
+            "source": "pomatools",
+            "ref": "pomatools.site app bundle, passive 99017001: PowerBoost All 0.2 while Unova Circle (Defensive), whole team; read 2026-12-26, not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    },
+    {
+      "quote": "Applies the Free Move Next effect to the user when its attack move is successful while Unova Circle (Defensive) applies to the allied field of play.",
+      "ignored": {
+        "category": "move-gauge",
+        "reason": "Only affects the move gauge; ignored by simulation policy."
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-26"
+  }
+}

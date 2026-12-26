@@ -187,6 +187,8 @@ export interface PlannerAction {
   actorPairId: string;
   kind: 'move' | 'trainer-move' | 'sync' | 'max';
   gaugeCost: number;
+  /** Slots it needs less while the user is in its Mega form (`mega`) or this terrain or zone is active. */
+  gaugeCut?: { slots: number; while: string } | undefined;
   successful?: boolean;
   selectedOutcomeIds?: string[];
   variableGauge?: {

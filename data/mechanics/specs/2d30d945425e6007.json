@@ -1,0 +1,58 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "2d30d945425e6007",
+  "passives": [
+    {
+      "id": 99049101,
+      "name": "Sword Clad in Hatred and Snow",
+      "text": "Increases the amount of damage an opponent takes from physical attack moves, physical sync moves, and physical max moves. Lowers the Defense of all opposing sync pairs by four stat ranks when the user Sync Terastallizes."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Increases the amount of damage an opponent takes from physical attack moves, physical sync moves, and physical max moves.",
+      "rule": {
+        "kind": "modifier",
+        "holder": "all-allies",
+        "while": [],
+        "modifier": {
+          "kind": "opponent-damage-taken",
+          "category": "physical",
+          "amount": {
+            "source": "pomatools",
+            "ref": "pomatools.site app bundle, passive 99049101: physical damage of the whole team x1.2, its own factor; read 2026-12-26, not checked in game",
+            "value": 0.2
+          }
+        }
+      }
+    },
+    {
+      "quote": "Lowers the Defense of all opposing sync pairs by four stat ranks when the user Sync Terastallizes.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "form-changed",
+          "to": "tera"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "lower-opponent-stat",
+            "stat": "defense",
+            "ranks": {
+              "source": "text",
+              "fromText": 0
+            },
+            "target": "all-opponents"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "claude-opus-5-6",
+    "createdAt": "2026-12-26"
+  }
+}

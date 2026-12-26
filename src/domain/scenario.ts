@@ -142,6 +142,8 @@ export interface AttackState {
   moveGaugeUsed?: number;
   /** MP snapshot before damage, indexed by the resource move's name. */
   moveUsesByName?: Record<string, number>;
+  /** How often the user has used this move this battle, before this use. */
+  moveUses?: number;
   targetMoveBreaks?: Partial<Record<'physical' | 'special', number>>;
   physicalDamageReduction?: boolean;
   specialDamageReduction?: boolean;

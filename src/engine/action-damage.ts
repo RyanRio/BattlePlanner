@@ -171,6 +171,7 @@ export function evaluateActionDamage(
     enemy: { ...enemyWithBattleRanks(context.enemy, before, context.targetId), typeRebuffRanks: before.opponentRebuffRanks?.[context.targetId ?? 'enemy']
       ?? context.enemy.typeRebuffRanks },
     state: {
+      moveUses: pairState?.actionUses[moveId] ?? 0,
       moveUsesByName: Object.fromEntries(limitedMoves(focal)
         .map(candidate => [candidate.moveName ?? candidate.label,
           pairState?.remainingUses[candidate.id.split('@')[0]!] ?? candidate.maximumUses!])),

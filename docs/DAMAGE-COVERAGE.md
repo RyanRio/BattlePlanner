@@ -23,7 +23,7 @@ Ranking of boss effects and pair passives by how much they change damage and how
 
 What is left, by reason:
 
-- **No text in the data**: 13086401, 13086501, 17097701, 19063503, 19071503, 280301xx to 280309xx.
+- **No text in the data**: 17097701, 19063503, 19071503, 280301xx to 280309xx.
 - **Extra damage outside the damage formula**: Shared Nightmare, Extra Special Ghost Damage, 2 P-Moves: Doom Desire, Last Word.
 - **Amount not stated**: Power Flux (its Pomatools values look implausible for moves), Power Chain, Bulk Buster, "Raises the chance of …" without a rank,
   "Critical hits land more easily".

@@ -105,6 +105,7 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   opponent-targeted ones hit every opponent with no multi-target decay, self/ally-targeted ones apply their own effects
   to every ally — plus `syncMove` / `maxMove` hitting every opponent), `move-type-change` (self; "Normal-type moves become Psychic-type": every type check uses the new
   type, no power change; super-effectiveness is recomputed from the opponent weakness),
+  `opponent-damage-taken` (all-allies; category and amount: damage of that category × (1 + amount), its own factor),
   `rank-scaled-damage-boost` ("the more X is raised/lowered": ranks 0–6 in the direction × `perRank`, of the attacker or
   the target), `attack-gauge-cost` (slots) and `move-power-multiplier` (self, optional move ids; the two halves of "increases the amount of
   move gauge slots needed … and powers up moves"; compiled to the engine's own mechanics), `field-extension` (seconds added when that field is applied, damage fields included; compiled to the engine's

@@ -83,7 +83,7 @@ export type MechanicKind =
   | { kind: 'entry-self-stat'; stat: 'criticalRate' | 'specialAttack'; ranks: number }
   | { kind: 'first-status-self-stat'; stat: 'specialAttack'; ranks: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate'; ranks: number }
-  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' } | { kind: 'effect'; id: 'Move Gauge Acceleration' }; extensionSeconds: number }
+  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' } | { kind: 'effect'; id: 'Move Gauge Acceleration' | 'Physical Damage Reduction' | 'Special Damage Reduction' }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'move-success-self-stat'; stat: 'criticalRate'; ranks: number; moveId?: number }
   | { kind: 'field-triggered-next'; trigger?: 'ally-wtz'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }

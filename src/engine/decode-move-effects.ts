@@ -49,6 +49,7 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
   const text = readMoveText(move.description, targetPairId ? { pairId: targetPairId } : 'self');
   const own = moveTextRules(move, text, pairMoves), inForm = text.inForm && moveTextRules(move, text.inForm, pairMoves);
   const unread = [...text.unread, ...own.unread];
+  const gaugeCut = description.match(/(?:(has Mega Evolved), also )?decreases the amount of move gauge slots needed to use this move by (two|one)(?: when the (?:terrain|zone) is (?:an? )?(\w+ (?:Terrain|Zone)))?\./i);
   const requiresPriorActions = /Activation Condition:\s*When the user uses any move once/i.test(description) ? 1 : undefined;
   const fieldActivation = description.match(/Activation Condition:\s*When an? (\w+) Circle is applied/i);
   return {
@@ -70,6 +71,7 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
       // Shadow Force: "The user takes on a shadow presence" (Super Shadow reacts to it).
       ...(/takes on a shadow presence/i.test(description) ? ['ShadowPresence'] : [])],
     gaugeCost: move.gauge,
+    ...(gaugeCut && (gaugeCut[1] || gaugeCut[3]) ? { gaugeCut: { slots: gaugeCut[2]!.toLowerCase() === 'two' ? 2 : 1, while: gaugeCut[1] ? 'mega' : gaugeCut[3]! } } : {}),
     ...(text.variableGauge ? { variableGauge: text.variableGauge } : {}),
     ...(move.category === 'Physical' ? { damageCategory: 'physical' as const }
       : move.category === 'Special' ? { damageCategory: 'special' as const } : {}),

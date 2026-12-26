@@ -687,6 +687,11 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
   if (!passive.childIds.length && entryZone) return [{
     kind: 'entry-field', field: { kind: 'zone', id: /^Dragon$/i.test(entryZone[1]!) ? 'Dragon Zone' : /^Normal$/i.test(entryZone[1]!) ? 'Normal Zone' : 'Fairy Zone' }, extensionSeconds: 0,
   }];
+  // Move Gauge Acceleration readies Lacey's Love Dazzling Gleam and carries sync move boosts, so the two ways to have it early count.
+  const gaugeAcceleration = passive.description.trim().match(/^Applies the Move Gauge Acceleration effect to the allied field of play the first time the user(?: (enters a battle)|[\u2019']s sync move is used) each battle\.$/i);
+  if (!passive.childIds.length && gaugeAcceleration) return [gaugeAcceleration[1]
+    ? { kind: 'entry-field', field: { kind: 'effect', id: 'Move Gauge Acceleration' }, extensionSeconds: 0 }
+    : { kind: 'first-sync-field', field: { kind: 'effect', id: 'Move Gauge Acceleration' }, usesPerBattle: 1 }];
   // A near match or compound must not fall through to a partial clause decoder.
   if (/Turns the field of play[\u2019']s zone into a (Fairy|Normal) Zone/i.test(passive.description)) return [{
     kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,

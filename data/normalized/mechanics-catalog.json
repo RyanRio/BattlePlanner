@@ -1565,9 +1565,12 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "ignored-passive",
-          "category": "move-gauge",
-          "reason": "Standalone non-damage effect intentionally ignored by user policy; no simulated effect."
+          "kind": "entry-field",
+          "field": {
+            "kind": "effect",
+            "id": "Move Gauge Acceleration"
+          },
+          "extensionSeconds": 0
         }
       ]
     },
@@ -61766,9 +61769,12 @@
       "childIds": [],
       "mechanics": [
         {
-          "kind": "ignored-passive",
-          "category": "move-gauge",
-          "reason": "Standalone non-damage effect intentionally ignored by user policy; no simulated effect."
+          "kind": "first-sync-field",
+          "field": {
+            "kind": "effect",
+            "id": "Move Gauge Acceleration"
+          },
+          "usesPerBattle": 1
         }
       ]
     },

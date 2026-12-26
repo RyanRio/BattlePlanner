@@ -304,7 +304,8 @@ test('two early sync moves are found although they pay off late (Ryan, 2026-12-2
   const without = searchRotation(session, { ...options, openings: false }), found = searchRotation(session, options);
   const second = found.steps.flatMap((step, index) => (step.action.kind === 'sync' ? [index] : []))[1]!;
   assert.ok(second <= 6, `the second sync is action ${second + 1}`);
-  assert.ok(found.total > 1.03 * without.total, `${found.total} ${without.total}`);
+  // The gap was over 3% until Korrina's entry passive counted again on Mega Evolution, which helps the plain order more.
+  assert.ok(found.total > 1.015 * without.total, `${found.total} ${without.total}`);
 });
 
 test('trying third pairs: weak teams are dropped after a short look, and nobody ends below it', () => {

@@ -7,7 +7,7 @@ export function ignoredPassiveCategory(record: { description: string; childIds: 
   if (record.childIds.length) return undefined;
   const text = record.description.trim().replace(/\u2019/g, "'");
   if (!text || /\b(?:also|then|raises|lowers|powers|damage|Next|MP|Attack|Defense|Sp\.)\b/i.test(text)) return undefined;
-  if (/^(?:Quickly charges (?:the|the user's) move gauge (?:when|during) [^.]+|Charges the user's move gauge by (?:one|two|three|four|five|six|[1-6]) when [^.]+|Has a chance \(\d+%\) of charging the user's move gauge by (?:one|two|three|four|five|six|[1-6]) when [^.]+|Applies the Move Gauge Acceleration effect to the allied field of play (?:when|the first time) [^.]+)\.$/.test(text)
+  if (/^(?:Quickly charges (?:the|the user's) move gauge (?:when|during) [^.]+|Charges the user's move gauge by (?:one|two|three|four|five|six|[1-6]) when [^.]+|Has a chance \(\d+%\) of charging the user's move gauge by (?:one|two|three|four|five|six|[1-6]) when [^.]+|Applies the Move Gauge Acceleration effect to the allied field of play (?:when|the first time) (?!the user enters a battle each battle|the user's sync move is used each battle)[^.]+)\.$/.test(text)
     && !/\b(?:and|increases|reduces|grants)\b/i.test(text)) return 'move-gauge';
   const conditions = '(?:confused|poisoned|badly poisoned|paralyzed|burned|asleep|frozen|flinching|trapped)';
   if (new RegExp(`^Prevents the user from (?:becoming|being|getting|falling) ${conditions}(?: or ${conditions})?\\.$`).test(text)

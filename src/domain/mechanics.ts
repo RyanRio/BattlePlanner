@@ -50,7 +50,7 @@ export type MechanicKind =
   | { kind: 'max-move-field'; field: { kind: 'zone'; id: 'Dark Zone' } }
   | { kind: 'attack-move-gauge-cost-add'; amount: number; moveIds?: number[] }
   | { kind: 'move-power-multiplier'; multiplier: number; moveIds?: number[] }
-  | { kind: 'first-sync-field'; field: { kind: 'zone'; id: 'Rock Zone' | 'Poison Zone' | 'Dragon Zone' }; usesPerBattle: 1 }
+  | { kind: 'first-sync-field'; field: { kind: 'zone'; id: 'Rock Zone' | 'Poison Zone' | 'Dragon Zone' } | { kind: 'effect'; id: 'Move Gauge Acceleration' }; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'target-weakness'; ranks: -1; usesPerBattle: 1 }
   | { kind: 'first-attack-target-rebuff'; target: 'attack-target'; type: 'fixed'; typeId: number; ranks: -1; usesPerBattle: 1 }
   | { kind: 'first-attack-field'; field: { kind: 'zone'; id: string; variant?: 'ex' } | { kind: 'circle'; id: 'Sinnoh Circle (Special)' }; usesPerBattle: 1 }
@@ -83,7 +83,7 @@ export type MechanicKind =
   | { kind: 'entry-self-stat'; stat: 'criticalRate' | 'specialAttack'; ranks: number }
   | { kind: 'first-status-self-stat'; stat: 'specialAttack'; ranks: number; usesPerBattle: 1; moveId?: number }
   | { kind: 'entry-team-stat'; stat: 'attack' | 'specialAttack' | 'defense' | 'specialDefense' | 'speed' | 'criticalRate'; ranks: number }
-  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' }; extensionSeconds: number }
+  | { kind: 'entry-field'; field: { kind: 'weather' | 'terrain' | 'zone' | 'circle'; id: string; variant?: 'ex' } | { kind: 'effect'; id: 'Move Gauge Acceleration' }; extensionSeconds: number }
   | { kind: 'move-success-team-stat'; stat: 'attack' | 'specialAttack' | 'speed' | 'criticalRate'; ranks: number }
   | { kind: 'move-success-self-stat'; stat: 'criticalRate'; ranks: number; moveId?: number }
   | { kind: 'field-triggered-next'; trigger?: 'ally-wtz'; field: string; next: 'physical' | 'special' | 'sync'; ranks: number; target: 'all-allies' }

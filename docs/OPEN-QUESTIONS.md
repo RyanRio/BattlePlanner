@@ -64,6 +64,10 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
 
+## Move Gauge Acceleration
+
+- Quick Tempo and Catalyst: Move Gauge Acceleration never runs out here. It only decides whether Love Dazzling Gleam can be used, not how fast the gauge fills.
+
 ## Data/provider questions
 
 - Can Brybry provide a stable structured export and permission for automated use?

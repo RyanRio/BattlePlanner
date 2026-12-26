@@ -53,6 +53,8 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - "If the remaining MP for the user's Sunny Day is one or more …, reduces those MP by one and …" needs MP left and uses it on every use of the move.
 - "Raises the chance of …" without an amount (Selene & Nihilego, May & Latias, Brendan & Latios, Emmet & Eelektross) stays unread: by how much is
   not stated.
+- "The more the user's sync buff is raised, the more its sync move countdown is reduced (maximum nine)" (Anniversary 2026 Blue & Dragonite's
+  Unrivaled Giga Impact): one per sync buff, on the first use each battle. The text gives only the maximum. Read December 26, 2026.
 - "The smaller the user's HP / the more the target's stats are lowered, the more it reduces the countdown (up to four)": the steps in between are
   not stated, so these stay unread.
 

@@ -158,6 +158,8 @@ export type BattleEffect =
   | { kind: 'apply-field'; field: TimedField }
   /** The effect once per two ranks the user's stat is raised or lowered, up to `max` times (see scaledTimes in battle-state.ts). */
   | { kind: 'per-stat-rank'; stat: RankStat; direction: 'raised' | 'lowered'; max: number; effect: Extract<BattleEffect, { kind: 'reduce-sync-countdown' | 'grant-next' }> }
+  /** "The more the user's sync buff is raised, the more its sync move countdown is reduced": one per sync buff, up to `max`. */
+  | { kind: 'reduce-sync-countdown-per-sync-buff'; max: number }
   /** "Removes all of the user's Defense increases": raised ranks go back to 0, lowered ones stay. */
   | { kind: 'remove-stat-raises'; stats: RankStat[] }
   /** "Removes all of the user's Sync Move ↑ Next effect ranks." */

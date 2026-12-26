@@ -30,7 +30,7 @@ What is left, by reason:
 - **Needs a new building block**: Double Drop, Postwick Perseverance, Ripple Effect with a chance, Unfortunate Strike and Strike: Stat ↑ (per-hit
   random picks), Expand Reach after a sync, S-Move: Team Stat ↑ Flip, Stat ↓ Reflection, Cinderace's swap after a max move, Darmanitan's form
   changes, Berry use when hit (Greedent, Mabosstiff).
-- **Move texts**: effects scaled by remaining HP, sync buff, enemy stat drops or move level; Shell Side Arm's category change; Meteor Beam's raise
+- **Move texts**: effects scaled by remaining HP, enemy stat drops or move level; Shell Side Arm's category change; Meteor Beam's raise
   while getting ready; anything about the enemy's sync buff.
 
 ## Boss side

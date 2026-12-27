@@ -242,6 +242,22 @@ test('searching the grids too beats the order search alone, and the order replay
   assert.ok(Math.abs(orderValue(startSession({ ...setup, builds: found.builds }), found.steps.map((step) => step.action), options) - found.total) < 1);
 });
 
+test('the same three pairs get the same result in whatever order the team is given', () => {
+  const orders = [[BALL_GUY, KIERAN, RED], [RED, BALL_GUY, KIERAN], [KIERAN, RED, BALL_GUY]], options = { maxActions: 5, beamWidth: 4, starts: 2, tries: 150 };
+  const found = orders.map((team) => searchRotation(start(team, GRASS), options));
+  const withGrids = orders.map((team) => searchRotationAndGrids(setupOf(team, GRASS), { ...options, rounds: 1, gridTries: 30, rankCells: false }));
+  for (const results of [found, withGrids]) for (const result of results) {
+    assert.deepEqual(result.steps.map(({ action }) => [action.id, action.targetPairId]), results[0]!.steps.map(({ action }) => [action.id, action.targetPairId]));
+    assert.equal(Math.round(result.total), Math.round(results[0]!.total));
+  }
+  const gridsOf = (builds: Builds) => Object.fromEntries(builds.map((build) => [build.pair.trackerPairId, build.selectedGridCellIds]));
+  withGrids.forEach(({ builds, session }, index) => {
+    assert.deepEqual(builds.map((build) => build.pair.trackerPairId), orders[index], 'the builds stay in the order of the team');
+    assert.deepEqual(session.builds.map((build) => build.pair.trackerPairId), orders[index]);
+    assert.deepEqual(gridsOf(builds), gridsOf(withGrids[0]!.builds));
+  });
+});
+
 test('grid cells that bring the sync move sooner are tried with an order of their own', () => {
   const red = pairs.find((p) => p.trackerPairId === RED)!, juliana = pairs.find((p) => p.trackerPairId === JULIANA)!;
   const base = Math.floor(red.grid[0]!.cellId / 1000) * 1000, headStart = [base + 80, base + 81];
@@ -279,8 +295,10 @@ test('a free cell that needs a neighbour can be turned on, and energy the order 
 test('lucky skills are tried on the pairs that don\'t deal the damage, and only when the search may', () => {
   const HEAD_START = 15010101, full = setupOf([RED, HILBERT, BLUE], ELECTRIC);
   const setup = { ...full, builds: full.builds.map((build) => ({ ...build, luckySkillId: null })) as unknown as Builds };
-  const options = { maxActions: 4, beamWidth: 6, starts: 1, tries: 100, rounds: 2, gridTries: 30, rankCells: false };
-  const own = searchRotationAndGrids(setup, options), found = searchRotationAndGrids(setup, { ...options, luckySkills: [HEAD_START] });
+  // One quick search can end below another by chance, so the best of two, as the finder does.
+  const options = { maxActions: 4, beamWidth: 6, starts: 1, tries: 400, rounds: 3, gridTries: 100, rankCells: false };
+  const best = (more: object) => [1, 2].map((seed) => searchRotationAndGrids(setup, { ...options, ...more, seed })).reduce((a, b) => (b.total > a.total ? b : a));
+  const own = best({}), found = best({ luckySkills: [HEAD_START] });
   assert.deepEqual(own.builds.map((build) => build.luckySkillId), [null, null, null]);
   assert.ok(found.builds.some((build) => build.luckySkillId === HEAD_START));
   assert.ok(found.total > own.total, `${found.total} ${own.total}`);

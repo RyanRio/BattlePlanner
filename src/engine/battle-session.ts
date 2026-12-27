@@ -135,10 +135,13 @@ export function selectedEnemy(s: BattleSession): SessionEnemy {
 }
 export const enemyLabel = (s: BattleSession, id: string) => s.enemies.find((e) => e.id === id)?.label ?? id;
 
-/** Every enemy on the field as an attack target; enemies outside `hitIds` were not hit by this action. */
-export function enemyContexts(s: BattleSession, hitIds?: readonly string[]) {
+/** Every enemy on the field as an attack target; enemies outside `hitIds` were not hit by this action. `outcomes` = what the action's move does to them. */
+export function enemyContexts(s: BattleSession, hitIds?: readonly string[], outcomes: readonly OutcomeOption[] = []) {
+  const upgrades = outcomes.length > 0 && upgradesPoison(s.mechanicsByPair);
+  const inflictedOn = (id: string) => outcomes.flatMap((o) => o.apply?.kind !== 'enemy-condition' || (o.enemyId ?? selectedEnemy(s).id) !== id ? []
+    : [upgrades && o.apply.condition === 'Poisoned' ? 'Badly Poisoned' : o.apply.condition]);
   return aliveEnemies(s).map((enemy) => ({ targetId: enemy.id, weaknessTypeId: s.context.weaknessTypeId, typeRebuffRanks: enemy.typeRebuffRanks,
-    statRanks: enemyStatRanks(enemy), conditions: enemy.conditions, ...enemyImmunities(enemy), ...(hitIds && !hitIds.includes(enemy.id) ? { successful: false } : {}) }));
+    statRanks: enemyStatRanks(enemy), conditions: enemy.conditions, inflicted: inflictedOn(enemy.id), ...enemyImmunities(enemy), ...(hitIds && !hitIds.includes(enemy.id) ? { successful: false } : {}) }));
 }
 /** Pull each enemy's ranks, rebuffs and conditions from battle state (spec effects write there). Mutates s. */
 function syncEnemies(s: BattleSession): void {
@@ -263,7 +266,6 @@ export function mechanicsForAction({ battle, mechanicsByPair }: BattleSession, a
 /** Preview an action: damage, the enemies it reaches, and every outcome to confirm (move effects, passive choices). */
 export function previewAction(s: BattleSession, action: PlannerAction): ActionPreview {
   const { across, damage, hitIds } = damagePreview(s, s.battle, action);
-  const dry = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds));
   // The passives the engine reads for this action: those of the user's form, after a swap just before the move.
   const mechanicsByPair = mechanicsForAction(s, action);
   // Move effects land on each hit enemy separately (each target has its own roll), unless a passive spreads them to
@@ -299,11 +301,13 @@ export function previewAction(s: BattleSession, action: PlannerAction): ActionPr
     if (outcome.apply.kind !== 'enemy-stat') return true;
     return !enemy.statDropImmunities?.includes(outcome.apply.key.replace(/Rank$/, '') as RankStat);
   };
-  // Passive chance procs and random picks: applied by the engine only when ticked.
+  const landing = multiplied.filter(lands);
+  // Passive chance procs and random picks: applied by the engine only when ticked. Those that need a condition this move may leave are offered too.
+  const dry = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, hitIds, landing));
   const choices = (dry.specChoices ?? []).map((choice): OutcomeOption => ({ id: choice.id, optional: true,
     label: `${choice.id.startsWith('spec:') && !choice.id.includes(':move ') ? 'Passive ' : ''}${s.enemies.reduce((label, enemy) => label.replace(`(${enemy.id})`, `(${enemy.label})`), choice.label)}`,
     ...(choice.group ? { group: choice.group } : {}) }));
-  return { action, damage, across, hitIds, outcomes: [...multiplied.filter(lands), ...choices] };
+  return { action, damage, across, hitIds, outcomes: [...landing, ...choices] };
 }
 
 /** The outcomes ticked by default: every guaranteed one. */
@@ -320,9 +324,9 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
     range: [hit.rolls[0]!.damage, hit.rolls.at(-1)!.damage] }));
   const selected = new Set(pick.selected);
   const action = { ...preview.action, selectedOutcomeIds: [...selected] };
-  s.battle = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, preview.hitIds));
-  syncEnemies(s);
   const applied = preview.outcomes.filter((outcome) => !outcome.optional || selected.has(outcome.id));
+  s.battle = applyActionWithTeamTriggers(s.battle, action, s.mechanicsByPair, s.actions, enemyContexts(s, preview.hitIds, applied));
+  syncEnemies(s);
   for (const outcome of applied) {
     if (!outcome.apply) continue;
     const enemy = s.enemies.find((e) => e.id === outcome.enemyId) ?? selectedEnemy(s);

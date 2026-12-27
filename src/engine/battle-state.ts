@@ -753,6 +753,8 @@ export interface AttackTargetRebuffContext {
   successful?: boolean;
   statRanks?: Readonly<Partial<Record<import('../domain/mechanics.js').RankStat, number>>>;
   conditions?: readonly string[];
+  /** What this very move leaves on it. The game applies that before it checks passives such as "when its attack move is successful against a confused opponent". */
+  inflicted?: readonly string[];
   /** Stats that cannot be lowered and conditions this opponent cannot get (EnemyState). */
   statDropImmunities?: readonly import('../domain/mechanics.js').RankStat[];
   conditionImmunities?: readonly string[];
@@ -1269,7 +1271,7 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
  * targets to those with a listed condition), or null when a condition fails.
  */
 function specTriggerOpponents(state: PlannerBattleState, conditions: readonly TriggerCondition[], opponents: SpecOpponents,
-  ownerPairId: string, event?: SpecEvent, mechanicsByPair?: ReadonlyMap<string, readonly TypedMechanic[]>, ownerForm?: string): SpecOpponents | null {
+  ownerPairId: string, event?: SpecEvent, mechanicsByPair?: ReadonlyMap<string, readonly TypedMechanic[]>, ownerForm?: string, ownText = false): SpecOpponents | null {
   let result = opponents;
   const owner = state.pairStates[ownerPairId];
   for (const condition of conditions) {
@@ -1366,7 +1368,8 @@ function specTriggerOpponents(state: PlannerBattleState, conditions: readonly Tr
       continue;
     }
     // Conditions inflicted earlier in the battle (state) win over the caller's snapshot.
-    const hit = result.hit.filter((target) => (state.opponentConditions?.[target.targetId] ?? target.conditions ?? [])
+    // So do the conditions the move itself just left (user-confirmed), except for the move's own text, which looks at the battle before it.
+    const hit = result.hit.filter((target) => [...(state.opponentConditions?.[target.targetId] ?? target.conditions ?? []), ...(ownText ? [] : target.inflicted ?? [])]
       .some((c) => condition.conditions.includes(c.trim().toLowerCase())));
     if (!hit.length) return null;
     result = { ...result, hit };
@@ -1638,7 +1641,7 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     const onlyMove = mechanic.onlyMove;
     if (onlyMove !== undefined && !(event.kind === 'action' && event.action.actorPairId === ownerPairId && actionMoveId(event.action) === onlyMove)) continue;
     if (!specEventMatches(state, rule, event, ownerPairId, onlyMove !== undefined)) continue;
-    const reached = specTriggerOpponents(mechanic.moveText ? beforeText : state, rule.when, opponents, ownerPairId, event, mechanicsByPair, forms.get(ownerPairId));
+    const reached = specTriggerOpponents(mechanic.moveText ? beforeText : state, rule.when, opponents, ownerPairId, event, mechanicsByPair, forms.get(ownerPairId), Boolean(mechanic.moveText));
     if (!reached) continue;
     // The type the move has in this attack ("Normal-type moves become …", Techno Blast in the target's weakness type).
     if (rule.on.kind === 'move-used' && rule.on.moveType !== undefined && event.kind === 'action' && typeIdByName(rule.on.moveType)

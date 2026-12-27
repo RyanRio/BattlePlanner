@@ -707,6 +707,27 @@ test('HP threshold triggers fire when HP crosses down; Multistrike per-hit trigg
   assert.equal(run(attack({ multistrike: { min: 2, max: 5 }, selectedOutcomeIds: ['hits:10:4'] })).pairStates.owner!.syncMoveUpNext, 4);
 });
 
+test('per-hit triggers count every opponent hit; "is successful" triggers and effects on the target count once', () => {
+  const on = (perHit: boolean) => ({ kind: 'move-used' as const, by: 'self' as const, category: 'attack' as const, requiresSuccess: true, ...(perHit ? { perHit: true as const } : {}) });
+  const sync = { kind: 'grant-next' as const, next: 'sync' as const, ranks: { source: 'text' as const, value: 1 }, target: 'self' as const };
+  const drop = { kind: 'lower-opponent-stat' as const, stat: 'defense' as const, ranks: { source: 'text' as const, value: 1 }, target: 'attack-targets' as const };
+  const enemies = (hit: number) => ['a', 'b', 'c'].map((targetId, i) => ({ targetId, typeRebuffRanks: {}, statRanks: {}, conditions: [], ...(i < hit ? {} : { successful: false }) }));
+  const run = (mechanics: readonly TypedMechanic[], hit: number, extra: Partial<PlannerAction> = {}) => applyActionWithTeamTriggers({ ...initialBattleState(['owner']), enforceGauge: false },
+    { id: '10', label: 'm', actorPairId: 'owner', kind: 'move', gaugeCost: 0, effects: [], damageCategory: 'special', targetsOpponents: true, ...extra }, new Map([['owner', mechanics]]), [], enemies(hit));
+  const strike = compiled(oneClause('x.', { kind: 'trigger', on: on(true), when: [], effects: [sync] }), 7);
+  assert.deepEqual([1, 2, 3].map((hit) => run(strike, hit).pairStates.owner!.syncMoveUpNext), [1, 2, 3]);
+  assert.equal(run(strike, 3, { multistrike: { min: 2, max: 2 } }).pairStates.owner!.syncMoveUpNext, 6);
+  assert.equal(run(compiled(oneClause('x.', { kind: 'trigger', on: on(false), when: [], effects: [sync] }), 7), 3).pairStates.owner!.syncMoveUpNext, 1);
+  const lowered = run(compiled(oneClause('x.', { kind: 'trigger', on: on(true), when: [], effects: [drop] }), 7), 3).opponentStatRanks!;
+  assert.deepEqual(['a', 'b', 'c'].map((id) => lowered[id]?.defense), [-1, -1, -1]);
+  // A chance is rolled for each opponent, and the first one keeps its old id.
+  const lucky = compiled(oneClause('x.', { kind: 'trigger', on: on(true), when: [], chance: { source: 'text', value: 50 }, effects: [sync] }), 7);
+  const ids = run(lucky, 3).specChoices!.map((o) => o.id);
+  assert.equal(ids.length, 3);
+  assert.equal(ids[0], run(lucky, 1).specChoices![0]!.id);
+  assert.equal(run(lucky, 3, { selectedOutcomeIds: ids.slice(0, 2) }).pairStates.owner!.syncMoveUpNext, 2);
+});
+
 test('Multistrike hit ranges decode from every tagged move', async () => {
   const data = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
   const seen = new Map<string, string>();

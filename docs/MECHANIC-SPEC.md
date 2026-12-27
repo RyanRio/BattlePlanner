@@ -55,7 +55,8 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   `requiresSuccess`); `sync-used`; `next-rank-reached` (the owner's Physical/Special/Sync Next is at a rank or higher,
   checked after every action and on entry; needs a per-battle limit); `hp-at-or-below` (the owner's recorded HP crosses
   down to a percent; HP changes are explicit events, `applyHpChange`; "in a pinch" is 25%); `move-used` `moveType` (the move's own type), `effectTag` quick-move (data tag bit 2); `perHit` fires
-  once per hit of a Multistrike move (tag Continues; a "two to five" range is the user's pick, otherwise its minimum);
+  once per hit: per hit of a Multistrike move (tag Continues; a "two to five" range is the user's pick, otherwise its minimum), and per
+  opponent hit when the effect is for the user's side ("when its attack move hits", user-confirmed);
   `max-used`; `form-changed` (the owner just changed form, optional `to` kind: its new form's passives react);
   `move-mp-depleted` (moveId: the owner's move just used its last MP); `trainer-move-used` (optional `moveId`, e.g. Booster Energy); `hit-by-opponent-attack` (`by`: an
   opponent's damaging move, sync or max move hit that ally; opponent effects then reach the attacker via `attack-targets`);

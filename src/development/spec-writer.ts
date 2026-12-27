@@ -131,7 +131,7 @@ Correctness beats coverage: an honest gap is always better than a plausible gues
   critical hit / Ignores the target's Enduring effect" and "(The user's) moves never miss" are one self modifier
   bypass-target-protection listing what is ignored (user rule: never ignore these clauses).
 - "Only one Pokémon on the opponent's field" is the trigger condition opponents-on-field count 1. "For each hit" of a
-  Multistrike move is move-used perHit (the first clause, "when the user's attack move … hits", is the same trigger).
+  Multistrike move is move-used perHit (the first clause, "when the user's attack move … hits", is the same trigger; it also counts each opponent hit, user rule).
 - "When its HP drops to half or below" is the event hp-at-or-below 50.
 - "Restores one MP of the user's move the first time the remaining MP for that move is zero each battle" is
   move-mp-depleted without moveId, restore-mp used-move, limit perBattle 1 perMove. "Restores one MP of the user's

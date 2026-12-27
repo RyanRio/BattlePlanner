@@ -65,3 +65,9 @@ Confirmed by the user 2026-12-26: such a pair has four moves, the one it starts 
 Confirmed by the user 2026-12-26: when a pair Mega Evolves, its passives that say "when the user enters a battle" trigger again; those that say "the
 first time ... each battle" don't. Seen in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9 and her
 Supereffective Up Next is back; after her second sync neither happens.
+
+## A move's own condition counts for passives on the same hit
+
+Confirmed by the user 2026-12-27, checked in game: Arc Suit Blue's Sacred Hurricane confuses an opponent that wasn't confused, then his grid cell "Hit
+Inter Opp: Supereffective ↑ Next" sees an attack on a confused opponent and can proc. The calculator applies this to every passive that acts when an
+attack move is successful against an opponent with a condition; the others were not checked in game. The hit's own damage doesn't change.

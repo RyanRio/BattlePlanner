@@ -69,7 +69,7 @@ The authoritative list is the TypeScript in `src/domain/mechanic-spec.ts`; the v
   whose HP isn't recorded is at full HP), `buddy-move-mp-zero` (the owner's buddy move was used down
   to 0 MP), `team-sync-buff` (min/max sync buff ranks), `opponents-on-field` (count; the battle's target count), `opponents-hit` (sync-used only: 1, or every opponent on
   the field when the sync hits all — OpponentAll, EX strike, target-expansion), `move-mp-left` (moveId; unused moves are at their maximum,
-  recorded up front with `recordMoveMaximums`), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions;
+  recorded up front with `recordMoveMaximums`), `target-condition` (move-used only: a hit target has one of the listed statuses / interference conditions; those the move itself just left count too;
   `attack-targets` effects then reach only those targets).
 - **Modifier conditions**: the engine's `MechanicCondition` set (weather, terrain, zone, circle active, HP below full,
   HP in a pinch (at or below 25%), none of the target's stats raised,

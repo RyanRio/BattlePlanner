@@ -66,3 +66,26 @@ test('references round-trip, and ticket changes recalculate damage', () => {
   // Sync buff ×(1 + 0.5 × ranks) on all damage (docs/DAMAGE_ENGINE.md): 5 buffs = ×3.5, before rounding.
   assert.ok(Math.abs(fiveTickets.history[0]!.calculatedDamage / after.history[0]!.calculatedDamage - 3.5) < 0.1);
 });
+
+test('a condition the move leaves counts for passives that check it on the same hit, not for its damage', () => {
+  // User-confirmed 2026-12-27: Arc Suit Blue's Sacred Hurricane confuses first, then his grid sees an attack on a confused opponent.
+  const blue = pairs.find((p) => p.id === '10021910000')!;
+  const team = [{ pair: blue, moveLevel: 5, selectedGridCellIds: [1002191120, 1002191125], gear: { attack: 0, specialAttack: 0 } }, ...builds.slice(0, 2)] as Builds;
+  const fresh = (conditions: string[] = []) => startSession({ builds: team, lookup, enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions },
+    opponentCount: 3, weaknessTypeId: 10, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false });
+  const play = (session: ReturnType<typeof fresh>, id: string, tick: RegExp) => {
+    const preview = previewAction(session, session.actions.find((a) => a.actorPairId === blue.id && a.id === id)!);
+    const picked = preview.outcomes.filter((o) => o.optional && tick.test(o.label)).map((o) => o.id);
+    const after = commitAction(session, preview, { selected: [...defaultSelection(preview), ...picked] });
+    return { preview, picked, next: after.battle.pairStates[blue.id]!.superEffectiveUpNext, conditions: after.enemies.map((e) => e.conditions) };
+  };
+  const hurricane = play(fresh(), '6158', /Supereffective Next/);
+  assert.equal(hurricane.picked.length, 1);
+  assert.equal(hurricane.next, true);
+  assert.deepEqual(hurricane.conditions, [['Confused'], ['Confused'], ['Confused']]);
+  assert.equal(play(fresh(), '6158', /^$/).next, false, 'only when it procs');
+  assert.deepEqual(hurricane.preview.across!.total, play(fresh(['Confused']), '6158', /^$/).preview.across!.total);
+  // Air Slash's flinch is a chance: without it there is nothing for the cell to see.
+  assert.equal(play(fresh(), '403', /Supereffective Next/).next, false);
+  assert.equal(play(fresh(), '403', /Supereffective Next|Flinching/).next, true);
+});

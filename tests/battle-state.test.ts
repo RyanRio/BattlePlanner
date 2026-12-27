@@ -268,3 +268,16 @@ test('Buddy activation and first-use effects remain legal after MP restoration',
   assert.equal(state.syncCountdown, 3);
   assert.equal(state.pairStates[actor]?.typeRebuffRanks[5], 2);
 });
+
+test('a pair\'s weather replaces a boss\'s endless one, so it runs out (Sunny Day on No. 5 Blaine, seen in game)', () => {
+  const initial = initialBattleState(['a', 'b', 'c']);
+  for (const [kind, boss, own] of [['weather', 'Sun', 'sun'], ['zone', 'Ghost Zone', 'Fairy Zone'], ['terrain', 'Grassy Terrain', 'Electric Terrain']] as const) {
+    const endless = { ...initial, fields: [{ kind, id: boss, side: 'opponents' as const, remainingActions: null }] };
+    const state = applyAction(endless, { id: 'set', label: 'Set', actorPairId: 'a', kind: 'trainer-move', gaugeCost: 0,
+      effects: [{ kind: 'apply-field', field: { kind, id: own, side: 'allies', remainingActions: null } }] });
+    assert.deepEqual(state.fields.map(({ id, side }) => [id, side]), [[own, 'allies']]);
+    assert.equal(advanceBattleTime(endless, 300).fields.length, 1);
+    assert.equal(advanceBattleTime(state, 49).fields.length, 1);
+    assert.equal(advanceBattleTime(state, 50).fields.length, 0);
+  }
+});

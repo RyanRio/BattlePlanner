@@ -145,7 +145,7 @@ export function evaluateActionDamage(
   const partners = builds.filter((build) => build.pair.id !== focal.pair.id);
   if (partners.length !== 2) return null;
   const pairState = before.pairStates[focal.pair.id];
-  const weatherField = before.fields.find(field => field.kind === 'weather'
+  const weatherField = before.weatherWearsOff ? undefined : before.fields.find(field => field.kind === 'weather'
     && (field.remainingActions === null || field.remainingActions > 0)
     && (field.remainingDurationSeconds === undefined || field.remainingDurationSeconds > 0));
   const weatherIds = { sun: 'sun', sunny: 'sun', sunlight: 'sun', rain: 'rain', rainy: 'rain',

@@ -89,3 +89,17 @@ test('a condition the move leaves counts for passives that check it on the same 
   assert.equal(play(fresh(), '403', /Supereffective Next/).next, false);
   assert.equal(play(fresh(), '403', /Supereffective Next|Flinching/).next, true);
 });
+
+test('weather that is only there to wear off stays on the field, but no damage counts it', () => {
+  const pair = pairs.find((p) => p.syncMove && !p.forms && p.moves.some((m) => m.basePower > 0 && m.typeId === 2 && m.target === 'OpponentSingle'))!;
+  const team = [{ ...builds[0], pair }, ...builds.filter((b) => b.pair.id !== pair.id).slice(0, 2)] as Builds, fire = pair.moves.find((m) => m.basePower > 0 && m.typeId === 2 && m.target === 'OpponentSingle')!;
+  const deal = (sun: boolean, weatherWearsOff: boolean) => {
+    const session = startSession({ builds: team, lookup, enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] },
+      opponentCount: 1, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, weatherWearsOff,
+      initialFields: sun ? [{ kind: 'weather', id: 'Sun', side: 'opponents', remainingActions: null }] : [] });
+    const action = session.actions.find((a) => a.actorPairId === pair.id && a.id === String(fire.id))!, after = commitAction(session, previewAction(session, action), { selected: [] });
+    return { damage: after.history[0]!.calculatedDamage, weather: after.battle.fields.some((f) => f.kind === 'weather') };
+  };
+  assert.ok(deal(true, false).damage > deal(false, false).damage);
+  assert.deepEqual(deal(true, true), { damage: deal(false, false).damage, weather: true });
+});

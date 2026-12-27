@@ -89,6 +89,8 @@ export interface SessionSetup {
   moveGauge?: number;
   /** Fields active at the start (applied after entry passives; one per kind). */
   initialFields?: TimedField[];
+  /** Whatever weather there is, is meant to wear off: no damage counts it (PlannerBattleState.weatherWearsOff). */
+  weatherWearsOff?: boolean;
 }
 
 /** A move effect or passive choice the user can tick (or that is guaranteed) when committing an action. */
@@ -172,7 +174,8 @@ export function startSession(setup: SessionSetup): BattleSession {
   if (new Set(builds.map((build) => build.pair.id)).size !== 3) throw new Error('Choose three different sync pairs.');
   const mechanicsByPair = mechanicsByTeam(builds, setup.lookup);
   let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
-    opponentsOnField: setup.opponentCount, syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6 };
+    opponentsOnField: setup.opponentCount, syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6,
+    ...(setup.weatherWearsOff ? { weatherWearsOff: true as const } : {}) };
   builds.forEach((build, index) => Object.assign(battle.pairStates[build.pair.id]!, clone(setup.pairStarts?.[index] ?? {})));
   // Enemies share Def / Sp. Def / weakness; each has its own id, HP and state, and its own passives through enemyOverrides.
   let enemies: SessionEnemy[] = Array.from({ length: setup.opponentCount }, (_, index) => {

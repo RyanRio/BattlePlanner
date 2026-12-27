@@ -209,6 +209,8 @@ export interface PlannerAction {
   unreadText?: string[];
   /** A move that takes another one's place once that one has been used (Glorious Thunder: The Original Thunder's id). */
   replacesMoveId?: number;
+  /** The other side of it: once used, this move is gone for the rest of the battle, whatever gives MP back (The Original Thunder). */
+  makesWayOnceUsed?: boolean;
   /** In-battle forms the user must be in, or must not be in, to have this move. */
   onlyInForms?: string[];
   notInForms?: string[];

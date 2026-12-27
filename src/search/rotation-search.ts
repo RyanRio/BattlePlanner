@@ -235,7 +235,7 @@ function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: Planne
     if (!action.damageCategory || !allow(action)) continue;
     const state = s.battle.pairStates[action.actorPairId]!;
     if (action.onlyInForms && !action.onlyInForms.includes(state.form ?? '') || action.notInForms?.includes(state.form ?? '')) continue;
-    if (state.remainingUses[action.id.split('@')[0]!] === 0) continue;
+    if (state.remainingUses[action.id.split('@')[0]!] === 0 || action.makesWayOnceUsed && state.actionUses[action.id.split('@')[0]!]) continue;
     const waiting = action.kind === 'sync' ? 1 / (1 + s.battle.syncCountdown / 4) : moveActive(s, action) === true ? 1 : 0.6;
     hits.push(waiting * damageOf(s, damagePreview(s, s.battle, action)).reduce((sum, damage) => sum + damage, 0));
   }

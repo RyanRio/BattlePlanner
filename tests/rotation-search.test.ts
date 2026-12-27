@@ -115,6 +115,17 @@ test('a move that replaces another is only there after it, and a buddy move only
   assert.equal(moveActive(synced, move('Almighty Syrup Bomb')), true);
 });
 
+test('The Original Thunder is gone once used, even with MP given back, and only Glorious Thunder is left', () => {
+  const s = start([RED, HILBERT, BLUE], GRASS), named = (name: string) => s.actions.find((a) => a.label === name)!;
+  const original = named('The Original Thunder'), glorious = named('Glorious Thunder');
+  assert.deepEqual([hasMove(s.battle, original), hasMove(s.battle, glorious)], [true, false]);
+  const used = play(s, [[RED, 'I Better Go!'], [RED, 'The Original Thunder']]);
+  used.battle.pairStates[pairId(RED)]!.remainingUses[original.id] = 1;
+  assert.deepEqual([hasMove(used.battle, original), hasMove(used.battle, glorious)], [false, true]);
+  assert.equal(moveActive(used, original), false);
+  assert.throws(() => replay(used, [original]), /not available/);
+});
+
 test('an order that runs out of gauge before the last action still counts', () => {
   const s = start([RED, HILBERT, BLUE], ELECTRIC);
   const attacksOnly = (action: { damageCategory?: string | null; kind: string }) => Boolean(action.damageCategory) && action.kind !== 'sync';

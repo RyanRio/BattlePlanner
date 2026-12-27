@@ -336,6 +336,7 @@ export function hasMove(state: PlannerBattleState, action: PlannerAction): boole
   const pair = state.pairStates[action.actorPairId];
   if (action.onlyInForms && !action.onlyInForms.includes(pair?.form ?? '')) return false;
   if (action.notInForms?.includes(pair?.form ?? '')) return false;
+  if (action.makesWayOnceUsed && (pair?.actionUses[action.id.split('@')[0]!] ?? 0) > 0) return false;
   return action.replacesMoveId === undefined || (pair?.actionUses[action.replacesMoveId] ?? 0) > 0;
 }
 

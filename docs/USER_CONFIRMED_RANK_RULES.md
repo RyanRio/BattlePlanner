@@ -26,6 +26,8 @@ attach this evidence to the saved attempt.
 
 - Physical and Special Damage Reduction on the field: 50% each.
 - Sunscreen 5: 50% while sunny.
+- A boss's endless sun ends when a pair makes it sunny (Paxton's Sunny Day): that sun runs out like any other (confirmed December 27, 2026).
+  Whoever plays it can mark the weather as only there to wear off (`weatherWearsOff`), and then no damage counts it.
 - Trained Mind 3: undoes 30% of a lowered Sp. Def.
 - The rule "Increases the damage allies deal with supereffective attacks by 50%" is an additive power boost. PoMaTools adds
   its Gym Battle +50% (`gvg_cheer_up`) to the same sum as passive boosts.

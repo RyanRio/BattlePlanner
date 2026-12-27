@@ -288,7 +288,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       return;
     }
     const isWtz = incoming.kind === 'weather' || incoming.kind === 'terrain' || incoming.kind === 'zone';
-    const existing = isWtz ? state.fields.find((field) => field.kind === incoming.kind && field.side === incoming.side) : undefined;
+    // Weather, terrain and zone cover the whole field, whoever set them: a pair's Sunny Day also ends a boss's endless sun (seen in game, No. 5 Blaine).
+    const existing = isWtz ? state.fields.find((field) => field.kind === incoming.kind) : undefined;
     if (isWtz && existing?.variant === 'ex') {
       if (existing.id === incoming.id) {
         state.history.push('wtz-activated:' + actorPairId);
@@ -303,7 +304,7 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     }
     // One damage field at a time (user-confirmed): a new one replaces the old, like weather/terrain/zone.
     const exclusive = incoming.kind !== 'effect';
-    state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && field.side === incoming.side
+    state.fields = state.fields.filter((field) => !(field.kind === incoming.kind && (isWtz || field.side === incoming.side)
       && (exclusive || field.id === incoming.id)));
     if (isWtz) {
       state.history.push('wtz-activated:' + actorPairId);

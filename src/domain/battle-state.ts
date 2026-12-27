@@ -28,6 +28,8 @@ export interface PlannerBattleState {
   syncBuffRanks: number;
   pairStates: Record<string, PairBattleState>;
   fields: TimedField[];
+  /** The weather is only there to wear off (a pair's Sunny Day over a boss's endless sun): it stays on the field, but no damage counts it. */
+  weatherWearsOff?: true;
   history: string[];
   teamThemeCounts?: Record<string, number>;
   /** Pokémon on the opponents' field (the simulator's target count), for "while there is only one Pokémon on the opponent's field". */

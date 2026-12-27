@@ -21,7 +21,7 @@ export interface MoveTextRule {
   restore?: { move: string; amount: number };
   chance?: number;
   firstUseOnly?: true;
-  /** Once for each hit of a multistrike move. */
+  /** Once for each hit: of a multistrike move, and on each opponent. */
   perHit?: true;
   effects: SpecEffect<number>[];
 }

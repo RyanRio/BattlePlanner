@@ -71,3 +71,9 @@ Supereffective Up Next is back; after her second sync neither happens.
 Confirmed by the user 2026-12-27, checked in game: Arc Suit Blue's Sacred Hurricane confuses an opponent that wasn't confused, then his grid cell "Hit
 Inter Opp: Supereffective ↑ Next" sees an attack on a confused opponent and can proc. The calculator applies this to every passive that acts when an
 attack move is successful against an opponent with a condition; the others were not checked in game. The hit's own damage doesn't change.
+
+## "When its attack move hits" counts every opponent hit
+
+Confirmed by the user 2026-12-27: with "Strike: Sync Move Boost ↑1", Arc Suit Blue's Sacred Hurricane gives Sync Move ↑ Next +3 against three opponents,
+his Almighty Air Slash (one target) +1. The calculator applies this to every passive worded "when its attack move hits" (the Strike passives) and to
+moves that say "for each hit". Passives worded "when its attack move is successful" still act once per move.

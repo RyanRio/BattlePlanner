@@ -37,7 +37,7 @@ export type BattleEventSpec =
    */
   | { kind: 'move-used'; by: EventActor; category?: 'physical' | 'special' | 'attack' | 'status'; moveId?: number;
       buddyMove?: true; excludeBuddyMove?: true; targets?: 'ally' | 'opponent'; requiresSuccess: boolean;
-      /** Fires once per hit of a Multistrike move ("for each hit"); once for other moves. */
+      /** Fires once per hit ("when its attack move hits"): each hit of a Multistrike move, and each opponent that is hit. */
       perHit?: true;
       /** Only moves with this effect tag ("a move that has the quick move effect tag"). */
       effectTag?: 'quick-move' | 'shadow-presence' | 'berry' | 'heals' | 'absorbs' | 'recoil';

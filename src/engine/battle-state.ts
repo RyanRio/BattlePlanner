@@ -1672,6 +1672,10 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     // Multistrike: once per hit. A hit range ("two to five times") is the user's pick; unpicked, only the certain minimum.
     const multistrike = rule.on.kind === 'move-used' && rule.on.perHit && event.kind === 'action' ? event.action.multistrike : undefined;
     const hits = multistrike && event.kind === 'action' ? pickedHits({ ...event.action, selectedOutcomeIds: [...choices.selected] }) : 1;
+    // An attack on several opponents hits each of them (user-confirmed), so what a hit gives the user's side comes once per opponent hit. What it
+    // does to its target already reaches every opponent hit.
+    const perHit = rule.on.kind === 'move-used' && rule.on.perHit === true;
+    const hitOpponents = perHit && !rule.effects.some(reachesHitOpponents) ? Math.max(1, reached.hit.length) : 1;
     // Every hit has its own roll and random pick; those of the hits that may still come are offered as well.
     const rolls = multistrike && multistrike.max > 1 && (chance !== undefined && chance < 100 || rule.effects.some((effect) => effect.kind === 'choose-one'))
       ? multistrike.max : 1;
@@ -1699,8 +1703,10 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
         : targets.map((target) => ({ suffix: `@${target.targetId}`, label: ` (${target.targetId})`, to: { hit: [target], all: [target] } }));
     };
     let activated = false;
-    for (let roll = 0; roll < rolls; roll += 1) {
-    const at = rolls > 1 ? `h${roll + 1}:` : '', ofHit = rolls > 1 ? `Hit ${roll + 1}: ` : '';
+    for (let opponent = 0; opponent < hitOpponents; opponent += 1) for (let roll = 0; roll < rolls; roll += 1) {
+    // The first opponent's choices keep the ids they had when only one counted, so saved rotations still find them.
+    const at = `${opponent ? `t${opponent + 1}:` : ''}${rolls > 1 ? `h${roll + 1}:` : ''}`;
+    const ofHit = `${hitOpponents > 1 ? `Opponent ${opponent + 1}: ` : ''}${rolls > 1 ? `Hit ${roll + 1}: ` : ''}`;
     if (chance !== undefined && chance < 100)
       offer(`${at}chance`, `${ofHit}Proc (${chance === rule.chance ? '' : `${rule.chance}% → `}${Math.round(chance * 100) / 100}%): ${rule.effects.map(describeSpecEffect).join(', ')}`);
     rule.effects.forEach((effect, e) => {
@@ -1729,6 +1735,8 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     }
   }
 }
+const reachesHitOpponents = (effect: SpecEffect<number>): boolean => effect.kind === 'all-of' ? effect.effects.some(reachesHitOpponents)
+  : effect.kind === 'choose-one' ? effect.options.some(reachesHitOpponents) : 'target' in effect && effect.target === 'attack-targets';
 const withBadPoison = (effect: SpecEffect<number>): SpecEffect<number> => effect.kind === 'all-of' ? { ...effect, effects: effect.effects.map(withBadPoison) }
   : effect.kind === 'inflict-opponent-condition' && effect.condition === 'poisoned' ? { ...effect, condition: 'badly poisoned' } : effect;
 const OBSERVED: Record<Observation, string> = { 'knocks-out-opponent': 'knocks out an opponent', 'user-misses': 'misses',

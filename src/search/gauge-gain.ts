@@ -33,6 +33,8 @@ interface Rule {
   zone?: string;
   /** Once per battle. */
   first?: boolean;
+  /** "When its attack move hits": for each opponent hit, and each hit of a Multistrike move. */
+  perHit?: true;
   /** A grid cell's effect that only this move has. */
   moveId?: number;
 }
@@ -47,7 +49,8 @@ const RULES: Readonly<Record<number, Rule>> = {
   12020604: { on: 'move', slots: 0.5, perAlly: true }, 12020609: { on: 'move', slots: 1, perAlly: true },
   12021005: { on: 'attack', slots: 0.6 }, 12021009: { on: 'attack', slots: 1 }, 12021105: { on: 'move', slots: 0.6 },
   12021501: { on: 'status-move', slots: 1 }, 12021502: { on: 'status-move', slots: 2 }, 12021504: { on: 'status-move', slots: 4 },
-  12021901: { on: 'attack', slots: 0.2 }, 12021902: { on: 'attack', slots: 0.3 }, 12021903: { on: 'attack', slots: 0.4 }, 12021909: { on: 'attack', slots: 1 },
+  12021901: { on: 'attack', slots: 0.2, perHit: true }, 12021902: { on: 'attack', slots: 0.3, perHit: true }, 12021903: { on: 'attack', slots: 0.4, perHit: true },
+  12021904: { on: 'attack', slots: 0.5, perHit: true }, 12021909: { on: 'attack', slots: 1, perHit: true },
   12022004: { on: 'attack', slots: 1, against: ['confused'] }, 12022009: { on: 'attack', slots: 2, against: ['confused'] },
   12022809: { on: 'attack', slots: 1, against: ['confused'] }, 12022909: { on: 'attack', slots: 1, against: ['poisoned', 'badly poisoned'] },
   12022509: { on: 'attack', slots: 2, against: ['restrained'] },
@@ -113,7 +116,8 @@ export function gaugeGains(lookup: MechanicsLookup, passives: ReadonlyArray<{ id
       if (rule.circle && !before.battle.fields.some((field) => field.kind === 'circle')) continue;
       if (rule.field && !before.battle.fields.some((field) => field.id.endsWith(rule.field!))) continue;
       if (rule.zone && !before.battle.fields.some((field) => field.kind === 'zone' && field.id === rule.zone)) continue;
-      gain.slots += (rule.slots ?? 0) * (rule.perAlly ? team.length : 1);
+      const hits = rule.perHit ? (action.moveTarget === 'OpponentAll' ? before.enemies.filter((enemy) => !enemy.fainted).length : 1) * (action.multistrike?.min ?? 1) : 1;
+      gain.slots += (rule.slots ?? 0) * (rule.perAlly ? team.length : 1) * hits;
       if (rule.free) gain.freeNext.push(...(rule.free === 'team' ? team : [actor.pair.id]));
     }
     // Trainer moves too, such as Arc Suit Brock's Rock-Hard Bond!.

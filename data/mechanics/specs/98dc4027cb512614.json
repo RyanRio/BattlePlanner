@@ -24,7 +24,8 @@
           "kind": "move-used",
           "by": "self",
           "category": "attack",
-          "requiresSuccess": true
+          "requiresSuccess": true,
+          "perHit": true
         },
         "when": [],
         "effects": [

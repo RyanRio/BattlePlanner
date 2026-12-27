@@ -1,4 +1,4 @@
-import { findPairMove, formsWithout, isSyncMove, pairMoves } from './pair-moves.js';
+import { findPairMove, formsWithout, isSyncMove, makesWayOnceUsed, pairMoves } from './pair-moves.js';
 import type { PlannerAction, PlannerBattleState, TimedField } from '../domain/battle-state.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import type { AttackEvaluation, EnemyState, PairBuildSelection } from '../domain/scenario.js';
@@ -57,6 +57,7 @@ export function actionsForBuilds(builds: readonly PairBuildSelection[]): Planner
         ...(inBattle?.forms ? { onlyInForms: inBattle.forms } : {}),
         ...(inBattle && !inBattle.forms && inBattle.replaces !== null ? { replacesMoveId: inBattle.replaces } : {}),
         ...(without.length ? { notInForms: without } : {}),
+        ...(makesWayOnceUsed(build.pair, move.id) ? { makesWayOnceUsed: true } : {}),
       };
       if (isSyncMove(build.pair, move)) return [{ ...createSyncAction(build.pair, {
         isEx: build.isEx === true,

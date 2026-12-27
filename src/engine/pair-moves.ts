@@ -21,4 +21,7 @@ export const findPairMove = (pair: StructuredPair, moveId: number): StructuredMo
 /** Forms in which another move has taken this one's place. */
 export const formsWithout = (pair: StructuredPair, moveId: number): string[] =>
   (pair.inBattleMoves ?? []).flatMap((entry) => entry.replaces === moveId ? entry.forms ?? [] : []);
+/** Whether another move takes this one's place for good once it has been used (The Original Thunder: Glorious Thunder). */
+export const makesWayOnceUsed = (pair: StructuredPair, moveId: number): boolean =>
+  (pair.inBattleMoves ?? []).some((entry) => entry.replaces === moveId && entry.forms === null);
 export const isSyncMove = (pair: StructuredPair, move: StructuredMove): boolean => move.group === 'Sync' || pair.syncMove?.id === move.id;

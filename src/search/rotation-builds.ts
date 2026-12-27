@@ -9,7 +9,7 @@ import { startSession, type BattleSession, type Builds, type SessionSetup } from
 import { connectedGridCells, gridEnergyLimit, isFreeCell, LEARNED_MOVES, validateGridSelection } from '../engine/grid.js';
 import type { TypedMechanic } from '../domain/mechanics.js';
 import type { MechanicsLookup } from '../engine/scenario.js';
-import { orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions, type RotationStep } from './rotation-search.js';
+import { byPairId, orderValue, randomNumbers, searchRotation, type RotationResult, type RotationSearchOptions, type RotationStep } from './rotation-search.js';
 
 export interface RotationBuildOptions extends RotationSearchOptions {
   /** Turns of a quick order search and grid changes, between a full search on the given grids and one on the best grids found. */
@@ -146,8 +146,14 @@ interface Held { cells: Set<number>; lucky: ReadonlySet<number> }
 /** Cells to turn on and lucky skills to give, by the pair's place in the team. */
 interface Idea { cells: Record<number, number[]>; lucky: Record<number, number> }
 
-/** searchRotation with the grids of all three pairs left open. It starts from the grids in `setup`, and returns the builds it ends with. */
-export function searchRotationAndGrids(setup: SessionSetup, options: RotationBuildOptions): RotationWithBuilds {
+/**
+ * searchRotation with the grids of all three pairs left open. It starts from the grids in `setup`, and returns the builds it ends with, in
+ * the order of `setup`. The search itself takes the pairs in a fixed order, so the same three pairs always get the same result.
+ */
+export function searchRotationAndGrids(given: SessionSetup, options: RotationBuildOptions): RotationWithBuilds {
+  const places = [0, 1, 2].sort((a, b) => byPairId(given.builds[a]!.pair, given.builds[b]!.pair));
+  const setup: SessionSetup = { ...given, builds: places.map((place) => given.builds[place]!) as Builds,
+    ...(given.pairStarts ? { pairStarts: places.map((place) => given.pairStarts![place] ?? {}) } : {}) };
   const { rounds = 5, gridTries = 300, seed = 1, rankCells = true, luckySkills = [], ...search } = options;
   const luckyFor = setup.builds.map(({ pair }) => (typeof luckySkills === 'function' ? luckySkills(pair) : luckySkills));
   const random = randomNumbers(seed);
@@ -215,8 +221,8 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
     trials.forEach((trial) => turns(trial, 0, 2));
     trials.sort((a, b) => b.value - a.value).slice(0, FINALISTS).forEach((trial) => turns(trial, 2, TRIAL_ROUNDS));
   };
-  const given = setup.builds.map((build) => new Set(build.selectedGridCellIds));
-  const kept = (build: PairBuildSelection, index: number) => build.selectedGridCellIds.filter((id) => given[index]!.has(id)).length;
+  const startingCells = setup.builds.map((build) => new Set(build.selectedGridCellIds));
+  const kept = (build: PairBuildSelection, index: number) => build.selectedGridCellIds.filter((id) => startingCells[index]!.has(id)).length;
 
   /** Whether a change of cells would turn off one that is held on. */
   const drops = ({ pair, moveLevel, selectedGridCellIds }: PairBuildSelection, cells: readonly number[], held?: Held) => {
@@ -304,7 +310,8 @@ export function searchRotationAndGrids(setup: SessionSetup, options: RotationBui
   if (rankCells) builds.forEach((build, index) => {
     builds = withGrid(builds, index, byImportance(build.pair, build.selectedGridCellIds, build.moveLevel, (cells) => valueOf(withGrid(builds, index, cells), best.actions)));
   });
-  const session = startWith(builds);
+  builds = given.builds.map((_build, place) => builds[places.indexOf(place)]!) as Builds;
+  const session = startSession({ ...given, builds });
   const end = searchRotation(session, { ...search, beamWidth: 1, starts: 0, tries: 0, from: [sameActions(session, best.actions)] });
   return { ...end, builds };
 }

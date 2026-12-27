@@ -258,11 +258,21 @@ export function randomNumbers(seed: number): () => number {
 
 const emptyNode = (start: BattleSession, clock?: BattleClock): Node => ({ s: { ...start, history: [] }, steps: [], perEnemy: start.enemies.map(() => 0), total: 0, value: 0, gauge: 0, promise: 0, luck: 0, time: 0, stored: clock?.startGauge ?? 0, order: battleStart, quick: 0 });
 
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+/**
+ * The one order a search goes through pairs in, whatever order the team is given in: by pair id. The order of a team changes no damage, but a
+ * search that picks at random or keeps the first of two equals would end elsewhere, and the same three pairs would get two results.
+ */
+export const byPairId = (a: { id: string }, b: { id: string }): number => compare(a.id, b.id);
+/** The same for actions, which also go by the ally they are used on. */
+const inFixedOrder = (actions: readonly PlannerAction[]): PlannerAction[] => [...actions].sort((a, b) =>
+  compare(a.actorPairId, b.actorPairId) || compare(a.id, b.id) || compare(a.targetPairId ?? '', b.targetPairId ?? ''));
+
 export function searchRotation(start: BattleSession, options: RotationSearchOptions): RotationResult {
   const allow = options.allow ?? (() => true);
   const beamWidth = options.beamWidth ?? 40;
   const maxGauge = options.maxGauge ?? Infinity;
-  const empty = emptyNode(start, options.clock);
+  const empty = emptyNode({ ...start, actions: inFixedOrder(start.actions) }, options.clock);
   const beam = (from: Node, width: number): { won: Node[]; found: Node[]; longest: Node } => {
     let frontier = [from];
     const found: Node[] = [from];

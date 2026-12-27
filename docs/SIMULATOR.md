@@ -94,6 +94,9 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
 - Measured on 2026-12-26 with Red (1996), Alt Bea and Arc Suit Korrina, from the version that was live and without Ryan's order: 93M with two tickets
   and 127 to 132M with three (62M and 103M before, once circles run out), with Red's circle cell. Starting from Ryan's opening and grids: 126M.
 - One search can get stuck. The best of four with different `seed`s matched or beat the best known result every time; run them side by side.
+- The order of the three pairs in a team changes no damage: 162 move orders of 54 teams gave the same hits in all six team orders (2026-12-27).
+  The searches take the pairs by pair id whatever order they are given in, so the same team always gets the same rotation. Before, the
+  team order decided between equal finds and random changes, and a short search could end up to a quarter lower for the same three pairs.
 - The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.
 
 Ordering the cells takes longer than a short search itself. When only the damage matters, `rankCells: false` skips it.

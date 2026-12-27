@@ -54,6 +54,12 @@ export function formKindOf(union: ReadonlyMap<string, readonly TypedMechanic[]>,
   return form === entry?.baseForm ? 'base' : entry?.forms.find((f) => f.name === form)?.kind;
 }
 
+/** The form a pair takes when it Sync Terastallizes into a type: the one named after the type, or its only Tera form (Ogerpon Teal Mask). */
+export function teraFormOf<T extends { name: string; kind?: string }>(forms: readonly T[], type: string): T | undefined {
+  const teras = forms.filter((form) => form.kind === 'tera');
+  return teras.find((form) => form.name.includes(`Tera Type: ${type}`) || form.name.endsWith(` ${type} Form`)) ?? (teras.length === 1 ? teras[0] : undefined);
+}
+
 /** The pair's Mega form, if it has one (Mega Evolution happens on its first sync move; user-confirmed). */
 export function megaFormOf(union: ReadonlyMap<string, readonly TypedMechanic[]>, pairId: string): string | undefined {
   return entryOf(union.get(pairId))?.forms.find((f) => f.kind === 'mega')?.name;

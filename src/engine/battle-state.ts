@@ -5,7 +5,7 @@ import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { effectiveProcChance, moveStatDropMultiplier, procEffectKind, shiftedTypeId, upgradesPoison } from './proc-chance.js';
 import { actionMoveId, mechanicsDuringAction, mechanicsForMove } from './bound-mechanics.js';
 import { pickedHits } from './multistrike.js';
-import { activeMechanics, formBeforeAction, formKindOf, megaFormOf } from './forms.js';
+import { activeMechanics, formBeforeAction, formKindOf, megaFormOf, teraFormOf } from './forms.js';
 
 const STATUS_CONDITIONS = ['poisoned', 'badly poisoned', 'burned', 'paralyzed', 'asleep', 'frozen'];
 /** An opponent's conditions after it gets another one. One status at a time: a target that already has a status keeps it. */
@@ -1501,8 +1501,7 @@ function applySpecEffect(state: PlannerBattleState, effect: SpecEffect<number>, 
       owner.syncTeraTypeId = typeIdByName(effect.type);
       // Its listed "Tera Type: <type>" form replaces its passives (Drayton: Life Strolling on the Scenic Path).
       const entry = ownerMechanics.find((m): m is Extract<TypedMechanic, { kind: 'form-mechanics' }> => m.kind === 'form-mechanics');
-      const tera = entry?.forms.find((form) => form.kind === 'tera'
-        && (form.name.includes(`Tera Type: ${effect.type}`) || form.name.endsWith(` ${effect.type} Form`)));
+      const tera = teraFormOf(entry?.forms ?? [], effect.type);
       if (tera && owner.form !== tera.name) { owner.form = tera.name; state.history.push(`form:${ownerPairId}:${tera.name}`); }
       // "When the user Sync Terastallizes" fires even without a listed Tera form (runFormChangedTriggers).
       state.pendingTeraEvents = [...(state.pendingTeraEvents ?? []), ownerPairId];

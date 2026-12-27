@@ -980,3 +980,11 @@ test('MP 0 on any move restores that move once per move; restore-mp of one named
   s2 = applyActionWithTeamTriggers(s2, { id: 'm', label: 'max', actorPairId: 'owner', kind: 'max', gaugeCost: 0, effects: [] }, t2, [], []);
   assert.equal(s2.pairStates.owner!.remainingUses['8210'], 1);
 });
+
+test('the stored catalog is what the specs say (run import:mechanics after editing one)', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../data/normalized/mechanics-catalog.json', import.meta.url), 'utf8')) as { passives: Array<{ id: number; name: string; mechanics: TypedMechanic[] }> };
+  const stored = new Map(catalog.passives.map((passive) => [passive.id, passive]));
+  for (const file of (await readdir(specDir)).filter((name) => name.endsWith('.json')))
+    for (const [id, mechanics] of specTypedMechanics(await loadSpec(file.slice(0, -5))))
+      if (stored.has(id)) assert.deepEqual(stored.get(id)!.mechanics, JSON.parse(JSON.stringify(mechanics)), `${stored.get(id)!.name} (${file})`);
+});

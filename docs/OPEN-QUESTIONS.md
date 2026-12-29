@@ -9,6 +9,11 @@ What the engine or the search assumes without a confirmation, and what isn't kno
   buffs, 10 ranks of Special Moves ↑ Next, Special Break the 50% cheer and the gear; −2 Electric rebuff is left from the opener. With all
   of that the engine gives about 6.2M, a missing factor of 1.108. Not adjusted. Not known: Hilbert's grid, the exact % of two gear lines.
 - Whether Def / Sp. Def drops and status conditions also stay on Gym Battle enemies between runs. Only type rebuff is confirmed.
+  The No. 5 reports fit it: attacks after a setup did 1.6 to 1.9 times what they can on fresh enemies, about what −6 and a −3 rebuff add.
+- Real orders come out 10 to 15% low: the Rock C15 video, and Ryan's 3-ticket Bug order (about 108M calculated at 5/5 on fully weakened
+  enemies with a cheer, 122.5M reported). Grids and gear of both are assumed.
+- Another gym's No. 5 clears with the same teams match the 2-ticket Ghost and Psychic totals, but did 86M in 3 tickets with the physical
+  Electric team on fresh enemies (52M calculated) and 37M in 2 with the Rock team (25M). Whether the orders or the engine fall short isn't known.
 
 ## Entry passives the data leaves open
 

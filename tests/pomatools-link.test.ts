@@ -38,7 +38,7 @@ test('SS Ball Guy link carries Superawakening 5 and Team Speedy Entry 2', () => 
 });
 
 test('scenario config accepts a PoMaTools grid URL as a pair override', async () => {
-  const config = await loadScenarioConfig(new URL('../config/pomatools-grid-example.json', import.meta.url).pathname.slice(1));
+  const config = await loadScenarioConfig('config/pomatools-grid-example.json');
   const cynthia = data.pairs.find((pair) => pair.id === '10091900000')!;
   const build = buildFromConfig(cynthia, data.pairs, config);
   assert.deepEqual(build.selectedGridCellIds, importPomaToolsGrid(link, data.pairs)[0]!.selectedGridCellIds);

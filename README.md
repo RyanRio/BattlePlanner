@@ -15,7 +15,7 @@ npm.cmd run check        # types and tests
 npm.cmd run update:data  # after a game update: new data, catalogs, then the checks
 ```
 
-`check` needs the raw game data that `update:data` fetches. Without it about 11 tests fail.
+`check` needs the raw game data that `update:data` fetches. Without it about 10 tests fail.
 
 ## Documentation
 

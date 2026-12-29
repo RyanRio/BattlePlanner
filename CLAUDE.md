@@ -19,7 +19,7 @@ The older Codex worker (`docs/MECHANICS_AGENT.md`) is frozen; see `AGENTS.md`.
 
 ## Verification
 - After decoder/engine edits: `npm.cmd run import:mechanics` then `npm.cmd run check`. A mechanic counts as supported only when the regenerated catalog decodes every variant in its family.
-- A cloud copy has no `data/raw/`: `import:mechanics` can't run there and about 11 tests fail for that reason only. Say so instead of calling the check green.
+- A cloud copy has no `data/raw/`: `import:mechanics` can't run there and about 10 tests fail for that reason only. Say so instead of calling the check green.
 
 ## Documentation
 - Write how things are now, in the guide for the subject, together with the code. No receipt per passive: a spec's own evidence, the tests and the pull request hold that.

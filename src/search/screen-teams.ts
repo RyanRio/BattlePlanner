@@ -1,5 +1,5 @@
 // Tries every pair as the third member next to a fixed core without giving each the same effort: everyone gets a short search, and
-// only teams that keep up get a longer one. How short the first look may be was measured: docs/SIMULATOR.md, "Trying every third pair".
+// only teams that keep up get a longer one. How short the first look may be was measured: docs/ROTATION-SEARCH.md, "Trying every third pair".
 import type { PlannerAction } from '../domain/battle-state.js';
 import { startSession, type SessionSetup } from '../engine/battle-session.js';
 import { sameActions, searchRotationAndGrids, type RotationBuildOptions, type RotationWithBuilds } from './rotation-builds.js';

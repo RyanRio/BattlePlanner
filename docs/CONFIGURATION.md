@@ -1,6 +1,8 @@
-# Scenario configuration
+# Grass damage challenge reports
 
-Grass Damage Challenge reports read `config/grass-3v3.json`. Edit this file and run:
+Two reports from August 2026 for the 3v3 Damage Challenge: 180 seconds, three Grass-weak opponents that never fall, and no damage from attacks that aren't super effective. All six stats of the opponents are 83, and Enlightenment 5 undoes half of a stat drop (−6 counts as ×0.775 instead of ×0.55). The third pair is searched, because a supporter's sync countdown, rebuff, circles and Next effects can bring more than its own damage. For Gym Battles use the [rotation search](ROTATION-SEARCH.md).
+
+The reports read `config/grass-3v3.json`. Edit this file and run:
 
 ```powershell
 npm.cmd run report:grass-3v3

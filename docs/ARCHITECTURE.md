@@ -1,76 +1,59 @@
 # Architecture
 
-## Data flow
-
 ```text
-Brybry sheets / approved exports / manual mechanics fixtures
-                         |
-                  source adapters
-                         |
-            raw snapshot + provenance manifest
-                         |
-             normalized domain JSON
-                         |
-    rules engine <---- scenario and roster inputs
-         |                       |
-  calculation trace       team/sequence search
-         |                       |
-         +---------- UI / query API ---------+
+Brybry's copy of the game data ──> src/importers ──> data/normalized/ (pairs, mechanics, pair list)
+data/mechanics/specs/ ───────────────────┘                    │
+                                                      src/engine (rules)
+                                                              │
+                                    ┌─────────────────────────┼──────────────────┐
+                              src/ui (simulator)      src/search (rotations)   GVGPlanner (site and bot)
 ```
 
-TypeScript is the recommended first implementation language so one pure engine can serve browser UI, Node import/tests, and a future local API. Keep the engine free of framework and DOM dependencies.
+| Folder | |
+| --- | --- |
+| `src/importers` | Fetches and decodes the game data, joins SyncPairsTracker's ids, builds the catalogs |
+| `src/domain` | Types: pairs, builds, moves, mechanics, specs, gear, battle state |
+| `src/engine` | The rules, as pure functions: stats, damage, passives, state after each action, a battle session with undo |
+| `src/search` | The best move order, grids and third pair: [ROTATION-SEARCH.md](ROTATION-SEARCH.md) |
+| `src/ui` | The local simulator: [SIMULATOR.md](SIMULATOR.md) |
+| `src/development` | The spec writer, the frozen Codex worker and the comparison with PoMaTools |
+| `src/scenarios`, `src/report`, `src/config` | The grass damage challenge reports: [CONFIGURATION.md](CONFIGURATION.md) |
 
-## Proposed modules
+## Rules for the code
 
-- `src/importers`: decoding, BBCode/table parsing, source mapping, validation, and parse reports.
-- `src/domain`: source-independent pair, build, move, effect, enemy, and battle-state types.
-- `src/engine`: pure transitions, conditions, modifier buckets, rounding, targets, and damage rolls.
-- `src/search`: team enumeration, sequence search, pruning, caching, and objectives.
-- `src/app`: local UI and structured query surface.
+- The engine has no browser, framework or Node dependency: GVGPlanner's site, workers and bot load it.
+- Text is never executed. A passive or move effect becomes a typed mechanic, from the decoder or from a spec; anything else stays `unsupported` with its
+  text, and the result says so.
+- Every damage result has its assumptions and a trace that can be replayed.
+- Rules that several callers need live in the engine: which moves a pair has now, what replaces a move, how often it can be used. A caller that
+  works that out itself gets it wrong for the next pair.
+- Chance effects are choices, never assumed.
+- `src/engine/battle-session.ts` is the way in: start, preview, commit, undo and export. The simulator, the search and GVGPlanner all use it.
 
-## Key entities
+Why it is built like this: [DECISIONS.md](DECISIONS.md).
 
-- `SyncPair`: stable source IDs, localized names, forms, role/EX role, types, themes, and release metadata.
-- `Build`: level, potential, move level, EX, superawakening, grid, lucky skill, gear, and skill gear.
-- `Move`: category, type, power, gauge, uses, targets, accuracy, tags, conditions, and structured effects.
-- `Skill`: trigger, timing, condition, target, effects, stacking group, cap, duration, and source.
-- `BattleState`: time/action, combatants, HP, ranks, gauge, countdown/buffs, fields, status, rebuff, Next effects, uses, queues, and history.
-- `DamageTrace`: effective stats, power, modifier buckets, rounding points, random roll, final damage, and assumptions.
+## Pair ids
 
-## Effect representation
+A pair's battle data has Brybry's trainer id (`10021900001`). Rosters and GVGPlanner use SyncPairsTracker's (`065|0145`), kept as `trackerPairId`. Names are
+never keys. The import stops if any pair's id would change.
 
-Never execute English or French prose. Map known mechanics to typed operations such as:
+## Builds
 
-```text
-raiseStat(target=self, stat=attack, ranks=6)
-applyField(kind=groundZone, duration=standard)
-modifyDamage(scope=allAllies, moveKinds=[regular], amount=0.30, condition=...)
-lowerRebuff(target=opponents, type=ground, ranks=1)
-```
+- Move level sets the power of moves and which grid cells are open. Energy is `60 + 2 × move level`, 62 to 70.
+- A cell needs an active neighbour. Free cells do too, so they turn on only once a path joins them to the center (`connectedGridCells`).
+- Team Skills are always at level 4: a theme counts when two pairs share it, and each pair adds its own role's bonus.
 
-Keep original text for auditing. Unknown text becomes `unsupportedEffect` and prevents an exact-result claim when relevant.
+## Data
 
-## Search model
+`npm.cmd run update:data` fetches Brybry's data to `data/raw/` (not in Git), rebuilds `data/normalized/`, which is committed, and runs the checks. It stops at
+the first step that fails. Then look at `data/normalized/structured-import-report.json` for what changed, and at `npm.cmd run mechanics:queue` for passives that
+nothing reads yet. In GVGPlanner, `npm.cmd run battleplanner:update` does all of it and pins the result.
 
-Move ordering is a finite-horizon planning problem. Actions are legal moves/targets, transitions resolve queued actions and triggers, and an objective scores damage or outcome. Start with exact enumeration for small tests and beam search for interaction; add state-key caching and dominance pruning. Every optimizer result must include a replayable action list and trace.
+A copy without `data/raw/`, such as a cloud session, can't rebuild the catalog, and about 11 tests that need it fail there.
 
-Partner ranking must run through this transition model. Static support scores are insufficient: countdown acceleration can create an additional sync buff inside the horizon, while one action may simultaneously establish a circle and grant Super Effective Up Next and Sync Move Up Next. Those effects compound, but they also consume an action and may expire. A candidate is therefore scored from its best legal replay at a stated horizon—not by adding isolated skill percentages.
-
-## Owned-roster builds
-
-BattlePlanner accepts raw SyncPairsTracker exports and GVGPlanner roster snapshots. Structured Brybry trainer records are bridged to the existing Tracker ID (`trainer number|Pokédex number`), while the Brybry trainer ID remains the battle-data identity.
-
-Move level affects two independent inputs:
-
-1. move and sync-move power progression;
-2. which sync-grid cells are selectable—grid release conditions of type 6/7 provide the required move level. Type 1 is on every cell outside the first ring, free (0 energy) cells included: a neighbour must be active. So free cells turn on only once a path joins them to the center (`connectedGridCells`).
-
-Team search supports three useful combinations:
-
-- unrestricted theoretical teams and 5/5 builds;
-- owned-roster teams using each saved move level and EX state;
-- a custom focal build (including an unowned/new pair) supported by teammates whose real builds come from the owned roster.
-
-A future build profile can override grid, lucky skill, gear, EX role, and superawakening without changing ownership data. Every result must label which policy was used.
-
-Team Skills are invariant at level 4. They are not stored in roster builds or exposed as a user setting. The selected three-pair team determines which shared themes activate, and the resolver applies the corresponding maximum flat stat bonuses automatically.
+| Source | Used for |
+| --- | --- |
+| [Brybry](https://pokemon.brybry.ch/masters/duo.html) | Pairs, moves, passives, grids, forms, gear |
+| SyncPairsTracker | Pair ids already in use |
+| [PoMaTools](https://pomatools.site/#/sync) | Reference for formulas and passive values, never copied code: [POMATOOLS_COMPARISON.md](POMATOOLS_COMPARISON.md), [POMATOOLS_MECHANIC_REFERENCE.md](POMATOOLS_MECHANIC_REFERENCE.md) |
+| [Formula research](https://www.reddit.com/r/PokemonMasters/comments/fva3eb/damage_calculation_formularevamped_a_guide_and/), [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_battle_%28Masters%29) | Cross-checks |

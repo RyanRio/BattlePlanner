@@ -1,10 +1,10 @@
-# Damage-engine research and implementation
+# Damage formula
 
-Checked against PoMaTools on 2026-12-23; see [POMATOOLS_COMPARISON.md](POMATOOLS_COMPARISON.md) for the results and the remaining differences.
+How `src/engine/` turns a battle state into eleven damage rolls. It follows what PoMaTools does, checked against community research, 2,210 recorded
+attacks and every hit of the saved rotations: [POMATOOLS_COMPARISON.md](POMATOOLS_COMPARISON.md) has the results and the remaining differences.
+Rules that Ryan confirmed in game come first: [USER_CONFIRMED_RANK_RULES.md](USER_CONFIRMED_RANK_RULES.md).
 
-## Observed calculation stages
-
-Behavioral inspection of the current and legacy PoMaTools calculators, cross-checked against community formula research, produced this initial pipeline:
+## Steps
 
 1. Calculate level/stat progression and permanent build additions.
 2. Calculate move-level power with an inner floor: `base + floor(base × (moveLevel - 1) × 0.05)`. Superawakening's power bonus is added to that
@@ -17,7 +17,7 @@ Behavioral inspection of the current and legacy PoMaTools calculators, cross-che
 8. Multiply environment factors such as field, circle, rebuff, super-effective, critical, AoE decay, and sync buffs.
 9. Produce eleven results with rolls from `0.90` through `1.00`, flooring each final result.
 
-The currently observed main damage expression is:
+The main expression:
 
 ```text
 floor(movePower × (effectiveAttack × 0.5 / effectiveDefense)
@@ -26,7 +26,9 @@ floor(movePower × (effectiveAttack × 0.5 / effectiveDefense)
 
 `gearDamageMultiplier` is `1 + percent/100`: with a team gear set (`PairBuildSelection.resolvedGear`) the percent is the sum of the gear effects whose conditions hold for this action, else the build's manual move / sync gear %; see [GEAR.md](GEAR.md) "How it's computed".
 
-This is an implementation hypothesis until golden cases cover each modifier family. The engine exposes every intermediate value so a disagreement identifies a stage instead of only producing a different final number.
+The trace of a result has every value in between, so a difference to another calculator can be found step by step.
+
+Each hit counts up to 9,999,999 **per enemy**, not for all enemies together.
 
 ### Displayed power versus pre-passive power
 
@@ -34,7 +36,7 @@ Calculator UIs may show power after applicable passive boosts. For example, 5/5 
 
 The verified Arc Suit Cynthia fixture uses 510 Attack, +40 gear, +6 Attack, 114 target Defense, a critical hit, and one Ground pair. It matches the observed PoMaTools output of 287–319.
 
-## Modifier groups observed in PoMaTools
+## Modifiers
 
 - Additive passive power boosts, with special multiplicative exceptions such as gauge-cost scaling.
 - Physical Moves ↑ Next / Special Moves ↑ Next: 40% per rank.
@@ -45,15 +47,6 @@ The verified Arc Suit Cynthia fixture uses 510 Attack, +40 gear, +6 Attack, 114 
 - Sync buff: `1 + 0.5 × ranks`.
 - Type rebuff multipliers: ×1.3, ×1.5, and ×1.6 for one through three lowered ranks.
 - Multi-target decay factors observed as 1, 2/3, and 1/2 depending on target scope, with non-decay exceptions.
-
-## Typed-mechanics status
-
-- All observed numeric sync-grid ability types are decoded structurally: six stats, passive reference, additional move effect, move power, accuracy, and learned move.
-- Passive names/descriptions are reconstructed from Brybry's parameter arrays and localized message fragments.
-- Only mechanically verified passive families become executable. Everything else remains an `unsupported` mechanic with its resolved text.
-- Initial executable families include Critical Strike, Weathered Warrior, direct percentage move boosts, Arc-style team-scaled damage boosts, entry rebuff changes, and guaranteed critical attacks.
-
-This conservative coverage rule is intentional: a result involving an unsupported relevant passive cannot be labeled exact.
 
 ## Team Skills
 

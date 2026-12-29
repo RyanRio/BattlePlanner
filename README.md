@@ -1,51 +1,34 @@
 # BattlePlanner
 
-Local-first damage calculator and battle-sequence planner for Pokémon Masters EX.
+Damage engine, battle simulator and rotation search for Pokémon Masters EX. [GVGPlanner](https://github.com/RyanRio/GVGPlanner), a planner for Pasio Gym Battles, uses it on its website and in its Discord bot; here it runs on its own as a local simulator.
 
-The project is deliberately split into three layers:
+- **Engine**: damage of any move of a three-pair team in a given battle state, with its assumptions and a trace. All sync pairs of the game, with grids, gear, Team Skills, Superawakening and in-battle forms.
+- **Simulator**: play a battle move by move, with undo, saved builds and PoMaTools grid links.
+- **Search**: the best move order and grids for a team, and the best third pair for two others.
 
-1. **Data ingestion** preserves raw source material and converts it into a versioned, language-neutral schema.
-2. **Rules engine** calculates an auditable damage range from an explicit battle state.
-3. **Planner** searches legal three-pair teams and move sequences under gauge, countdown, duration, and usage constraints.
-
-This is an independent tool. Upstream sites are research references and validation targets, not runtime dependencies.
-
-## Current status
-
-The repository now imports 660 structured sync pairs, joins SyncPairsTracker roster IDs and move levels, validates the move-level grid cap (`60 + 2 × move level`, up to 70), resolves max-level Team Skills, and evaluates a team-aware attack with a replayable rounding trace. A deterministic grid beam search can rank legal builds; it reports when pruning means the result is not proven globally optimal.
-
-Grass reports read editable build and gear preconditions from `config/grass-3v3.json`. See `docs/CONFIGURATION.md`; pair overrides can also import selected sync-grid cells directly from PoMaTools share links.
-
-Run `npm.cmd run dev` for the local stateful battle simulator. It supports a Teambuilder with reusable sync pair builds and teams that follow shared build updates, PoMaTools grid links, action-by-action damage previews, explicit chance-proc choices, persistent battle state, a cumulative timeline, and undo. See `docs/SIMULATOR.md`.
-
-Refresh pair data, regenerate the supported mechanics catalog, and run compilation plus tests from PowerShell:
+## Start
 
 ```powershell
-npm.cmd run update:data
+npm.cmd install
+npm.cmd run dev          # the simulator, normally http://localhost:5173
+npm.cmd run check        # types and tests
+npm.cmd run update:data  # after a game update: new data, catalogs, then the checks
 ```
 
-Pair data comes from Brybry's copy of the game data: moves, passives, stats, grids, Superawakening and in-battle forms. Pair ids stay SyncPairsTracker's; a pair it does not list yet gets the id its numbering gives, and the import stops if any pair's id would change. `data/normalized/pair-catalog.json` is the pair list GVGPlanner builds its catalog from.
+`check` needs the raw game data that `update:data` fetches. Without it about 11 tests fail.
 
-The command stops if any step fails and does not start the dev server. New mechanic families still require decoder/engine support; review `data/normalized/structured-import-report.json` and `data/normalized/mechanics-import-report.json` after refreshing. Run `npm.cmd run dev` separately when ready to use the simulator.
+## Documentation
 
-Use `npm.cmd run mechanics:queue` to inventory unsupported passive families for the current GVG's curated pairs. `npm.cmd run mechanics:spec` writes mechanic specs for them with Claude sessions on your Claude plan; see [docs/MECHANIC-SPEC.md](docs/MECHANIC-SPEC.md). The older Codex worker (`mechanics:agent`, [docs/MECHANICS_AGENT.md](docs/MECHANICS_AGENT.md)) is frozen.
+| For | Read |
+| --- | --- |
+| Where things are, where the data comes from | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DECISIONS.md](docs/DECISIONS.md) |
+| Game rules Ryan confirmed, and what is only assumed | [USER_CONFIRMED_RANK_RULES.md](docs/USER_CONFIRMED_RANK_RULES.md), [OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md) |
+| The damage formula | [DAMAGE_ENGINE.md](docs/DAMAGE_ENGINE.md), checked in [POMATOOLS_COMPARISON.md](docs/POMATOOLS_COMPARISON.md) |
+| Which passives and boss effects are read | [DAMAGE-COVERAGE.md](docs/DAMAGE-COVERAGE.md) |
+| Teaching it a new passive | [MECHANIC-SPEC.md](docs/MECHANIC-SPEC.md), [POMATOOLS_MECHANIC_REFERENCE.md](docs/POMATOOLS_MECHANIC_REFERENCE.md) |
+| Gear | [GEAR.md](docs/GEAR.md) |
+| The simulator | [SIMULATOR.md](docs/SIMULATOR.md) |
+| Searching rotations | [ROTATION-SEARCH.md](docs/ROTATION-SEARCH.md) |
+| Older tools | [CONFIGURATION.md](docs/CONFIGURATION.md) (grass challenge reports), [MECHANICS_AGENT.md](docs/MECHANICS_AGENT.md) (frozen Codex worker) |
 
-Run the older research snapshot refresh from PowerShell:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/fetch-research-sources.ps1
-```
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for delivery slices and [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md) for mechanics that need validation.
-
-## Design principles
-
-- Every result includes assumptions and a calculation trace.
-- Raw files remain immutable; normalized data is reproducibly generated.
-- Mechanics use stable IDs and structured effects, never localized display text as logic.
-- Unknown mechanics are represented explicitly rather than silently approximated.
-- “Maximum damage” always states its horizon, enemy, upgrades, grid, gear, and RNG policy.
-
-## Legal / attribution note
-
-Pokémon and Pokémon Masters EX are owned by their respective rights holders. Research snapshots are retained for private interoperability analysis with source URLs and timestamps. Before publishing or redistributing copied data/assets, review each source's terms and replace snapshots with a user-run importer where appropriate.
+Pokémon and Pokémon Masters EX belong to their respective rights holders. Raw downloads stay out of this repository; check a source's terms before redistributing its data.

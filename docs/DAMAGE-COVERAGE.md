@@ -1,27 +1,12 @@
-# Damage coverage: what is missing and what it costs
+# What the damage engine reads
 
-Ranking of boss effects and pair passives by how much they change damage and how many units or pairs have them
-(December 23, 2026, Pasio Gym Battle No. 5: 144 battles, 288 boss units; 684 sync pairs). It decides what to add next.
+"Unread" means that the catalog has no typed mechanic for a passive or a sentence, so its effect is missing and the result says so.
+`npm.cmd run mechanics:queue` counts them for the current Gym Battle's pairs; how to add one is in [MECHANIC-SPEC.md](MECHANIC-SPEC.md).
 
-"Unsupported" pairs here have at least one passive, base or on the sync grid, that the catalog does not decode.
+On December 25, 2026: 333 of about 3,450 passives aren't fully read (80 single ones, the rest are bundles of others), 81 of 690 pairs have an unread
+base passive, and 29 sentences of move texts are skipped.
 
-| | before | after |
-|---|---|---|
-| Unsupported passives in the catalog (of 3,275) | 2,018 | 1,708 |
-| Pairs with an unsupported base passive | 508 | 434 |
-| Pairs with an unsupported base or grid passive | 643 | 594 |
-| Unsupported passives summed over pairs | 4,110 | 2,410 |
-
-## State on December 25, 2026
-
-| | December 23 | December 25 |
-|---|---|---|
-| Passives in the catalog that are not fully read | 1,708 | 333 |
-| of those, single passives with nothing read (the rest are bundles of others) | – | 80 |
-| Pairs with an unread base passive | 434 of 684 | 81 of 690 |
-| Sentences in move texts that are skipped (the first count is from December 25, before the work) | 174 | 29 |
-
-What is left, by reason:
+## Not read, by reason
 
 - **No text in the data**: 17097701, 19063503, 19071503, 280301xx to 280309xx.
 - **Extra damage outside the damage formula**: Shared Nightmare, Extra Special Ghost Damage, 2 P-Moves: Doom Desire, Last Word.
@@ -34,7 +19,7 @@ What is left, by reason:
   while getting ready; anything about the enemy's sync buff (so Hop & Zacian's MP restore too); Summer 2026 Arezu's MP restore with two or more
   Pokémon left.
 
-## Boss side
+## Boss effects
 
 | Rank | Effect | Where | Effect on damage | State |
 |---|---|---|---|---|
@@ -49,33 +34,11 @@ What is left, by reason:
 | 7 | Lithe, Flameproof, Antitoxin, Unflappable, Escape Artist, Clearheaded | 36 units each | turns off boosts and the status rule | `conditionImmunities` |
 | – | The rest | | only our side's bulk or the boss's own damage | not needed for damage dealt |
 
-## Pair side
+Ranked by how many of No. 5's 144 battles and 288 boss units have them.
 
-Most of the gain was finishing about 100 families whose spec existed but covered only some ranks (Staggering 40
-pairs, Aggravation 32, Paralysis Synergy 31, Ramp Up 30, Berserker 25, On a Roll 23, Solar Flare 21, Fleet Feet 21,
-Berserk Bunch 18). New families with a direct damage effect, by pairs touched:
+## Values
 
-Double Down 54, Power Reserves 36, Hunter's Instinct 23, Charging Sun 20, Shower Power 18, Raging Rain 17, Surging
-Sand 16, Tough Cookie 14, Power Posture 13, Invigorating Hail 12, Stationary Target 12, Flood Alert 11, Harry 10, and
-23 more that touch 4 to 9 pairs. Common stat, chance and "Next" triggers on 10 or more pairs were added with them.
-
-Values: every fixed boost comes from the PoMaTools model of that passive id. "The more … is raised/lowered" move boosts
-use its 5%-per-rank table. Flood Alert and Sand Alert use the confirmed rank × 10 seconds.
-
-Corrected at the same time: the nine regional Pride and nine regional Spirit passives (25 pairs) counted as supported but
-gave a flat +15% to the user's own moves. They now give the whole team's physical or special attack moves 20%, plus 15%
-per extra themed pair, up to 50%.
-
-Passives that only heal, protect our side or charge the move gauge are recorded as ignored, following the
-standing policy, so they no longer make a result inexact (Vigilance 108 pairs, Healthy Healing 76, Sync Damage Guard 33).
-
-## Next, in order (as planned on December 23; 2 to 5 are done)
-
-1. Power Flux and Sync Power Flux (boost depends on the move gauge).
-2. HP Advantage and HP Trade-Off (boost depends on remaining HP).
-3. Rising Tide, Power Loving, Good Form (total of all raised or lowered stats).
-4. Blind Spot, Brute Wits (single-stat scaling of the sync move; the 1/6-per-rank table is confirmed only for Towering
-   Force and Pecking Order).
-5. Type Shifts and the team-wide conditional boosts, 2 to 3 pairs each; these need specs only, no engine work.
-
-Max-move families are skipped: no pair in the data has a max move.
+- Every fixed boost comes from the PoMaTools model of that passive id. Move boosts of "The more … is raised/lowered" use its table of 5% per rank.
+- Regional Pride and Spirit passives give the whole team's physical or special attack moves 20%, plus 15% per extra themed pair, up to 50%.
+- Passives that only heal, protect our side or charge the move gauge are recorded as ignored, so they don't make a result inexact.
+- Max move families are skipped: no pair in the data has a max move.

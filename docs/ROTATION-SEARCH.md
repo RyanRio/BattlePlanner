@@ -42,7 +42,6 @@ grass conga taught (2026-12-24, six teams and situations with 13 actions):
   The searches take the pairs by pair id whatever order they are given in, so the same team always gets the same rotation. Before, the
   team order decided between equal finds and random changes, and a short search could end up to a quarter lower for the same three pairs.
 - The cells it returns are ordered from most to least important for that rotation, so a pair with a lower move level can keep the first ones.
-
 - A quick draft can end a third too low, so don't compare one with a real attack. Rock with two tickets (Arc Suit Brock, Perrin, Paxton, No. 5's
   rules, a cheer, 40% gear) gave 25M as a draft; three full searches (`beamWidth: 14, tries: 1200, rounds: 4, gridTries: 200`, about four
   minutes each) gave 37, 38 and 42M, where another gym did 37M. Measured on December 29, 2026.

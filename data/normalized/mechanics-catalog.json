@@ -88150,9 +88150,56 @@
       ],
       "mechanics": [
         {
-          "kind": "unsupported",
-          "sourceId": "99051901",
-          "reason": "Passive semantics not decoded: Sweet Smell of Pancakes"
+          "kind": "spec-rule",
+          "family": "06ac969b9a08bb97",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "any-ally"
+            },
+            "when": [],
+            "effects": [
+              {
+                "kind": "restore-mp",
+                "move": "buddy",
+                "amount": 1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "spec-rule",
+          "family": "06ac969b9a08bb97",
+          "rule": {
+            "kind": "trigger",
+            "on": {
+              "kind": "sync-used",
+              "by": "any-ally"
+            },
+            "when": [
+              {
+                "kind": "move-mp-left",
+                "moveId": 604
+              }
+            ],
+            "effects": [
+              {
+                "kind": "reduce-mp",
+                "moveId": 604,
+                "amount": 1
+              },
+              {
+                "kind": "reduce-sync-countdown",
+                "ranks": 3
+              },
+              {
+                "kind": "apply-field",
+                "field": "terrain",
+                "id": "Electric Terrain"
+              }
+            ]
+          }
         }
       ]
     },

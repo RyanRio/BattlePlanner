@@ -1,0 +1,78 @@
+{
+  "schema": "battleplanner.mechanic-spec.v1",
+  "family": "06ac969b9a08bb97",
+  "passives": [
+    {
+      "id": 99051901,
+      "name": "Sweet Smell of Pancakes",
+      "text": "Restores one MP of the user’s buddy move after your team’s sync pair uses their sync move. Reduces the MP for the user’s Electric Terrain by one and grants all of the following effects after your team’s sync pair uses their sync move: Reduces the user’s sync move countdown by three. Turns the field of play’s terrain into Electric Terrain."
+    }
+  ],
+  "clauses": [
+    {
+      "quote": "Restores one MP of the user’s buddy move after your team’s sync pair uses their sync move.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [],
+        "effects": [
+          {
+            "kind": "restore-mp",
+            "move": "buddy",
+            "amount": {
+              "source": "text",
+              "fromText": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "quote": "Reduces the MP for the user’s Electric Terrain by one and grants all of the following effects after your team’s sync pair uses their sync move: Reduces the user’s sync move countdown by three. Turns the field of play’s terrain into Electric Terrain.",
+      "rule": {
+        "kind": "trigger",
+        "on": {
+          "kind": "sync-used",
+          "by": "any-ally"
+        },
+        "when": [
+          {
+            "kind": "move-mp-left",
+            "moveId": 604
+          }
+        ],
+        "effects": [
+          {
+            "kind": "reduce-mp",
+            "moveId": 604,
+            "amount": {
+              "source": "text",
+              "fromText": 1
+            }
+          },
+          {
+            "kind": "reduce-sync-countdown",
+            "ranks": {
+              "source": "text",
+              "fromText": 2
+            }
+          },
+          {
+            "kind": "apply-field",
+            "field": "terrain",
+            "id": "Electric Terrain"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "provenance": {
+    "author": "claude",
+    "model": "opus",
+    "createdAt": "2026-12-29"
+  }
+}

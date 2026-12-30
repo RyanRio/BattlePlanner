@@ -8,7 +8,7 @@ import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { commitAction, defaultSelection, endBreak, fromReference, previewAction, startSession, toggleFainted, toReference, undo, type BattleSession, type Builds } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { searchRotation } from '../src/search/rotation-search.js';
-import { clockAfter, ENEMY_PACE, enemiesActBefore, enemyTurnLimits } from '../src/search/turn-order.js';
+import { clockAfter, ENEMY_PACE, enemiesActBefore, enemyTurnLimits, type EnemyMoves } from '../src/search/turn-order.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
@@ -127,4 +127,31 @@ test('the search can weigh the enemies, and value what the attack leaves', () =>
   const kept = searchRotation(start(1), { ...options, enemyWeights: [0, 0, 0], leaves: (s) => left(s).reduce((a, b) => a + b, 0) });
   assert.ok(left(kept.session).reduce((a, b) => a + b, 0) >= left(plainly.session).reduce((a, b) => a + b, 0));
   assert.ok(kept.total > 0);
+});
+
+test('what the enemies really did can be told turn by turn, and the calculation goes on from there', () => {
+  const told = (enemyMoves: EnemyMoves) => startSession({ builds, lookup, enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] },
+    opponentCount: 3, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, enemyPace: 1, enemyMoves, opponentBreaks: Object.fromEntries(['enemy', 'enemy-2', 'enemy-3'].map((id) => [id, { special: { ...special } }])) });
+  const after = (enemyMoves: EnemyMoves, s = told(enemyMoves)) => [2, 3, 4].map((n) => left(rounds(s, n)));
+  assert.deepEqual(after({}), [[1, 2, 2], [1, 2, 1], [0, 2, 1]]);
+  // The left side instead of the center, by a trainer move; then the order goes on after the left side.
+  const tm = { enemyId: 'enemy-2', trainer: true };
+  assert.deepEqual(after({ 1: tm }), [[2, 1, 2], [1, 1, 2], [1, 1, 1]]);
+  // Nobody: the center is still next. Everything else stays calculated.
+  assert.deepEqual(after({ 1: { enemyId: null } }), [[2, 2, 2], [1, 2, 2], [1, 2, 1]]);
+  // The same enemy twice in a row, when that was seen. One that is down can't have moved.
+  assert.deepEqual(after({ 1: { enemyId: 'enemy' }, 2: { enemyId: 'enemy' } })[1], [0, 2, 2]);
+  assert.deepEqual(after({}, toggleFainted(told({ 1: tm }), 'enemy-2')), after({}, toggleFainted(told({}), 'enemy-2')));
+  const s = rounds(told({ 1: tm }), 2), { since } = s.history[3]!.before.enemyClock!;
+  assert.deepEqual([since!.turn, since!.lost, since!.calculated, since!.seen], [1, false, ['enemy'], tm]);
+  assert.deepEqual([1, 2, 4, 5].map((i) => s.history[i]!.before.enemyClock!.since), [undefined, undefined, undefined, undefined]);
+  assert.deepEqual(rounds(told({ 1: tm }), 1).battle, undo(undo(undo(s))).battle);
+});
+
+test('a turn lost to a flinch can still have a trainer move', () => {
+  const flinched = (enemyMoves: EnemyMoves) => { const s = start(1), clock = s.battle.enemyClock!; return { ...s, battle: { ...s.battle, enemyClock: { ...clock, seen: enemyMoves, order: { ...clock.order, moved: team.map((p) => p.id), moves: 3, flinch: { held: null } } } } }; };
+  const lost = use(flinched({}), 0), tm = use(flinched({ 1: { enemyId: 'enemy-3', trainer: true } }), 0);
+  assert.deepEqual([left(lost), left(tm)], [[2, 2, 2], [2, 2, 1]]);
+  assert.deepEqual([lost, tm].map((s) => [s.history[0]!.before.enemyClock!.since!.lost, s.battle.enemyClock!.turns, s.battle.enemyClock!.order.enemyTurns]), [[true, 1, 0], [true, 1, 0]]);
+  assert.deepEqual(left(undo(tm)), [2, 2, 2]);
 });

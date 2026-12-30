@@ -19,7 +19,7 @@ import { readMoveText, textInForm } from './move-text.js';
 import { withLearnedMoves } from './learned-moves.js';
 import { findPairMove } from './pair-moves.js';
 import { mechanicsByTeam } from './pair-mechanics.js';
-import { clockAfter, enemiesActBefore, startClock, type EnemyPace } from './turn-order.js';
+import { clockAfter, enemiesActBefore, startClock, type EnemyMoves, type EnemyPace } from './turn-order.js';
 import { recalculateStartingSyncBuffs } from './recalculate-sync-buffs.js';
 import type { MechanicsLookup } from './scenario.js';
 
@@ -99,6 +99,8 @@ export interface SessionSetup {
   faintedEnemies?: readonly string[];
   /** With `enemyPace`: enemies (`enemy`, `enemy-2`, `enemy-3`) whose Breaks stay until `endBreak`. */
   breaksByHand?: readonly string[];
+  /** With `enemyPace`: what the enemies did, where that was seen in the battle; the turns left out are calculated. */
+  enemyMoves?: EnemyMoves;
 }
 
 /** A move effect or passive choice the user can tick (or that is guaranteed) when committing an action. */
@@ -184,7 +186,7 @@ export function startSession(setup: SessionSetup): BattleSession {
   let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
     opponentsOnField: setup.opponentCount, syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6,
     ...(setup.weatherWearsOff ? { weatherWearsOff: true as const } : {}),
-    ...(setup.enemyPace === undefined ? {} : { enemyClock: startClock(setup.enemyPace, setup.breaksByHand) }) };
+    ...(setup.enemyPace === undefined ? {} : { enemyClock: startClock(setup.enemyPace, setup.breaksByHand, setup.enemyMoves) }) };
   builds.forEach((build, index) => Object.assign(battle.pairStates[build.pair.id]!, clone(setup.pairStarts?.[index] ?? {})));
   // Enemies share Def / Sp. Def / weakness; each has its own id, HP and state, and its own passives through enemyOverrides.
   let enemies: SessionEnemy[] = Array.from({ length: setup.opponentCount }, (_, index) => {
@@ -451,7 +453,7 @@ export function undo(current: BattleSession): BattleSession {
   const s = cloneSession(current);
   const turn = s.history.pop();
   const since = turn?.before.enemyClock?.since;
-  if (turn) { s.battle = since ? { ...turn.before, enemyClock: since.clock, opponentBreaks: since.breaks ?? {} } : turn.before; s.enemies = turn.enemiesBefore; if (aliveEnemies(s).length) s.context = { ...s.context, enemy: selectedEnemy(s) }; }
+  if (turn) { s.battle = since ? { ...turn.before, enemyClock: since.clock, ...(since.breaks ? { opponentBreaks: since.breaks } : {}) } : turn.before; s.enemies = turn.enemiesBefore; if (aliveEnemies(s).length) s.context = { ...s.context, enemy: selectedEnemy(s) }; }
   return s;
 }
 

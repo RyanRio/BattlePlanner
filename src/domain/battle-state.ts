@@ -224,6 +224,7 @@ export interface PlannerAction {
   transformsActor?: boolean;
   guaranteedCritical?: boolean;
   syncRoles?: Array<'strike' | 'support' | 'tech' | 'sprint' | 'field' | 'multi'>;
-  syncField?: { kind: 'terrain' | 'zone' | 'weather'; id: string; side: Side; remainingActions: number | null };
+  /** What a Field EX pair's first sync move puts up, just before it hits. */
+  syncField?: TimedField & { kind: 'terrain' | 'zone' | 'weather' };
   effects: BattleEffect[];
 }

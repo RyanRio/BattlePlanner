@@ -8,7 +8,7 @@ import { pairInForm } from './forms.js';
 import { decodeMoveBattleEffects } from './decode-move-effects.js';
 import { createSyncAction } from './ex-roles.js';
 import { evaluateAttack, type MechanicsLookup } from './scenario.js';
-import { moveGroupMp, type AttackTargetResolver, type ScoreTransition } from './battle-state.js';
+import { moveGroupMp, withSyncField, type AttackTargetResolver, type ScoreTransition } from './battle-state.js';
 import { TERRAIN_TYPE_IDS } from './terrain.js';
 
 const fieldLive = (field: TimedField): boolean => (field.remainingActions === null || field.remainingActions > 0)
@@ -134,6 +134,7 @@ export function evaluateActionDamage(
   context: ActionDamageContext,
 ): AttackEvaluation | null {
   if (!action.damageCategory) return null;
+  before = withSyncField(before, action);
   // Every pair fights in its current form; the actor in the form it has when the move lands.
   const builds = context.builds.map((build) => ({ ...build, pair: knownForm(build.pair, damageForm(before, action, build, context)) }));
   const focal = builds.find((build) => build.pair.id === action.actorPairId);

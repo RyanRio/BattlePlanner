@@ -291,17 +291,22 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
     const isWtz = incoming.kind === 'weather' || incoming.kind === 'terrain' || incoming.kind === 'zone';
     // Weather, terrain and zone cover the whole field, whoever set them: a pair's Sunny Day also ends a boss's endless sun (seen in game, No. 5 Blaine).
     const existing = isWtz ? state.fields.find((field) => field.kind === incoming.kind) : undefined;
-    if (isWtz && existing?.variant === 'ex') {
-      if (existing.id === incoming.id) {
+    if (isWtz && existing) {
+      const upgrades = incoming.variant === 'ex' && existing.variant !== 'ex';
+      // An endless one (a boss's) has no time to add to, so a normal one takes its place.
+      const endless = existing.remainingDurationSeconds === undefined && existing.variant !== 'ex';
+      if (sameFieldId(existing.id, incoming.id) && !upgrades && !endless) {
+        // Setting what is already up only extends it (user-confirmed), on top of the extensions that come with it.
+        const more = RESET_EXTENSION_SECONDS + (incoming.extensionSeconds ?? 0);
         state.history.push('wtz-activated:' + actorPairId);
-        existing.remainingDurationSeconds = (existing.remainingDurationSeconds ?? existing.totalDurationSeconds ?? 50) + 30;
-        existing.totalDurationSeconds = (existing.totalDurationSeconds ?? 50) + 30;
+        existing.remainingDurationSeconds = (existing.remainingDurationSeconds ?? existing.totalDurationSeconds ?? 50) + more;
+        existing.totalDurationSeconds = (existing.totalDurationSeconds ?? 50) + more;
         existing.applications = (existing.applications ?? 1) + 1;
         existing.lastAppliedActionIndex = state.actionIndex;
         existing.actionsSinceApplication = 0;
         return;
       }
-      if ((incoming.variant ?? 'normal') === 'normal') return;
+      if (existing.variant === 'ex' && (incoming.variant ?? 'normal') === 'normal') return;
     }
     // One damage field at a time (user-confirmed): a new one replaces the old, like weather/terrain/zone.
     const exclusive = incoming.kind !== 'effect';
@@ -324,6 +329,16 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
 
 /** How long a circle lasts, before extensions. */
 const CIRCLE_SECONDS = 50;
+/** What setting a weather, terrain or zone adds when it is already up. */
+const RESET_EXTENSION_SECONDS = 30;
+
+/** The battle a sync move hits in: a Field EX pair's first one puts its field up just before (the game's notice on the Field role). */
+export function withSyncField(state: PlannerBattleState, action: PlannerAction): PlannerBattleState {
+  if (!action.syncField || !action.syncRoles?.includes('field') || (state.pairStates[action.actorPairId]?.syncsUsed ?? 0) > 0) return state;
+  const next = { ...state, fields: state.fields.map((field) => ({ ...field })), history: [...state.history] };
+  applyEffect(next, { kind: 'apply-field', field: action.syncField }, action.actorPairId);
+  return next;
+}
 
 /** The action with the effects its text gives in the user's current form ("If the user is in Stellar Form, also …"). */
 function withFormEffects(state: PlannerBattleState, action: PlannerAction): PlannerAction {

@@ -37,7 +37,7 @@ test('Dragon Drop Zone preserves the full entry clause and rejects partial seman
   ]);
 });
 
-test('Dragon entry replaces zones, does not stack or reactivate on attacks, and resets each battle', () => {
+test('Dragon entry replaces zones, is extended by a second one, does not reactivate on attacks, and resets each battle', () => {
   const team = [{ pairId: 'owner', themes: [], mechanics: [field] },
     { pairId: 'ally', themes: [], mechanics: [field] }];
   const initial = initialBattleState(['owner', 'ally']);
@@ -45,12 +45,12 @@ test('Dragon entry replaces zones, does not stack or reactivate on attacks, and 
   const entered = applyTeamEntryMechanics(initial, team);
   assert.equal(entered.fields.length, 1);
   assert.equal(entered.fields[0]?.id, 'Dragon Zone');
-  assert.equal(entered.fields[0]?.remainingDurationSeconds, 50);
-  const expired = advanceBattleTime(entered, 51);
+  assert.equal(entered.fields[0]?.remainingDurationSeconds, 80);
+  const expired = advanceBattleTime(entered, 81);
   const attack = { id: '1', label: 'Attack', actorPairId: 'owner', kind: 'move' as const,
     gaugeCost: 0, damageCategory: 'special' as const, effects: [] };
   assert.equal(applyActionWithTeamTriggers(expired, attack, new Map([['owner', [field]]]), [attack]).fields.length, 0);
-  assert.equal(applyTeamEntryMechanics(initialBattleState(['owner', 'ally']), team).fields[0]?.remainingDurationSeconds, 50);
+  assert.equal(applyTeamEntryMechanics(initialBattleState(['owner', 'ally']), team).fields[0]?.remainingDurationSeconds, 80);
   assert.equal(applyTeamEntryMechanics(initialBattleState(['owner']), [{ ...team[0]!, mechanics: [] }]).fields.length, 0);
 });
 
@@ -75,7 +75,7 @@ test('Dragon Zone numerically boosts allied Dragon moves and syncs once, with in
   const base = initialBattleState(ids);
   const active = applyTeamEntryMechanics(initialBattleState(ids), builds.map(b => ({ pairId: b.pair.id, themes: [], mechanics: [field] })));
   assert.equal(active.fields.length, 1);
-  const expired = advanceBattleTime(active, 51);
+  const expired = advanceBattleTime(active, 111);
   const otherType = (b: PairBuildSelection): PairBuildSelection => ({ ...b, pair: { ...b.pair,
     moves: b.pair.moves.map(move => ({ ...move, typeId: 1 })),
     syncMove: b.pair.syncMove ? { ...b.pair.syncMove, typeId: 1 } : b.pair.syncMove } });

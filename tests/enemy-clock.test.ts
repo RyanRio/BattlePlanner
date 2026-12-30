@@ -78,3 +78,23 @@ test('a search counts the Break only while it lasts, and its order replays to th
   assert.deepEqual(left(ends.session), [0, 0, 0]);
   assert.equal(ends.session.battle.enemyClock!.order.enemyTurns, ends.enemyTurns);
 });
+
+test('a session can start with what an attack before left: a Break with the moves it still lasts, and who is down', () => {
+  const base = { builds, lookup, enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] },
+    opponentCount: 3 as const, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, enemyPace: 1 };
+  const s = startSession({ ...base, opponentBreaks: { 'enemy-2': { special: { multiplier: 1.5, remainingMoves: 1 } } }, faintedEnemies: ['enemy'] });
+  assert.deepEqual([left(s), s.target, s.battle.opponentsOnField], [[0, 1, 0], 'enemy-2', 2]);
+  assert.deepEqual(left(rounds(s, 2)), [0, 0, 0]);
+  assert.throws(() => startSession({ ...base, faintedEnemies: ['enemy', 'enemy-2', 'enemy-3'] }), /stay on the field/);
+});
+
+test('the search can weigh the enemies, and value what the attack leaves', () => {
+  const options = { maxActions: 6, beamWidth: 4, tries: 40, enemyTurns: enemyTurnLimits(1) }, plainly = searchRotation(start(1), options);
+  const center = searchRotation(start(1), { ...options, enemyWeights: [1, 0, 0], from: [plainly.steps.map((step) => step.action)] });
+  assert.ok(Math.abs(center.total - center.perEnemy[0]!) < 1);
+  assert.ok(center.perEnemy[0]! >= plainly.perEnemy[0]!);
+  // Only a Break that is still on counts here, so an order that lets it run out loses.
+  const kept = searchRotation(start(1), { ...options, enemyWeights: [0, 0, 0], leaves: (s) => left(s).reduce((a, b) => a + b, 0) });
+  assert.ok(left(kept.session).reduce((a, b) => a + b, 0) >= left(plainly.session).reduce((a, b) => a + b, 0));
+  assert.ok(kept.total > 0);
+});

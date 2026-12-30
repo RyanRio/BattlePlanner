@@ -94,6 +94,9 @@ export interface SessionSetup {
   weatherWearsOff?: boolean;
   /** The enemies move too, so Move Breaks run out (turn-order.ts). Left out: a Break stays until the end. */
   enemyPace?: EnemyPace;
+  /** What an attack before this one left on the same enemies: Move Breaks by enemy id, with the moves they still last, and who is down already. */
+  opponentBreaks?: PlannerBattleState['opponentBreaks'];
+  faintedEnemies?: readonly string[];
 }
 
 /** A move effect or passive choice the user can tick (or that is guaranteed) when committing an action. */
@@ -201,12 +204,19 @@ export function startSession(setup: SessionSetup): BattleSession {
     battle.fields = battle.fields.filter((existing) => existing.kind !== field.kind);
     battle.fields.push(clone(field));
   }
+  if (setup.opponentBreaks) battle.opponentBreaks = { ...clone(setup.opponentBreaks), ...battle.opponentBreaks };
+  if (setup.faintedEnemies?.length) {
+    enemies = enemies.map((enemy) => (setup.faintedEnemies!.includes(enemy.id) ? { ...enemy, fainted: true } : enemy));
+    battle.opponentsOnField = enemies.filter((enemy) => !enemy.fainted).length;
+  }
+  const first = enemies.find((enemy) => !enemy.fainted);
+  if (!first) throw new Error('At least one enemy must stay on the field.');
   const actions = actionsForBuilds(builds).map((action) => withMinimumHits(action,
     mechanicsForMove(mechanicsByPair.get(action.actorPairId) ?? [], actionMoveId(action))));
   // Passives read the MP of moves not used yet (auto-Potion passives).
   recordMoveMaximums(battle, actions);
-  return { builds, actions, mechanicsByPair, battle, enemies, target: enemies[0]!.id, initialBattle: clone(battle), initialEnemies: clone(enemies),
-    context: { builds, mechanics: setup.lookup, enemy: enemies[0]!, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [] };
+  return { builds, actions, mechanicsByPair, battle, enemies, target: first.id, initialBattle: clone(battle), initialEnemies: clone(enemies),
+    context: { builds, mechanics: setup.lookup, enemy: first, weaknessTypeId: setup.weaknessTypeId, opponentCount: setup.opponentCount }, history: [] };
 }
 
 /* ---------- actions ---------- */

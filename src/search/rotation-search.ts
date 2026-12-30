@@ -73,6 +73,10 @@ export interface RotationSearchOptions {
   luck?: number;
   /** HP per opponent, in the session's order: damage beyond it does not count. */
   enemyHp?: readonly number[];
+  /** What damage to each opponent is worth, in the session's order (1 each when left out): more for the center when it falls last. */
+  enemyWeights?: readonly number[];
+  /** What the enemies' state is worth to the attacks that follow, in damage: rebuffs, stat drops and a Break that is still on. For setup attacks. */
+  leaves?: (session: BattleSession) => number;
   allow?: (action: PlannerAction) => boolean;
   /** Also try the quickest ways to two early sync moves (fastOpenings). Left out: with `enemyTurns` only. It about doubles the time of the first stage. */
   openings?: boolean;
@@ -100,6 +104,7 @@ export interface RotationResult {
   steps: RotationStep[];
   /** Average damage to each opponent, after the cap. */
   perEnemy: number[];
+  /** Their sum up to `enemyHp`, with `enemyWeights` and `leaves` when those were given. */
   total: number;
   gauge: number;
   /** Chance that every MP refresh the order counts on happens; 1 without any. */
@@ -113,8 +118,8 @@ interface Node { s: BattleSession; steps: RotationStep[]; perEnemy: number[]; to
 /** Once every opponent is down, each action left over is worth this share of the damage: of two orders that win, the shorter one is better. */
 const SPARE_ACTION = 0.01;
 
-const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined) =>
-  perEnemy.reduce((sum, damage, index) => sum + (hp?.[index] ? Math.min(damage, hp[index]!) : damage), 0);
+const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined, weights?: readonly number[]) =>
+  perEnemy.reduce((sum, damage, index) => sum + (weights?.[index] ?? 1) * (hp?.[index] ? Math.min(damage, hp[index]!) : damage), 0);
 
 /** What the next actions depend on; the order that led here does not matter. */
 function stateKey(node: Node): string {
@@ -182,7 +187,7 @@ const allActions = (s: BattleSession): PlannerAction[] => (aliveEnemies(s).lengt
 
 /** One step, without keeping the battle's history (the search only needs the state). */
 function step(node: Node, action: PlannerAction, options: RotationSearchOptions): Node {
-  const { enemyHp: hp, settle, maxActions, secondsPerAction, gaugeGain, clock, enemyTurns } = options;
+  const { enemyHp: hp, enemyWeights, leaves, settle, maxActions, secondsPerAction, gaugeGain, clock, enemyTurns } = options;
   const cost = gaugeCost(node.s, action);
   const quick = !!enemyTurns && node.order.enemyTurns === 0 && onlyHeals(node.s, action);
   const spent = quick ? 0 : clock ? waitFor(node, cost, clock) + clock.secondsPerAction : 0;
@@ -200,7 +205,7 @@ function step(node: Node, action: PlannerAction, options: RotationSearchOptions)
   // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
   const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
   const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(turn?.before ? { before: turn.before } : {}), ...(clock || quick ? { fieldSeconds } : {}) }];
-  const total = credited(perEnemy, hp);
+  const total = credited(perEnemy, hp, enemyWeights) + (leaves && aliveEnemies(s).length ? leaves(s) : 0);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length + node.quick + (quick ? 1 : 0));
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck,
     time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0, order: turn?.order ?? node.order, quick: node.quick + (quick ? 1 : 0) };
@@ -229,7 +234,7 @@ const inTime = (node: Node, action: PlannerAction, clock: BattleClock | undefine
  * How much the team's three strongest attacks would do from here. Setup moves deal no damage themselves, so the beam ranks by this
  * too. Attacks not possible yet (sync countdown, locked, or replacing a move still to be used) count for less.
  */
-function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: PlannerAction) => boolean): number {
+function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: PlannerAction) => boolean, weights?: readonly number[]): number {
   if (!actionsLeft || !aliveEnemies(s).length) return 0;
   const hits: number[] = [];
   for (const action of s.actions) {
@@ -238,7 +243,7 @@ function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: Planne
     if (action.onlyInForms && !action.onlyInForms.includes(state.form ?? '') || action.notInForms?.includes(state.form ?? '')) continue;
     if (state.remainingUses[action.id.split('@')[0]!] === 0 || action.makesWayOnceUsed && state.actionUses[action.id.split('@')[0]!]) continue;
     const waiting = action.kind === 'sync' ? 1 / (1 + s.battle.syncCountdown / 4) : moveActive(s, action) === true ? 1 : 0.6;
-    hits.push(waiting * damageOf(s, damagePreview(s, s.battle, action)).reduce((sum, damage) => sum + damage, 0));
+    hits.push(waiting * credited(damageOf(s, damagePreview(s, s.battle, action)), undefined, weights));
   }
   return hits.sort((a, b) => b - a).slice(0, Math.min(3, actionsLeft)).reduce((sum, damage) => sum + damage, 0);
 }
@@ -297,7 +302,7 @@ export function searchRotation(start: BattleSession, options: RotationSearchOpti
       if (!next.size) found.push(...frontier);
       const groups = new Map<string, Node[]>();
       for (const node of next.values()) {
-        node.promise = node.total + promiseOf(node.s, options.maxActions - depth, allow);
+        node.promise = node.total + promiseOf(node.s, options.maxActions - depth, allow, options.enemyWeights);
         const plan = syncPlan(node);
         groups.set(plan, [...groups.get(plan) ?? [], node]);
       }
@@ -340,7 +345,7 @@ const OPENINGS_KEPT = 3;
 function fastOpenings(empty: Node, options: RotationSearchOptions, allow: (action: PlannerAction) => boolean, maxGauge: number): Node[] {
   const time = (node: Node) => node.steps.length - node.quick + node.order.enemyTurns;
   const users = (node: Node) => node.steps.flatMap(({ action }) => (action.kind === 'sync' ? [action.actorPairId] : [])).join(' ');
-  const promise = (node: Node) => { node.promise = node.total + promiseOf(node.s, options.maxActions, allow); return node; };
+  const promise = (node: Node) => { node.promise = node.total + promiseOf(node.s, options.maxActions, allow, options.enemyWeights); return node; };
   const quickest = new Map<string, Node>();
   let frontier = [empty];
   for (let depth = 0; depth < OPENING_ACTIONS && frontier.length; depth++) {

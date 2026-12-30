@@ -114,7 +114,7 @@ test('a session can start with what an attack before left: a Break with the move
     opponentCount: 3 as const, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, enemyPace: 1 };
   const s = startSession({ ...base, opponentBreaks: { 'enemy-2': { special: { multiplier: 1.5, remainingMoves: 1 } } }, faintedEnemies: ['enemy'] });
   assert.deepEqual([left(s), s.target, s.battle.opponentsOnField], [[0, 1, 0], 'enemy-2', 2]);
-  assert.deepEqual(left(rounds(s, 2)), [0, 0, 0]);
+  assert.deepEqual([1, 2, 3].map((n) => left(rounds(s, n))[1]), [1, 1, 0]);
   assert.throws(() => startSession({ ...base, faintedEnemies: ['enemy', 'enemy-2', 'enemy-3'] }), /stay on the field/);
 });
 

@@ -67,6 +67,11 @@ const ENEMY_ORDER = [0, 2, 0, 1];
  */
 const FLINCH_MOVES = 2;
 
+/** What an enemy did when the enemies could act, as seen in the battle; `enemyId` null = none of them moved. */
+export interface EnemyMove { enemyId: string | null; /** It used a trainer move, which ages a Break like any other. */ trainer?: boolean }
+/** Those moves by the number of the enemies' turn, from 1. Turns lost to a flinch count too, as a trainer move is still possible in them. */
+export type EnemyMoves = Readonly<Record<number, EnemyMove>>;
+
 /** Lets the enemies move in a session, so that Move Breaks run out (PlannerBattleState.enemyClock). */
 export interface EnemyClock {
   pace: EnemyPace;
@@ -75,18 +80,23 @@ export interface EnemyClock {
   due: number;
   /** Enemies whose Move Breaks don't run out by themselves: whoever plays the battle says when (endBreak). */
   byHand?: readonly string[];
+  /** What the enemies did where that was seen; the other turns are calculated, going on from there. */
+  seen?: EnemyMoves;
+  /** The enemies' turns so far, with those lost to a flinch; left out: none yet. */
+  turns?: number;
   /** Whose move is next, as a place in ENEMY_ORDER. One that fell or flinches is passed over, and nobody moves twice in a row while another can. */
   next: number;
   /** The enemy that moved last. */
   last?: string;
   /** Enemies that flinch, and for how many more moves of the others. */
   flinching?: Readonly<Record<string, number>>;
-  /** The enemies acted right before the last action: what it was before that, for undo. */
-  since?: { clock: EnemyClock; breaks: PlannerBattleState['opponentBreaks'] };
+  /** The enemies had a turn right before the action that comes now or came last: what it was before that, for undo, and what they did. */
+  since?: { clock: EnemyClock; breaks: PlannerBattleState['opponentBreaks']; turn: number; /** Lost to a flinch by the rule. */ lost: boolean;
+    /** Who moves by the calculation; more than one with a pace above 1. */ calculated: readonly string[]; /** What was seen instead. */ seen?: EnemyMove };
 }
-export const startClock = (pace: EnemyPace, byHand: readonly string[] = []): EnemyClock => {
+export const startClock = (pace: EnemyPace, byHand: readonly string[] = [], seen: EnemyMoves = {}): EnemyClock => {
   if (!Number.isFinite(pace) || pace <= 0) throw new Error('The enemies need a pace above 0.');
-  return { pace, order: battleStart, due: 0, next: 0, ...(byHand.length ? { byHand: [...byHand] } : {}) };
+  return { pace, order: battleStart, due: 0, next: 0, ...(byHand.length ? { byHand: [...byHand] } : {}), ...(Object.keys(seen).length ? { seen: { ...seen } } : {}) };
 };
 
 type Breaks = NonNullable<PlannerBattleState['opponentBreaks']>;
@@ -114,24 +124,42 @@ export function clockAfter(clock: EnemyClock, before: BattleSession, preview: Pi
 
 /**
  * The session as the action finds it: when the enemies act first, they have, and Move Breaks are nearer their end. Without a clock, or when
- * the enemies don't act before this action, it is the same session. Doing it twice changes nothing more.
+ * the enemies have no turn before this action, it is the same session. Doing it twice changes nothing more.
  */
 export function enemiesActBefore(s: BattleSession, action: Pick<PlannerAction, 'actorPairId' | 'kind'>): BattleSession {
   const clock = s.battle.enemyClock;
-  if (!clock || nextInOrder(clock.order, { actorPairId: action.actorPairId, sync: action.kind === 'sync' }).before !== 'enemy-turn') return s;
-  const standing = s.enemies.filter((enemy) => !enemy.fainted).map((enemy) => enemy.id);
-  const breaks: Breaks = { ...s.battle.opponentBreaks }, saved = clock.due + clock.pace + 1e-9, moves = Math.min(standing.length, Math.floor(saved));
-  let { next, last, flinching = {} } = clock;
+  if (!clock || clock.since) return s;
+  const { before } = nextInOrder(clock.order, { actorPairId: action.actorPairId, sync: action.kind === 'sync' });
+  if (!before) return s;
+  const lost = before === 'lost-turn', turn = (clock.turns ?? 0) + 1, standing = s.enemies.filter((enemy) => !enemy.fainted).map((enemy) => enemy.id);
+  const told = clock.seen?.[turn], seen = told && (told.enemyId === null || standing.includes(told.enemyId)) ? told : undefined;
+  const saved = clock.due + (lost ? 0 : clock.pace) + 1e-9, moves = lost ? 0 : Math.min(standing.length, Math.floor(saved));
+  const breaks: Breaks = { ...s.battle.opponentBreaks };
+  type Turn = { next: number; last: string | undefined; flinching: Readonly<Record<string, number>> };
+  /** After a move of this enemy (none: a move nobody could make). */
+  const moved = (now: Turn, id: string | null): Turn => {
+    const flinching = Object.fromEntries(Object.entries(now.flinching).flatMap(([other, left]) => (left > 1 && other !== id ? [[other, left - 1]] : [])));
+    if (id === null) return { ...now, flinching };
+    let { next } = now;
+    while (enemyAt(s, next) !== id) next++;
+    return { next: next + 1, last: id, flinching };
+  };
+  const start: Turn = { next: clock.next, last: clock.last, flinching: clock.flinching ?? {} }, calculated: string[] = [];
+  let now = start;
   for (let move = 0; move < moves; move++) {
-    const able = standing.filter((id) => !flinching[id]), others = able.filter((id) => id !== last), from = others.length ? others : able;
-    flinching = Object.fromEntries(Object.entries(flinching).flatMap(([id, left]) => (left > 1 ? [[id, left - 1]] : [])));
-    if (!from.length) continue;
-    while (!from.includes(enemyAt(s, next))) next++;
-    const id = last = enemyAt(s, next);
-    if (breaks[id] && !clock.byHand?.includes(id)) breaks[id] = breaksAfterMove(breaks[id]);
-    next++;
+    const able = standing.filter((id) => !now.flinching[id]), others = able.filter((id) => id !== now.last), from = others.length ? others : able;
+    let { next } = now;
+    while (from.length && !from.includes(enemyAt(s, next))) next++;
+    const id = from.length ? enemyAt(s, next) : null;
+    if (id) calculated.push(id);
+    now = moved(now, id);
   }
-  const { since: _, ...was } = clock, { order, last: _last, flinching: _flinching, ...rest } = was;
-  return { ...s, battle: { ...s.battle, opponentBreaks: breaks, enemyClock: { ...rest, due: saved - Math.floor(saved), next: next % ENEMY_ORDER.length, ...(last ? { last } : {}), ...(Object.keys(flinching).length ? { flinching } : {}),
-    order: { ...battleStart, enemyTurns: order.enemyTurns + 1, flinch: order.flinch && { held: null } }, since: { clock: was, breaks: s.battle.opponentBreaks } } } };
+  // Nobody moved: the order waits where it is.
+  if (seen) now = seen.enemyId === null ? start : moved(start, seen.enemyId);
+  for (const id of seen ? (seen.enemyId === null ? [] : [seen.enemyId]) : calculated) if (breaks[id] && !clock.byHand?.includes(id)) breaks[id] = breaksAfterMove(breaks[id]);
+  const { order, last: _last, flinching: _flinching, ...rest } = clock, { next, last, flinching } = now;
+  return { ...s, battle: { ...s.battle, ...(s.battle.opponentBreaks ? { opponentBreaks: breaks } : {}), enemyClock: { ...rest, turns: turn, due: saved - Math.floor(saved), next: next % ENEMY_ORDER.length, ...(last ? { last } : {}), ...(Object.keys(flinching).length ? { flinching } : {}),
+    // The action itself passes over a lost turn in the order.
+    order: lost ? order : { ...battleStart, enemyTurns: order.enemyTurns + 1, flinch: order.flinch && { held: null } },
+    since: { clock, breaks: s.battle.opponentBreaks, turn, lost, calculated, ...(seen ? { seen } : {}) } } } };
 }

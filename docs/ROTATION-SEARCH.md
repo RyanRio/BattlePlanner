@@ -100,7 +100,8 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
 - Move Breaks run out when the session was started with `enemyPace: ENEMY_PACE` (`SessionSetup`): the enemies then move in the order above, one
   each time (center, right, center, left), and a Break ends after two moves of its enemy. `searchRotationAndGrids` takes it from its setup. Without it a Break
   stays to the end. A search may assume that (Ryan, 2026-12-30), because flinches change the enemies' order.
-  Then replay what it found with the pace too, and give both totals. `breaksByHand` keeps the Break of the enemies it names until `endBreak`.
+  Then replay what it found with the pace too, and give both totals. `breaksByHand` keeps the Break of the enemies it names until `endBreak`,
+  and `enemyMoves` says what the enemies really did in a turn (another enemy, a trainer move, nobody); the order goes on from there.
 - For a later attack on the same battle, `SessionSetup` takes what the one before left: `opponentBreaks` (with the moves each Break still
   lasts), `faintedEnemies`, and the HP that is left in `enemyHp`. Without the Breaks the search undervalues hits made right at the start;
   without the enemies that are down it expects hits on three where only the center stands.

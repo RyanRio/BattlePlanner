@@ -58,12 +58,12 @@ const fieldAction = (id: string): PlannerAction => ({
   effects: [{ kind: 'apply-field', field: { kind: 'zone', id, side: 'allies', remainingActions: null } }],
 });
 
-test('Dragon extension applies on every matching field creation, including allies, with additive stacking', () => {
+test('Dragon extension applies when the field is first set, including allies, with additive stacking', () => {
   const action = fieldAction('Dragon Zone');
   const after = applyActionWithTeamTriggers(initial(), action, mechanics, [action]);
   assert.equal(after.fields[0]?.remainingDurationSeconds, 80);
   const refreshed = applyActionWithTeamTriggers(advanceBattleTime(after, 20), action, mechanics, [action]);
-  assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 120, '60 left, 30 for setting it again and 30 of the extension');
+  assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 90, '60 left and 30 for setting it again, without the extension');
   const stacked = new Map<string, readonly TypedMechanic[]>([
     ['owner', expected], ['ally', [{ kind: 'field-duration-extension', field: 'Dragon Zone', seconds: 20 }]],
   ]);

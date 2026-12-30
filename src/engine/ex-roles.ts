@@ -2,7 +2,7 @@ import { moveTextRules } from './decode-move-effects.js';
 import { readMoveText } from './move-text.js';
 import type { PlannerAction } from '../domain/battle-state.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
-import { TERRAIN_TYPE_IDS } from './terrain.js';
+import { SET_AGAIN_SECONDS, TERRAIN_TYPE_IDS } from './terrain.js';
 import type { StructuredMove, StructuredPair } from '../domain/structured-pair.js';
 
 export type ExRole = 'strike' | 'support' | 'tech' | 'sprint' | 'field' | 'multi';
@@ -17,7 +17,7 @@ export function roleForId(roleId: number): ExRole | null {
   return null;
 }
 
-/** A Field EX sync sets its field and extends it (user-confirmed): 50 + 30 seconds, or 30 + 30 more when it is already up. */
+/** A Field EX sync sets its field and extends it (user-confirmed): 50 + 30 seconds, or 60 more when it is already up. */
 const FIELD_ROLE_EXTENSION_SECONDS = 30;
 
 /** The weather, terrain or zone that goes with the type of a Field EX pair's sync move. */
@@ -53,7 +53,8 @@ export function createSyncAction(pair: StructuredPair, build: SyncActionBuild, s
     typeId: syncMove.typeId,
     ...(/Become Mega/i.test(syncMove.description ?? '') ? { transformsActor: true } : {}),
     ...(field ? { syncField: { ...field, side: 'allies' as const, remainingActions: null, variant: 'normal' as const,
-      baseDurationSeconds: 50, extensionSeconds: FIELD_ROLE_EXTENSION_SECONDS } } : {}),
+      baseDurationSeconds: 50, extensionSeconds: FIELD_ROLE_EXTENSION_SECONDS,
+      setAgainSeconds: SET_AGAIN_SECONDS + FIELD_ROLE_EXTENSION_SECONDS } } : {}),
     effects: text.effects,
     ...(text.firstUseEffects.length ? { firstUseEffects: text.firstUseEffects } : {}),
     ...(own.rules.length ? { textRules: own.rules } : {}),

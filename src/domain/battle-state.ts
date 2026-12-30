@@ -11,6 +11,8 @@ export interface TimedField {
   variant?: 'normal' | 'ex';
   baseDurationSeconds?: number;
   extensionSeconds?: number;
+  /** What it adds when its weather, terrain or zone is already up; 30 when left out. */
+  setAgainSeconds?: number;
   totalDurationSeconds?: number;
   remainingDurationSeconds?: number;
   appliedAtActionIndex?: number;

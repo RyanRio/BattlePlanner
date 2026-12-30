@@ -145,7 +145,7 @@ test('Dawn grid zone applies after successful moves, with binding, repetition, a
   assert.equal(first.fields[0]?.remainingDurationSeconds, 50);
   const elapsed = advanceBattleTime(first, 10);
   const second = applyActionWithTeamTriggers(elapsed, attack, mechanics, f.actions);
-  assert.equal(second.fields[0]?.remainingDurationSeconds, 50);
+  assert.equal(second.fields[0]?.remainingDurationSeconds, 70);
   const ex = applyTeamEntryMechanics(initialBattleState(f.builds.map(b => b.pair.id)), [{ pairId: owner, themes: [], mechanics: [expected[1]!] }]);
   const refreshed = applyActionWithTeamTriggers(ex, attack, mechanics, f.actions);
   assert.equal(refreshed.fields[0]?.variant, 'ex'); assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 80);

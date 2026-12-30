@@ -47,8 +47,11 @@ the wording of the December 2026 answers about single passives; add new answers 
 
 ## Fields and circles
 
-- A weather, terrain or zone lasts for its usual time and starts over when it is set again. An EX one can be set only once; setting it again adds 30
-  seconds. (December 4)
+- A weather, terrain or zone lasts 50 seconds, plus extensions, when it is first set. Setting one that is already up counts as an extension: it adds 30
+  seconds, for normal and EX ones. (December 4 for EX, December 30, 2026 for all)
+- The first sync move of a pair with the Field role or EX role sets the field of its type and extends it: 50 + 30 seconds, or 60 more when it is
+  already up. Fire sets sun, Water rain, Electric, Grass and Psychic a terrain, every other type its zone. (December 30, 2026; 50 + 30 is Claude's
+  sum of Ryan's "a set + extension")
 - Damage fields last 50 seconds, and a new one replaces the old. (December 5)
 - A circle lasts 50 seconds plus its extensions. (December 26)
 - A circle that a sync move puts up, such as Arc Suit Kieran's Paldea Circle, counts only after that sync's damage. (December 24)

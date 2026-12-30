@@ -27,6 +27,13 @@ What the engine or the search assumes without a confirmation, and what isn't kno
 Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows over Hisui (13019205) +50% to moves in sun; Seeing Is Believing
 (99020301) moves ×1.5; Top Champion's Talent (99016401) Mortal Spin and Blooming Mortal Spin ×2. Pomatools has none of the passives above.
 
+## Fields, not checked in game
+
+- The field of a Field EX pair is up before its first sync move hits, so that hit has it too. Source: the game's [notice on the Field
+  role](https://pokemonmasters-game.com/en-US/announcements/Update_5070_3W_1). Passives that react to a field being set still do so after the hit.
+- Setting a field that is already up also gets the extensions of the team's passives, on top of the 30 seconds.
+- An EX field that takes the place of the normal one of its type starts at 50 seconds.
+
 ## Readings of December 25, 2026, not checked in game
 
 - Critical Hit Next is used up by the next damaging move, sync move or max move. Supereffective ↑ Next stays until a supereffective attack.

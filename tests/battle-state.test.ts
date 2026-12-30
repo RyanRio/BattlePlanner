@@ -4,7 +4,7 @@ import { advanceBattleTime, applyAction, applyActionWithTeamTriggers, applyActio
 import type { TypedMechanic } from '../src/domain/mechanics.js';
 import type { PlannerAction } from '../src/domain/battle-state.js';
 
-test('max-move field activates after owner use, replaces zones and refreshes without stacking', () => {
+test('max-move field activates after owner use, replaces zones and extends its own by 30 seconds', () => {
   const mechanic = { kind: 'max-move-field', field: { kind: 'zone', id: 'Dark Zone' } } as const;
   const mechanics = new Map<string, readonly TypedMechanic[]>([['a', [mechanic, mechanic]], ['b', [mechanic]]]);
   const action: PlannerAction = { id: 'max', label: 'Max move', actorPairId: 'a', kind: 'max', gaugeCost: 0,
@@ -20,8 +20,8 @@ test('max-move field activates after owner use, replaces zones and refreshes wit
   const later = advanceBattleTime(state, 10);
   const refreshed = applyActionWithTeamTriggers(later, { ...action, effects: [], successful: false }, mechanics, []);
   assert.equal(refreshed.fields.length, 1);
-  assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 50);
-  assert.equal(refreshed.fields[0]?.applications, 1);
+  assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 70);
+  assert.equal(refreshed.fields[0]?.applications, 2);
   assert.equal(refreshed.history.filter(item => item.startsWith('max-move:field:')).length, 2);
   for (const kind of ['move', 'trainer-move', 'sync'] as const) {
     const ready = { ...initial, syncCountdown: 0 };
@@ -73,7 +73,7 @@ test('target variants share trainer move MP', () => {
   assert.throws(() => applyAction(state, move('b')), /no uses remaining/);
 });
 
-test('normal WTZ resets while matching applications extend active EX WTZ by 30 seconds', () => {
+test('setting a WTZ that is already up extends it by 30 seconds, normal and EX, and an EX one replaces a normal one', () => {
   const normal = { id: 'grass', label: 'Grassy Terrain', actorPairId: 'a', kind: 'trainer-move' as const, gaugeCost: 0,
     effects: [{ kind: 'apply-field' as const, field: { kind: 'terrain' as const, id: 'Grassy Terrain', side: 'allies' as const,
       remainingActions: null, variant: 'normal' as const, baseDurationSeconds: 50 } }] };
@@ -81,8 +81,9 @@ test('normal WTZ resets while matching applications extend active EX WTZ by 30 s
   let state = applyAction(initialBattleState(['a']), normal);
   assert.equal(state.fields[0]?.remainingDurationSeconds, 50);
   state = applyAction(state, normal);
-  assert.equal(state.fields[0]?.remainingDurationSeconds, 50);
-  assert.equal(state.fields[0]?.applications, 1);
+  assert.equal(state.fields[0]?.remainingDurationSeconds, 80);
+  assert.equal(state.fields[0]?.totalDurationSeconds, 80);
+  assert.equal(state.fields[0]?.applications, 2);
   state = applyAction(state, ex);
   assert.equal(state.fields[0]?.variant, 'ex');
   assert.equal(state.fields[0]?.remainingDurationSeconds, 50);
@@ -105,7 +106,7 @@ test('real elapsed time decrements and expires WTZ fields', () => {
   assert.throws(() => advanceBattleTime(state, -1), /Invalid elapsed time/);
 });
 
-test('Normal Zone debut applies at entry, replaces the zone and does not stack', () => {
+test('Normal Zone debut applies at entry and replaces the zone; a second one extends it', () => {
   const entry = { kind: 'entry-field', field: { kind: 'zone', id: 'Normal Zone' }, extensionSeconds: 0 } as const;
   const initial = initialBattleState(['a', 'b']);
   assert.equal(initial.fields.length, 0);
@@ -116,9 +117,9 @@ test('Normal Zone debut applies at entry, replaces the zone and does not stack',
   ]);
   assert.deepEqual(state.fields, [{
     kind: 'zone', id: 'Normal Zone', side: 'allies', remainingActions: null, extensionSeconds: 0,
-    variant: 'normal', baseDurationSeconds: 50, totalDurationSeconds: 50, remainingDurationSeconds: 50,
+    variant: 'normal', baseDurationSeconds: 50, totalDurationSeconds: 80, remainingDurationSeconds: 80,
     appliedAtActionIndex: 0, appliedAtElapsedSeconds: 0, lastAppliedActionIndex: 0,
-    applications: 1, actionsSinceApplication: 0,
+    applications: 2, actionsSinceApplication: 0,
   }]);
   const after = applyActionWithTriggers(state, {
     id: 'wait', label: 'Wait', actorPairId: 'a', kind: 'trainer-move', gaugeCost: 0, effects: [],

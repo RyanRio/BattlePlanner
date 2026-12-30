@@ -57,7 +57,7 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - How many enemies move each time the enemies act. `ENEMY_PACE` (`src/engine/turn-order.ts`) says one, taking turns, center first; 3 would be all
   of them. It decides when a Move Break runs out, after two moves of its enemy. One fits the Rock C15 video: its damage field ticks nine
   times, when an enemy acts, in a run with 10 to 12 enemy turns. Asked on December 30, 2026. With one, none of 26 planned No. 6
-  clears of that day falls (up to 18M left on the center); with each enemy moving half as often, 5 do.
+  clears of that day falls (up to 18M left on the center); at 0.5, 2 do.
 - Physical Break stays for the next attack as Special Break does. Ryan only named Special Break.
 
 ## Move Gauge Acceleration

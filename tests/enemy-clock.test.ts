@@ -1,0 +1,80 @@
+// Move Breaks that run out: with `enemyPace` the enemies move when the turn order says so, and a Break ends after two moves of its enemy.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import type { PairBuildSelection } from '../src/domain/scenario.js';
+import type { StructuredPair } from '../src/domain/structured-pair.js';
+import { commitAction, defaultSelection, fromReference, previewAction, startSession, toggleFainted, toReference, undo, type BattleSession, type Builds } from '../src/engine/battle-session.js';
+import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
+import { searchRotation } from '../src/search/rotation-search.js';
+import { ENEMY_PACE, enemiesActBefore, enemyTurnLimits } from '../src/search/turn-order.js';
+
+const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
+const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
+const plain = (p: StructuredPair) => p.moves.find((m) => m.basePower > 0 && m.category === 'Special' && m.target === 'OpponentSingle' && !/flinch/i.test(m.description ?? ''));
+const team = pairs.filter((p) => p.syncMove && !p.forms && !p.displayName.startsWith('Arc Suit') && plain(p)).slice(0, 3);
+const builds = team.map((pair): PairBuildSelection => ({ pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } })) as Builds;
+
+const special = { multiplier: 1.5, remainingMoves: 2 };
+/** Three enemies with Special Break. */
+function start(enemyPace?: number): BattleSession {
+  const s = startSession({ builds, lookup, enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] },
+    opponentCount: 3, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, ...(enemyPace === undefined ? {} : { enemyPace }) });
+  return { ...s, battle: { ...s.battle, opponentBreaks: Object.fromEntries(s.enemies.map((e) => [e.id, { special: { ...special } }])) } };
+}
+const attack = (s: BattleSession, who: number) => s.actions.find((a) => a.actorPairId === team[who]!.id && a.id === String(plain(team[who]!)!.id))!;
+const use = (s: BattleSession, who: number) => { const preview = previewAction(s, attack(s, who)); return commitAction(s, preview, { selected: defaultSelection(preview) }); };
+/** Every pair makes a move, so many times; the enemies act between two of those. */
+const rounds = (s: BattleSession, count: number) => Array.from({ length: count * 3 }, (_, i) => i % 3).reduce(use, s);
+const left = (s: BattleSession) => s.enemies.map((e) => s.battle.opponentBreaks?.[e.id]?.special?.remainingMoves ?? 0);
+
+test('without a pace a Break stays, as before', () => {
+  const s = rounds(start(), 8);
+  assert.deepEqual([left(s), s.battle.enemyClock], [[2, 2, 2], undefined]);
+});
+
+test('one enemy moves per enemy turn, one after the other', () => {
+  assert.equal(ENEMY_PACE, 1);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => left(rounds(start(1), n))), [[2, 2, 2], [1, 2, 2], [1, 1, 2], [1, 1, 1], [0, 1, 1], [0, 0, 1], [0, 0, 0]]);
+});
+
+test('the pace is a setting: all three at once, or one every second time', () => {
+  assert.deepEqual([1, 2, 3].map((n) => left(rounds(start(3), n))), [[2, 2, 2], [1, 1, 1], [0, 0, 0]]);
+  assert.deepEqual([2, 3, 4, 5].map((n) => left(rounds(start(0.5), n))), [[2, 2, 2], [1, 2, 2], [1, 2, 2], [1, 1, 2]]);
+  assert.throws(() => start(0), /pace/);
+});
+
+test('an enemy that fell is passed over', () => {
+  assert.deepEqual([2, 3, 4].map((n) => left(rounds(toggleFainted(start(1), 'enemy'), n))), [[2, 1, 2], [2, 1, 1], [2, 0, 1]]);
+  // With all of them moving, two that are left move once each.
+  assert.deepEqual(left(rounds(toggleFainted(start(3), 'enemy-2'), 2)), [1, 2, 1]);
+});
+
+test('damage is ×1.5 up to the move that ends the Break, and the preview knows it', () => {
+  const before = rounds(start(1), 4), broken = previewAction(before, attack(before, 0)), whole = previewAction({ ...before, battle: { ...before.battle, opponentBreaks: {} } }, attack(before, 0));
+  // The center's second move comes right before this attack.
+  assert.equal(left(before)[0], 1);
+  assert.deepEqual(broken.across!.total, whole.across!.total);
+  const third = rounds(start(1), 3), still = previewAction(third, attack(third, 0)), never = previewAction({ ...third, battle: { ...third.battle, opponentBreaks: {} } }, attack(third, 0));
+  assert.ok(Math.abs(still.across!.total.at(-1)!.damage / never.across!.total.at(-1)!.damage - 1.5) < 0.05);
+});
+
+test('undo takes the enemies\' move back, and the history shows the Break the hit met', () => {
+  const before = rounds(start(1), 4), after = use(before, 0);
+  assert.equal(after.history.at(-1)!.before.opponentBreaks!.enemy!.special, undefined);
+  assert.deepEqual(undo(after).battle, before.battle);
+  const met = enemiesActBefore(before, attack(before, 0));
+  assert.equal(enemiesActBefore(met, attack(met, 0)), met, 'the enemies act once');
+  assert.deepEqual(use(met, 0).battle, after.battle);
+  const saved = fromReference(JSON.parse(JSON.stringify(toReference(after))), pairs, lookup);
+  assert.deepEqual(left(use(saved, 1)), left(use(after, 1)));
+});
+
+test('a search counts the Break only while it lasts, and its order replays to the same damage', () => {
+  const options = { maxActions: 18, beamWidth: 4, tries: 20, enemyTurns: enemyTurnLimits(2) };
+  const [ends, stays] = [searchRotation(start(1), options), searchRotation(start(), options)];
+  assert.ok(ends.total < stays.total);
+  assert.deepEqual(left(ends.session), [0, 0, 0]);
+  assert.equal(ends.session.battle.enemyClock!.order.enemyTurns, ends.enemyTurns);
+});

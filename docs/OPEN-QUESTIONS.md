@@ -54,10 +54,10 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - All enemies flinch only once per battle: the session keeps the condition, so a second flinch isn't counted.
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
-- A Move Break never runs out in the rotation search or a replay, although it ends after two moves of the enemy that has it. So damage late in an
-  attack with 2 or 3 tickets, and in the attack after it, is too high. How often each enemy moves isn't known. In the Rock C15 video the
-  damage field ticks nine times, when an enemy acts, against 10 to 12 enemy turns, which fits one enemy per turn. Counted that way, none of
-  26 planned No. 6 clears of December 30, 2026 still falls (up to 18M left on the center); with each enemy moving half as often, 5 do.
+- How many enemies move each time the enemies act. `ENEMY_PACE` (`src/engine/turn-order.ts`) says one, taking turns, center first; 3 would be all
+  of them. It decides when a Move Break runs out, after two moves of its enemy. One fits the Rock C15 video: its damage field ticks nine
+  times, when an enemy acts, in a run with 10 to 12 enemy turns. Asked on December 30, 2026. With one, none of 26 planned No. 6
+  clears of that day falls (up to 18M left on the center); with each enemy moving half as often, 5 do.
 - Physical Break stays for the next attack as Special Break does. Ryan only named Special Break.
 
 ## Move Gauge Acceleration

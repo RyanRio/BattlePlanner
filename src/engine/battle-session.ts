@@ -19,6 +19,7 @@ import { readMoveText, textInForm } from './move-text.js';
 import { withLearnedMoves } from './learned-moves.js';
 import { findPairMove } from './pair-moves.js';
 import { mechanicsByTeam } from './pair-mechanics.js';
+import { enemiesActBefore, nextInOrder, startClock, turnStep, type EnemyPace } from './turn-order.js';
 import { recalculateStartingSyncBuffs } from './recalculate-sync-buffs.js';
 import type { MechanicsLookup } from './scenario.js';
 
@@ -91,6 +92,8 @@ export interface SessionSetup {
   initialFields?: TimedField[];
   /** Whatever weather there is, is meant to wear off: no damage counts it (PlannerBattleState.weatherWearsOff). */
   weatherWearsOff?: boolean;
+  /** The enemies move too, so Move Breaks run out (turn-order.ts). Left out: a Break stays until the end. */
+  enemyPace?: EnemyPace;
 }
 
 /** A move effect or passive choice the user can tick (or that is guaranteed) when committing an action. */
@@ -175,7 +178,8 @@ export function startSession(setup: SessionSetup): BattleSession {
   const mechanicsByPair = mechanicsByTeam(builds, setup.lookup);
   let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
     opponentsOnField: setup.opponentCount, syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6,
-    ...(setup.weatherWearsOff ? { weatherWearsOff: true as const } : {}) };
+    ...(setup.weatherWearsOff ? { weatherWearsOff: true as const } : {}),
+    ...(setup.enemyPace === undefined ? {} : { enemyClock: startClock(setup.enemyPace) }) };
   builds.forEach((build, index) => Object.assign(battle.pairStates[build.pair.id]!, clone(setup.pairStarts?.[index] ?? {})));
   // Enemies share Def / Sp. Def / weakness; each has its own id, HP and state, and its own passives through enemyOverrides.
   let enemies: SessionEnemy[] = Array.from({ length: setup.opponentCount }, (_, index) => {
@@ -267,7 +271,8 @@ export function mechanicsForAction({ battle, mechanicsByPair }: BattleSession, a
 }
 
 /** Preview an action: damage, the enemies it reaches, and every outcome to confirm (move effects, passive choices). */
-export function previewAction(s: BattleSession, action: PlannerAction): ActionPreview {
+export function previewAction(current: BattleSession, action: PlannerAction): ActionPreview {
+  const s = enemiesActBefore(current, action);
   const { across, damage, hitIds } = damagePreview(s, s.battle, action);
   // The passives the engine reads for this action: those of the user's form, after a swap just before the move.
   const mechanicsByPair = mechanicsForAction(s, action);
@@ -319,7 +324,8 @@ export const defaultSelection = (preview: ActionPreview) => preview.outcomes.fil
 /** Commit a previewed action with the user's picks. Returns a new session. `record: false` leaves the turn out of its history (for searches). */
 export function commitAction(current: BattleSession, preview: ActionPreview,
   pick: { selected: readonly string[]; observedDamage?: number | null; durationSeconds?: number; note?: string; record?: boolean }): BattleSession {
-  const s = cloneSession(current);
+  const met = enemiesActBefore(current, preview.action);
+  const s = cloneSession(met);
   const { battle: before, enemies: enemiesBefore } = pick.record === false ? s : clone({ battle: s.battle, enemies: s.enemies });
   const rolls = preview.across ? preview.across.total.map((option) => ({ ...option })) : [];
   const range: [number, number] | null = rolls.length ? [rolls[0]!.damage, rolls.at(-1)!.damage] : null;
@@ -344,6 +350,10 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
     }
   }
   writeEnemies(s);
+  if (s.battle.enemyClock) {
+    const { since: _, ...clock } = s.battle.enemyClock;
+    s.battle.enemyClock = { ...clock, order: nextInOrder(clock.order, turnStep(met, preview, s)).order };
+  }
   const durationSeconds = pick.durationSeconds ?? 0;
   s.battle = advanceBattleTime(s.battle, durationSeconds);
   if (pick.record === false) return s;
@@ -423,7 +433,8 @@ export function recordOpponentAction(s: BattleSession, action: OpponentAction): 
 export function undo(current: BattleSession): BattleSession {
   const s = cloneSession(current);
   const turn = s.history.pop();
-  if (turn) { s.battle = turn.before; s.enemies = turn.enemiesBefore; if (aliveEnemies(s).length) s.context = { ...s.context, enemy: selectedEnemy(s) }; }
+  const since = turn?.before.enemyClock?.since;
+  if (turn) { s.battle = since ? { ...turn.before, enemyClock: since.clock, opponentBreaks: since.breaks ?? {} } : turn.before; s.enemies = turn.enemiesBefore; if (aliveEnemies(s).length) s.context = { ...s.context, enemy: selectedEnemy(s) }; }
   return s;
 }
 

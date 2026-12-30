@@ -90,13 +90,17 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
 - `clock: battleClock(seconds)` replaces `secondsPerAction` and also makes the gauge refill (0.15 a second, 3 at the start, at least 8 s per
   action). Without it an order can use several 4-gauge attacks in a row that the gauge would not allow yet. The start gauge and the 8 s are
   estimates.
-- `enemyTurns: enemyTurnLimits(tickets)` makes the enemies act too (`src/search/turn-order.ts`; Ryan, 2026-12-25). Between two enemy turns each
+- `enemyTurns: enemyTurnLimits(tickets)` makes the enemies act too (`src/engine/turn-order.ts`; Ryan, 2026-12-25). Between two enemy turns each
   pair makes at most one move, three in all, and a sync move can go in front, whose user may move as well (the quad queue). Only after the
   first sync move of an Arc Suit pair that pair has to wait for the enemies. When all enemies flinch, their turn is lost and the pairs go
   on, except the pair whose move made them flinch: the enemies still have trainer moves. A flinch from a passive (Staggering) lets that pair
   go on too. One enemy turn per three actions is included in `maxActions`; each further one takes half an action, and there are at most four
   per ticket. Ryan's Rock order needs 7 enemy turns, his Bug order 10, the published Rock runs 10 and 12. Without this option a pair can use its strongest
   attack ten times in a row, which is what most rotations found before 2026-12-25 17:00 UTC do. Use it in every search.
+- Move Breaks run out when the session was started with `enemyPace: ENEMY_PACE` (`SessionSetup`): the enemies then move in the order above, one
+  each time, center first, and a Break ends after two moves of its enemy. `searchRotationAndGrids` takes it from its setup. Without it a Break
+  stays to the end, which makes long attacks and the ones after them too strong. Pass it in every search; a Break left by an attack before
+  goes in with the moves it has left (`battle.opponentBreaks`).
 - Also with `enemyTurns`: a move that only heals, used before the enemies first act, fails because everyone is at full HP. It takes no action
   from `maxActions` and no field time, but still counts for the sync countdown (Red (1996)'s "... ... ...!"; Ryan, 2026-12-26).
 - `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how

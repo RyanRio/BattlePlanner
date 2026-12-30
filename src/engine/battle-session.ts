@@ -94,6 +94,8 @@ export interface SessionSetup {
   weatherWearsOff?: boolean;
   /** The enemies move too, so Move Breaks run out (turn-order.ts). Left out: a Break stays until the end. */
   enemyPace?: EnemyPace;
+  /** With `enemyPace`: enemies (`enemy`, `enemy-2`, `enemy-3`) whose Breaks stay until `endBreak`. */
+  breaksByHand?: readonly string[];
 }
 
 /** A move effect or passive choice the user can tick (or that is guaranteed) when committing an action. */
@@ -179,7 +181,7 @@ export function startSession(setup: SessionSetup): BattleSession {
   let battle: PlannerBattleState = { ...initialBattleState(builds.map((build) => build.pair.id)), enforceGauge: setup.enforceGauge,
     opponentsOnField: setup.opponentCount, syncCountdown: setup.syncCountdown, syncBuffRanks: setup.syncBuffRanks, moveGauge: setup.moveGauge ?? 6,
     ...(setup.weatherWearsOff ? { weatherWearsOff: true as const } : {}),
-    ...(setup.enemyPace === undefined ? {} : { enemyClock: startClock(setup.enemyPace) }) };
+    ...(setup.enemyPace === undefined ? {} : { enemyClock: startClock(setup.enemyPace, setup.breaksByHand) }) };
   builds.forEach((build, index) => Object.assign(battle.pairStates[build.pair.id]!, clone(setup.pairStarts?.[index] ?? {})));
   // Enemies share Def / Sp. Def / weakness; each has its own id, HP and state, and its own passives through enemyOverrides.
   let enemies: SessionEnemy[] = Array.from({ length: setup.opponentCount }, (_, index) => {
@@ -402,6 +404,14 @@ export function clearEnemyCondition(s: BattleSession, enemyId: string, condition
     const enemy = n.enemies.find((e) => e.id === enemyId)!;
     enemy.conditions = enemy.conditions.filter((value) => value !== condition);
     writeEnemies(n); syncEnemies(n);
+  });
+}
+
+/** A Move Break of one enemy is over, seen in the battle. */
+export function endBreak(s: BattleSession, enemyId: string, category: 'physical' | 'special'): BattleSession {
+  return recordEvent(s, `${enemyLabel(s, enemyId)} ${category === 'special' ? 'Special' : 'Physical'} Break ended`, s.builds[0].pair.id, 'Explicit end of a Move Break; no action or countdown consumed.', (n) => {
+    const { [category]: _, ...rest } = n.battle.opponentBreaks?.[enemyId] ?? {};
+    n.battle = { ...n.battle, opponentBreaks: { ...n.battle.opponentBreaks, [enemyId]: rest } };
   });
 }
 

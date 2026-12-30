@@ -99,8 +99,9 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   attack ten times in a row, which is what most rotations found before 2026-12-25 17:00 UTC do. Use it in every search.
 - Move Breaks run out when the session was started with `enemyPace: ENEMY_PACE` (`SessionSetup`): the enemies then move in the order above, one
   each time, center first, and a Break ends after two moves of its enemy. `searchRotationAndGrids` takes it from its setup. Without it a Break
-  stays to the end, which makes long attacks and the ones after them too strong. Pass it in every search; a Break left by an attack before
-  goes in with the moves it has left (`battle.opponentBreaks`).
+  stays to the end. A search may assume that (Ryan, 2026-12-30), because the enemies' order isn't known well enough to drop an order for it.
+  Then replay what it found with the pace too, and give both totals. `breaksByHand` keeps the Break of the enemies it names until `endBreak`. A
+  Break left by an attack before goes in with the moves it has left (`battle.opponentBreaks`).
 - Also with `enemyTurns`: a move that only heals, used before the enemies first act, fails because everyone is at full HP. It takes no action
   from `maxActions` and no field time, but still counts for the sync countdown (Red (1996)'s "... ... ...!"; Ryan, 2026-12-26).
 - `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how

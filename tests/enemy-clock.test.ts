@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { commitAction, defaultSelection, fromReference, previewAction, startSession, toggleFainted, toReference, undo, type BattleSession, type Builds } from '../src/engine/battle-session.js';
+import { commitAction, defaultSelection, endBreak, fromReference, previewAction, startSession, toggleFainted, toReference, undo, type BattleSession, type Builds } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { searchRotation } from '../src/search/rotation-search.js';
 import { ENEMY_PACE, enemiesActBefore, enemyTurnLimits } from '../src/search/turn-order.js';
@@ -18,9 +18,9 @@ const builds = team.map((pair): PairBuildSelection => ({ pair, moveLevel: 1, sel
 
 const special = { multiplier: 1.5, remainingMoves: 2 };
 /** Three enemies with Special Break. */
-function start(enemyPace?: number): BattleSession {
+function start(enemyPace?: number, breaksByHand?: string[]): BattleSession {
   const s = startSession({ builds, lookup, enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] },
-    opponentCount: 3, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, ...(enemyPace === undefined ? {} : { enemyPace }) });
+    opponentCount: 3, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, ...(enemyPace === undefined ? {} : { enemyPace }), ...(breaksByHand ? { breaksByHand } : {}) });
   return { ...s, battle: { ...s.battle, opponentBreaks: Object.fromEntries(s.enemies.map((e) => [e.id, { special: { ...special } }])) } };
 }
 const attack = (s: BattleSession, who: number) => s.actions.find((a) => a.actorPairId === team[who]!.id && a.id === String(plain(team[who]!)!.id))!;
@@ -49,6 +49,16 @@ test('an enemy that fell is passed over', () => {
   assert.deepEqual([2, 3, 4].map((n) => left(rounds(toggleFainted(start(1), 'enemy'), n))), [[2, 1, 2], [2, 1, 1], [2, 0, 1]]);
   // With all of them moving, two that are left move once each.
   assert.deepEqual(left(rounds(toggleFainted(start(3), 'enemy-2'), 2)), [1, 2, 1]);
+});
+
+test('one enemy\'s Break can wait for the player to end it, while the others run out', () => {
+  const s = rounds(start(1, ['enemy']), 7), over = endBreak(s, 'enemy', 'special');
+  assert.deepEqual([left(s), left(over)], [[2, 0, 0], [0, 0, 0]]);
+  assert.equal(over.history.at(-1)!.action.label, `${s.enemies[0]!.label} Special Break ended`);
+  assert.deepEqual(undo(over).battle, s.battle);
+  assert.deepEqual(left(use(over, 0)), [0, 0, 0]);
+  // Only that one, also for an enemy that would have kept it for a while.
+  assert.deepEqual(left(endBreak(rounds(start(1), 1), 'enemy-2', 'special')), [2, 0, 2]);
 });
 
 test('damage is ×1.5 up to the move that ends the Break, and the preview knows it', () => {

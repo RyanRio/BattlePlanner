@@ -56,10 +56,7 @@ export function turnStep(before: BattleSession, { action, outcomes }: Pick<Actio
 
 /** How many enemies move each time the enemies act: 1 = one after the other, 3 = all of them, 0.5 = one every second time. */
 export type EnemyPace = number;
-/**
- * Ryan was asked which it is (2026-12-30). One fits the Rock C15 video: its damage field, which ticks when an enemy acts, does so nine times
- * in a run with 10 to 12 enemy turns.
- */
+/** One enemy for every three pair moves, and the enemies take turns (docs/OPEN-QUESTIONS.md: which one starts is assumed). */
 export const ENEMY_PACE: EnemyPace = 1;
 
 /** Lets the enemies move in a session, so that Move Breaks run out (PlannerBattleState.enemyClock). */
@@ -68,14 +65,16 @@ export interface EnemyClock {
   order: TurnOrder;
   /** Share of a move that is saved up, with a pace that isn't whole. */
   due: number;
+  /** Enemies whose Move Breaks don't run out by themselves: whoever plays the battle says when (endBreak). */
+  byHand?: readonly string[];
   /** Whose move is next, as a place in the session's enemies; one that fell is passed over. */
   next: number;
   /** The enemies acted right before the last action: what it was before that, for undo. */
   since?: { clock: EnemyClock; breaks: PlannerBattleState['opponentBreaks'] };
 }
-export const startClock = (pace: EnemyPace): EnemyClock => {
+export const startClock = (pace: EnemyPace, byHand: readonly string[] = []): EnemyClock => {
   if (!Number.isFinite(pace) || pace <= 0) throw new Error('The enemies need a pace above 0.');
-  return { pace, order: battleStart, due: 0, next: 0 };
+  return { pace, order: battleStart, due: 0, next: 0, ...(byHand.length ? { byHand: [...byHand] } : {}) };
 };
 
 type Breaks = NonNullable<PlannerBattleState['opponentBreaks']>;
@@ -96,10 +95,10 @@ export function enemiesActBefore(s: BattleSession, action: Pick<PlannerAction, '
   for (let move = 0; move < moves; move++) {
     while (s.enemies[next % s.enemies.length]!.fainted) next++;
     const { id } = s.enemies[next % s.enemies.length]!;
-    if (breaks[id]) breaks[id] = breaksAfterMove(breaks[id]);
+    if (breaks[id] && !clock.byHand?.includes(id)) breaks[id] = breaksAfterMove(breaks[id]);
     next++;
   }
   const { since: _, ...was } = clock, { order } = clock;
-  return { ...s, battle: { ...s.battle, opponentBreaks: breaks, enemyClock: { pace: clock.pace, due: saved - Math.floor(saved), next: next % s.enemies.length,
+  return { ...s, battle: { ...s.battle, opponentBreaks: breaks, enemyClock: { ...was, due: saved - Math.floor(saved), next: next % s.enemies.length,
     order: { ...battleStart, enemyTurns: order.enemyTurns + 1, flinch: order.flinch && { held: null } }, since: { clock: was, breaks: s.battle.opponentBreaks } } } };
 }

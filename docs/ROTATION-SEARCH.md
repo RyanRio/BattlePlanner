@@ -99,7 +99,8 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   attack ten times in a row, which is what most rotations found before 2026-12-25 17:00 UTC do. Use it in every search.
 - Move Breaks run out when the session was started with `enemyPace: ENEMY_PACE` (`SessionSetup`): the enemies then move in the order above, one
   each time, center first, and a Break ends after two moves of its enemy. `searchRotationAndGrids` takes it from its setup. Without it a Break
-  stays to the end, which makes long attacks and the ones after them too strong. Pass it in every search.
+  stays to the end. A search may assume that (Ryan, 2026-12-30), because the enemies' order isn't known well enough to drop an order for it.
+  Then replay what it found with the pace too, and give both totals. `breaksByHand` keeps the Break of the enemies it names until `endBreak`.
 - For a later attack on the same battle, `SessionSetup` takes what the one before left: `opponentBreaks` (with the moves each Break still
   lasts), `faintedEnemies`, and the HP that is left in `enemyHp`. Without the Breaks the search undervalues hits made right at the start;
   without the enemies that are down it expects hits on three where only the center stands.

@@ -1,7 +1,7 @@
 # BattlePlanner — Claude instructions
 
-Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, and `docs/OPEN-QUESTIONS.md` before engine work.
-For mechanics work also read `docs/MECHANIC-SPEC.md` and `docs/USER_CONFIRMED_RANK_RULES.md`. New passive families become
+`README.md` lists the guides. Read `docs/ARCHITECTURE.md`, `docs/USER_CONFIRMED_RANK_RULES.md` and `docs/OPEN-QUESTIONS.md` before engine work,
+`docs/ROTATION-SEARCH.md` before searching rotations, and `docs/MECHANIC-SPEC.md` for mechanics work. New passive families become
 specs (`data/mechanics/specs/`, written with `npm.cmd run mechanics:spec`); only missing building blocks need engine code.
 The older Codex worker (`docs/MECHANICS_AGENT.md`) is frozen; see `AGENTS.md`.
 
@@ -19,3 +19,9 @@ The older Codex worker (`docs/MECHANICS_AGENT.md`) is frozen; see `AGENTS.md`.
 
 ## Verification
 - After decoder/engine edits: `npm.cmd run import:mechanics` then `npm.cmd run check`. A mechanic counts as supported only when the regenerated catalog decodes every variant in its family.
+- A cloud copy has no `data/raw/`: `import:mechanics` can't run there and about 10 tests fail for that reason only. Say so instead of calling the check green.
+
+## Documentation
+- Write how things are now, in the guide for the subject, together with the code. No receipt per passive: a spec's own evidence, the tests and the pull request hold that.
+- A rule Ryan confirms goes in `docs/USER_CONFIRMED_RANK_RULES.md` with its date, an assumption in `docs/OPEN-QUESTIONS.md`.
+- `tests/docs.test.ts` checks links, files and npm scripts named in the guides, and that the README lists every guide.

@@ -13,7 +13,7 @@ import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 
 const file = (name: string) => new URL(`../data/normalized/${name}`, import.meta.url);
 const { pairs } = JSON.parse(readFileSync(file('structured-pairs.json'), 'utf8')) as { pairs: StructuredPair[] };
-const mechanics = await loadMechanicsCatalog(file('mechanics-catalog.json').pathname);
+const mechanics = await loadMechanicsCatalog(file('mechanics-catalog.json').pathname.replace(/^\/(\w:)/, '$1'));
 const pairOf = (id: string) => pairs.find((pair) => String(pair.id) === id)!;
 const DIANTHA = '10158900000', LYSANDRE = '10196110000', ELIO = '10122900000', KIERAN = '10357900000', KELDEO = '10158400000', VICTOR = '10242410001',
   KORRINA = '10012900000', LANA = '10160100000', FLANNERY = '10029400000', LACEY = pairs.find((pair) => pair.trackerPairId === '227|0210')!.id;

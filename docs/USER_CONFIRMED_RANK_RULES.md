@@ -1,81 +1,106 @@
-# User-confirmed rank conventions
+# Game rules confirmed by Ryan
 
-Confirmed by the user on October 4, 2026:
+Rules Ryan confirmed, some of them checked in game. They outrank PoMaTools and any inference. Specs cite this file, so its name stays although it covers more
+than ranks. What is only assumed is in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md). The spec writer gets `src/development/user-mechanic-evidence.ts`, which has
+the wording of the December 2026 answers about single passives; add new answers about passives there too.
 
-- Extension skill ranks always add **rank × 10 seconds** to the corresponding field
-  duration. Extension 3 adds **30 seconds**. This includes Drayton & Archaludon's
-  **1st S-Move: Dragon Zone & Extension 3** (passive ID `19068703`). A missing
-  PoMaTools model is not a blocker for this coefficient. Preserve the skill's
-  full field, trigger, targeting and extension conditions.
-- Many damage skills use **rank × 10%**, whether their modifier is additive or
-  multiplicative. This is a common convention, **not a universal rule**. Verify
-  applicability and exceptions. The rank does not determine modifier grouping,
-  scope, conditions, stacking or dynamic scaling.
+## Skill ranks and wording
 
-The controller supplies these statements as user-confirmed evidence in planning
-and full implementation/resume prompts. Normal implementation continuations retain
-the planning context. They do not require independent corroboration for the
-explicitly confirmed Extension coefficient.
+- Extension skills always add **rank × 10 seconds** to their field, so Extension 3 adds **30 seconds**, also for Drayton & Archaludon's *1st S-Move: Dragon
+  Zone & Extension 3* (`19068703`). Without a number, an extension is 30 seconds. (October 4, December 4)
+- Many damage skills are **rank × 10%**. This is a common convention, **not a universal rule**: the rank says nothing about additive or multiplicative,
+  scope, conditions or stacking. (October 4)
+- "Powers up the user's moves and sync move during a field" without a number is +50% for both. (December 5)
+- "Raises the chance of …": the chance × (1 + rank), at most 100%. (December 14)
+- "In a pinch" is 25% HP or less. (December 14)
+- "An ally" includes the user. "When a move is successful" means the user's own moves, unless the text says allies' too. (December 5 and 14)
+- Two "first time … each battle" clauses that each end with "This effect can activate only once per battle" have separate limits. (December 5)
+- Towering Force and Pecking Order add 1/6 per rank, up to +100%. Ally Moves ↑ as Ally Speed ↑ adds 5% per Speed rank, each pair from its own. (December 4)
 
-For an existing research-only attempt, repeat the original pair selection and use
-`--retry-family 4677ff82bfe951e9`. Older research results remain unchanged until
-retried. This document can also be passed with `--clarification-file` to explicitly
-attach this evidence to the saved attempt.
+## Hits and critical hits
 
-## Pasio Gym Battle bosses (confirmed December 22, 2026)
+- The cap of 9,999,999 is per enemy, not for the total of a hit on several. (December 27)
+- "When its attack move hits" (the Strike passives) and "for each hit" count every opponent hit: Arc Suit Blue's Sacred Hurricane gives Sync Move ↑ Next
+  +3 against three. "When its attack move is successful" acts once per move. (December 27)
+- A move's own condition counts for passives on the same hit: Sacred Hurricane confuses an opponent, and "Hit Inter Opp: Supereffective ↑ Next" then sees an
+  attack on a confused opponent. Checked in game for this pair; the calculator applies it to every such passive. The hit's own damage doesn't
+  change. (December 27)
+- Every hit of a Multistrike move is a full damage calculation. Triple Axel's second and third hits have ×2 and ×3 power. (December 14)
+- Soften Up guarantees that a sync move is a critical hit. +3 critical rate alone doesn't. (December 14)
+- An attack that a battle rule cuts to zero damage still lowers the sync countdown and triggers its effects. (December 25)
 
-- Physical and Special Damage Reduction on the field: 50% each.
-- Sunscreen 5: 50% while sunny.
-- A boss's endless sun ends when a pair makes it sunny (Paxton's Sunny Day): that sun runs out like any other (confirmed December 27, 2026).
-  Whoever plays it can mark the weather as only there to wear off (`weatherWearsOff`), and then no damage counts it.
-- Trained Mind 3: undoes 30% of a lowered Sp. Def.
-- The rule "Increases the damage allies deal with supereffective attacks by 50%" is an additive power boost. PoMaTools adds
-  its Gym Battle +50% (`gvg_cheer_up`) to the same sum as passive boosts.
-- Type rebuff stays on the enemies between runs of the same battle, so the next team starts with it (confirmed December 24, 2026).
-- An Arc Suit pair's entry passive (Meadow Judgment and the other Judgments) lowers the enemies' rebuff as soon as the battle starts, for
-  every pair's attacks (Arc Suit Kieran, confirmed December 24, 2026).
-- A circle that a sync move puts up (Arc Suit Kieran's Paldea Circle) counts only after that sync's damage (confirmed December 24, 2026).
-- Team passives that grow with a theme (Flag Bearer, Pride, Spirit, Teamwork, Myth, the EX Master Fair ones): when two pairs have the same one, only
-  one counts (confirmed December 26, 2026). "The same one" means the same name: Sky Myth twice counts once, but Another Kanto Origin and Kanto's Wings
-  of Mercy both count. The part about names is from t-pokeiku.com and note.com/gayagayagaya, and PoMaTools does the same; not from the user.
-- 6★ EX already includes 20/20 potential: together they add 40 to each stat (HP 100) once, not twice (confirmed December 24, 2026; Red (1996)
-  at level 200 with EX and EX role has 484 Sp. Atk).
+## Rebuffs, breaks and conditions
 
-## Openings (2026-12-26)
+- Lowering a rebuff or stat "of the target" reaches every opponent the move hits. Rebuff Reducing Hit counts from the next attack, not for the one that
+  triggers it.
+- Move Break makes damage of its category ×1.5. It ends after two moves of the opponent; sync moves don't count, and setting it again starts over.
+- Drayton & Archaludon's first status move aimed at an opponent sets Special Break and Dragon Zone even when the move fails.
+- A target keeps one status condition at a time. "Restrained" is not the same as trapped. (December 13 and 14)
+- Quick Cure: confusion, flinching and trapping share its one use per battle. Several at once wasn't confirmed.
 
-- After a sync move the same pair can move too before the enemies act (sync, two moves, quad queue), but not after the first sync move of an
-  Arc Suit pair: its passives prevent that.
-- A move that fails, such as Red (1996)'s "... ... ...!" at full HP, takes almost no time and still brings the sync countdown down.
-- A circle lasts 50 seconds plus its extensions.
-- Lucky skills on supporting pairs: Head Start 1 brings the first sync sooner; Adrenaline 1 saves an enemy turn when the next sync is one short.
+## Fields and circles
 
-## Buddy moves that end when used (2026-12-25)
+- A weather, terrain or zone lasts for its usual time and starts over when it is set again. An EX one can be set only once; setting it again adds 30
+  seconds. (December 4)
+- Damage fields last 50 seconds, and a new one replaces the old. (December 5)
+- A circle lasts 50 seconds plus its extensions. (December 26)
+- A circle that a sync move puts up, such as Arc Suit Kieran's Paldea Circle, counts only after that sync's damage. (December 24)
+- *Circle: Attack Move DR 2* takes 20% off attack moves, added to other reductions, and once however many circles are up.
 
-"Activation Condition: When your team's sync pair uses a sync move once. Deactivation Condition: When this move is used." (Sygna Suit Kieran's
-Courage to Continue Ice Beam, Sygna Suit Lear's Precious Make It Rain and others): two syncs in a row don't allow two uses. It goes sync, use, sync,
-use. What happens while the move is already active is not saved up.
+## Sync moves, Mega Evolution and Terastallizing
 
-An attack that a battle's rule cuts to zero damage still lowers the sync countdown and triggers its effects.
+- Mega Evolution happens on the pair's first sync move, which already hits in Mega form. (December 14)
+- It counts as entering the battle: passives that say "when the user enters a battle" trigger again, "the first time ... each battle" ones don't. Seen
+  in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9. (December 26)
+- Sync Terastallizing makes the pair's moves of that type ×1.5 for the rest of the battle, not its sync or max moves. (December 14)
+- Pairs that evolve outside battle always count as fully evolved. (December 14)
+- Buddy moves with "Activation Condition: When your team's sync pair uses a sync move once. Deactivation Condition: When this move is used." can't be
+  used twice after two syncs in a row. It goes sync, use, sync, use; what happens while the move is active isn't saved up. (December 25)
 
-## Academy pairs (Victor & Urshifu and eight others)
+## MP and berries
 
-Confirmed by the user 2026-12-26: such a pair has four moves, the one it starts with and three of the eight its own free grid teaches
-(`src/engine/learned-moves.ts`). The rest of that grid can be fully opened, so every other reachable cell counts as on.
+- "Restores one MP for the user" restores one for every move of its Pokémon, "for the user's Trainer" one for every trainer move. (December 5)
+- Using the last MP can trigger both a first-time restore and an MP Refresh, so a move with 2 MP can go from 1 to 0 to 2.
+- "Reduces the MP for the user's <move> by one and grants all of the following effects when …" does so every time, as long as that move has MP. (December 14)
+- Shared Positivity adds +200% to the current sync move and takes one Lum Berry after the hit.
 
-## Mega Evolution counts as entering the battle again
+## Teams and builds
 
-Confirmed by the user 2026-12-26: when a pair Mega Evolves, its passives that say "when the user enters a battle" trigger again; those that say "the
-first time ... each battle" don't. Seen in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9 and her
-Supereffective Up Next is back; after her second sync neither happens.
+- Team passives that grow with a theme (Flag Bearer, Pride, Spirit, Teamwork, Myth, the EX Master Fair ones): when two pairs have the same one, only one
+  counts. "The same one" means the same name, so Another Kanto Origin and Kanto's Wings of Mercy both count. The part about names is from t-pokeiku.com,
+  note.com/gayagayagaya and PoMaTools. (December 26)
+- 6★ EX already includes 20/20 potential: together they add 40 to each stat (HP 100) once. Red (1996) at level 200 with EX and EX role has 484 Sp. Atk.
+  (December 24)
+- Victor (Academy) & Urshifu and the eight others like it have four moves: the first one and three of the eight its own free grid teaches
+  (`src/engine/learned-moves.ts`). The rest of that grid can be fully opened. (December 26)
+- Gear: each effect gives 5% to moves or to sync moves, never both, with up to three on a piece: 45% over three pieces, shared between the two (December 26).
+  The other gear rules are in [GEAR.md](GEAR.md).
 
-## A move's own condition counts for passives on the same hit
+## Turn order
 
-Confirmed by the user 2026-12-27, checked in game: Arc Suit Blue's Sacred Hurricane confuses an opponent that wasn't confused, then his grid cell "Hit
-Inter Opp: Supereffective ↑ Next" sees an attack on a confused opponent and can proc. The calculator applies this to every passive that acts when an
-attack move is successful against an opponent with a condition; the others were not checked in game. The hit's own damage doesn't change.
+- The enemies act after every three pair moves, one of each pair. No pair moves twice in between, unless the enemies flinch. (December 25)
+- When all enemies flinch, their turn is lost and the pairs go on, but the pair whose move did it waits, unless a passive did it or the enemies have no
+  trainer move left.
+- After a sync move the same pair can also move before the enemies act (sync, two moves, quad queue), but not after the first sync move of an Arc Suit pair.
+  (December 26)
+- A move that fails, such as Red (1996)'s "... ... ...!" at full HP, takes almost no time and still brings the sync countdown down. (December 26)
+- An attack still finishes when the timer is at 0. Most buddy moves take well over the average; Meteor Quick Attack takes about 15 seconds. (December 25)
+- Head Start 1 on a supporter brings the first sync sooner. Adrenaline 1 saves an enemy turn when the next sync is one short. (December 26)
 
-## "When its attack move hits" counts every opponent hit
+## Gym Battle bosses
 
-Confirmed by the user 2026-12-27: with "Strike: Sync Move Boost ↑1", Arc Suit Blue's Sacred Hurricane gives Sync Move ↑ Next +3 against three opponents,
-his Almighty Air Slash (one target) +1. The calculator applies this to every passive worded "when its attack move hits" (the Strike passives) and to
-moves that say "for each hit". Passives worded "when its attack move is successful" still act once per move.
+- Physical and Special Damage Reduction on the field: 50% each. GVGPlanner leaves them out of its figures for now, by Ryan's decision of December 27.
+- Sunscreen 5: 50% in sun.
+- Trained Body 5 and Trained Mind 5: every boss undoes 50% of a lowered Def and Sp. Def, unless its adjustments say otherwise. Trained Mind 3
+  undoes 30%. (December 22)
+- "Increases the damage allies deal with supereffective attacks by 50%" is added to the other power boosts, as PoMaTools does. (December 22)
+- Type rebuffs stay on the enemies for the next attack of the same battle. (December 24)
+- An Arc Suit pair's entry passive (Meadow Judgment and the other Judgments) lowers the rebuff as soon as the battle starts, for every pair's
+  attacks. (December 24)
+- A boss's endless sun ends when a pair makes it sunny (Paxton's Sunny Day); that sun runs out like any other. Whoever plays it can mark the weather as
+  only there to wear off (`weatherWearsOff`), and then no damage counts it. (December 27)
+
+## What is left out on purpose
+
+- Healing, protection of our own side and move gauge effects on their own. Damage over time from poison. (December 4 to 14)
+- When an enemy's condition ends: it stays until the user clears it in the simulator. (December 13)

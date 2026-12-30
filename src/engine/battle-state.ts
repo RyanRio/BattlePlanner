@@ -21,7 +21,7 @@ export interface CombatantMechanics {
   mechanics: TypedMechanic[];
 }
 
-/** Move Break on an opponent, from any source (docs/dragon-resource-mechanics.md). */
+/** Move Break on an opponent, from any source (docs/USER_CONFIRMED_RANK_RULES.md). */
 export const MOVE_BREAK = { multiplier: 1.5, opponentMoves: 2 } as const;
 
 const blankPairState = (): PairBattleState => ({

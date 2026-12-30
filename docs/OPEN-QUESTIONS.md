@@ -1,36 +1,22 @@
-# Open questions and validation ledger
+# Open questions
 
-## Define “maximum” for each query
+What the engine or the search assumes without a confirmation, and what isn't known. When Ryan answers one, move it to
+[USER_CONFIRMED_RANK_RULES.md](USER_CONFIRMED_RANK_RULES.md). What the engine can't read at all is in [DAMAGE-COVERAGE.md](DAMAGE-COVERAGE.md).
 
-- Single hit, first sync, fixed actions/time, or whole battle?
-- Legal setup or arbitrary fully-buffed snapshot?
-- Which enemy defenses, passives, parameters, weakness, and target count?
-- Owned roster or every released pair?
-- Which level, potential, move level, EX/role, superawakening, grid energy, lucky skill, and gear limits?
-- Maximum roll, expected damage, minimum roll, or clear probability?
-- Are resets and probabilistic refreshes allowed?
+## Differences to the game
 
-Recommended default: **legal setup; all available pairs; standard fully upgraded builds; neutral single target; all eleven rolls shown; rank by expected damage**. Always repeat assumptions in the result.
-
-Resolved: Team Skills always use level 4 and therefore do not need an owned-roster field or calculation option.
-
-## Mechanics requiring golden tests
-
-- Integer truncation/rounding order for each modifier bucket.
-- Critical hits versus defensive ranks, screens, sync moves, and max moves.
-- AoE reduction and exceptions.
-- Move-level power rounding and grid additions.
-- Modifier grouping for skills, fields, circles, rebuff, Next effects, super-effective, sync, and stage parameters.
-- Multi-hit rolls and effects between hits.
-- Fixed/HP-derived and field/status damage.
-- Transformations and form-specific stats/skills.
-- Trigger timing: entry, before move, on hit, after move, after sync, and first-only.
-- Real-time/action timing for fields and move gauge.
-- Enemy action queues and scripts.
 - Electric conga, repeat run: Ryan's video shows a neutral critical Glorious Thunder of 6,867,262 at the highest roll. Ryan confirms 6 sync
   buffs, 10 ranks of Special Moves ↑ Next, Special Break the 50% cheer and the gear; −2 Electric rebuff is left from the opener. With all
   of that the engine gives about 6.2M, a missing factor of 1.108. Not adjusted. Not known: Hilbert's grid, the exact % of two gear lines.
-- Whether Def / Sp. Def drops and status conditions also stay on Gym Battle enemies between runs. Only type rebuff is confirmed.
+- Def / Sp. Def drops and status conditions also stay on Gym Battle enemies between runs. Seen in a video, not yet confirmed by Ryan: at the
+  start of a [second run on Misty's circuit 7](https://youtu.be/fa9ApNtHiS4), before any pair acts, all three enemies have paralysis, Def −6 and
+  Sp. Def −5. Their own entry passive then raises Sp. Def by 2. The No. 5 reports fit it: attacks after a setup did 1.6 to 1.9 times as much.
+- Real orders come out 10 to 15% low: the Rock C15 video, and Ryan's 3-ticket Bug order (about 108M calculated at 5/5 on fully weakened
+  enemies with a cheer, 122.5M reported). Grids and gear of both are assumed.
+- Another gym's No. 5 clears with the same teams match the 2-ticket Ghost, Psychic and Rock totals. The physical Electric team (Red (1996),
+  Hilbert, Arc Suit Hau) did 86M in 3 tickets, in the first of two attacks. A full search finds 48 to 61M on fresh enemies and up to 80M on
+  weakened ones. Arc Suit Hau's hits don't look too low: in the video above, the first moves are within 7% of the engine's without
+  gear. Whether another player had weakened the enemies first isn't known, and that team's own order isn't public.
 
 ## Entry passives the data leaves open
 
@@ -72,10 +58,3 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 ## Move Gauge Acceleration
 
 - Quick Tempo and Catalyst: Move Gauge Acceleration never runs out here. It only decides whether Love Dazzling Gleam can be used, not how fast the gauge fills.
-
-## Data/provider questions
-
-- Can Brybry provide a stable structured export and permission for automated use?
-- Can PoMaTools provide documented test vectors or a licensed engine/data export?
-- Which SyncPairsTracker field is canonical across alternate costumes and forms?
-- How should monthly data diffs be reviewed rather than silently replacing mechanics?

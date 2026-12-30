@@ -10,7 +10,7 @@ import { moveActive } from '../src/engine/move-activation.js';
 
 const file = (name: string) => new URL(`../data/normalized/${name}`, import.meta.url);
 const { pairs } = JSON.parse(await readFile(file('structured-pairs.json'), 'utf8')) as { pairs: StructuredPair[] };
-const lookup = await loadMechanicsCatalog(file('mechanics-catalog.json').pathname);
+const lookup = await loadMechanicsCatalog(file('mechanics-catalog.json').pathname.replace(/^\/(\w:)/, '$1'));
 const SUPREME_ENTRY = 17043701, QUICK_TEMPO = [1800100778, 1800100779, 1800100795];
 
 const start = (laceyGrid: number[]) => startSession({

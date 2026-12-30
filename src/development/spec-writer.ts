@@ -1,6 +1,6 @@
 // Spec writer: turns unsupported passive families into mechanic specs with `claude -p` sessions
 // (your Claude plan's usage limits; no API key). Pure helpers live here; the CLI loop is
-// scripts/run-spec-writer.ts. See docs/MECHANIC-SPEC.md and docs/MECHANICS_AGENT.md.
+// scripts/run-spec-writer.ts. See docs/MECHANIC-SPEC.md.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MECHANIC_SPEC_SCHEMA, validateMechanicSpec, type MechanicSpec } from '../domain/mechanic-spec.js';

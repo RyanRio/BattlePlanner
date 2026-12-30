@@ -8,7 +8,7 @@ import type { StructuredPair } from '../src/domain/structured-pair.js';
 import { commitAction, defaultSelection, endBreak, fromReference, previewAction, startSession, toggleFainted, toReference, undo, type BattleSession, type Builds } from '../src/engine/battle-session.js';
 import { loadMechanicsCatalog } from '../src/engine/load-mechanics.js';
 import { searchRotation } from '../src/search/rotation-search.js';
-import { ENEMY_PACE, enemiesActBefore, enemyTurnLimits } from '../src/search/turn-order.js';
+import { clockAfter, ENEMY_PACE, enemiesActBefore, enemyTurnLimits } from '../src/search/turn-order.js';
 
 const { pairs } = JSON.parse(await readFile(new URL('../data/normalized/structured-pairs.json', import.meta.url), 'utf8')) as { pairs: StructuredPair[] };
 const lookup = await loadMechanicsCatalog(fileURLToPath(new URL('../data/normalized/mechanics-catalog.json', import.meta.url)));
@@ -34,25 +34,46 @@ test('without a pace a Break stays, as before', () => {
   assert.deepEqual([left(s), s.battle.enemyClock], [[2, 2, 2], undefined]);
 });
 
-test('one enemy moves per enemy turn, one after the other', () => {
+test('one enemy moves per enemy turn: center, right, center, left', () => {
   assert.equal(ENEMY_PACE, 1);
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => left(rounds(start(1), n))), [[2, 2, 2], [1, 2, 2], [1, 1, 2], [1, 1, 1], [0, 1, 1], [0, 0, 1], [0, 0, 0]]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => left(rounds(start(1), n))), [[2, 2, 2], [1, 2, 2], [1, 2, 1], [0, 2, 1], [0, 1, 1], [0, 1, 1], [0, 1, 0]]);
 });
 
-test('the pace is a setting: all three at once, or one every second time', () => {
-  assert.deepEqual([1, 2, 3].map((n) => left(rounds(start(3), n))), [[2, 2, 2], [1, 1, 1], [0, 0, 0]]);
-  assert.deepEqual([2, 3, 4, 5].map((n) => left(rounds(start(0.5), n))), [[2, 2, 2], [1, 2, 2], [1, 2, 2], [1, 1, 2]]);
+test('the pace is a setting: three moves at once, or one every second time', () => {
+  assert.deepEqual([1, 2, 3].map((n) => left(rounds(start(3), n))), [[2, 2, 2], [0, 2, 1], [0, 1, 0]]);
+  assert.deepEqual([2, 3, 4, 5].map((n) => left(rounds(start(0.5), n))), [[2, 2, 2], [1, 2, 2], [1, 2, 2], [1, 2, 1]]);
   assert.throws(() => start(0), /pace/);
 });
 
 test('an enemy that fell is passed over', () => {
-  assert.deepEqual([2, 3, 4].map((n) => left(rounds(toggleFainted(start(1), 'enemy'), n))), [[2, 1, 2], [2, 1, 1], [2, 0, 1]]);
+  assert.deepEqual([2, 3, 4].map((n) => left(rounds(toggleFainted(start(1), 'enemy'), n))), [[2, 2, 1], [2, 1, 1], [2, 1, 0]]);
+  // With one side left, it and the center take turns; alone, the center moves every time.
+  assert.deepEqual([2, 3, 4, 5].map((n) => left(rounds(toggleFainted(start(1), 'enemy-2'), n))), [[1, 2, 2], [1, 2, 1], [0, 2, 1], [0, 2, 0]]);
+  assert.deepEqual([2, 3].map((n) => left(rounds(toggleFainted(toggleFainted(start(1), 'enemy-2'), 'enemy-3'), n))), [[1, 2, 2], [0, 2, 2]]);
   // With all of them moving, two that are left move once each.
   assert.deepEqual(left(rounds(toggleFainted(start(3), 'enemy-2'), 2)), [1, 2, 1]);
 });
 
+test('a flinched enemy loses its move and lets the others go first, as in youtu.be/rGB6FhJrdWg', () => {
+  // Who moves before each round, by the Breaks that get older.
+  const movers = (s: BattleSession, count: number) => { const many = { ...s, battle: { ...s.battle, opponentBreaks: Object.fromEntries(s.enemies.map((e) => [e.id, { special: { multiplier: 1.5, remainingMoves: 99 } }])) } };
+    let at: BattleSession = many; return Array.from({ length: count }, () => { const was = left(at); at = rounds(at, 1); return left(at).findIndex((n, i) => n < was[i]!); }); };
+  const flinch = (s: BattleSession, ids: string[], own = false) => { const enemies = s.enemies.map((e) => (ids.includes(e.id) ? { ...e, conditions: ['Flinching'] } : e)), after = { ...s, enemies };
+    const outcomes = own ? [{ id: 'f', label: 'f', optional: false, apply: { kind: 'enemy-condition', condition: 'Flinching' } }] : [];
+    return { ...after, battle: { ...s.battle, enemyClock: { ...clockAfter(s.battle.enemyClock!, s, { action: attack(s, 2), outcomes } as never, after), order: s.battle.enemyClock!.order } } }; };
+  const one = rounds(start(1), 1);
+  assert.deepEqual(movers(one, 6), [0, 2, 0, 1, 0, 2]);
+  // The center flinches with its move queued: right, left, then the center again.
+  assert.deepEqual(movers(flinch(one, ['enemy']), 6), [2, 1, 0, 2, 0, 1]);
+  // Later the center has its move queued again, and all three flinch: the left side uses a trainer move and moves once more, then the center.
+  const later = rounds(flinch(one, ['enemy']), 4), all = later.enemies.map((e) => e.id);
+  const fresh = { ...later, enemies: later.enemies.map((e) => ({ ...e, conditions: [] })) };
+  assert.deepEqual(movers(fresh, 2), [0, 1]);
+  assert.deepEqual(movers(flinch(fresh, all, true), 3), [1, 1, 0]);
+});
+
 test('one enemy\'s Break can wait for the player to end it, while the others run out', () => {
-  const s = rounds(start(1, ['enemy']), 7), over = endBreak(s, 'enemy', 'special');
+  const s = rounds(start(1, ['enemy']), 9), over = endBreak(s, 'enemy', 'special');
   assert.deepEqual([left(s), left(over)], [[2, 0, 0], [0, 0, 0]]);
   assert.equal(over.history.at(-1)!.action.label, `${s.enemies[0]!.label} Special Break ended`);
   assert.deepEqual(undo(over).battle, s.battle);
@@ -62,16 +83,15 @@ test('one enemy\'s Break can wait for the player to end it, while the others run
 });
 
 test('damage is ×1.5 up to the move that ends the Break, and the preview knows it', () => {
-  const before = rounds(start(1), 4), broken = previewAction(before, attack(before, 0)), whole = previewAction({ ...before, battle: { ...before.battle, opponentBreaks: {} } }, attack(before, 0));
-  // The center's second move comes right before this attack.
-  assert.equal(left(before)[0], 1);
+  const before = rounds(start(1), 3), broken = previewAction(before, attack(before, 0)), whole = previewAction({ ...before, battle: { ...before.battle, opponentBreaks: {} } }, attack(before, 0));
   assert.deepEqual(broken.across!.total, whole.across!.total);
-  const third = rounds(start(1), 3), still = previewAction(third, attack(third, 0)), never = previewAction({ ...third, battle: { ...third.battle, opponentBreaks: {} } }, attack(third, 0));
+  assert.equal(left(before)[0], 1, 'the second move of the center comes right before this attack');
+  const third = rounds(start(1), 2), still = previewAction(third, attack(third, 0)), never = previewAction({ ...third, battle: { ...third.battle, opponentBreaks: {} } }, attack(third, 0));
   assert.ok(Math.abs(still.across!.total.at(-1)!.damage / never.across!.total.at(-1)!.damage - 1.5) < 0.05);
 });
 
 test('undo takes the enemies\' move back, and the history shows the Break the hit met', () => {
-  const before = rounds(start(1), 4), after = use(before, 0);
+  const before = rounds(start(1), 3), after = use(before, 0);
   assert.equal(after.history.at(-1)!.before.opponentBreaks!.enemy!.special, undefined);
   assert.deepEqual(undo(after).battle, before.battle);
   const met = enemiesActBefore(before, attack(before, 0));
@@ -85,7 +105,7 @@ test('a search counts the Break only while it lasts, and its order replays to th
   const options = { maxActions: 18, beamWidth: 4, tries: 20, enemyTurns: enemyTurnLimits(2) };
   const [ends, stays] = [searchRotation(start(1), options), searchRotation(start(), options)];
   assert.ok(ends.total < stays.total);
-  assert.deepEqual(left(ends.session), [0, 0, 0]);
+  assert.equal(left(ends.session)[0], 0);
   assert.equal(ends.session.battle.enemyClock!.order.enemyTurns, ends.enemyTurns);
 });
 
@@ -94,7 +114,7 @@ test('a session can start with what an attack before left: a Break with the move
     opponentCount: 3 as const, weaknessTypeId: 1, syncCountdown: 9, syncBuffRanks: 0, enforceGauge: false, enemyPace: 1 };
   const s = startSession({ ...base, opponentBreaks: { 'enemy-2': { special: { multiplier: 1.5, remainingMoves: 1 } } }, faintedEnemies: ['enemy'] });
   assert.deepEqual([left(s), s.target, s.battle.opponentsOnField], [[0, 1, 0], 'enemy-2', 2]);
-  assert.deepEqual(left(rounds(s, 2)), [0, 0, 0]);
+  assert.deepEqual([1, 2, 3].map((n) => left(rounds(s, n))[1]), [1, 1, 0]);
   assert.throws(() => startSession({ ...base, faintedEnemies: ['enemy', 'enemy-2', 'enemy-3'] }), /stay on the field/);
 });
 

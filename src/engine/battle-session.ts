@@ -19,7 +19,7 @@ import { readMoveText, textInForm } from './move-text.js';
 import { withLearnedMoves } from './learned-moves.js';
 import { findPairMove } from './pair-moves.js';
 import { mechanicsByTeam } from './pair-mechanics.js';
-import { enemiesActBefore, nextInOrder, startClock, turnStep, type EnemyPace } from './turn-order.js';
+import { clockAfter, enemiesActBefore, startClock, type EnemyPace } from './turn-order.js';
 import { recalculateStartingSyncBuffs } from './recalculate-sync-buffs.js';
 import type { MechanicsLookup } from './scenario.js';
 
@@ -362,10 +362,7 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
     }
   }
   writeEnemies(s);
-  if (s.battle.enemyClock) {
-    const { since: _, ...clock } = s.battle.enemyClock;
-    s.battle.enemyClock = { ...clock, order: nextInOrder(clock.order, turnStep(met, preview, s)).order };
-  }
+  if (s.battle.enemyClock) s.battle.enemyClock = clockAfter(s.battle.enemyClock, met, preview, s);
   const durationSeconds = pick.durationSeconds ?? 0;
   s.battle = advanceBattleTime(s.battle, durationSeconds);
   if (pick.record === false) return s;

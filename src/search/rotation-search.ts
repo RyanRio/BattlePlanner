@@ -125,7 +125,7 @@ const credited = (perEnemy: readonly number[], hp: readonly number[] | undefined
 function stateKey(node: Node): string {
   const { history: _history, fieldApplications: _applications, specChoices: _choices, elapsedSeconds: _elapsed, actionIndex: _index, enemyClock, fields, ...battle } = node.s.battle;
   return JSON.stringify([battle, fields.map((field) => [field.kind, field.id, field.variant, field.side, field.remainingDurationSeconds]).sort(), node.s.enemies.map((enemy) => [enemy.typeRebuffRanks, enemy.conditions, enemy.fainted === true]), node.gauge, node.luck, Math.round(node.time), Math.round(node.stored * 2), { ...node.order, moved: [...node.order.moved].sort() },
-    ...(enemyClock ? [enemyClock.next, enemyClock.due, { ...enemyClock.order, moved: [...enemyClock.order.moved].sort() }] : [])]);
+    ...(enemyClock ? [enemyClock.next, enemyClock.last, enemyClock.flinching, enemyClock.due, { ...enemyClock.order, moved: [...enemyClock.order.moved].sort() }] : [])]);
 }
 
 /** Average capped damage of an action to each opponent, in the session's enemy order. */

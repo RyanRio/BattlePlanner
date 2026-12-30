@@ -54,12 +54,11 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - All enemies flinch only once per battle: the session keeps the condition, so a second flinch isn't counted.
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
-- Which enemy moves when, which decides when its Move Break runs out. The enemies take turns in an order (Ryan). `src/engine/turn-order.ts` has one
-  enemy move for every three pair moves (`ENEMY_PACE`; two Japanese guides say the same: t-pokeiku.com on the basics, hinadan21.hatenablog.com
-  on flinching, and it fits the nine field ticks in the Rock C15 video). Assumed: center, then left, then right, and the center first again in
-  each attack.
-- What a flinch does to that order. Ryan: it affects it. Counted is only that all enemies flinching lose one turn, after which the same enemy is
-  next. When one enemy flinches, the order goes on as if it had moved, so its Break may last longer than calculated.
+- The enemies' moves decide when a Move Break runs out (`src/engine/turn-order.ts`). One moves for every three pair moves (`ENEMY_PACE`; two Japanese
+  guides say the same: t-pokeiku.com on the basics, hinadan21.hatenablog.com on flinching). Order and flinches are Ryan's, seen in
+  youtu.be/rGB6FhJrdWg. Assumed: the center is first again in each attack; with one side left, it and the center take turns; a flinched side is
+  out for two moves of the others, as the center is; an enemy flinches only once.
+- When all three flinch, the move that was due is lost and the next enemy moves twice, first with a trainer move. That happened once in that video.
 
 ## Move Gauge Acceleration
 

@@ -36,8 +36,10 @@ the wording of the December 2026 answers about single passives; add new answers 
 - Move Break makes damage of its category ×1.5. It ends after two moves of the opponent; sync moves don't count, and setting it again starts over.
 - Special Break stays on Gym Battle enemies for the next attack on the same battle, unless it ran out before: in a 1-2-2 the last attack no longer
   has it. (December 27) Seen in youtu.be/O6s8E_7HQms: the second attack of a 1-3-3 starts with Special Break on the enemies.
-- Each enemy's Break runs out on its own: the center has to move twice before it ends on the center. The enemies move in an order, which flinches
-  affect too. (December 30, 2026)
+- Each enemy's Break runs out on its own: the center has to move twice before it ends on the center. It ends as the
+  second one begins, and a trainer move counts: seen in youtu.be/rGB6FhJrdWg on the right side (X Speed All, then Poison Jab). (December 30, 2026)
+- The enemies move in this order: center, right, center, left, and again. When the center flinches, the right side uses a trainer move if it has one,
+  else a move; the flinch normally lasts until the left side has moved too, then the center goes on. (December 30, 2026, with that video)
 - Physical Break follows the same rules as Special Break. (December 30, 2026)
 - Drayton & Archaludon's first status move aimed at an opponent sets Special Break and Dragon Zone even when the move fails.
 - A target keeps one status condition at a time. "Restrained" is not the same as trapped. (December 13 and 14)

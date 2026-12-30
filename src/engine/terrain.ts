@@ -1,3 +1,6 @@
+/** Setting a weather, terrain or zone that is already up only extends it (user-confirmed), by this much. */
+export const SET_AGAIN_SECONDS = 30;
+
 // Terrain identities currently supported by replay damage evaluation.
 export const TERRAIN_TYPE_IDS: Readonly<Record<string, number>> = {
   'Electric Terrain': 4,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import type { StructuredPair } from '../src/domain/structured-pair.js';
-import { applyAction, initialBattleState } from '../src/engine/battle-state.js';
+import { applyAction, applyActionWithTeamTriggers, initialBattleState } from '../src/engine/battle-state.js';
 import { actionsForBuilds, evaluateActionDamage, type ActionDamageContext } from '../src/engine/action-damage.js';
 import type { PairBuildSelection } from '../src/domain/scenario.js';
 import { createSyncAction, syncDamageMultiplier, syncTargetCount } from '../src/engine/ex-roles.js';
@@ -71,4 +71,13 @@ test('the field of a Field EX pair is up for its first sync move already', () =>
   const ground = (action: typeof sync) => evaluateActionDamage(before, action, context)!.damage.environmentMultiplier;
   assert.equal(ground(sync), ground(plain) * 1.5);
   assert.deepEqual(before.fields, [], 'the state itself is left alone');
+});
+
+test('extension passives count when the field is first set, not when a Field EX sync sets it again', () => {
+  const pair = get('Poppy  (New Year\'s 2025) & Steelix');
+  const action = createSyncAction(pair, { isEx: true, exRoleUnlocked: true });
+  const mechanics = new Map([[pair.id, [{ kind: 'field-duration-extension' as const, field: 'Steel Zone', seconds: 30 }]]]);
+  const total = (fields: ReturnType<typeof fieldAfter>) => applyActionWithTeamTriggers({ ...initialBattleState([pair.id]), syncCountdown: 0, fields }, action, mechanics, [action]).fields[0]!.totalDurationSeconds;
+  assert.equal(total([]), 110);
+  assert.equal(total([{ kind: 'zone', id: 'Steel Zone', side: 'allies', remainingActions: null, totalDurationSeconds: 80, remainingDurationSeconds: 80 }]), 140);
 });

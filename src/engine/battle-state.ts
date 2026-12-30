@@ -6,6 +6,7 @@ import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { effectiveProcChance, moveStatDropMultiplier, procEffectKind, shiftedTypeId, upgradesPoison } from './proc-chance.js';
 import { actionMoveId, mechanicsDuringAction, mechanicsForMove } from './bound-mechanics.js';
 import { pickedHits } from './multistrike.js';
+import { SET_AGAIN_SECONDS } from './terrain.js';
 import { activeMechanics, formBeforeAction, formKindOf, megaFormOf, teraFormOf } from './forms.js';
 
 const STATUS_CONDITIONS = ['poisoned', 'badly poisoned', 'burned', 'paralyzed', 'asleep', 'frozen'];
@@ -296,8 +297,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
       // An endless one (a boss's) has no time to add to, so a normal one takes its place.
       const endless = existing.remainingDurationSeconds === undefined && existing.variant !== 'ex';
       if (sameFieldId(existing.id, incoming.id) && !upgrades && !endless) {
-        // Setting what is already up only extends it (user-confirmed), on top of the extensions that come with it.
-        const more = RESET_EXTENSION_SECONDS + (incoming.extensionSeconds ?? 0);
+        // Extension passives count only when it is first set (user-confirmed).
+        const more = incoming.setAgainSeconds ?? SET_AGAIN_SECONDS;
         state.history.push('wtz-activated:' + actorPairId);
         existing.remainingDurationSeconds = (existing.remainingDurationSeconds ?? existing.totalDurationSeconds ?? 50) + more;
         existing.totalDurationSeconds = (existing.totalDurationSeconds ?? 50) + more;
@@ -329,8 +330,6 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
 
 /** How long a circle lasts, before extensions. */
 const CIRCLE_SECONDS = 50;
-/** What setting a weather, terrain or zone adds when it is already up. */
-const RESET_EXTENSION_SECONDS = 30;
 
 /** The battle a sync move hits in: a Field EX pair's first one puts its field up just before (the game's notice on the Field role). */
 export function withSyncField(state: PlannerBattleState, action: PlannerAction): PlannerBattleState {

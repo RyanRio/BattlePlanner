@@ -31,7 +31,6 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 
 - The field of a Field EX pair is up before its first sync move hits, so that hit has it too. Source: the game's [notice on the Field
   role](https://pokemonmasters-game.com/en-US/announcements/Update_5070_3W_1). Passives that react to a field being set still do so after the hit.
-- Setting a field that is already up also gets the extensions of the team's passives, on top of the 30 seconds.
 - An EX field that takes the place of the normal one of its type starts at 50 seconds.
 
 ## Readings of December 25, 2026, not checked in game

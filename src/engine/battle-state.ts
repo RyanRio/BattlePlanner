@@ -1,5 +1,6 @@
 import type { BattleEffect, EffectTarget, PairBattleState, PlannerAction, PlannerBattleState, SpecChoiceOffer, TimedField } from '../domain/battle-state.js';
 import type { RankStat, TypedMechanic } from '../domain/mechanics.js';
+import { breaksAfterMove } from './turn-order.js';
 import { describeSpecEffect, type MoveGroup, type Observation, type ResolvedSpecRule, type SpecEffect, type SpecTarget, type TriggerCondition } from '../domain/mechanic-spec.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 import { effectiveProcChance, moveStatDropMultiplier, procEffectKind, shiftedTypeId, upgradesPoison } from './proc-chance.js';
@@ -816,13 +817,7 @@ export function applyOpponentAction(
   const state: PlannerBattleState = { ...current, opponentBreaks: { ...current.opponentBreaks },
     actionIndex: current.actionIndex + 1, history: [...current.history, `opponent:${action.actorTargetId}:${action.kind}`] };
   const effects = { ...current.opponentBreaks?.[action.actorTargetId] };
-  if (action.kind !== 'sync') for (const category of ['physical', 'special'] as const) {
-    const effect = effects[category];
-    if (!effect) continue;
-    if (effect.remainingMoves <= 1) delete effects[category];
-    else effects[category] = { ...effect, remainingMoves: effect.remainingMoves - 1 };
-  }
-  state.opponentBreaks![action.actorTargetId] = effects;
+  state.opponentBreaks![action.actorTargetId] = action.kind === 'sync' ? effects : breaksAfterMove(effects);
   if (action.targetPairId && action.damageCategory
     && [...mechanicsByPair.values()].some((ms) => ms.some((m) => m.kind === 'spec-rule' && m.rule.kind === 'trigger'
       && ['hit-by-opponent-attack', 'opponent-attack-avoided', 'stats-changed'].includes(m.rule.on.kind)))) {

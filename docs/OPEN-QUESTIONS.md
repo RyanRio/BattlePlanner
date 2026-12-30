@@ -54,11 +54,12 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 - All enemies flinch only once per battle: the session keeps the condition, so a second flinch isn't counted.
 - An enemy turn beyond the usual ones costs half an action. Ryan: enemy turns are quicker, because buddy moves take the time. The size is a guess.
 - At most four enemy turns per ticket: the most seen in real orders is 12 with three tickets.
-- A Move Break never runs out in the rotation search or a replay, although it ends after two moves of the enemy that has it. So damage late in an
-  attack with 2 or 3 tickets, and in the attack after it, is too high. How often each enemy moves isn't known. In the Rock C15 video the
-  damage field ticks nine times, when an enemy acts, against 10 to 12 enemy turns, which fits one enemy per turn. Counted that way, none of
-  26 planned No. 6 clears of December 30, 2026 still falls (up to 18M left on the center); with each enemy moving half as often, 5 do.
-- Physical Break stays for the next attack as Special Break does. Ryan only named Special Break.
+- Which enemy moves when, which decides when its Move Break runs out. The enemies take turns in an order (Ryan). `src/engine/turn-order.ts` has one
+  enemy move for every three pair moves (`ENEMY_PACE`; two Japanese guides say the same: t-pokeiku.com on the basics, hinadan21.hatenablog.com
+  on flinching, and it fits the nine field ticks in the Rock C15 video). Assumed: center, then left, then right, and the center first again in
+  each attack.
+- What a flinch does to that order. Ryan: it affects it. Counted is only that all enemies flinching lose one turn, after which the same enemy is
+  next. When one enemy flinches, the order goes on as if it had moved, so its Break may last longer than calculated.
 
 ## Move Gauge Acceleration
 

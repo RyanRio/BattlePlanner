@@ -1,3 +1,4 @@
+import type { EnemyClock } from '../engine/turn-order.js';
 import type { RankStat, TypedMechanic } from './mechanics.js';
 
 export type Side = 'allies' | 'opponents';
@@ -53,6 +54,8 @@ export interface PlannerBattleState {
    */
   specChoices?: SpecChoiceOffer[];
   opponentBreaks?: Record<string, Partial<Record<'physical' | 'special', { multiplier: number; remainingMoves: number }>>>;
+  /** When the enemies move, which ends Move Breaks. Left out: they never do, unless an enemy action is recorded. */
+  enemyClock?: EnemyClock;
 }
 
 export interface SpecChoiceOffer {

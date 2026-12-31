@@ -216,7 +216,7 @@ export const scaledTimes = (ranks: number, max: number): number => Math.max(0, M
 
 /**
  * What "the more the user's sync buff is raised, the more its sync move countdown is reduced" takes off when `action` is used in `state`.
- * The text gives only the maximum (nine); one per sync buff is an assumption (docs/OPEN-QUESTIONS.md).
+ * The text gives only the maximum (nine); one per sync buff is confirmed by Ryan (docs/USER_CONFIRMED_RANK_RULES.md).
  */
 export function syncBuffCountdownCut(state: PlannerBattleState, action: PlannerAction): number {
   const firstUse = !state.pairStates[action.actorPairId]?.actionUses[action.id.split('@')[0]!];
@@ -1651,16 +1651,23 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     const onlyMove = mechanic.onlyMove;
     if (onlyMove !== undefined && !(event.kind === 'action' && event.action.actorPairId === ownerPairId && actionMoveId(event.action) === onlyMove)) continue;
     if (!specEventMatches(state, rule, event, ownerPairId, onlyMove !== undefined)) continue;
-    const reached = specTriggerOpponents(mechanic.moveText ? beforeText : state, rule.when, opponents, ownerPairId, event, mechanicsByPair, forms.get(ownerPairId), Boolean(mechanic.moveText));
-    if (!reached) continue;
+    let matched = specTriggerOpponents(mechanic.moveText ? beforeText : state, rule.when, opponents, ownerPairId, event, mechanicsByPair, forms.get(ownerPairId), Boolean(mechanic.moveText));
+    if (!matched) continue;
     // The type the move has in this attack ("Normal-type moves become …", Techno Blast in the target's weakness type).
     if (rule.on.kind === 'move-used' && rule.on.moveType !== undefined && event.kind === 'action' && typeIdByName(rule.on.moveType)
       !== attackTypeId(event.action, mechanicsByPair.get(event.action.actorPairId) ?? [], opponents.hit[0]?.weaknessTypeId)) continue;
     const owner = pairState(state, ownerPairId);
     const baseKey = rule.limit?.group ? `${mechanic.family}#${rule.limit.group}` : `${mechanic.family}#${index}`;
     const key = rule.limit?.perMove && event.kind === 'action' ? `${baseKey}@${event.action.id.split('@')[0]}` : baseKey;
-    const used = owner.specTriggerUses?.[key] ?? 0;
-    if (rule.limit && used >= rule.limit.perBattle) continue;
+    const usesOf = (useKey: string) => owner.specTriggerUses?.[useKey] ?? 0;
+    // "The first time … against that target": opponents that have had it are left out, the others still get it.
+    if (rule.limit?.perTarget) {
+      const { perBattle } = rule.limit;
+      matched = { ...matched, hit: matched.hit.filter((target) => usesOf(`${key}@${target.targetId}`) < perBattle) };
+      if (!matched.hit.length) continue;
+    } else if (rule.limit && usesOf(key) >= rule.limit.perBattle) continue;
+    const reached = matched;
+    const useKeys = rule.limit?.perTarget ? reached.hit.map((target) => `${key}@${target.targetId}`) : [key];
     // Stable ids: the same action replayed reaches the same triggers in the same order.
     const prefix = `spec:${ownerPairId}:${key}`;
     const occurrence = choices.offered.filter((o) => o.id.startsWith(`${prefix}@`)).map((o) => o.id.slice(prefix.length + 1).split(':')[0]).filter((v, i, a) => a.indexOf(v) === i).length;
@@ -1729,7 +1736,7 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
       state.history.push(`spec:${mechanic.family}:${ownerPairId}:chance-not-picked`);
       continue;
     }
-    if (!activated) owner.specTriggerUses = { ...owner.specTriggerUses, [key]: used + 1 };
+    if (!activated) owner.specTriggerUses = { ...owner.specTriggerUses, ...Object.fromEntries(useKeys.map((useKey) => [useKey, usesOf(useKey) + 1])) };
     activated = true;
     for (let hit = 0; hit < (rolls > 1 ? 1 : hits); hit += 1) rule.effects.forEach((effect, e) => {
       if (effect.kind !== 'choose-one') return apply(effect);

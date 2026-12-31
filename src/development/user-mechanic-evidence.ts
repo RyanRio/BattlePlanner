@@ -99,4 +99,10 @@ is Ancient Indigo Disk Tera Starstorm. In Stellar form Terapagos's moves are Ste
 Normal and the Stellar rebuff: their multipliers multiply. Stellar moves also get the Tera ×1.5, still count as Normal
 for zones, Normal weakness and Normal-type boosts, and are never super effective as Stellar. Stellar rebuff is lowered by
 Stellar-form Terapagos's buddy move. A target with a status condition cannot get another until it is gone.
-"Status change" in Hit: Team Apply Status Change means status conditions (burned, poisoned …), not stat changes.`;
+"Status change" in Hit: Team Apply Status Change means status conditions (burned, poisoned …), not stat changes.
+
+User answers, December 31, 2026:
+Critical Hit Next is used up by one attack; that attack is a critical hit on every opponent and with every hit of a
+Multistrike move (Twineedle). "The first time the user's attack move against that target is successful each battle"
+(Hilbert's Aim) counts once per opponent: limit perBattle 1 with perTarget. Unrivaled Giga Impact takes one off the sync
+countdown per sync buff, plus one for the attack itself.`;

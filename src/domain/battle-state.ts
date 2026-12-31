@@ -122,7 +122,7 @@ export interface PairBattleState {
   specialMovesUpNext: number;
   syncMoveUpNext: number;
   superEffectiveUpNext: boolean;
-  /** Critical Hit Next: the next damaging move, sync or max move is a critical hit, then it ends (docs/OPEN-QUESTIONS.md). */
+  /** Critical Hit Next: the next damaging move, sync or max move is a critical hit, on every opponent and with every hit, then it ends. */
   criticalNext?: boolean;
   freeMoveNext?: boolean;
   remainingUses: Record<string, number>;

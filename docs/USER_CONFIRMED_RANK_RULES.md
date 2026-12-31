@@ -27,12 +27,16 @@ the wording of the December 2026 answers about single passives; add new answers 
   change. (December 27)
 - Every hit of a Multistrike move is a full damage calculation. Triple Axel's second and third hits have ×2 and ×3 power. (December 14)
 - Soften Up guarantees that a sync move is a critical hit. +3 critical rate alone doesn't. (December 14)
+- Critical Hit Next is used up by one attack, but counts for all of it: every opponent it hits and every hit of a Multistrike move such as Twineedle.
+  (December 31, 2026)
 - An attack that a battle rule cuts to zero damage still lowers the sync countdown and triggers its effects. (December 25)
 
 ## Rebuffs, breaks and conditions
 
 - Lowering a rebuff or stat "of the target" reaches every opponent the move hits. Rebuff Reducing Hit counts from the next attack, not for the one that
   triggers it.
+- "The first time the user's attack move against that target is successful each battle" (Sygna Suit Hilbert & Genesect's rebuff) counts once per enemy.
+  (December 31, 2026)
 - Move Break makes damage of its category ×1.5. It ends after two moves of the opponent; sync moves don't count, and setting it again starts over.
 - Special Break stays on Gym Battle enemies for the next attack on the same battle, unless it ran out before: in a 1-2-2 the last attack no longer
   has it. (December 27) Seen in youtu.be/O6s8E_7HQms: the second attack of a 1-3-3 starts with Special Break on the enemies.
@@ -62,6 +66,8 @@ the wording of the December 2026 answers about single passives; add new answers 
 - It counts as entering the battle: passives that say "when the user enters a battle" trigger again, "the first time ... each battle" ones don't. Seen
   in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9. (December 26)
 - Sync Terastallizing makes the pair's moves of that type ×1.5 for the rest of the battle, not its sync or max moves. (December 14)
+- Unrivaled Giga Impact (Anniversary 2026 Blue & Dragonite) takes one off the sync countdown per sync buff, nine at most, plus one for the attack
+  itself. (December 31, 2026)
 - Pairs that evolve outside battle always count as fully evolved. (December 14)
 - Buddy moves with "Activation Condition: When your team's sync pair uses a sync move once. Deactivation Condition: When this move is used." can't be
   used twice after two syncs in a row. It goes sync, use, sync, use; what happens while the move is active isn't saved up. (December 25)

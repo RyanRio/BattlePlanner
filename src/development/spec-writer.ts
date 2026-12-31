@@ -80,6 +80,7 @@ Correctness beats coverage: an honest gap is always better than a plausible gues
   convention automatically. If none applies, ask a question.
 - Damage boosts are fractions: +30% is 0.3. Rebuff/stat "ranks" in effects are positive amounts (lower-* lowers by them).
 - "The first time … each battle" is \`limit: { perBattle: 1 }\` on the trigger and must be covered by the same clause's quote.
+  "The first time … against that target … each battle" adds \`perTarget: true\`: once per opponent (user rule).
 - Ignore (category healing / move-gauge / status) pure healing, standalone move-gauge and status clauses about our own
   side (user policy). Clauses that touch damage, stats, rebuffs, fields, countdown or Next effects stay in scope.
   Inflicting a status condition (poisoned, burned, asleep …) on opponents is also inflict-opponent-condition (user rule:

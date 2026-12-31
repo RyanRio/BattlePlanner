@@ -55,6 +55,47 @@ test('Critical Hit Next lasts until the next damaging attack', () => {
   assert.equal(after.pairStates.owner!.criticalNext, undefined);
 });
 
+test('Critical Hit Next covers every opponent and every hit of one attack, then it is gone', () => {
+  const usable = pairs.filter((p) => p.syncMove && !p.forms);
+  const twice = pairs.find((p) => p.moves.some((m) => m.name === 'Twineedle'))!;
+  const wide = usable.find((p) => p !== twice && p.moves.some((m) => m.basePower > 0 && m.target === 'OpponentAll'))!;
+  const other = usable.find((p) => p !== twice && p !== wide)!;
+  const builds = [twice, wide, other].map((pair): PairBuildSelection => ({ pair: { ...pair, passiveSkillIds: [], teamSkills: [] }, moveLevel: 1, selectedGridCellIds: [],
+    gear: { attack: 0, specialAttack: 0 } })) as Builds;
+  const session = (criticalNext: boolean, criticalRateRank = 0) => startSession({ builds, lookup: { gridAbilities: new Map(), passives: new Map() }, opponentCount: 3, weaknessTypeId: 1,
+    enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] }, enemyHp: [], syncCountdown: 9, syncBuffRanks: 0,
+    enforceGauge: false, pairStarts: [0, 1, 2].map(() => ({ ...(criticalNext ? { criticalNext } : {}), criticalRateRank })) });
+  for (const [pair, name] of [[twice, 'Twineedle'], [wide, wide.moves.find((m) => m.basePower > 0 && m.target === 'OpponentAll')!.name]] as const) {
+    const use = (s: BattleSession) => previewAction(s, s.actions.find((a) => a.actorPairId === pair.id && a.id === String(pair.moves.find((m) => m.name === name)!.id))!);
+    const perEnemy = (s: BattleSession) => use(s).across!.perEnemy.map((hit) => hit.rolls.at(-1)!.damage);
+    const next = session(true);
+    assert.deepEqual(perEnemy(next), perEnemy(session(false, 3)), `${name}: as with certain critical hits`);
+    assert.ok(perEnemy(next).every((damage, i) => damage > perEnemy(session(false))[i]!), `${name}: more than without`);
+    // The second use is compared with a second use, because a move can also raise the user's stats.
+    const plain = session(false), after = commitAction(next, use(next), { selected: [] });
+    assert.equal(after.battle.pairStates[pair.id]!.criticalNext, undefined);
+    assert.deepEqual(perEnemy(after), perEnemy(commitAction(plain, use(plain), { selected: [] })), `${name}: the next attack has none`);
+  }
+});
+
+test('Hilbert’s Aim lowers the rebuff once per opponent, not once per battle', () => {
+  const mechanics = team(99011701), fire = 2, normal = 1;
+  const opponent = (targetId: string, weaknessTypeId = fire) => ({ targetId, typeRebuffRanks: {}, statRanks: {}, conditions: [] as string[], weaknessTypeId });
+  const all = [opponent('center'), opponent('left'), opponent('right', normal)];
+  const rebuffs = (state: PlannerBattleState) => all.map(({ targetId }) => state.opponentRebuffRanks?.[targetId]?.[fire] ?? 0);
+  const use = (state: PlannerBattleState, hit: string[]) => applyActionWithTeamTriggers(state, attack({ moveTarget: hit.length > 1 ? 'OpponentAll' : 'OpponentSingle' }), mechanics, [],
+    all.map((o) => ({ ...o, successful: hit.includes(o.targetId) })));
+  let state = use(start(), ['center']);
+  assert.deepEqual(rebuffs(state), [-1, 0, 0]);
+  state = use(state, ['center']);
+  assert.deepEqual(rebuffs(state), [-1, 0, 0], 'the center had its first time');
+  state = use(state, ['center', 'left', 'right']);
+  assert.deepEqual(rebuffs(state), [-1, -1, 0], 'the left side had not; the right side has another weakness');
+  state = use(state, ['center', 'left', 'right']);
+  assert.deepEqual(rebuffs(state), [-1, -1, 0]);
+  assert.deepEqual(rebuffs(use(start(), ['center', 'left', 'right'])), [-1, -1, 0], 'an attack on all lowers each at once');
+});
+
 test('Supereffective ↑ Next waits for a supereffective attack', () => {
   const up = (s: PlannerBattleState) => { s.pairStates.owner!.superEffectiveUpNext = true; };
   assert.equal(act([], attack(), up).pairStates.owner!.superEffectiveUpNext, true);

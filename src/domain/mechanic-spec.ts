@@ -362,8 +362,9 @@ export type SpecRule<A = Amount> =
    * limit.group: clauses with the same group share one count ("Only one of these effects can activate once per battle").
    * limit.countsActivations: "This effect can activate only once per battle", so a failed chance roll doesn't use it up.
    * limit.perMove: counted per move that fired it ("the first time the remaining MP for that move is zero").
+   * limit.perTarget: counted per opponent hit ("the first time the user's attack move against that target is successful").
    */
-  | { kind: 'trigger'; on: BattleEventSpec; when: TriggerCondition[]; limit?: { perBattle: number; group?: string; perMove?: true; countsActivations?: true }; chance?: A; effects: SpecEffect<A>[] };
+  | { kind: 'trigger'; on: BattleEventSpec; when: TriggerCondition[]; limit?: { perBattle: number; group?: string; perMove?: true; perTarget?: true; countsActivations?: true }; chance?: A; effects: SpecEffect<A>[] };
 /** A rule compiled for one passive: every amount is a concrete number. */
 export type ResolvedSpecRule = SpecRule<number>;
 
@@ -937,9 +938,14 @@ function checkRule(c: Checker, v: unknown, path: string): void {
     if (v.limit !== undefined) {
       if (!isObj(v.limit) || !Number.isInteger(v.limit.perBattle) || (v.limit.perBattle as number) < 1) c.fail(`${path}.limit`, 'perBattle must be a positive integer');
       else {
-        c.keys(v.limit, `${path}.limit`, ['perBattle', 'group', 'perMove', 'countsActivations']);
+        c.keys(v.limit, `${path}.limit`, ['perBattle', 'group', 'perMove', 'perTarget', 'countsActivations']);
         if (v.limit.countsActivations !== undefined && v.limit.countsActivations !== true) c.fail(`${path}.limit`, 'countsActivations must be true when present');
         if (v.limit.perMove !== undefined && v.limit.perMove !== true) c.fail(`${path}.limit`, 'perMove must be true when present');
+        if (v.limit.perTarget !== undefined) {
+          if (v.limit.perTarget !== true) c.fail(`${path}.limit`, 'perTarget must be true when present');
+          if (!isObj(v.on) || !['move-used', 'sync-used', 'max-used'].includes(String(v.on.kind))) c.fail(`${path}.limit`, 'perTarget needs a move event');
+          if (Array.isArray(v.effects) && v.effects.some((e) => !isObj(e) || e.target !== 'attack-targets')) c.fail(`${path}.limit`, 'perTarget needs effects on attack-targets only');
+        }
         if (v.limit.group !== undefined && (typeof v.limit.group !== 'string' || !v.limit.group)) c.fail(`${path}.limit`, 'group must be a non-empty string');
       }
     }

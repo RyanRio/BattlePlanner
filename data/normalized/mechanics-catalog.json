@@ -78154,7 +78154,8 @@
               }
             ],
             "limit": {
-              "perBattle": 1
+              "perBattle": 1,
+              "perTarget": true
             },
             "effects": [
               {

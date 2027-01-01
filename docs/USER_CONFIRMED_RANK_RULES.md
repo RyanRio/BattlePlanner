@@ -81,6 +81,11 @@ the wording of the December 2026 answers about single passives; add new answers 
 - "Restores one MP for the user" restores one for every move of its Pokémon, "for the user's Trainer" one for every trainer move. (December 5)
 - Using the last MP can trigger both a first-time restore and an MP Refresh, so a move with 2 MP can go from 1 to 0 to 2.
 - "Reduces the MP for the user's <move> by one and grants all of the following effects when …" does so every time, as long as that move has MP. (December 14)
+- MP trick: choose a pair's sync move, then another pair's move whose MP that other pair's own passive takes after an ally's sync move (Arc Misty's
+  Kanto Analysis, Summer 2026 Akari's Sitrus Berry). If that was its last MP, the passive still acts and the queued move is still carried out. Its MP stays at 0,
+  and an MP Refresh then makes it 1. It isn't possible behind the pair's own sync move. (January 1, 2027)
+- With a passive that restores MP the first time it is zero, that also happens in an MP trick: with an MP Refresh the move has 2 MP. After that the passive
+  that takes MP after an ally's sync move no longer acts in this battle; the move itself can still be used. True for every pair with both. (January 1, 2027)
 - Shared Positivity adds +200% to the current sync move and takes one Lum Berry after the hit.
 
 ## Teams and builds

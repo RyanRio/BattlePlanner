@@ -3,7 +3,7 @@
 // the gauge keeps up, are the caller's assumptions (maxActions, maxGauge). With secondsPerAction the battle clock runs, so weather,
 // zones and damage fields end in long battles. Chance effects are left out, except MP refreshes when the caller allows some (luck).
 import type { PlannerAction } from '../domain/battle-state.js';
-import { effectiveAttackGaugeCost, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
+import { effectiveAttackGaugeCost, isMpTrick, mpRefreshOutcomes, resolveVariableGaugeAction } from '../engine/battle-state.js';
 import { aliveEnemies, commitAction, damagePreview, defaultSelection, mechanicsForAction, previewAction, type BattleSession } from '../engine/battle-session.js';
 import { attacksAtOnce, moveActive } from '../engine/move-activation.js';
 import type { GaugeGainOf } from './gauge-gain.js';
@@ -142,8 +142,8 @@ function damageOf(s: BattleSession, preview: ReturnType<typeof damagePreview>): 
 const gaugeCost = (s: BattleSession, action: PlannerAction) => effectiveAttackGaugeCost(action, s.mechanicsByPair.get(action.actorPairId) ?? [], s.battle);
 
 const moveKey = (action: PlannerAction) => action.id.split('@')[0]!;
-/** Uses left of a move; a pair's max moves share one use per battle. */
-const usesLeft = (s: BattleSession, action: PlannerAction) => action.kind === 'max' ? (s.battle.pairStates[action.actorPairId]!.maxMoveUsed ? 0 : 1) : s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
+/** Uses left of a move, one for an MP trick; a pair's max moves share one use per battle. */
+const usesLeft = (s: BattleSession, action: PlannerAction) => isMpTrick(s.battle, action) ? 1 : action.kind === 'max' ? (s.battle.pairStates[action.actorPairId]!.maxMoveUsed ? 0 : 1) : s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
 
 /**
  * Whether something other than using the move takes its MP: a passive (Diantha & Gardevoir's syncs spend Fairy Wish), or another move's
@@ -151,8 +151,9 @@ const usesLeft = (s: BattleSession, action: PlannerAction) => action.kind === 'm
  */
 function spentOtherwise(node: Node, action: PlannerAction): boolean {
   const key = moveKey(action), uses = node.steps.filter((step) => step.action.actorPairId === action.actorPairId && moveKey(step.action) === key).length;
-  return uses < action.maximumUses! || (node.s.mechanicsByPair.get(action.actorPairId) ?? []).some((mechanic) => mechanic.kind === 'spec-rule'
-    && 'effects' in mechanic.rule && mechanic.rule.effects.some((effect) => effect.kind === 'reduce-mp' && String(effect.moveId) === key));
+  return uses < action.maximumUses! || (node.s.mechanicsByPair.get(action.actorPairId) ?? []).some((mechanic) => mechanic.kind === 'team-sync-follow-up'
+    ? mechanic.consumeMoveName !== undefined && mechanic.consumeMoveName === (action.moveName ?? action.label) : mechanic.kind === 'spec-rule'
+    && 'effects' in mechanic.rule && mechanic.rule.effects.some((effect) => effect.kind === 'reduce-moves-mp' || effect.kind === 'reduce-mp' && String(effect.moveId) === key));
 }
 
 /** The latest use of this move that can have brought its MP back, when the order may still count on luck; -1 if there is none. */

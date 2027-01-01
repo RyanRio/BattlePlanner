@@ -29,6 +29,7 @@ const stateKey = (state: PlannerBattleState): string => JSON.stringify({
   syncCountdown: state.syncCountdown,
   syncBuffRanks: state.syncBuffRanks,
   pairStates: state.pairStates,
+  mpTrick: state.mpTrick,
   fields: state.fields,
   opponentRebuffRanks: state.opponentRebuffRanks,
 });

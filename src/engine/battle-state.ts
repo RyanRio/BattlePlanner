@@ -364,6 +364,27 @@ export function hasMove(state: PlannerBattleState, action: PlannerAction): boole
   return action.replacesMoveId === undefined || (pair?.actionUses[action.replacesMoveId] ?? 0) > 0;
 }
 
+/** Whether the move has no MP left but can be used all the same, as it was queued behind the sync move that took its last (MP trick). */
+export const isMpTrick = (state: Pick<PlannerBattleState, 'mpTrick'>, action: Pick<PlannerAction, 'id' | 'actorPairId'>): boolean =>
+  state.mpTrick?.[action.actorPairId]?.includes(action.id.split('@')[0]!) === true;
+
+/** What a sync move makes possible as an MP trick: other pairs' moves that had MP before it and have none after it. */
+function mpTricks(before: PlannerBattleState, after: PlannerBattleState, sync: PlannerAction, actions: readonly PlannerAction[]): PlannerBattleState['mpTrick'] {
+  const tricks: Record<string, string[]> = {};
+  for (const action of actions) {
+    const { actorPairId, maximumUses } = action, key = action.id.split('@')[0]!;
+    if (actorPairId === sync.actorPairId || !maximumUses || after.pairStates[actorPairId]?.remainingUses[key] !== 0
+      || before.pairStates[actorPairId]!.remainingUses[key] === 0 || tricks[actorPairId]?.includes(key)) continue;
+    (tricks[actorPairId] ??= []).push(key);
+  }
+  return Object.keys(tricks).length ? tricks : undefined;
+}
+
+/** The first-time restore at 0 MP during an MP trick: from here on the pair's passive no longer takes this move's MP after a sync move (Ryan). */
+function stopSyncMp(pair: PairBattleState, moveId: string): void {
+  if (!pair.syncMpStopped?.includes(moveId)) pair.syncMpStopped = [...(pair.syncMpStopped ?? []), moveId];
+}
+
 /** How many max moves the team has used. */
 export const maxMovesUsed = (state: PlannerBattleState): number => Object.values(state.pairStates).filter((pair) => pair.maxMoveUsed).length;
 
@@ -388,6 +409,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     actionIndex: current.actionIndex + 1,
     moveGauge: current.enforceGauge ? current.moveGauge - gaugeCost : current.moveGauge,
   };
+  delete state.mpTrick;
   const actor = pairState(state, action.actorPairId);
   if (freeMove) actor.freeMoveNext = false;
   const usageKey = action.id.split('@')[0]!;
@@ -398,9 +420,10 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     throw new Error(`${action.label} requires ${requiredFieldPrefix}.`);
   }
   if (action.maximumUses && !(usageKey in actor.remainingUses)) actor.remainingUses[usageKey] = action.maximumUses;
-  if (action.maximumUses && actor.remainingUses[usageKey]! <= 0) throw new Error(`${action.label} has no uses remaining.`);
+  const trick = isMpTrick(current, action);
+  if (action.maximumUses && actor.remainingUses[usageKey]! <= 0 && !trick) throw new Error(`${action.label} has no uses remaining.`);
   if (action.maximumUses) {
-    actor.remainingUses[usageKey]!--;
+    if (!trick) actor.remainingUses[usageKey]!--;
     actor.moveMaximumUses = { ...actor.moveMaximumUses, [usageKey]: action.maximumUses };
     if (action.buddyMove && !actor.buddyMoveIds?.includes(usageKey)) actor.buddyMoveIds = [...(actor.buddyMoveIds ?? []), usageKey];
     if (action.effectTags?.includes('QuickMove') && !actor.quickMoveIds?.includes(usageKey)) actor.quickMoveIds = [...(actor.quickMoveIds ?? []), usageKey];
@@ -739,6 +762,7 @@ export function applyActionWithTriggers(
       if (matches(candidate) && !seen.has(id)) {
         seen.add(id);
         restorations.push({ action: candidate, amount: mechanic.amount });
+        if (id === moveKey && isMpTrick(current, action)) stopSyncMp(actor, moveKey);
       }
     }
   }
@@ -772,7 +796,7 @@ function changeMoveUses(
   const owner = pairState(state, pairId);
   const key = move.id.split('@')[0]!;
   const current = owner.remainingUses[key] ?? move.maximumUses;
-  if (delta < 0 && current < -delta) return false;
+  if (delta < 0 && (current < -delta || owner.syncMpStopped?.includes(key))) return false;
   owner.remainingUses[key] = Math.max(0, Math.min(move.maximumUses, current + delta));
   return true;
 }
@@ -1172,7 +1196,9 @@ export function applyActionWithTeamTriggers(
     || (mechanicsByPair.get(action.actorPairId) ?? []).some((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && !m.rule.while.length
       && m.rule.modifier.kind === 'guaranteed-critical' && (m.rule.modifier.scope === (action.kind === 'sync' ? 'sync' : 'move')
         || m.rule.modifier.scope === (action.kind === 'max' ? 'sync-and-max' : 'move-and-sync'))));
-  const event: SpecEvent = { kind: 'action', action, critical, before: current.pairStates[action.actorPairId]! };
+  const before = current.pairStates[action.actorPairId]!, trick = isMpTrick(current, action);
+  const event: SpecEvent = { kind: 'action', action, critical, before, trick,
+    usedLastMp: trick || !!action.maximumUses && (before.remainingUses[action.id.split('@')[0]!] ?? action.maximumUses) === 1 };
   // The move's own conditional effects come before the passives that react to the move.
   if (action.textRules?.length) runSpecTriggers(state, event, new Map([...mechanicsByPair].map(([id, mechanics]) => {
     const passive = mechanics.filter((m) => m.kind !== 'spec-rule' || m.rule.kind !== 'trigger');
@@ -1185,6 +1211,8 @@ export function applyActionWithTeamTriggers(
   runFormChangedTriggers(state, formsAtStart, union, { hit: hitTargets, all: targets }, extend, choices);
   state.specChoices = choices.offered;
   applyAlliedFieldNext(state, current.history.length, mechanicsByPair);
+  const tricks = action.kind === 'sync' ? mpTricks(current, state, action, availableActions) : undefined;
+  if (tricks) state.mpTrick = tricks;
   return state;
 }
 
@@ -1194,7 +1222,9 @@ type SpecTriggerRule = Extract<ResolvedSpecRule, { kind: 'trigger' }>;
 /** Opponent contexts of the action: those hit, and every one supplied. */
 type SpecOpponents = { hit: readonly AttackTargetRebuffContext[]; all: readonly AttackTargetRebuffContext[] };
 type SpecEvent = { kind: 'entry' } | { kind: 'action'; action: PlannerAction; /** Known to be a critical hit. */ critical?: boolean;
-      /** The user as it was when the move was selected. */ before?: PairBattleState }
+      /** The user as it was when the move was selected. */ before?: PairBattleState;
+      /** The move had no MP left right after this use, whatever gave some back since. */ usedLastMp?: boolean;
+      /** An MP trick (isMpTrick). */ trick?: boolean }
   | { kind: 'field-applied'; pairId: string; field: TimedField['kind']; id: string }
   /** An opponent's attack hit this ally. */
   | { kind: 'opponent-hit'; pairId: string; attack: 'move' | 'sync' | 'max'; category: 'physical' | 'special' }
@@ -1240,11 +1270,12 @@ function specEventMatches(state: PlannerBattleState, rule: SpecTriggerRule, even
   }
   if (on.kind === 'entry' || event.kind === 'entry') return on.kind === 'entry' && event.kind === 'entry';
   if (on.kind === 'move-mp-depleted') {
-    // Triggers run after the action is applied: its last MP was just used.
+    // An MP Refresh of the same use doesn't stop it (user-confirmed: 1 to 0 to 2).
     const used = event.kind === 'action' ? event.action.id.split('@')[0]! : '';
     return event.kind === 'action' && event.action.actorPairId === ownerPairId && event.action.successful !== false
-      && (on.moveId === undefined || Number(used) === on.moveId) && state.pairStates[ownerPairId]?.remainingUses[used] === 0
-      && (on.moves === undefined || moveGroup(state, ownerPairId, on.moves).includes(used) && moveGroupMp(state, ownerPairId, on.moves) === 'zero');
+      && (on.moveId === undefined || Number(used) === on.moveId) && event.usedLastMp === true
+      && (on.moves === undefined || moveGroup(state, ownerPairId, on.moves).includes(used)
+        && moveGroup(state, ownerPairId, on.moves).every((id) => id === used || moveMpLeft(state, ownerPairId, Number(id)) === 0));
   }
   const actorOk = (actorPairId: string) => on.by === 'any-ally' || (on.by === 'self') === (actorPairId === ownerPairId);
   if (on.kind === 'field-applied' || event.kind === 'field-applied') {
@@ -1673,6 +1704,8 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
     if (rule.on.kind === 'move-used' && rule.on.moveType !== undefined && event.kind === 'action' && typeIdByName(rule.on.moveType)
       !== attackTypeId(event.action, mechanicsByPair.get(event.action.actorPairId) ?? [], opponents.hit[0]?.weaknessTypeId)) continue;
     const owner = pairState(state, ownerPairId);
+    if (rule.on.kind === 'sync-used' && owner.syncMpStopped?.length && rule.effects.some((effect) => effect.kind === 'reduce-mp' ? owner.syncMpStopped!.includes(String(effect.moveId))
+      : effect.kind === 'reduce-moves-mp' && moveGroup(state, ownerPairId, effect.moves).some((id) => owner.syncMpStopped!.includes(id)))) continue;
     const baseKey = rule.limit?.group ? `${mechanic.family}#${rule.limit.group}` : `${mechanic.family}#${index}`;
     const key = rule.limit?.perMove && event.kind === 'action' ? `${baseKey}@${event.action.id.split('@')[0]}` : baseKey;
     const usesOf = (useKey: string) => owner.specTriggerUses?.[useKey] ?? 0;
@@ -1752,6 +1785,7 @@ export function runSpecTriggers(state: PlannerBattleState, event: SpecEvent,
       state.history.push(`spec:${mechanic.family}:${ownerPairId}:chance-not-picked`);
       continue;
     }
+    if (rule.on.kind === 'move-mp-depleted' && event.kind === 'action' && event.trick && rule.effects.some((effect) => effect.kind === 'restore-mp')) stopSyncMp(owner, event.action.id.split('@')[0]!);
     if (!activated) owner.specTriggerUses = { ...owner.specTriggerUses, ...Object.fromEntries(useKeys.map((useKey) => [useKey, usesOf(useKey) + 1])) };
     activated = true;
     for (let hit = 0; hit < (rolls > 1 ? 1 : hits); hit += 1) rule.effects.forEach((effect, e) => {

@@ -114,6 +114,8 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   from `maxActions` and no field time, but still counts for the sync countdown (Red (1996)'s "... ... ...!"; Ryan, 2026-12-26).
 - `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how
   likely they are together, and `RotationStep.lucky` which outcome to tick when the step is replayed.
+- An MP trick (`isMpTrick`, [USER_CONFIRMED_RANK_RULES.md](USER_CONFIRMED_RANK_RULES.md)) is tried like any other action. `luck` never counts on an MP Refresh
+  of a move whose MP a passive takes, so what a refresh after a trick would add is left out.
 - Without a gauge limit the search only repeats the strongest all-target attack.
 - `gaugeGain: gaugeGains(lookup, catalog.passives)` (`src/search/gauge-gain.ts`) counts the move gauge and free moves a team's own passives and
   grid cells give back. The battle engine ignores those passives, so without it an attack such as Arc Suit Blue's Sacred Hurricane (four slots,

@@ -75,8 +75,11 @@ export interface RotationSearchOptions {
   enemyHp?: readonly number[];
   /** What damage to each opponent is worth, in the session's order (1 each when left out): more for the center when it falls last. */
   enemyWeights?: readonly number[];
-  /** What the enemies' state is worth to the attacks that follow, in damage: rebuffs, stat drops and a Break that is still on. For setup attacks. */
-  leaves?: (session: BattleSession) => number;
+  /**
+   * What the enemies' state is worth to the attacks that follow, in damage: rebuffs, stat drops and a Break that is still on. For setup attacks.
+   * Gets the average damage each enemy has taken so far too. `damageAfter` (follow-ups.ts) makes one from the attacks that follow.
+   */
+  leaves?: (session: BattleSession, perEnemy: readonly number[]) => number;
   allow?: (action: PlannerAction) => boolean;
   /** Also try the quickest ways to two early sync moves (fastOpenings). Left out: with `enemyTurns` only. It about doubles the time of the first stage. */
   openings?: boolean;
@@ -206,7 +209,7 @@ function step(node: Node, action: PlannerAction, options: RotationSearchOptions)
   // Read from the passives of the form at this moment, as the engine does when it applies the outcome.
   const refresh = options.luck && action.maximumUses ? mpRefreshOutcomes(action, mechanicsForAction(node.s, action).get(action.actorPairId) ?? [])[0] : undefined;
   const steps = [...node.steps, { action, damage, gauge, ...(refresh ? { refresh: { id: refresh.id, chance: refresh.chance } } : {}), ...(turn?.before ? { before: turn.before } : {}), ...(clock || quick ? { fieldSeconds } : {}) }];
-  const total = credited(perEnemy, hp, enemyWeights) + (leaves && aliveEnemies(s).length ? leaves(s) : 0);
+  const total = credited(perEnemy, hp, enemyWeights) + (leaves && aliveEnemies(s).length ? leaves(s, perEnemy) : 0);
   const spare = aliveEnemies(s).length ? 0 : Math.max(0, maxActions - steps.length + node.quick + (quick ? 1 : 0));
   return { s, steps, perEnemy, total, value: total * (1 + SPARE_ACTION * spare), gauge: Math.max(0, node.gauge + gauge), promise: 0, luck: node.luck,
     time: node.time + spent, stored: clock ? Math.min(GAUGE_SLOTS, node.stored + spent * clock.gaugePerSecond - gauge) : 0, order: turn?.order ?? node.order, quick: node.quick + (quick ? 1 : 0) };
@@ -478,6 +481,12 @@ function pathOf(empty: Node, actions: readonly PlannerAction[], unchanged: numbe
 /** What the search thinks of an order: its damage, and more when every opponent is down sooner. Actions that are not possible when their turn comes are left out. */
 export function orderValue(start: BattleSession, actions: readonly PlannerAction[], options: RotationSearchOptions): number {
   return pathOf(emptyNode(start, options.clock), actions, 0, [], options, options.maxGauge ?? Infinity).at(-1)!.value;
+}
+
+/** What an order does when it is played, without searching. Actions that aren't possible, or don't fit the limits, are left out. */
+export function playOrder(start: BattleSession, actions: readonly PlannerAction[], options: RotationSearchOptions): Pick<RotationResult, 'session' | 'steps' | 'perEnemy'> {
+  const { s: session, steps, perEnemy } = pathOf(emptyNode(start, options.clock), actions, 0, [], options, options.maxGauge ?? Infinity).at(-1)!;
+  return { session, steps, perEnemy };
 }
 
 /** The same actions on the full session, with history: what the simulator shows and saves. */

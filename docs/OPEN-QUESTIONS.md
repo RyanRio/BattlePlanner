@@ -61,6 +61,13 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
   out for two moves of the others, as the center is; an enemy flinches only once.
 - When all three flinch, the move that was due is lost and the next enemy moves twice, first with a trainer move. That happened once in that video.
 
+## MP trick, not checked in game
+
+- Each pair can queue one move. So the trick is also over once another pair, the one that used the sync move included, moves a second time.
+- "The first time the remaining MP is zero" is set off by any passive that takes the last MP after a sync move, and every passive with that condition then
+  acts, such as Arc Misty's three off the sync countdown. MP that is taken by a hit or by lost HP doesn't set it off.
+- Restore and MP Refresh on the same ordinary use of the last MP (1 to 0 to 2), outside a trick, don't stop the sync passive.
+
 ## Max moves
 
 - A max move takes nothing off the sync countdown itself. Seen once: in the [Damage Challenge run](https://youtu.be/zFWARStFDI8) Sygna Suit Ball Guy's took 3 off, as much

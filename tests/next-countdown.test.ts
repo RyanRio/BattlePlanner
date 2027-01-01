@@ -17,10 +17,10 @@ const use = (syncMoveUpNext: number, syncCountdown = 9) => {
   return applyAction({ ...state, enforceGauge: false, syncCountdown }, shiningSoul);
 };
 
-test('Shining Soul! takes one off the sync countdown per two Sync Move ↑ Next ranks of its user, four at most, besides the action itself', () => {
+test('Shining Soul! takes 1 to 4 off the sync countdown by its user’s Sync Move ↑ Next ranks, besides the action itself', () => {
   assert.deepEqual(shiningSoul.effects, [{ kind: 'reduce-sync-countdown-per-next', next: 'sync', max: 4 }]);
   assert.deepEqual(readMoveText(move.description).unread, []);
-  for (const [ranks, left] of [[0, 8], [1, 8], [2, 7], [4, 6], [6, 5], [8, 4], [10, 4]] as const)
+  for (const [ranks, left] of [[0, 7], [2, 7], [3, 7], [4, 6], [6, 6], [7, 6], [8, 5], [9, 5], [10, 4]] as const)
     assert.equal(use(ranks).syncCountdown, left, `${ranks} ranks`);
   assert.equal(use(10, 3).syncCountdown, 0);
   assert.equal(use(8).pairStates[ethan.id]!.syncMoveUpNext, 8, 'the ranks stay for the sync move');

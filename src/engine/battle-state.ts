@@ -226,9 +226,9 @@ export function syncBuffCountdownCut(state: PlannerBattleState, action: PlannerA
 
 /**
  * "The more the user's Sync Move ↑ Next effect is increased, the more it reduces its sync move countdown (… up to four maximum)", Arc Suit
- * Ethan's Shining Soul!: the text gives only the maximum. One for every two ranks is confirmed by Ryan (docs/USER_CONFIRMED_RANK_RULES.md).
+ * Ethan's Shining Soul!: one from rank 0, two from 4, three from 8, four at 10 (Ryan, docs/USER_CONFIRMED_RANK_RULES.md).
  */
-export const nextCountdownCut = (ranks: number, max: number): number => Math.max(0, Math.min(max, Math.floor(ranks / 2)));
+export const nextCountdownCut = (ranks: number, max: number): number => Math.min(max, ranks >= 10 ? 4 : ranks >= 8 ? 3 : ranks >= 4 ? 2 : 1);
 
 /** The effects of a spend-mp: the MP it costs and what that buys, or nothing when the move has too few left. */
 function spendMp(state: PlannerBattleState, action: PlannerAction, effect: Extract<BattleEffect, { kind: 'spend-mp' }>, actions: readonly PlannerAction[]): BattleEffect[] {

@@ -2,7 +2,7 @@
 // reports whether a move is active; the rotation search uses it to leave locked moves out.
 import type { PlannerAction } from '../domain/battle-state.js';
 import type { BattleSession } from './battle-session.js';
-import { hasMove } from './battle-state.js';
+import { hasMove, maxMovesUsed } from './battle-state.js';
 import { POKEMON_TYPES } from '../domain/pokemon-types.js';
 import { findPairMove } from './pair-moves.js';
 
@@ -34,6 +34,7 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
   if ((m = condition.match(/^When the user uses a sync move (once|one time)\.$/))) return user.syncsUsed > (since?.syncs ?? 0);
   if ((m = condition.match(/^When your team’s sync pair uses a sync move (once|one time)\.$/)))
     return Object.values(s.battle.pairStates).reduce((sum, state) => sum + state.syncsUsed, 0) > (since?.teamSyncs ?? 0);
+  if (/^When your team’s sync pair uses a max move one time\.$/.test(condition)) return maxMovesUsed(s.battle) > (since?.teamMax ?? 0);
   if ((m = condition.match(/^When the user’s (Attack|Sp\. Atk|Defense|Sp\. Def|Speed|evasiveness) is raised\.$/))) return (user[STAT_RANKS[m[1]!]!] ?? 0) > 0;
   if (/^When a circle is applied to the allied field of play\.$/.test(condition)) return s.battle.fields.some((field) => field.kind === 'circle' && field.side === 'allies');
   if ((m = condition.match(/^When an? (\w+) Circle is applied to the allied field of play\.$/)))
@@ -73,7 +74,7 @@ export function moveActive(s: BattleSession, action: PlannerAction): boolean | s
   if (/^When the user’s HP is full\.$/.test(condition)) return (user.currentHPPercent ?? 100) >= 100;
   if ((m = condition.match(/^When the user’s HP is less than (\d+)%\.$/))) return (user.currentHPPercent ?? 100) < Number(m[1]);
   if ((m = condition.match(/^When the user’s (Trainer|Pokémon) uses (?:any moves|a move) (once|one time)\.$/)))
-    return usesOf(s, action.actorPairId, (own) => (own.kind === 'trainer-move') === (m![1] === 'Trainer') && own.kind !== 'sync' && own.id.split('@')[0] !== key, since?.uses) > 0;
+    return usesOf(s, action.actorPairId, (own) => (own.kind === 'trainer-move') === (m![1] === 'Trainer') && own.kind !== 'sync' && own.kind !== 'max' && own.id.split('@')[0] !== key, since?.uses) > 0;
   if ((m = condition.match(/^When the user uses any moves, sync move, or max move (a total of five times)\.$/))) return user.actionsTaken - (since?.actions ?? 0) >= TIMES[m[1]!]!;
   if ((m = condition.match(/^When the user uses ([A-Z][\w’ ]+)\.$/))) return usesOf(s, action.actorPairId, (own) => own.label.split(' →')[0] === m![1], since?.uses) > 0;
   if ((m = condition.match(/^When the remaining MP for the user’s ([A-Z][\w’ ]+) is (one|two|three) or lower\.$/))) {

@@ -62,6 +62,8 @@ export interface StructuredPair {
   /** Moves an Academy pair can learn in its grid, three at most; see engine/learned-moves.ts. */
   learnableMoves?: StructuredMove[];
   syncMove: StructuredMove | null;
+  /** What the pair can use as its max move, once per battle in all (each of its moves turns into one of these). Omitted = it can't Dynamax. */
+  maxMoves?: StructuredMove[];
   inBattleMoves?: InBattleMove[];
   passiveSkillIds: number[];
   /** Lucky skills only this pair can get (Tower, Gym Battle and its own cookies). Omitted = it has none. */

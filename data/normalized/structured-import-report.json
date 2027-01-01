@@ -1,8 +1,9 @@
 {
-  "generatedAt": "2026-12-26T17:08:36.148Z",
+  "generatedAt": "2027-01-01T00:48:12.463Z",
   "sourceVersion": "2.76.0",
   "pairCount": 690,
   "moveCount": 2730,
+  "maxMovePairCount": 49,
   "syncMoveCount": 690,
   "superawakeningCount": 130,
   "luckyCookiePairCount": 518,

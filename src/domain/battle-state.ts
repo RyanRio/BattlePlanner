@@ -125,11 +125,13 @@ export interface PairBattleState {
   /** Critical Hit Next: the next damaging move, sync or max move is a critical hit, on every opponent and with every hit, then it ends. */
   criticalNext?: boolean;
   freeMoveNext?: boolean;
+  /** The pair has used its max move; it has one per battle in all, whichever of its max moves that is. */
+  maxMoveUsed?: true;
   remainingUses: Record<string, number>;
   actionUses: Record<string, number>;
   actionsTaken: number;
   /** Per buddy move, the counts right after its last use: what counts towards its Activation Condition starts again from there. */
-  countsAtLastUse?: Record<string, { syncs: number; teamSyncs: number; actions: number; teamActions: number; uses: Record<string, number> }>;
+  countsAtLastUse?: Record<string, { syncs: number; teamSyncs: number; teamMax: number; actions: number; teamActions: number; uses: Record<string, number> }>;
   transformed: boolean;
   typeRebuffRanks: Record<number, number>;
   syncsUsed: number;

@@ -740,7 +740,7 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
     kind: 'unsupported', sourceId: String(passive.id), reason: `Passive semantics not fully decoded: ${passive.name}`,
   }];
   const superPowered = passive.name.match(/^Super Powered (\d+)$/i);
-  if (superPowered) return [{ kind: 'damage-boost', scope: 'all', additive: Number(superPowered[1]) / 10,
+  if (superPowered) return [{ kind: 'damage-boost', scope: 'move-and-sync', additive: Number(superPowered[1]) / 10,
     condition: { kind: 'super-effective' } }];
   const entrySyncNext = passive.description.match(/Increases the user.s Sync Move\s*[^N]*Next effect by (\w+) ranks? the first time it enters a battle/i);
   const entryTypeRebuff = passive.description.match(/Raises the user.s (\w+) Type Rebuff by (\w+) ranks? the first time it enters a battle/i);
@@ -809,7 +809,7 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
   );
   if (teamScalingAll) {
     const decoded: TypedMechanic[] = [{
-    kind: 'team-scaled-damage-boost', scope: 'all', theme: teamScalingAll[2]!,
+    kind: 'team-scaled-damage-boost', scope: 'move-and-sync', theme: teamScalingAll[2]!,
     base: Number(teamScalingAll[1]) / 100, perAdditionalPair: Number(teamScalingAll[3]) / 100,
     maximum: Number(teamScalingAll[4]) / 100,
     }];
@@ -899,7 +899,7 @@ export function decodeKnownDamagePassive(input: ResolvedPassiveText): TypedMecha
 
   const weatheredWarrior = passive.name.match(/^Weathered Warrior (\d+)$/i);
   if (weatheredWarrior) return [{
-    kind: 'damage-boost', scope: 'all', additive: Number(weatheredWarrior[1]) / 10,
+    kind: 'damage-boost', scope: 'move-and-sync', additive: Number(weatheredWarrior[1]) / 10,
     condition: { kind: 'weather', weather: 'any' },
   }];
 

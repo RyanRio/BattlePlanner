@@ -120,6 +120,8 @@ export interface OutcomeOption {
     | { kind: 'enemy-condition'; condition: string };
   /** The move's text gives it only for the move's first use each battle. */
   firstUseOnly?: boolean;
+  /** The move's text says "all opposing sync pairs", whoever its damage hits. */
+  allOpponents?: boolean;
 }
 
 export interface ActionPreview {
@@ -242,10 +244,11 @@ export function moveOutcomes(action: PlannerAction, builds: readonly PairBuildSe
   for (const effect of textInForm(readMoveText(move?.description ?? null), form).enemy) {
     const interference = effect.kind === 'condition' && INTERFERENCE.includes(effect.condition);
     // The base chance, raised by the user's On a Roll / Aggravation passives.
-    const chance = effect.chance === 100 ? 100 : effectiveProcChance(effect.chance, effect.kind === 'stat' ? 'stat-lowering' : interference ? 'interference' : effect.kind === 'condition' ? 'status' : null, actorMechanics);
+    const chance = effect.chance === 100 || effect.pick ? effect.chance : effectiveProcChance(effect.chance, effect.kind === 'stat' ? 'stat-lowering' : interference ? 'interference' : effect.kind === 'condition' ? 'status' : null, actorMechanics);
     const optional = chance < 100;
-    const proc = optional ? `Proc (${Math.round(chance * 100) / 100}%): ` : '';
-    const common = { optional, ...(effect.firstUseOnly ? { firstUseOnly: true } : {}) };
+    const proc = effect.pick ? 'Random pick: ' : optional ? `Proc (${Math.round(chance * 100) / 100}%): ` : '';
+    const common = { optional, ...(effect.firstUseOnly ? { firstUseOnly: true } : {}), ...(effect.allOpponents ? { allOpponents: true } : {}),
+      ...(effect.pick ? { group: `${action.id}:${effect.pick}` } : {}) };
     if (effect.kind === 'stat') {
       const key = `${effect.stat}Rank` as const, ranks = effect.ranks * dropMultiplier;
       outcomes.push({ ...common, id: `${action.id}:${key}:${outcomes.length}`, effect: 'stat-drop',
@@ -300,11 +303,13 @@ export function previewAction(current: BattleSession, action: PlannerAction): Ac
   const actor = s.battle.pairStates[action.actorPairId];
   const own = moveOutcomes(action, s.builds, mechanicsByPair, actor?.form)
     .filter((outcome) => !outcome.firstUseOnly || !actor?.actionUses[action.id.split('@')[0]!]);
-  const procs = own.flatMap((outcome): OutcomeOption[] => spread(outcome)
-    ? allIds.map((id) => ({ ...outcome, id: `${outcome.id}@${id}`, label: `${enemyLabel(s, id)}: ${outcome.label} (spread)`, enemyId: id }))
+  const everyone = (outcome: OutcomeOption) => outcome.allOpponents === true && hitIds.length < allIds.length;
+  const on = (outcome: OutcomeOption, id: string) => ({ ...outcome, id: `${outcome.id}@${id}`, enemyId: id, ...(outcome.group ? { group: `${outcome.group}@${id}` } : {}) });
+  const procs = own.flatMap((outcome): OutcomeOption[] => spread(outcome) || everyone(outcome)
+    ? allIds.map((id) => ({ ...on(outcome, id), label: `${enemyLabel(s, id)}: ${outcome.label}${everyone(outcome) ? '' : ' (spread)'}` }))
     : [outcome]);
   const placed = hitIds.length > 1
-    ? [...hitIds.flatMap((id) => procs.filter((o) => !o.enemyId && o.apply).map((o): OutcomeOption => ({ ...o, id: `${o.id}@${id}`, label: `${enemyLabel(s, id)}: ${o.label}`, enemyId: id }))),
+    ? [...hitIds.flatMap((id) => procs.filter((o) => !o.enemyId && o.apply).map((o): OutcomeOption => ({ ...on(o, id), label: `${enemyLabel(s, id)}: ${o.label}` }))),
       ...procs.filter((o) => o.enemyId || !o.apply)]
     : procs.map((o): OutcomeOption => o.enemyId || !o.apply ? o : { ...o, enemyId: hitIds[0] ?? selectedEnemy(s).id });
   // Drops multiplied only on some targets ("When a poisoned or badly poisoned opponent's stat is lowered by a status move …").

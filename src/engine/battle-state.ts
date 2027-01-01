@@ -356,6 +356,9 @@ export function hasMove(state: PlannerBattleState, action: PlannerAction): boole
   return action.replacesMoveId === undefined || (pair?.actionUses[action.replacesMoveId] ?? 0) > 0;
 }
 
+/** How many max moves the team has used. */
+export const maxMovesUsed = (state: PlannerBattleState): number => Object.values(state.pairStates).filter((pair) => pair.maxMoveUsed).length;
+
 export function applyAction(current: PlannerBattleState, action: PlannerAction): PlannerBattleState {
   action = withFormEffects(current, action);
   const freeMove = action.kind === 'move' && current.pairStates[action.actorPairId]?.freeMoveNext === true;
@@ -395,12 +398,17 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     if (action.effectTags?.includes('QuickMove') && !actor.quickMoveIds?.includes(usageKey)) actor.quickMoveIds = [...(actor.quickMoveIds ?? []), usageKey];
     if (action.kind === 'trainer-move' && !actor.trainerMoveIds?.includes(usageKey)) actor.trainerMoveIds = [...(actor.trainerMoveIds ?? []), usageKey];
   }
+  if (action.kind === 'max') {
+    if (actor.maxMoveUsed) throw new Error(`${action.label} has no uses remaining.`);
+    actor.maxMoveUsed = true;
+  }
   const priorUses = actor.actionUses[usageKey] ?? 0;
   if (action.kind === 'sync') {
     actor.syncMoveUpNext = 0;
     actor.superEffectiveUpNext = false;
   } else if (action.damageCategory) {
-    if (action.damageCategory === 'physical') actor.physicalMovesUpNext = 0;
+    // A max move neither gets nor uses up Physical / Special Moves ↑ Next, like a sync move.
+    if (action.kind === 'max') { /* nothing */ } else if (action.damageCategory === 'physical') actor.physicalMovesUpNext = 0;
     else actor.specialMovesUpNext = 0;
     actor.superEffectiveUpNext = false;
   }
@@ -414,7 +422,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
     }
     actor.syncsUsed++;
     if (action.transformsActor) actor.transformed = true;
-  } else {
+  } else if (action.kind !== 'max') {
     state.syncCountdown = Math.max(0, state.syncCountdown - 1);
   }
   if (action.damageCategory && actor.criticalNext) delete actor.criticalNext;
@@ -424,7 +432,7 @@ export function applyAction(current: PlannerBattleState, action: PlannerAction):
   actor.actionsTaken++;
   if (action.buddyMove) {
     const team = Object.values(state.pairStates), sum = (key: 'syncsUsed' | 'actionsTaken') => team.reduce((total, pair) => total + pair[key], 0);
-    actor.countsAtLastUse = { ...actor.countsAtLastUse, [usageKey]: { syncs: actor.syncsUsed, teamSyncs: sum('syncsUsed'),
+    actor.countsAtLastUse = { ...actor.countsAtLastUse, [usageKey]: { syncs: actor.syncsUsed, teamSyncs: sum('syncsUsed'), teamMax: maxMovesUsed(state),
       actions: actor.actionsTaken, teamActions: sum('actionsTaken'), uses: { ...actor.actionUses } } };
   }
   state.fields = state.fields.flatMap((field) => {

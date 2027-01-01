@@ -17,7 +17,10 @@ test('max-move field activates after owner use, replaces zones and extends its o
   assert.equal(state.fields[0]?.remainingDurationSeconds, 50);
   assert.equal(state.fields[0]?.applications, 1);
   assert.equal(state.history.filter(item => item.startsWith('max-move:field:')).length, 1);
+  // Once per battle; the second use here only checks what the field does.
+  assert.throws(() => applyActionWithTeamTriggers(state, action, mechanics, []), /no uses remaining/);
   const later = advanceBattleTime(state, 10);
+  delete later.pairStates.a!.maxMoveUsed;
   const refreshed = applyActionWithTeamTriggers(later, { ...action, effects: [], successful: false }, mechanics, []);
   assert.equal(refreshed.fields.length, 1);
   assert.equal(refreshed.fields[0]?.remainingDurationSeconds, 70);

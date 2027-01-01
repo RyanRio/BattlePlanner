@@ -66,6 +66,8 @@ the wording of the December 2026 answers about single passives; add new answers 
 - It counts as entering the battle: passives that say "when the user enters a battle" trigger again, "the first time ... each battle" ones don't. Seen
   in youtu.be/g_ydCBXa6zU: after Arc Suit Diantha's first sync the countdown reads 6 instead of 9. (December 26)
 - Sync Terastallizing makes the pair's moves of that type ×1.5 for the rest of the battle, not its sync or max moves. (December 14)
+  Nor its Tera move, such as Green Jasper Tera Blast: PoMaTools leaves it out, and both hits in youtu.be/zFWARStFDI8 fit only without it. Terapagos
+  in Stellar Form is the exception. (December 31, 2026)
 - Unrivaled Giga Impact (Anniversary 2026 Blue & Dragonite) takes one off the sync countdown per sync buff, nine at most, plus one for the attack
   itself. (December 31, 2026)
 - Pairs that evolve outside battle always count as fully evolved. (December 14)

@@ -224,6 +224,12 @@ export function syncBuffCountdownCut(state: PlannerBattleState, action: PlannerA
     .reduce((sum, effect) => effect.kind === 'reduce-sync-countdown-per-sync-buff' ? sum + Math.min(effect.max, state.syncBuffRanks) : sum, 0);
 }
 
+/**
+ * "The more the user's Sync Move ↑ Next effect is increased, the more it reduces its sync move countdown (… up to four maximum)", Arc Suit
+ * Ethan's Shining Soul!: the text gives only the maximum. One for every two ranks is an assumption (docs/OPEN-QUESTIONS.md).
+ */
+export const nextCountdownCut = (ranks: number, max: number): number => Math.max(0, Math.min(max, Math.floor(ranks / 2)));
+
 /** The effects of a spend-mp: the MP it costs and what that buys, or nothing when the move has too few left. */
 function spendMp(state: PlannerBattleState, action: PlannerAction, effect: Extract<BattleEffect, { kind: 'spend-mp' }>, actions: readonly PlannerAction[]): BattleEffect[] {
   const paid = actions.find((own) => own.actorPairId === action.actorPairId && own.moveName === effect.moveName);
@@ -237,6 +243,8 @@ function applyEffect(state: PlannerBattleState, effect: BattleEffect, actorPairI
   if (effect.kind === 'reduce-sync-countdown') state.syncCountdown = Math.max(0, state.syncCountdown - effect.ranks);
   if (effect.kind === 'reduce-sync-countdown-per-sync-buff')
     state.syncCountdown = Math.max(0, state.syncCountdown - Math.min(effect.max, state.syncBuffRanks));
+  if (effect.kind === 'reduce-sync-countdown-per-next')
+    state.syncCountdown = Math.max(0, state.syncCountdown - nextCountdownCut(pairState(state, actorPairId)[NEXT_KEYS[effect.next]], effect.max));
   if (effect.kind === 'grant-next') {
     const key = NEXT_KEYS[effect.next];
     for (const id of targets(state, actorPairId, effect.target)) {

@@ -45,7 +45,8 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
   not stated.
 - "The smaller the user's HP / the more the target's stats are lowered, the more it reduces the countdown (up to four)": the steps in between are
   not stated, so these stay unread.
-
+- "The more the user's Sync Move ↑ Next effect is increased, the more it reduces its sync move countdown (up to four)" (Arc Suit Ethan's Shining
+  Soul!): one for every two ranks, so four at rank 8. The text gives only the maximum.
 - "Increases the amount of damage an opponent takes from special attack moves …": ×1.2, PoMaTools' value.
 - Cuprite Tera Blast's "used two times or less" is counted before the use, so the first three are ×10 (PoMaTools).
 

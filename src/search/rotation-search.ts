@@ -143,7 +143,7 @@ const gaugeCost = (s: BattleSession, action: PlannerAction) => effectiveAttackGa
 
 const moveKey = (action: PlannerAction) => action.id.split('@')[0]!;
 /** Uses left of a move, one for an MP trick; a pair's max moves share one use per battle. */
-const usesLeft = (s: BattleSession, action: PlannerAction) => isMpTrick(s.battle, action) ? 1 : action.kind === 'max' ? (s.battle.pairStates[action.actorPairId]!.maxMoveUsed ? 0 : 1) : s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
+const usesLeft = (s: BattleSession, action: PlannerAction) => isMpTrick(s.battle, action) ? Math.max(1, s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? 1) : action.kind === 'max' ? (s.battle.pairStates[action.actorPairId]!.maxMoveUsed ? 0 : 1) : s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
 
 /**
  * Whether something other than using the move takes its MP: a passive (Diantha & Gardevoir's syncs spend Fairy Wish), or another move's

@@ -63,8 +63,10 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 
 ## MP trick, not checked in game
 
-- Only the very next action after the sync move can be one. Whether a third pair's move fits in between isn't known.
-- The passive that takes the MP stops once the restore at zero MP has happened in a trick, also without an MP Refresh (1 MP left).
+- Each pair can queue one move. So the trick is also over once another pair, the one that used the sync move included, moves a second time.
+- "The first time the remaining MP is zero" is set off by any passive that takes the last MP after a sync move, and every passive with that condition then
+  acts, such as Arc Misty's three off the sync countdown. MP that is taken by a hit or by lost HP doesn't set it off.
+- Restore and MP Refresh on the same ordinary use of the last MP (1 to 0 to 2), outside a trick, don't stop the sync passive.
 
 ## Max moves
 

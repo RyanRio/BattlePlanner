@@ -57,10 +57,11 @@ export interface PlannerBattleState {
   specChoices?: SpecChoiceOffer[];
   opponentBreaks?: Record<string, Partial<Record<'physical' | 'special', { multiplier: number; remainingMoves: number }>>>;
   /**
-   * MP trick: moves (by pair, then move id) that had MP when the sync move right before was chosen and lost their last to a passive of their own pair
-   * reacting to it. Queued behind that sync, they can still be used as the very next action, without costing MP.
+   * MP trick: `moves` (by pair, then move id) had MP when the last sync move was chosen and lost their last to a passive of their own pair reacting
+   * to it. Queued behind that sync, they can still be used without costing MP. A pair queues one move, so it lasts until a pair in `acted` (at first
+   * the one that used the sync move) acts again.
    */
-  mpTrick?: Record<string, string[]>;
+  mpTrick?: { moves: Record<string, string[]>; acted: string[] };
   /** When the enemies move, which ends Move Breaks. Left out: they never do, unless an enemy action is recorded. */
   enemyClock?: EnemyClock;
 }
@@ -91,7 +92,7 @@ export interface PairBattleState {
   statusMoveStatsUsed?: string[];
   mpExhaustionUsed?: string[];
   firstMoveMpRestoreUsed?: string[];
-  /** Moves whose MP a sync move no longer takes: their "first time MP is zero" restore happened during an MP trick, which ends the passive. */
+  /** Moves whose MP a sync move no longer takes: their "first time MP is zero" restore and an MP Refresh came together in an MP trick, which ends the passive. */
   syncMpStopped?: string[];
   /** Maximum MP of each move the pair has used (by move id), so MP restores never exceed it. */
   moveMaximumUses?: Record<string, number>;

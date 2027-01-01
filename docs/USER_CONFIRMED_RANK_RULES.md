@@ -84,8 +84,10 @@ the wording of the December 2026 answers about single passives; add new answers 
 - MP trick: choose a pair's sync move, then another pair's move whose MP that other pair's own passive takes after an ally's sync move (Arc Misty's
   Kanto Analysis, Summer 2026 Akari's Sitrus Berry). If that was its last MP, the passive still acts and the queued move is still carried out. Its MP stays at 0,
   and an MP Refresh then makes it 1. It isn't possible behind the pair's own sync move. (January 1, 2027)
-- With a passive that restores MP the first time it is zero, that also happens in an MP trick: with an MP Refresh the move has 2 MP. After that the passive
-  that takes MP after an ally's sync move no longer acts in this battle; the move itself can still be used. True for every pair with both. (January 1, 2027)
+- A third pair's move can go in between. The chance is over once the move's own pair uses another move. (January 1, 2027)
+- With a passive that restores MP the first time it is zero, the sync that takes the last MP sets that off: the move has 1 MP, and the trick still costs none.
+  An MP Refresh in the trick then makes it 2, and from there on the passive that takes MP after an ally's sync move no longer acts in this battle; the move itself
+  can still be used. The restore alone doesn't stop it. True for every pair with both passives. (January 1, 2027)
 - Shared Positivity adds +200% to the current sync move and takes one Lum Berry after the hit.
 
 ## Teams and builds

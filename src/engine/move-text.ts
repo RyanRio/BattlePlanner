@@ -316,6 +316,11 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
       return [{ kind: 'per-stat-rank', stat, direction: m[2]!.toLowerCase() as 'raised' | 'lowered', max: count(m[4]!),
         effect: next ? { kind: 'grant-next', next, ranks: 1, target: 'self' } : { kind: 'reduce-sync-countdown', ranks: 1 } }];
     }
+    m = sentence.match(new RegExp(`^The more the user’s (.+?) ↑ Next effect is increased, the more it reduces its sync move countdown \\(can be reduced by up to ${NUMBER} maximum\\)\\.$`, 'i'));
+    if (m) {
+      const next = NEXT[m[1]!.toLowerCase()];
+      return next ? [{ kind: 'reduce-sync-countdown-per-next', next, max: count(m[2]!) }] : null;
+    }
     m = sentence.match(/^If the remaining MP for the user’s (.+?) is one or more when attacking with this move, reduces those MP by one and (turns .+)$/i);
     if (m) {
       const then = own(m[2]!.replace(/^t/, 'T'));

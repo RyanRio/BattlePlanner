@@ -169,6 +169,8 @@ export type BattleEffect =
   | { kind: 'per-stat-rank'; stat: RankStat; direction: 'raised' | 'lowered'; max: number; effect: Extract<BattleEffect, { kind: 'reduce-sync-countdown' | 'grant-next' }> }
   /** "The more the user's sync buff is raised, the more its sync move countdown is reduced": one per sync buff, up to `max`. */
   | { kind: 'reduce-sync-countdown-per-sync-buff'; max: number }
+  /** "The more the user's Sync Move ↑ Next effect is increased, the more it reduces its sync move countdown" (see nextCountdownCut in battle-state.ts). */
+  | { kind: 'reduce-sync-countdown-per-next'; next: 'physical' | 'special' | 'sync'; max: number }
   /** "Removes all of the user's Defense increases": raised ranks go back to 0, lowered ones stay. */
   | { kind: 'remove-stat-raises'; stats: RankStat[] }
   /** "Removes all of the user's Sync Move ↑ Next effect ranks." */

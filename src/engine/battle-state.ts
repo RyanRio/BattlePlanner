@@ -226,7 +226,7 @@ export function syncBuffCountdownCut(state: PlannerBattleState, action: PlannerA
 
 /**
  * "The more the user's Sync Move ↑ Next effect is increased, the more it reduces its sync move countdown (… up to four maximum)", Arc Suit
- * Ethan's Shining Soul!: the text gives only the maximum. One for every two ranks is an assumption (docs/OPEN-QUESTIONS.md).
+ * Ethan's Shining Soul!: the text gives only the maximum. One for every two ranks is confirmed by Ryan (docs/USER_CONFIRMED_RANK_RULES.md).
  */
 export const nextCountdownCut = (ranks: number, max: number): number => Math.max(0, Math.min(max, Math.floor(ranks / 2)));
 

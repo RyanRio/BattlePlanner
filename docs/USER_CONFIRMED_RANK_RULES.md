@@ -70,6 +70,8 @@ the wording of the December 2026 answers about single passives; add new answers 
   in Stellar Form is the exception. (December 31, 2026)
 - Unrivaled Giga Impact (Anniversary 2026 Blue & Dragonite) takes one off the sync countdown per sync buff, nine at most, plus one for the attack
   itself. (December 31, 2026)
+- Shining Soul! (Arc Suit Ethan & Lugia) takes one off the sync countdown for every two ranks of the user's Sync Move ↑ Next, so four, its maximum,
+  from rank 8, plus one for the move itself. (January 1, 2027)
 - Pairs that evolve outside battle always count as fully evolved. (December 14)
 - Buddy moves with "Activation Condition: When your team's sync pair uses a sync move once. Deactivation Condition: When this move is used." can't be
   used twice after two syncs in a row. It goes sync, use, sync, use; what happens while the move is active isn't saved up. (December 25)

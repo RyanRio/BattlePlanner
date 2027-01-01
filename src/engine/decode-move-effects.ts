@@ -18,6 +18,7 @@ export function moveTextRules(move: Pick<StructuredMove, 'id' | 'group' | 'categ
   pairMoves: readonly Pick<StructuredMove, 'id' | 'name'>[] = []): { rules: TypedMechanic[]; unread: string[] } {
   const rules: TypedMechanic[] = [], unread: string[] = [];
   const on: BattleEventSpec = move.group === 'Sync' ? { kind: 'sync-used', by: 'self' }
+    : move.group === 'Maxmove' ? { kind: 'max-used', by: 'self' }
     : move.category === 'Status' && move.typeId === 0 ? { kind: 'trainer-move-used', by: 'self', moveId: move.id }
     : { kind: 'move-used', by: 'self', moveId: move.id, requiresSuccess: true };
   const plainName = (name: string) => name.replace(/['’]/g, '’').trim().toLowerCase();
@@ -55,9 +56,9 @@ export function decodeMoveBattleEffects(move: StructuredMove, actorPairId: strin
   return {
     id: targetPairId ? `${move.id}@${targetPairId}` : String(move.id), label: move.name, moveName: move.name, actorPairId,
     ...(targetPairId ? { targetPairId } : {}),
-    kind: move.group === 'Sync' ? 'sync' : move.category === 'Status' && move.typeId === 0 ? 'trainer-move' : 'move',
+    kind: move.group === 'Sync' ? 'sync' : move.group === 'Maxmove' ? 'max' : move.category === 'Status' && move.typeId === 0 ? 'trainer-move' : 'move',
     targetsOpponents: move.target === 'OpponentSingle' || move.target === 'OpponentAll',
-    ...(move.group !== 'Sync' && move.category === 'Status' && move.typeId !== 0 ? { pokemonStatusMove: true } : {}),
+    ...(move.group !== 'Sync' && move.group !== 'Maxmove' && move.category === 'Status' && move.typeId !== 0 ? { pokemonStatusMove: true } : {}),
     // Imported effect-tag bit 25 is Berry (e.g. Lum Berry, move 18501).
     ...(move.group === 'Buddy' ? { buddyMove: true } : {}),
     moveTarget: move.target,

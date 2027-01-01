@@ -5931,7 +5931,7 @@
       "mechanics": [
         {
           "kind": "damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "additive": 0.3,
           "condition": {
             "kind": "weather",
@@ -5948,7 +5948,7 @@
       "mechanics": [
         {
           "kind": "damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "additive": 0.3,
           "condition": {
             "kind": "super-effective"
@@ -5964,7 +5964,7 @@
       "mechanics": [
         {
           "kind": "damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "additive": 0.5,
           "condition": {
             "kind": "super-effective"
@@ -5980,7 +5980,7 @@
       "mechanics": [
         {
           "kind": "damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "additive": 0.9,
           "condition": {
             "kind": "super-effective"
@@ -74063,7 +74063,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Galar",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74082,7 +74082,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Kanto",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74101,7 +74101,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Sinnoh",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74120,7 +74120,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Sinnoh",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74139,7 +74139,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Paldea",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74158,7 +74158,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Unova",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74177,7 +74177,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Unova",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74200,7 +74200,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Kanto",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74219,7 +74219,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Paldea",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74242,7 +74242,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Paldea",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74261,7 +74261,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Johto",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74280,7 +74280,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Johto",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74299,7 +74299,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Paldea",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74383,7 +74383,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Kalos",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74402,7 +74402,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Kanto",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74421,7 +74421,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Kalos",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -74444,7 +74444,7 @@
       "mechanics": [
         {
           "kind": "team-scaled-damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "theme": "Alola",
           "base": 0.2,
           "perAdditionalPair": 0.15,
@@ -80333,7 +80333,7 @@
             ],
             "modifier": {
               "kind": "damage-boost",
-              "scope": "all",
+              "scope": "move-and-sync",
               "amount": 0.2
             }
           }

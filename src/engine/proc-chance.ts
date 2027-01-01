@@ -68,8 +68,11 @@ export function procEffectKind(effects: readonly SpecEffect<number>[]): ProcEffe
 }
 
 export type TargetProtection = 'damage-reduction-passives' | 'damage-reduction-fields' | 'critical-protection' | 'enduring' | 'miss';
-/** Enemy protections the pair's attacks get past (Piercing Blows, Working Man's Methods, Piercing Gaze, Unhindered, …). */
-export function targetProtectionBypasses(mechanics: readonly TypedMechanic[]): Set<TargetProtection> {
-  return new Set(mechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'bypass-target-protection'
-    ? m.rule.modifier.ignores : []));
+/** Enemy protections the pair's attacks get past (Piercing Blows, Working Man's Methods, Piercing Gaze, Unhindered, …), and those the move's own text ignores (Sunsteel Strike). */
+export function targetProtectionBypasses(mechanics: readonly TypedMechanic[], moveText?: string | null): Set<TargetProtection> {
+  const own: TargetProtection[] = [
+    ...(/Ignores passive skills that would reduce the damage of this attack\./.test(moveText ?? '') ? ['damage-reduction-passives' as const] : []),
+    ...(/Ignores passive skills that would protect the target against a critical hit\./.test(moveText ?? '') ? ['critical-protection' as const] : [])];
+  return new Set([...own, ...mechanics.flatMap((m) => m.kind === 'spec-rule' && m.rule.kind === 'modifier' && m.rule.modifier.kind === 'bypass-target-protection'
+    ? m.rule.modifier.ignores : [])]);
 }

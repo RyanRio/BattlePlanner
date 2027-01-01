@@ -41,4 +41,15 @@ Ranked by how many of No. 5's 144 battles and 288 boss units have them.
 - Every fixed boost comes from the PoMaTools model of that passive id. Move boosts of "The more … is raised/lowered" use its table of 5% per rank.
 - Regional Pride and Spirit passives give the whole team's physical or special attack moves 20%, plus 15% per extra themed pair, up to 50%.
 - Passives that only heal, protect our side or charge the move gauge are recorded as ignored, so they don't make a result inexact.
-- Max move families are skipped: no pair in the data has a max move.
+
+## Max moves
+
+- 49 pairs have them (`maxMoves` in `structured-pairs.json`, from the game's Dynamax and Gigantamax rows). A pair uses one per battle in all, whichever it is;
+  it costs no gauge. Source: the game's [notice on Dynamax](https://pokemonmasters-game.com/en-US/announcements/BSearch_3070_3W_2).
+- Boosted by: move level and Superawakening (as the sync move), stats, sync buffs, weather, terrain and zones, rebuffs, critical and supereffective hits,
+  and passives that name max moves or "attacks". Not by: "moves" or "moves and sync moves" passives, Physical / Special Moves ↑ Next (kept for the next move), circles,
+  Move Breaks and gear. This is PoMaTools' model, and the passives' texts name max moves apart from moves.
+- Checked with a [Damage Challenge run](https://youtu.be/zFWARStFDI8): Max Overgrowth did 361,335, the engine gives 309,000 to 343,000 with a partly guessed grid. With Next
+  and every "moves" passive it would be about 1.1 million.
+- "All opposing sync pairs" in a max move's text reaches every enemy, though its damage hits one.
+- A move's own "Ignores passive skills that would reduce the damage" counts, also for ordinary moves (Sunsteel Strike).

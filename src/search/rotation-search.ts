@@ -139,7 +139,8 @@ function damageOf(s: BattleSession, preview: ReturnType<typeof damagePreview>): 
 const gaugeCost = (s: BattleSession, action: PlannerAction) => effectiveAttackGaugeCost(action, s.mechanicsByPair.get(action.actorPairId) ?? [], s.battle);
 
 const moveKey = (action: PlannerAction) => action.id.split('@')[0]!;
-const usesLeft = (s: BattleSession, action: PlannerAction) => s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
+/** Uses left of a move; a pair's max moves share one use per battle. */
+const usesLeft = (s: BattleSession, action: PlannerAction) => action.kind === 'max' ? (s.battle.pairStates[action.actorPairId]!.maxMoveUsed ? 0 : 1) : s.battle.pairStates[action.actorPairId]!.remainingUses[moveKey(action)] ?? action.maximumUses ?? Infinity;
 
 /**
  * Whether something other than using the move takes its MP: a passive (Diantha & Gardevoir's syncs spend Fairy Wish), or another move's
@@ -241,7 +242,7 @@ function promiseOf(s: BattleSession, actionsLeft: number, allow: (action: Planne
     if (!action.damageCategory || !allow(action)) continue;
     const state = s.battle.pairStates[action.actorPairId]!;
     if (action.onlyInForms && !action.onlyInForms.includes(state.form ?? '') || action.notInForms?.includes(state.form ?? '')) continue;
-    if (state.remainingUses[action.id.split('@')[0]!] === 0 || action.makesWayOnceUsed && state.actionUses[action.id.split('@')[0]!]) continue;
+    if (usesLeft(s, action) === 0 || action.makesWayOnceUsed && state.actionUses[action.id.split('@')[0]!]) continue;
     const waiting = action.kind === 'sync' ? 1 / (1 + s.battle.syncCountdown / 4) : moveActive(s, action) === true ? 1 : 0.6;
     hits.push(waiting * credited(damageOf(s, damagePreview(s, s.battle, action)), undefined, weights));
   }

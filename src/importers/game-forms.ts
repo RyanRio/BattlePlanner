@@ -19,7 +19,7 @@ export interface FormTables {
 
 const STATS: ReadonlyArray<[keyof Stats, string, string]> = [['hp', 'hpValues', ''], ['attack', 'atkValues', 'atkScale'], ['defense', 'defValues', 'defScale'],
   ['specialAttack', 'spaValues', 'spaScale'], ['specialDefense', 'spdValues', 'spdScale'], ['speed', 'speValues', 'speScale']];
-/** MonsterVariation.form. 4 (Gigantamax) lasts one action and is left out, as on Brybry's own pages. */
+/** MonsterVariation.form. 4 (Dynamax and Gigantamax) lasts one action: no form, only max moves (maxMoveIds). */
 const KINDS: Record<string, PairForm['kind']> = { 1: 'mega', 2: 'alternate', 3: 'alternate', 5: 'alternate', 6: 'primal', 7: 'tera' };
 const GIGANTAMAX = '4';
 
@@ -30,6 +30,17 @@ const groupBy = (rows: readonly Row[], key: string) => {
 };
 const isSet = (id: unknown) => Number(id ?? 0) > 0;
 const numbers = (value: unknown) => (value as unknown[]).map(Number);
+
+/** The max moves of each pair that has any: one for each of its moves, listed once when several moves share it. */
+export function maxMoveIds(pairs: readonly StructuredPair[], tables: Pick<FormTables, 'evolutions' | 'variations'>): Map<string, number[]> {
+  const evolutions = groupBy(tables.evolutions, 'trainerId');
+  const rows = groupBy(tables.variations.filter((row) => String(row.form) === GIGANTAMAX), 'monsterId');
+  return new Map(pairs.flatMap((pair): Array<[string, number[]]> => {
+    const ids = [pair.monsterId, ...(evolutions.get(pair.id) ?? []).map((row) => String(row.monsterIdNext))].flatMap((id) => rows.get(id) ?? [])
+      .flatMap((row) => [1, 2, 3, 4].map((slot) => row[`moveDynamax${slot}Id`])).filter(isSet).map(Number);
+    return ids.length ? [[pair.id, [...new Set(ids)]]] : [];
+  }));
+}
 
 /**
  * In-battle forms and evolved stats per pair, from the game tables. A pair that evolves outside battle is always fully

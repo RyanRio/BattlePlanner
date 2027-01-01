@@ -27,7 +27,7 @@ export function resolveMovePowerMultipliers(mechanics: readonly TypedMechanic[],
       throw new Error('Move power multiplier must be finite and positive.');
     }
     if (mechanic.moveIds && !(moveId !== undefined && mechanic.moveIds.includes(moveId))) continue;
-    if (!isSync) base *= mechanic.multiplier;
+    if (!isSync && !isMax) base *= mechanic.multiplier;
   }
   return { base, type };
 }

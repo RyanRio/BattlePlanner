@@ -49,7 +49,8 @@ never keys. The import stops if any pair's id would change.
 the first step that fails. Then look at `data/normalized/structured-import-report.json` for what changed, and at `npm.cmd run mechanics:queue` for passives that
 nothing reads yet. In GVGPlanner, `npm.cmd run battleplanner:update` does all of it and pins the result.
 
-A copy without `data/raw/`, such as a cloud session, can't rebuild the catalog, and about 10 tests that need it fail there.
+A copy without `data/raw/`, such as a new cloud session, can't rebuild the catalog, and about 10 tests that need it fail there. Where pokemon.brybry.ch is reachable,
+`fetch:brybry` gets it; the import also needs SyncPairsTracker's `syncpairs.json`.
 
 | Source | Used for |
 | --- | --- |

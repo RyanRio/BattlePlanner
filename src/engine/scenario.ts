@@ -186,7 +186,7 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
     if (typeId > 0) effectiveRebuffs[typeId] = (effectiveRebuffs[typeId] ?? 0) + effect.ranks;
   }
   const scopeApplies = (scope: Extract<TypedMechanic, { kind: 'damage-boost' }>['scope']): boolean =>
-    scope === 'all' || (scope === 'move-and-sync' ? !/max/i.test(move.group) : (isSync ? scope === 'sync' : scope === 'move'));
+    scope === 'all' || (scope === 'move-and-sync' ? !isMaxMove : scope === (isSync ? 'sync' : isMaxMove ? 'max' : 'move'));
   const conditionApplies = (condition: Extract<TypedMechanic, { kind: 'damage-boost' }>['condition']): boolean => {
     if (condition.kind === 'always') return true;
     if (condition.kind === 'user-hp-below-full') return currentHPPercent < 100;
@@ -280,7 +280,8 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
       : modifier.scope === 'move-and-sync' ? !/max/i.test(move.group) : isSync ? modifier.scope === 'sync' : modifier.scope === 'move' && !/max/i.test(move.group))))
     critical = true;
   // An enemy protected against critical hits takes none, unless the attacker ignores that protection.
-  if (critical && scenario.enemy.criticalProtection && !targetProtectionBypasses(personalMechanics).has('critical-protection')) critical = false;
+  const bypasses = targetProtectionBypasses(personalMechanics, rawMove.description);
+  if (critical && scenario.enemy.criticalProtection && !bypasses.has('critical-protection')) critical = false;
   for (const effect of passiveMechanics) {
     if (effect.kind === 'total-stat-rank-scaled-damage-boost' && scopeApplies(effect.scope)) {
       const total = effect.stats.reduce((sum, stat) => {
@@ -371,7 +372,8 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
     const multiplier = scenario.state.targetMoveBreaks?.[category];
     if (multiplier !== undefined && multiplier > 1) environment.push({ label: `${category} Move Break`, value: multiplier });
   }
-  if (scenario.state.circleDamageBoost) environment.push({ label: 'Circle', value: 1 + scenario.state.circleDamageBoost });
+  // Max moves get neither circles nor Physical / Special Moves ↑ Next, as in PoMaTools (docs/DAMAGE-COVERAGE.md).
+  if (scenario.state.circleDamageBoost && !isMaxMove) environment.push({ label: 'Circle', value: 1 + scenario.state.circleDamageBoost });
   if (critical) environment.push({ label: 'Critical hit', value: 1.5 });
   if (superEffective) environment.push({ label: 'Super effective', value: scenario.state.superEffectiveUpNext ? 3 : 2 });
   if (totalRebuff < 0) environment.push({ label: 'Type rebuff', value: rebuffMultiplier(totalRebuff) });
@@ -385,7 +387,6 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
   // Enemy damage reductions multiply. Piercing Blows-style attackers ignore the ones from passives, Unhindered the ones
   // from the opponents' field of play.
   if (scenario.enemy.damageReductions?.length) {
-    const bypasses = targetProtectionBypasses(personalMechanics);
     const category = move.category === 'Physical' ? 'physical' : move.category === 'Special' ? 'special' : null;
     for (const reduction of scenario.enemy.damageReductions) {
       if (!Number.isFinite(reduction.fraction) || reduction.fraction < 0 || reduction.fraction >= 1) throw new Error('Enemy damage reduction must be a fraction from 0 to below 1.');
@@ -403,7 +404,7 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
   if (!isSync && targetsHit > 1 && !ignoresAoeDecay) {
     environment.push({ label: 'Multi-target decay', value: targetsHit === 2 ? 2 / 3 : 0.5 });
   }
-  const nextBoost = isSync ? scenario.state.syncMoveUpNext * 0.1
+  const nextBoost = isMaxMove ? 0 : isSync ? scenario.state.syncMoveUpNext * 0.1
     : (move.category === 'Physical' ? scenario.state.physicalMovesUpNext : scenario.state.specialMovesUpNext) * 0.4;
   if (nextBoost) additivePowerBoosts.push({ label: isSync ? 'Sync Move ↑ Next' : 'Moves ↑ Next', value: nextBoost });
   const gearAction = gearSet ? gearForAction(gearSet, {

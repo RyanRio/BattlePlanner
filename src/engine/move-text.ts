@@ -6,7 +6,11 @@ import type { RankStat } from '../domain/mechanics.js';
 import { POKEMON_TYPES, STELLAR_TYPE_ID } from '../domain/pokemon-types.js';
 
 /** What a move's text does to each opponent it hits. `chance` is the text's own percentage (100 = guaranteed). */
-export type MoveEnemyEffect = { chance: number; firstUseOnly: boolean } & (
+export type MoveEnemyEffect = { chance: number; firstUseOnly: boolean;
+  /** "all opposing sync pairs": also those a single-target attack doesn't hit (max moves). */
+  allOpponents?: true;
+  /** One of several is picked at random ("poisoned or paralyzed"); `chance` is then not one to raise. */
+  pick?: string } & (
   | { kind: 'stat'; stat: RankStat; ranks: number }
   | { kind: 'rebuff'; typeId: number; ranks: number }
   | { kind: 'break'; category: 'physical' | 'special' }
@@ -120,6 +124,7 @@ function mpRestored(sentence: string): { effect: SpecEffect<number> } | { named:
   if (!amount) return null;
   if (/^buddy move$/i.test(m![2]!)) return { effect: { kind: 'restore-mp', move: 'buddy', amount } };
   if (/^moves that have the quick move effect tag$/i.test(m![2]!)) return { effect: { kind: 'restore-mp', move: 'quick-moves', amount } };
+  if (/^moves$/i.test(m![2]!)) return { effect: { kind: 'restore-mp', move: 'all-moves', amount } };
   // Anything longer than a name ("… when the target does not have a sync buff") has a condition of its own.
   return /^moves? |\b(?:when|if|the first time)\b/i.test(m![2]!) ? null : { named: { move: m![2]!, amount } };
 }
@@ -343,6 +348,10 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
     return null;
   };
   const enemy = (sentence: string): Array<WithoutTiming<MoveEnemyEffect>> | null => {
+    const all = /\ball opposing sync pairs\b/i.test(sentence);
+    return enemyEffects(sentence)?.map((effect) => (all ? { ...effect, allOpponents: true as const } : effect)) ?? null;
+  };
+  const enemyEffects = (sentence: string): Array<WithoutTiming<MoveEnemyEffect>> | null => {
     const roll = sentence.match(/^Has a chance \((\d+)%\) of (\w)(.+)$/i);
     const chance = roll ? Number(roll[1]) : 100;
     const body = roll ? (roll[2]!.toUpperCase() + roll[3]!).replace(/^Lowering/, 'Lowers').replace(/^Leaving/, 'Leaves').replace(/^Making/, 'Makes') : sentence;
@@ -356,10 +365,12 @@ function readSentences(text: string, allyTarget: EffectTarget): MoveText {
     }
     if (/^(?:Puts|Putting) (?:the target|all opposing sync pairs) to sleep\.$/i.test(body)) return [{ chance, kind: 'condition', condition: 'Asleep' }];
     if (/^Makes the target flinch\.$/i.test(body)) return [{ chance, kind: 'condition', condition: 'Flinching' }];
-    if (/^Applies the Restrain effect to the target\.$/i.test(body)) return [{ chance, kind: 'condition', condition: 'Restrained' }];
+    if (/^Applies the Restrain effect to (?:the target|all opposing sync pairs)\.$/i.test(body)) return [{ chance, kind: 'condition', condition: 'Restrained' }];
     const breaks = body.match(/^Applies the (Physical|Special) Move Break effect(?: and (Physical|Special) Move Break effect)? to (?:the target|all opposing sync pairs)\.$/i);
     if (breaks) return breaks.slice(1).filter(Boolean).map((name) => ({ chance, kind: 'break', category: name!.toLowerCase() as 'physical' | 'special' }));
     m = body.match(/^Leaves (?:the target|all opposing sync pairs) (.+)\.$/i);
+    const either = m?.[1]!.match(/^(\w+(?: \w+)?) or (\w+(?: \w+)?)$/i)?.slice(1).map((name) => CONDITIONS[name.toLowerCase()]);
+    if (either?.every(Boolean)) return either.map((condition) => ({ chance: chance / 2, pick: either.join(' or '), kind: 'condition', condition: condition! }));
     const conditions = m?.[1]!.split(/,\s*and\s+|,\s*|\s+and\s+/).map((name) => CONDITIONS[name.toLowerCase()]);
     return conditions?.every(Boolean) ? conditions.map((condition) => ({ chance, kind: 'condition', condition: condition! })) : null;
   };

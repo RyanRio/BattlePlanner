@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { StructuredPair } from '../domain/structured-pair.js';
 import { BRYBRY_FILES, localStructuredFilename } from './brybry-sources.js';
-import { buildGameForms } from './game-forms.js';
+import { buildGameForms, maxMoveIds } from './game-forms.js';
 import { assertStableIds, assignTrackerIds, buildPairCatalog, type CatalogTables, type TrackerPair } from './pair-catalog.js';
 import { pairLuckyCookies } from './lucky-cookies.js';
 import { withInBattleMoves, withPairForms } from './pair-forms.js';
@@ -54,14 +54,19 @@ const texts: TextResources = {
   passiveDescriptions: names('passive_skill_description'), passiveDescriptionParts: names('passive_skill_description_parts'),
 };
 const cookies = pairLuckyCookies(rows('PotentialItem'), rows('PotentialLot'), (id) => resolvePassiveName(id, texts), names('potential_item_name'));
-const pairs = withInBattleMoves(withPairForms(named, forms), forms, (id) => mapMove(id, dataset))
-  .map((pair) => { const luckyCookies = cookies.get(pair.trainerId); return luckyCookies ? { ...pair, luckyCookies } : pair; });
+const maxMoves = maxMoveIds(named, { evolutions: tables.evolutions, variations: rows('MonsterVariation') });
+const pairs = withInBattleMoves(withPairForms(named, forms), forms, (id) => mapMove(id, dataset)).map((pair) => {
+  const luckyCookies = cookies.get(pair.trainerId);
+  const max = maxMoves.get(pair.id)?.map((id) => mapMove(id, dataset) ?? (() => { throw new Error(`${pair.displayName}: no max move ${id}.`); })());
+  return { ...pair, ...(max ? { maxMoves: max } : {}), ...(luckyCookies ? { luckyCookies } : {}) };
+});
 const catalog = buildPairCatalog(pairs, tables);
 
 const imported = new Set(pairs.map((pair) => pair.trainerId));
 const report = {
   generatedAt: new Date().toISOString(), sourceVersion, pairCount: pairs.length,
   moveCount: pairs.reduce((sum, pair) => sum + pair.moves.length, 0),
+  maxMovePairCount: pairs.filter((pair) => pair.maxMoves).length,
   syncMoveCount: pairs.filter((pair) => pair.syncMove).length,
   superawakeningCount: pairs.filter((pair) => pair.superawakening).length,
   luckyCookiePairCount: pairs.filter((pair) => pair.luckyCookies).length,

@@ -42,7 +42,7 @@
         ],
         "modifier": {
           "kind": "damage-boost",
-          "scope": "all",
+          "scope": "move-and-sync",
           "amount": {
             "source": "pomatools",
             "ref": "pomatools.site app bundle, passive 99017001: PowerBoost All 0.2 while Unova Circle (Defensive), whole team; read 2026-12-26, not checked in game",

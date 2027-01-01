@@ -52,7 +52,7 @@ test('decodes an initial reliable passive family', () => {
 test('decodes Super Powered 3 as a super-effective-only 30% boost', () => {
   assert.deepEqual(decodeKnownDamagePassive({ id: 13016403, name: 'Super Powered 3', description:
     'Powers up the user’s moves and sync move that are super effective.', childIds: [] }), [
-    { kind: 'damage-boost', scope: 'all', additive: 0.3, condition: { kind: 'super-effective' } },
+    { kind: 'damage-boost', scope: 'move-and-sync', additive: 0.3, condition: { kind: 'super-effective' } },
   ]);
 });
 
@@ -107,7 +107,7 @@ test('decodes Head Start and Adrenaline as distinct Superawakening countdown tri
 test('master-style team scaling applies to moves and sync moves', () => {
   assert.deepEqual(decodeKnownDamagePassive({ id: 3, name: 'Paldea master passive', childIds: [], description:
     'Powers up the moves and sync moves of all allied sync pairs by 20%. The more allied sync pairs with the Paldea theme you have on your team, the higher these percentages are. (Each additional sync pair powers up moves and sync moves by 15%. The maximum power-up is 50%.)' }), [{
-    kind: 'team-scaled-damage-boost', scope: 'all', theme: 'Paldea', base: 0.2, perAdditionalPair: 0.15, maximum: 0.5,
+    kind: 'team-scaled-damage-boost', scope: 'move-and-sync', theme: 'Paldea', base: 0.2, perAdditionalPair: 0.15, maximum: 0.5,
   }]);
 });
 

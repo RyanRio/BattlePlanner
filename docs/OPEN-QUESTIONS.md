@@ -48,6 +48,8 @@ Read from Pomatools' app on December 24, 2026, not checked in game: Time Flows o
 
 - "Increases the amount of damage an opponent takes from special attack moves …": ×1.2, PoMaTools' value.
 - Cuprite Tera Blast's "used two times or less" is counted before the use, so the first three are ×10 (PoMaTools).
+- Terastallizing's ×1.5 doesn't boost the Tera move itself (Green Jasper Tera Blast). PoMaTools leaves it out, and in youtu.be/zFWARStFDI8 both hits of
+  Green Jasper fit only without it. Terapagos in Stellar Form keeps its confirmed rule.
 
 ## Enemy turns in the rotation search, not checked in game
 

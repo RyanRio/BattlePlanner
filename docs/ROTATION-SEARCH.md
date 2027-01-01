@@ -109,7 +109,7 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   round it isn't so.
 - `enemyWeights` makes damage to one enemy count more. The center has twice the HP of a side and falls last, so for an attack that isn't the
   last one, more weight on the center gives fewer tickets. `leaves` adds what the enemies' state is worth to the attacks that follow, for a
-  setup attack: rebuffs, stat drops, a Break that is still on.
+  setup attack: rebuffs, stat drops, a Break that is still on (see *Attacks that prepare for the next ones*).
 - Also with `enemyTurns`: a move that only heals, used before the enemies first act, fails because everyone is at full HP. It takes no action
   from `maxActions` and no field time, but still counts for the sync countdown (Red (1996)'s "... ... ...!"; Ryan, 2026-12-26).
 - `luck` is the number of MP refreshes the order may count on (Ryan's Rock order needs two, both 30%). `RotationResult.chance` says how
@@ -126,8 +126,25 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
 Checked against those runs (`tests/three-ticket-rotation.test.ts`): sync buffs match at every step, single hits to about a third, and
 the total of the C15 run comes out 12% low with grids that were guessed.
 
-Type rebuff stays on the enemies between the runs of a conga (Ryan, 2026-12-24), so a later run starts with
-`enemy.typeRebuffRanks` set to what the runs before it left.
+## Attacks that prepare for the next ones
+
+Type rebuff stays on the enemies between the runs of a conga (Ryan, 2026-12-24), so a later run starts with what the runs before it left:
+`startAfter(setup, session)` in `src/search/follow-ups.ts`. Pairs without a rebuff of their own often have their strength elsewhere
+(Anniversary 2026 Blue), and gain the most from one that is already there.
+
+`damageAfter(followUps, { enemyHp })` makes the `leaves` of a search from the attacks that come next: it plays them on the enemies as each
+order leaves them. The search then finds the first attack with which all of them together do the most. Pairs that lower the rebuff
+themselves gain little, so nothing pushes them towards such a start. Afterwards search the follow-ups again from what the found attack leaves.
+
+Measured on January 1, 2027 against No. 6's assumed enemies, 5/5, in millions over three enemies with their defenses already down, without a rebuff and with -3:
+
+| Attack, 3 tickets | No rebuff | Rebuff -3 |
+| --- | --- | --- |
+| Flying, Anniversary 2026 Blue, Red (1996), Paxton | 81 | 129 |
+| Steel, Champion Elio, Poppy, Paxton | 74 | 117 |
+| Poison, Sygna Suit Carmine, Irida, Neo Champion Lucas | 71 | 113 |
+| Ice, Sygna Suit Kieran, Neo Champion Hilbert, Iris | 53 | 85 |
+| Fairy, Arc Suit Diantha, Lacey, Sygna Suit Lysandre (Alt.), which lowers it itself | 73 | 78 |
 
 `tests/rotation-search.test.ts` replays the two electric rotations Ryan typed out (2026-12-23) and checks Glorious Thunder against
 the damage seen in game. The repeat run is still 10% below his video ([OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)).

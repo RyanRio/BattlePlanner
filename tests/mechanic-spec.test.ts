@@ -558,8 +558,8 @@ test('Sync Tera from a spec boosts ordinary moves of its type ×1.5; type shifts
   delete pair.superawakening; delete pair.forms;
   const build: PairBuildSelection = { pair, moveLevel: 1, selectedGridCellIds: [], gear: { attack: 0, specialAttack: 0 } };
   const partner = (id: string): PairBuildSelection => ({ ...build, pair: { ...pair, id, passiveSkillIds: [] } });
-  const evaluate = (passives: Array<[number, TypedMechanic[]]>, moveId: number, extra: Partial<AttackScenario['state']> = {}) =>
-    evaluateAttack({ focal: build, partners: [partner('p1'), partner('p2')], moveId,
+  const evaluate = (passives: Array<[number, TypedMechanic[]]>, moveId: number, extra: Partial<AttackScenario['state']> = {}, focal = build) =>
+    evaluateAttack({ focal, partners: [partner('p1'), partner('p2')], moveId,
       enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {} },
       state: { attackRank: 0, specialAttackRank: 0, critical: false, syncBuffRanks: 0, weather: 'none', terrainTypeId: null, zoneTypeId: null,
         superEffective: false, superEffectiveUpNext: false, physicalMovesUpNext: 0, specialMovesUpNext: 0, syncMoveUpNext: 0,
@@ -570,6 +570,14 @@ test('Sync Tera from a spec boosts ordinary moves of its type ×1.5; type shifts
   assert.equal(evaluate([[7, []]], normal.id, { syncTeraTypeId: 1 }).damage.movePower, 150);
   assert.equal(evaluate([[7, []]], syncMove.id, { syncTeraTypeId: 1 }).damage.movePower, 100);
   assert.equal(evaluate([[7, []]], normal.id, { syncTeraTypeId: 10 }).damage.movePower, 100);
+  // Nor the Tera move the pair gets by it, whether it Terastallizes with its sync move or when it enters.
+  const teraMove = { ...normal, id: 999999 };
+  const withTera: PairBuildSelection = { ...build, pair: { ...pair, forms: [{ name: 'Tera', kind: 'tera', passiveSkillIds: [7] }], inBattleMoves: [{ move: teraMove, replaces: null, forms: ['Tera'] }] } };
+  assert.equal(evaluate([[7, []]], teraMove.id, { syncTeraTypeId: 1 }, withTera).damage.movePower, 100);
+  assert.equal(evaluate([[7, []]], normal.id, { syncTeraTypeId: 1 }, withTera).damage.movePower, 150);
+  const entry: TypedMechanic = { kind: 'entry-type-move-multiplier', typeId: 1, multiplier: 1.5 };
+  assert.equal(evaluate([[7, [entry]]], teraMove.id, {}, withTera).damage.movePower, 100);
+  assert.equal(evaluate([[7, [entry]]], normal.id, {}, withTera).damage.movePower, 150);
 
   // Psychic Shift: weakness and zones follow the new type; no power change; it needs the weakness to know.
   const shifted = compiled(shift, 7);

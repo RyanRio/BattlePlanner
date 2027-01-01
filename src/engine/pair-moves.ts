@@ -25,6 +25,9 @@ export const formsWithout = (pair: StructuredPair, moveId: number): string[] =>
 /** Whether another move takes this one's place for good once it has been used (The Original Thunder: Glorious Thunder). */
 export const makesWayOnceUsed = (pair: StructuredPair, moveId: number): boolean =>
   (pair.inBattleMoves ?? []).some((entry) => entry.replaces === moveId && entry.forms === null);
+/** The Tera move a pair gets once it has Terastallized (Green Jasper Tera Blast). Terapagos's Tera Starstorm in Stellar Form is one as well. */
+export const isTeraMove = (pair: StructuredPair, moveId: number): boolean => (pair.inBattleMoves ?? []).some(({ move, replaces, forms }) =>
+  move.id === moveId && replaces === null && forms?.some((name) => pair.forms?.some((form) => form.name === name && form.kind === 'tera')) === true);
 /** Max moves and G-Max moves (Brybry's group "Maxmove"). */
 export const isMaxMove = (move: Pick<StructuredMove, 'group'>): boolean => move.group === 'Maxmove';
 export const isSyncMove = (pair: StructuredPair, move: StructuredMove): boolean => move.group === 'Sync' || pair.syncMove?.id === move.id;

@@ -10,7 +10,7 @@ import { shiftedTypeId, targetProtectionBypasses } from './proc-chance.js';
 import { multistrikeOf } from './multistrike.js';
 import { decodeMoveBattleEffects, hasTag } from './decode-move-effects.js';
 import { withLearnedMoves } from './learned-moves.js';
-import { findPairMove, isSyncMove } from './pair-moves.js';
+import { findPairMove, isSyncMove, isTeraMove } from './pair-moves.js';
 import { resolveMoveTextPower } from './move-text-power.js';
 import { activeGridCells, gridEnergyLimit, validateGridSelection } from './grid.js';
 import { resolveTeamSkills } from './team-skills.js';
@@ -160,7 +160,9 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
   // Stellar Tera (Terapagos): its ordinary moves are Stellar as well as their own type (user-confirmed): the Tera ×1.5 and
   // the Stellar rebuff apply on top of everything their own type gets; Stellar is never super effective.
   const stellar = !isSync && !/max/i.test(move.group) && scenario.state.syncTeraTypeId === STELLAR_TYPE_ID;
-  const syncTeraMultiplier = !isSync && !/max/i.test(move.group) && (scenario.state.syncTeraTypeId === move.typeId || stellar)
+  // Terastallizing boosts the pair's other moves, not its Tera move (PoMaTools, and both hits of Green Jasper in youtu.be/zFWARStFDI8).
+  const unboosted = !stellar && isTeraMove(scenario.focal.pair, rawMove.id);
+  const syncTeraMultiplier = !unboosted && !isSync && !/max/i.test(move.group) && (scenario.state.syncTeraTypeId === move.typeId || stellar)
     && !passiveMechanics.some((m) => m.kind === 'entry-type-move-multiplier' && m.typeId === move.typeId) ? 1.5 : 1;
   // A type's Team Skill helps every attack of that type, also from a pair of another type (Victor (Academy)'s Close Combat).
   const resolvedTeamSkills = resolveTeamSkills(team, POKEMON_TYPES.find(([id]) => id === move.typeId)?.[1] ?? '');
@@ -428,7 +430,7 @@ export function evaluateAttack(attack: AttackScenario, mechanics: MechanicsLooku
     enemy: scenario.enemy, rebuffRanks: effectiveRebuffs, superEffective, escalatingMultistrike: multistrike?.escalating === true });
   for (const reason of textPower.unsupported) warnings.push({ code: 'unsupported-move-power',
     message: `${move.name}'s own power change is not calculated: ${reason}.`, sourceId: String(rawMove.id) });
-  const powerMultipliers = resolveMovePowerMultipliers(passiveMechanics, isSync, move.typeId, isMaxMove, rawMove.id);
+  const powerMultipliers = resolveMovePowerMultipliers(unboosted ? passiveMechanics.filter((m) => m.kind !== 'entry-type-move-multiplier') : passiveMechanics, isSync, move.typeId, isMaxMove, rawMove.id);
   const superawakeningPowerPercent = isSync || isMaxMove ? superawakening.syncPowerPercent : superawakening.movePowerPercent;
   const hitDamage = (hitPower: number) => calculateDamage({
     basePower: move.basePower,

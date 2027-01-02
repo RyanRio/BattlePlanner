@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { battleStart, enemyTurnLimits, extraTime, nextInOrder, type TurnStep } from '../src/search/turn-order.js';
 
-/** "sF L C": Florian's sync, then Leaf and Carmine; "aK" = the first sync of an Arc Suit pair. "J!" = all enemies flinch from the move, "J?" = from a passive, a 1 after it = only the enemy whose move is due. */
-const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^[sa]|[!?]1?$/g, ''), sync: /^[sa]/.test(word), busy: word.startsWith('a'),
-  flinch: word.includes('!') ? 'move' : word.includes('?') ? 'passive' : null, one: word.endsWith('1') }));
+/** "sF L C": Florian's sync, then Leaf and Carmine; "aK" = the first sync of an Arc Suit pair. "J!" = all enemies flinch from the move, "J?" = from a passive, a 1 after it = only the enemy whose move is due; "!-" = the sync countdown wasn't at 0 before the move. */
+const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^[sa]|[!?]1?-?$/g, ''), sync: /^[sa]/.test(word), busy: word.startsWith('a'),
+  flinch: word.includes('!') ? 'move' : word.includes('?') ? 'passive' : null, one: word.includes('1'), late: word.endsWith('-') }));
 /** The same order with | where the enemies act and ~ where they lose their turn. */
 function rows(text: string) {
   let order = battleStart;
@@ -58,6 +58,17 @@ test('the enemy whose attack is due flinches: that attack is lost, and only Stag
   assert.deepEqual(rows('L P?1 sL L D P L'), { text: 'L P?1 ~ sL L D P | L', turns: 1 });
   // Held up, the pair waits for another enemy's move, and the lost one is over by then.
   assert.deepEqual(rows('L C R!1 R L C L'), { text: 'L C R!1 | R L C | L', turns: 2 });
+});
+
+test('after a flinch without Staggering, a sync move needs a countdown that was at 0 before it (Ryan, 2027-01-01)', () => {
+  assert.deepEqual(rows('L C R! sL L C'), { text: 'L C R! ~ sL L C', turns: 0 });
+  assert.deepEqual(rows('L C R!- sL L C'), { text: 'L C R!- | sL L C', turns: 1 });
+  assert.deepEqual(rows('L C R!1 sL L C'), { text: 'L C R!1 ~ sL L C', turns: 0 });
+  assert.deepEqual(rows('L C R!1- sL L C'), { text: 'L C R!1- | sL L C', turns: 1 });
+  assert.deepEqual(rows('L C R!- L C'), { text: 'L C R!- ~ L C', turns: 0 }, 'moves still use the lost attack');
+  assert.deepEqual(rows('L C R!- L sC C'), { text: 'L C R!- ~ L | sC C', turns: 1 }, 'a sync move behind one of them comes too late as well');
+  // With Staggering the countdown doesn't matter.
+  assert.deepEqual(rows('L C R?1- sL L C R'), { text: 'L C R?1- ~ sL L C R', turns: 0 });
 });
 
 test('enemy turns beyond one per three actions take half an action each', () => {

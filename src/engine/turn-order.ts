@@ -3,7 +3,9 @@
 // Only flinching stops the enemies: their attack is lost and the pairs go on. The pair that made them flinch is held up all the same,
 // because the enemies still have trainer moves to use, unless the flinch comes from one of its passives (Staggering).
 // It is enough that the enemy flinches whose attack is due (Ryan, 2027-01-01): left, center, right makes the center flinch, left, center, and only
-// then the right enemy attacks. With Staggering the right pair goes once more before that too. A sync move can come in that time as well.
+// then the right enemy attacks. With Staggering the right pair goes once more before that too. A sync move can come in that time as well, but after a
+// flinch without Staggering only when the countdown was at 0 before the move that flinched: the enemies' trainer move comes before that move
+// takes one off the countdown, so the sync move can't be queued in time.
 import type { PlannerAction, PlannerBattleState } from '../domain/battle-state.js';
 import type { ActionPreview, BattleSession } from './battle-session.js';
 
@@ -18,7 +20,7 @@ export interface TurnOrder {
   /** The enemies lost their turn before this stretch, so a sync move doesn't have to wait for them. */
   free: boolean;
   /** The enemies lose their next turn, because all of them flinch or (`one`) the one whose move is due; `held` is the pair that can't use that, or null. */
-  flinch: { held: string | null; one?: boolean } | null;
+  flinch: { held: string | null; one?: boolean; /** No sync move was ready when the move hit, so none can use that turn. */ late?: boolean } | null;
   /** Times the enemies have acted. */
   enemyTurns: number;
 }
@@ -26,6 +28,7 @@ export const battleStart: TurnOrder = { moved: [], moves: 0, synced: false, free
 
 export interface TurnStep { actorPairId: string; sync: boolean; /** Whether the enemies lose a turn to a flinch from this action, by its own text or by a passive of the user. */ flinch?: 'move' | 'passive' | null;
   /** With `flinch`: not all enemies flinch, but the one whose move is due. */ one?: boolean;
+  /** With `flinch: 'move'`: the sync countdown wasn't at 0 before this move. */ late?: boolean;
   /** The first sync move of an Arc Suit pair: its passives keep the pair from queueing a move right after it (Ryan, 2026-12-26). */
   busy?: boolean }
 
@@ -38,13 +41,13 @@ export function nextInOrder(order: TurnOrder, step: TurnStep): { order: TurnOrde
   const full = sync ? order.synced || (order.moves > 0 && !order.free) : order.moves === MOVES_PER_TURN || order.moved.includes(actor);
   let now = order, before: 'enemy-turn' | 'lost-turn' | null = null;
   if (full) {
-    before = order.flinch && order.flinch.held !== actor ? 'lost-turn' : 'enemy-turn';
+    before = order.flinch && order.flinch.held !== actor && !(sync && order.flinch.late) ? 'lost-turn' : 'enemy-turn';
     now = { ...battleStart, enemyTurns: order.enemyTurns + (before === 'enemy-turn' ? 1 : 0),
-      ...(before === 'lost-turn' ? { free: true, moved: order.flinch!.held ? [order.flinch!.held] : [] }
+      ...(before === 'lost-turn' ? { free: !order.flinch!.late, moved: order.flinch!.held ? [order.flinch!.held] : [] }
         // A trainer move for the pair that was held up; the lost attack is still to come.
         : { flinch: afterTurn(order.flinch) }) };
   }
-  const flinch = step.flinch ? { held: step.flinch === 'move' ? actor : null, ...(step.one ? { one: true } : {}) } : now.flinch;
+  const flinch = step.flinch ? { held: step.flinch === 'move' ? actor : null, ...(step.one ? { one: true } : {}), ...(step.flinch === 'move' && step.late ? { late: true } : {}) } : now.flinch;
   return { before, order: sync ? { ...now, moved: busy ? [...now.moved, actor] : now.moved, synced: true, flinch } : { ...now, moved: [...now.moved, actor], moves: now.moves + 1, flinch } };
 }
 
@@ -65,7 +68,7 @@ export function turnStep(before: BattleSession, { action, outcomes }: Pick<Actio
   const all = flinching(after) && !flinching(before);
   const hit = all ? [] : after.enemies.filter((enemy) => !enemy.fainted && flinches(after, enemy.id) && !flinches(before, enemy.id));
   const due = hit.length ? dueEnemy(enemiesActBefore(before, action)) : null, one = hit.some(({ id }) => id === due);
-  return { actorPairId: action.actorPairId, sync: action.kind === 'sync', busy: busyAfterSync(before, action), flinch: all || one ? (own ? 'move' : 'passive') : null, ...(one ? { one } : {}) };
+  return { actorPairId: action.actorPairId, sync: action.kind === 'sync', busy: busyAfterSync(before, action), flinch: all || one ? (own ? 'move' : 'passive') : null, ...(one ? { one } : {}), ...((all || one) && own && before.battle.syncCountdown > 0 ? { late: true } : {}) };
 }
 
 /** How many moves the enemies make each time they act: 1 = one after the other, 0.5 = one every second time. */

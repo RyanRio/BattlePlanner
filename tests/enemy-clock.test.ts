@@ -155,3 +155,23 @@ test('a turn lost to a flinch can still have a trainer move', () => {
   assert.deepEqual([lost, tm].map((s) => [s.history[0]!.before.enemyClock!.since!.lost, s.battle.enemyClock!.turns, s.battle.enemyClock!.order.enemyTurns]), [[true, 1, 0], [true, 1, 0]]);
   assert.deepEqual(left(undo(tm)), [2, 2, 2]);
 });
+
+test('Perrin\'s Staggering on the center costs it its attack: Lusamine\'s sync move comes first, and all three pairs move again', () => {
+  const ids = ['10120110000', '10338000000', '10360000000'], rock = ids.map((id) => pairs.find((p) => p.id === id)!);
+  const s = startSession({ // The last cell gives Head Smash Staggering 4.
+    builds: rock.map((pair): PairBuildSelection => ({ pair, moveLevel: 5, selectedGridCellIds: pair.id === ids[1] ? [1033800004, 1033800046, 1033800049, 1033800010] : [], gear: { attack: 0, specialAttack: 0 } })) as Builds, lookup,
+    enemy: { defense: 100, specialDefense: 100, defenseRank: 0, specialDefenseRank: 0, typeRebuffRanks: {}, conditions: [] }, opponentCount: 3, weaknessTypeId: 13, syncCountdown: 2, syncBuffRanks: 0, enforceGauge: false, enemyPace: 1 });
+  const play = (at: BattleSession, label: RegExp | 'sync', flinch = false) => {
+    const preview = previewAction(at, at.actions.find((a) => (label === 'sync' ? a.kind === 'sync' && a.actorPairId === ids[0] : a.kind !== 'sync' && label.test(a.label)))!), proc = preview.outcomes.filter((o) => o.optional && /flinch/i.test(o.label));
+    if (flinch) assert.equal(proc.length, 1, preview.outcomes.map((o) => o.label).join());
+    return commitAction(at, preview, { selected: [...defaultSelection(preview), ...(flinch ? [proc[0]!.id] : [])] }); };
+  const opening = (flinch: boolean, target = 'enemy') => play(play({ ...play(s, /Power Gem/), target }, /^Head Smash/, flinch), 'sync');
+  /** Before which steps the enemies had a turn, and who moved. */
+  const turns = (at: BattleSession) => at.history.flatMap((t, i) => { const since = t.before.enemyClock?.since; return since ? [[i, since.lost ? 'lost' : since.calculated.join()]] : []; });
+  assert.deepEqual(turns(opening(false)), [[2, 'enemy']]);
+  assert.deepEqual(turns(opening(true)), [[2, 'lost']]);
+  assert.deepEqual(turns(opening(true, 'enemy-2')), [[2, 'enemy']], 'the left side flinches, and the center attacks as usual');
+  const row = [/Power Gem/, /Thunder Wave/, /^Head Smash/, /Power Gem/].reduce((at, label) => play(at, label), opening(true));
+  assert.deepEqual(turns(row), [[2, 'lost'], [6, 'enemy-3']]);
+  assert.deepEqual(undo(opening(true)).battle, play(play(s, /Power Gem/), /^Head Smash/, true).battle);
+});

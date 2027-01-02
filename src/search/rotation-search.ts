@@ -199,7 +199,7 @@ function step(node: Node, action: PlannerAction, options: RotationSearchOptions)
   const fieldSeconds = quick ? 0 : clock ? spent * clock.fieldRate : secondsPerAction ?? 0;
   const preview = previewAction(node.s, action);
   const committed = commitAction(node.s, preview, { selected: defaultSelection(preview), durationSeconds: fieldSeconds, record: false });
-  const turn = enemyTurns ? nextInOrder(node.order, turnStep(node.s, preview, committed)) : undefined;
+  const turn = enemyTurns ? nextInOrder(node.order, turnStep(node.s, { action, outcomes: preview.outcomes.filter((o) => !o.optional) }, committed)) : undefined;
   const damage = damageOf(node.s, preview);
   const gain = gaugeGain?.(node.s, action);
   const gauge = cost - (gain?.slots ?? 0);

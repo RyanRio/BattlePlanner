@@ -110,6 +110,9 @@ the wording of the December 2026 answers about single passives; add new answers 
 - The same goes when only the enemy flinches whose attack is due: left, center, right makes the center flinch, left, center, then the right enemy
   attacks. With Staggering the right pair goes once more before that. A sync move can use that time too: Power Gem, Head Smash with a flinch
   from Staggering on the center, then Lusamine's sync move. (January 1, 2027)
+- After a flinch without Staggering, of one enemy or all of them, another pair's sync move can use that time only when the countdown was at 0 before
+  the move that flinched. Otherwise the enemies use a trainer move before the countdown goes down. (January 1, 2027)
+- Flinching an enemy whose attack isn't queued yet doesn't cost the enemies a turn. (January 1, 2027)
 - After a sync move the same pair can also move before the enemies act (sync, two moves, quad queue), but not after the first sync move of an Arc Suit pair.
   (December 26)
 - A move that fails, such as Red (1996)'s "... ... ...!" at full HP, takes almost no time and still brings the sync countdown down. (December 26)

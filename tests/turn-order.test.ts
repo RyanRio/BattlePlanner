@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { battleStart, enemyTurnLimits, extraTime, nextInOrder, type TurnStep } from '../src/search/turn-order.js';
 
-/** "sF L C": Florian's sync, then Leaf and Carmine; "aK" = the first sync of an Arc Suit pair. "J!" = all enemies flinch from the move, "J?" = from a passive. */
-const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^[sa]|[!?]$/g, ''), sync: /^[sa]/.test(word), busy: word.startsWith('a'),
-  flinch: word.endsWith('!') ? 'move' : word.endsWith('?') ? 'passive' : null }));
+/** "sF L C": Florian's sync, then Leaf and Carmine; "aK" = the first sync of an Arc Suit pair. "J!" = all enemies flinch from the move, "J?" = from a passive, a 1 after it = only the enemy whose move is due. */
+const read = (text: string): TurnStep[] => text.replaceAll('|', ' ').split(/\s+/).filter(Boolean).map((word) => ({ actorPairId: word.replace(/^[sa]|[!?]1?$/g, ''), sync: /^[sa]/.test(word), busy: word.startsWith('a'),
+  flinch: word.includes('!') ? 'move' : word.includes('?') ? 'passive' : null, one: word.endsWith('1') }));
 /** The same order with | where the enemies act and ~ where they lose their turn. */
 function rows(text: string) {
   let order = battleStart;
@@ -47,6 +47,17 @@ test('after its first sync an Arc Suit pair waits for the enemies, the other two
   assert.deepEqual(rows('sK R B K'), { text: 'sK R B K', turns: 0 }, 'sync, two moves and the quad queue');
   assert.deepEqual(rows('aK R B K'), { text: 'aK R B | K', turns: 1 });
   assert.deepEqual(rows('aK R B K sK K'), { text: 'aK R B | K | sK K', turns: 2 }, 'only the first sync');
+});
+
+test('the enemy whose attack is due flinches: that attack is lost, and only Staggering lets the same pair go on (Ryan, 2027-01-01)', () => {
+  // Left, center and right pair; the right one makes the center flinch.
+  assert.deepEqual(rows('L C R!1 L C R'), { text: 'L C R!1 ~ L C | R', turns: 1 });
+  assert.deepEqual(rows('L C R?1 L C R L'), { text: 'L C R?1 ~ L C R | L', turns: 1 });
+  // Lusamine's Power Gem, Perrin's Head Smash, Lusamine's sync move; then all three.
+  assert.deepEqual(rows('L P sL L D P L'), { text: 'L P | sL L D P | L', turns: 2 });
+  assert.deepEqual(rows('L P?1 sL L D P L'), { text: 'L P?1 ~ sL L D P | L', turns: 1 });
+  // Held up, the pair waits for another enemy's move, and the lost one is over by then.
+  assert.deepEqual(rows('L C R!1 R L C L'), { text: 'L C R!1 | R L C | L', turns: 2 });
 });
 
 test('enemy turns beyond one per three actions take half an action each', () => {

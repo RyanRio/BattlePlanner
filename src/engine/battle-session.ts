@@ -369,7 +369,7 @@ export function commitAction(current: BattleSession, preview: ActionPreview,
     }
   }
   writeEnemies(s);
-  if (s.battle.enemyClock) s.battle.enemyClock = clockAfter(s.battle.enemyClock, met, preview, s);
+  if (s.battle.enemyClock) s.battle.enemyClock = clockAfter(s.battle.enemyClock, met, { action: preview.action, outcomes: applied }, s);
   const durationSeconds = pick.durationSeconds ?? 0;
   s.battle = advanceBattleTime(s.battle, durationSeconds);
   if (pick.record === false) return s;

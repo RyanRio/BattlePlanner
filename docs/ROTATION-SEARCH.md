@@ -94,7 +94,7 @@ A 3-ticket attack isn't a 1-ticket attack with more sync buffs: it has three tim
   pair makes at most one move, three in all, and a sync move can go in front, whose user may move as well (the quad queue). Only after the
   first sync move of an Arc Suit pair that pair has to wait for the enemies. When all enemies flinch, their turn is lost and the pairs go
   on, except the pair whose move made them flinch: the enemies still have trainer moves. A flinch from a passive (Staggering) lets that pair
-  go on too. One enemy turn per three actions is included in `maxActions`; each further one takes half an action, and there are at most four
+  go on too. With `enemyPace`, where it is known whose move is due, a flinch of only that enemy counts the same. Chance flinches are never assumed by a search. One enemy turn per three actions is included in `maxActions`; each further one takes half an action, and there are at most four
   per ticket. Ryan's Rock order needs 7 enemy turns, his Bug order 10, the published Rock runs 10 and 12. Without this option a pair can use its strongest
   attack ten times in a row, which is what most rotations found before 2026-12-25 17:00 UTC do. Use it in every search.
 - Move Breaks run out when the session was started with `enemyPace: ENEMY_PACE` (`SessionSetup`): the enemies then move in the order above, one
